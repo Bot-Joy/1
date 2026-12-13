@@ -3343,6 +3343,7 @@
 <script src="data.js?v=6"></script>
 <script src="sfx.js?v=3.0-guanlan"></script>
 <script src="ch1-wuzhou.js?v=8"></script>
+<script src="ch3-zhixing.js?v=1"></script>
 <script src="chapter-pack.js?v=2"></script>
 <script>
 const D = window.DAOAN_DATA;
@@ -3467,6 +3468,7 @@ function retryDraftSync() {
 }
 
 function openView(name, opts) {
+  if (name === 'home' && state.view === 'project') { const url = new URL(location.href); url.searchParams.delete('chapter'); history.replaceState(null, '', url); }
   // The chapter stays mounted while its real platform module is in the scroll.
   if (chapterPack && chapterPack.getState().activeTool) {
     if (name === 'home') { chapterPack.closeTool(); return; }
@@ -3481,6 +3483,7 @@ function openView(name, opts) {
   if (!silent) playSfx('playNavClick');
   state.view = name;
   document.body.classList.toggle('has-guanlan-stage', name === 'project' && state.activeChapterId === 1);
+  document.body.classList.toggle('has-zhixing-stage', name === 'project' && state.activeChapterId === 3);
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'view-' + name));
   window.scrollTo({ top: 0, behavior: 'instant' });
   updateChrome();
@@ -3525,6 +3528,7 @@ function renderHome() {
     </div>
     <div class="hero-foot-meta">${sel.id===1
       ? `截止 <span class="tabular">${sel.deadline}</span> · 个人独立成图 · 打坐（禁字诀）300 秒无 AI · 成绩待评`
+      : sel.id === 3 ? `截止 <span class="tabular">${sel.deadline}</span> · 初答${sel.quizRecorded?'已封存':'待记录'} · 独思${sel.noAiPassed?'已封签':'待静思'} · 教学演示`
       : `截止 <span class="tabular">${sel.deadline}</span> · 资质${sel.qualPassed?'已通':'待测'} · 打坐（禁字诀）${(sel.requiredMeditations || 0) === 0 ? '本卷配 0 点' : (sel.noAiPassed?'已完成':'待静思')}`}</div>`;
 
   const r = D.student.resources;
@@ -3559,6 +3563,7 @@ function openProject(id, sub='brief') {
   openView('project', { silent: true });
 }
 function switchProjTab(sub) {
+  if (state.activeChapterId === 3 && window.DaoanCh3) { window.DaoanCh3.goStep(sub); return; }
   if (state.activeChapterId === 1 && window.DaoanCh1) {
     window.DaoanCh1.goStep(sub);
     return;
@@ -3568,6 +3573,7 @@ function switchProjTab(sub) {
 
 /* ======== 2. 项目场景容器 ======== */
 function renderProject() {
+  if (state.activeChapterId === 3 && window.DaoanCh3) { window.DaoanCh3.renderProject(); return; }
   if (state.activeChapterId === 1 && window.DaoanCh1) {
     window.DaoanCh1.renderProject();
     return;
@@ -3713,6 +3719,7 @@ function submitMeditation() {
   renderProject();
 }
 function toggleNoAi(on) {
+  if (state.noAiMode === 'ch3_meditate') return openProject(3);
   if (state.noAiMode === 'ch1_meditate') return openProject(1, 'meditate');
   playSfx(on ? 'playSeal' : 'playNavClick');
   state.noAiActive = on;
@@ -3722,6 +3729,7 @@ function toggleNoAi(on) {
   renderProject();
 }
 function finishNoAi() {
+  if (state.noAiMode === 'ch3_meditate') return openProject(3);
   if (state.noAiMode === 'ch1_meditate') return openProject(1, 'meditate');
   playSfx('playConfirm');
   const ch = getChapter(state.activeChapterId);
@@ -3796,6 +3804,14 @@ function shrineSaveFromAltar() {
   }, 1750);
 }
 function submitSnapshot() {
+  if (state.activeChapterId === 2) {
+    if (!['phenomenon','method','value'].every(key => state.worksheet[key]?.trim())) { toast('成果尚未完整', '请先填写发现、依据和个人结论。'); return; }
+    try {
+      localStorage.setItem('daoan.chapter2.submission:' + encodeURIComponent(AUTH.mode === 'teacher_preview' ? 'preview:' + AUTH.teacherSession.account : AUTH.studentSession.account), JSON.stringify({ at: Date.now(), answers: state.worksheet }));
+      getChapter(2).status = 'completed'; getChapter(2).statusLabel = '已呈卷 · 成绩待评';
+      window.DaoanCh3.syncProgress();
+    } catch (_) { toast('未能保存', '本机存储不可用，本次未解锁后续章节。'); return; }
+  }
   playSfx('playConfirm');
   const ch = getChapter(state.activeChapterId);
   const v = `快照 v${state.submittedSnapshots.length + 1}`;
@@ -3881,7 +3897,7 @@ function renderSixRootsMandala() {
   const radialVeins = outer.map((c, i) => {
     const a = angles[i];
     const isPicked = state.selectedRootId === c.id;
-  const isLit = c.id === 1 ? c.status === 'completed' : c.status === 'completed' || c.status === 'in_progress';
+  const isLit = [1,3].includes(c.id) ? c.status === 'completed' : c.status === 'completed' || c.status === 'in_progress';
     const x1 = (cx + Math.cos(a) * 64).toFixed(1);
     const y1 = (cy + Math.sin(a) * 64).toFixed(1);
     const x2 = (cx + Math.cos(a) * (r - 2)).toFixed(1);
@@ -4560,6 +4576,7 @@ function renderXiuyang() {
             <span>截止 <strong class="tabular">${sel.deadline}</strong></span>
             ${sel.id === 1
               ? `<span>AI 协作 <strong>${state.noAiActive ? '禁字诀生效中' : '直接开放（无前置小测）'}</strong></span><span>打坐（禁字诀） <strong>${sel.noAiPassed ? (sel.fastDemo ? '快速试玩 · 已封签' : '300 秒已完成') : (state.noAiMode === 'ch1_meditate' ? '待封签' : '300 秒待静思')}</strong></span>`
+              : sel.id === 3 ? `<span>ADAS 初答 <strong>${sel.quizRecorded ? '已封存' : '待记录'}</strong></span><span>独立静思 <strong>${sel.noAiPassed ? '已封签' : '待静思'}</strong></span>`
               : `<span>门槛资质 <strong>${sel.qualPassed ? '已通过' : '待核验'}</strong></span><span>打坐（禁字诀） <strong>${selReqMed === 0 ? '本卷配 0 点' : (sel.noAiPassed ? '已完成' : '待静思')}</strong></span>`}
           </div>
           ${sel.status !== 'locked'
@@ -4809,6 +4826,7 @@ function getStudentFaqiTool() {
   return D.tools.find(x => x.id === 'deepseek') || D.tools[0];
 }
 function renderFaqi() {
+  if (state.activeChapterId === 3 && !window.DaoanCh3.getState().submission) { const body = document.getElementById('faqiBody'); body.replaceChildren(); window.DaoanCh3.safeTools('faqi', body); return; }
   const ch = getChapter(state.activeChapterId);
   const t = getStudentFaqiTool();
   const sealedByNoAi = !!(state.noAiActive && t.restrictedInNoAi);
@@ -4989,6 +5007,7 @@ function invokeTool(id) {
 
 /* ======== 5. 装备（左典籍目录 + 右泛黄宣纸展卷） ======== */
 function renderZhuangbei() {
+  if (state.activeChapterId === 3 && !window.DaoanCh3.getState().submission) { const body = document.getElementById('zhuangbeiBody'); body.replaceChildren(); window.DaoanCh3.safeTools('zhuangbei', body); return; }
   const sel = D.standards.find(s => s.code === state.selectedStdCode) || D.standards[0];
   document.getElementById('zhuangbeiBody').innerHTML = `
     <div class="sec-head">
@@ -5019,6 +5038,7 @@ function renderZhuangbei() {
 
 /* ======== 6. 材料（黑悟空「行囊」三栏：左材料表 / 中个人证据核验 / 右3D器物台） ======== */
 function renderCailiao() {
+  if (state.activeChapterId === 3 && !window.DaoanCh3.getState().submission) { const body = document.getElementById('cailiaoBody'); body.replaceChildren(); window.DaoanCh3.safeTools('cailiao', body); return; }
   const cur = D.materials.find(m => m.id === state.selectedMatId) || D.materials[0];
   const matNavLabel = (m) => {
     const map = {
@@ -5066,6 +5086,7 @@ function renderCailiao() {
 
 /* ======== 7. 影神图（按卷一至卷六排布 + 宋元界画白描宣纸卷轴） ======== */
 function renderYingshentu() {
+  if (state.activeChapterId === 3 && !window.DaoanCh3.getState().submission) { const body = document.getElementById('yingshentuBody'); body.replaceChildren(); window.DaoanCh3.safeTools('yingshentu', body); return; }
   const volOrder = { '卷一': 1, '卷二': 2, '卷三': 3, '卷四': 4, '卷五': 5, '卷六': 6 };
   const list = [...D.cases].sort((a, b) => (volOrder[a.chapter] || 99) - (volOrder[b.chapter] || 99));
   const cur = list.find(c => c.id === state.selectedCaseId) || list.find(c => c.unlocked) || list[0];
@@ -5333,6 +5354,7 @@ function syncChapterPack() {
     if (header) chapterPack.update(header);
     return;
   }
+  if (state.activeChapterId === 3) { const header = window.DaoanCh3.getHeader(); if (header) chapterPack.update(header); return; }
   const ch = getChapter(state.activeChapterId);
   const buttons = Array.from(document.querySelectorAll('#projSubtabs [data-sub]'));
   chapterPack.update({
@@ -5347,10 +5369,11 @@ chapterPack = window.DaoanChapterPack.mount({
   onMap: () => { chapterPack.closeTool({ focus: false }); openView('home'); },
   isSoundEnabled: () => !!state.settings.soundFx,
   onSoundToggle: () => toggleSetting('soundFx', !state.settings.soundFx),
-  onPause: value => window.DaoanCh1?.pause(value),
+  onPause: value => { window.DaoanCh1?.pause(value); window.DaoanCh3?.pause(value); },
   onDemo: () => { if (state.activeChapterId === 1) window.DaoanCh1.openTools(); },
   onTool(id, host) {
     if (id === 'map') return renderPackMap(host);
+    if (state.activeChapterId === 3 && window.DaoanCh3.safeTools(id, host)) return;
     if (id === 'xiuyang') { state.xiuyangTab = 'roots'; state.selectedRootId = state.activeChapterId; }
     if (id === 'gongji') { id = 'xiuyang'; state.xiuyangTab = 'eval'; state.evalChapterId = state.activeChapterId; }
     const body = document.getElementById(id + 'Body');
@@ -5377,7 +5400,15 @@ new MutationObserver(syncChapterPack).observe(document.getElementById('projSubta
 
 if (window.__DAOAN_AUTH__) {
   window.DaoanCh1.syncProgress();
+  try {
+    const id = AUTH.mode === 'teacher_preview' ? 'preview:' + AUTH.teacherSession.account : AUTH.studentSession.account;
+    const previous = JSON.parse(localStorage.getItem('daoan.chapter2.submission:' + encodeURIComponent(id)) || 'null');
+    if (previous && (AUTH.mode === 'teacher_preview' || window.DaoanCh1.getState().done)) { getChapter(2).status = 'completed'; getChapter(2).statusLabel = '已呈卷 · 成绩待评'; }
+  } catch (_) {}
+  window.DaoanCh3.syncProgress();
   openView('home', { silent: true });
+  const requestedChapter = Number(new URLSearchParams(location.search).get('chapter'));
+  if (requestedChapter === 3) openProject(3);
 }
 </script>
 </body>

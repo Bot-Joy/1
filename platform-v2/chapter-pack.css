@@ -100,21 +100,21 @@ body.has-chapter-pack #noaiRibbon { top: 60px; }
 @media(max-width:600px) { .dcp-topbar { grid-template-columns: 1fr auto; } .dcp-jade-rail { grid-column: 1 / -1; grid-row: 2; margin-top: -12px; } .dcp-top-right { grid-column: 2; grid-row: 1; } .dcp-topbar { height: 76px; } .dcp-edge-cue { display: none; } .dcp-sound { padding-inline: 4px; } .dcp-chapter-title { max-width: 130px; font-size: 12px; } body.has-chapter-pack #view-project { padding-top: 96px; } body.has-chapter-pack #noaiRibbon { top: 76px; } .dcp-drawer-head { padding: 12px; } .dcp-return { padding: 6px; font-size: 12px; } }
 @media(prefers-reduced-motion:reduce) { .daoan-chapter-pack *, .topbar { transition-duration: .01ms !important; } }
 
-/* 精修版卷一 consumes the host header exactly once, including at 340px. */
-body.has-guanlan-stage { --chapter-header-height: 60px; }
-body.has-guanlan-stage #view-project,
-body.has-guanlan-stage.has-noai-ribbon #view-project {
+/* Immersive chapters consume the single host header, including at 340px. */
+body:is(.has-guanlan-stage,.has-zhixing-stage) { --chapter-header-height: 60px; }
+body:is(.has-guanlan-stage,.has-zhixing-stage) #view-project,
+body:is(.has-guanlan-stage,.has-zhixing-stage).has-noai-ribbon #view-project {
   position: fixed; inset: var(--chapter-header-height) 0 0; padding: 0;
   height: calc(100vh - var(--chapter-header-height, 60px)); min-height: 0; overflow: hidden;
 }
-body.has-guanlan-stage #projBody { height: 100%; }
-body.has-guanlan-stage #view-project > :not(.mural-content),
-body.has-guanlan-stage #view-project .mural-content > :not(#projBody),
-body.has-guanlan-stage #noaiRibbon { display: none !important; }
-body.has-guanlan-stage #view-project .mural-content {
+body:is(.has-guanlan-stage,.has-zhixing-stage) #projBody { height: 100%; }
+body:is(.has-guanlan-stage,.has-zhixing-stage) #view-project > :not(.mural-content),
+body:is(.has-guanlan-stage,.has-zhixing-stage) #view-project .mural-content > :not(#projBody),
+body:is(.has-guanlan-stage,.has-zhixing-stage) #noaiRibbon { display: none !important; }
+body:is(.has-guanlan-stage,.has-zhixing-stage) #view-project .mural-content {
   position: static; width: 100%; max-width: none; height: 100%; margin: 0; padding: 0;
 }
-#guanlanStage { display: block; width: 100%; height: 100%; border: 0; }
+#guanlanStage, #zhixingStage { display: block; width: 100%; height: 100%; border: 0; }
 .dcp-home, .dcp-demo { border: 1px solid rgba(201,162,94,.24); background: #100d0a; color: #c9a25e; font: 12px var(--dcp-kaiti); padding: 5px 8px; }
 .ink-switch input { z-index: 2; }
 .dcp-sound { order: 0; }
@@ -161,19 +161,22 @@ body:not(.has-guanlan-stage) .dcp-demo { display: none; }
   #view-home .hero-calligraphy { width: 260px; max-width: 100%; }
   #view-home .hero-task { font-size: 13px; }
   #view-home .hud-bl, #view-home .hud-bc, #view-home .hud-br { display: none; }
-  body.has-guanlan-stage .dcp-topbar { height:60px; grid-template-columns: 50px minmax(0,1fr) 90px; grid-template-rows: 60px; gap: 4px; padding: 0 8px; }
-  body.has-guanlan-stage .dcp-chapter-title, body.has-guanlan-stage .dcp-brand-seal,
-  body.has-guanlan-stage .dcp-pouch svg, body.has-guanlan-stage .dcp-pouch kbd { display: none; }
-  body.has-guanlan-stage .dcp-home { white-space: nowrap; padding: 5px; font-size: 11px; }
+  body.has-chapter-pack .dcp-topbar { height:60px; grid-template-columns: 50px minmax(0,1fr) 90px; grid-template-rows: 60px; gap: 4px; padding: 0 8px; }
+  body.has-chapter-pack .dcp-chapter-title, body.has-chapter-pack .dcp-brand-seal,
+  body.has-chapter-pack .dcp-pouch svg, body.has-chapter-pack .dcp-pouch kbd { display: none; }
+  body.has-chapter-pack .dcp-home { white-space: nowrap; padding: 5px; font-size: 11px; }
   .dcp-curtain { max-height: 100vh; overflow-y: auto; padding-inline: 12px; }
   .dcp-curtain-head { display: none; }
   .dcp-curtain-right { width: 100%; justify-content: space-between; }
   .dcp-map-stop { font-size: 15px; gap: 9px; }
   .dcp-map-stop img { width: 32px; height: 32px; }
   .dcp-map-stop small { font-size: 10px; }
-  body.has-guanlan-stage .dcp-jade-rail { position: absolute; grid-area: auto; top: 15px; left: 50%; transform: translateX(-50%); margin: 0; }
-  body.has-guanlan-stage .dcp-top-right { grid-column: 3; display: grid; grid-template-columns: 52px 36px; grid-template-rows: 21px 21px; align-items: stretch; gap: 2px; padding-top: 12px; }
-  body.has-guanlan-stage .dcp-jade-node { padding-inline: 5px; }
-  body.has-guanlan-stage .dcp-pouch { grid-area: 1 / 2 / 3; justify-content: center; font-size: 12px; height: auto; padding: 0; }
-  body.has-guanlan-stage .dcp-sound, body.has-guanlan-stage .dcp-demo { font-size: 9px; padding: 1px; }
+  body.has-chapter-pack .dcp-jade-rail { position: absolute; grid-area: auto; top: 15px; left: 50%; transform: translateX(-50%); margin: 0; }
+  body.has-chapter-pack .dcp-top-right { grid-column: 3; display: grid; grid-template-columns: 52px 36px; grid-template-rows: 21px 21px; align-items: stretch; gap: 2px; padding-top: 12px; }
+  body.has-chapter-pack .dcp-jade-node { padding-inline: 5px; }
+  body.has-chapter-pack .dcp-pouch { grid-area: 1 / 2 / 3; justify-content: center; font-size: 12px; height: auto; padding: 0; }
+  body.has-chapter-pack .dcp-sound, body.has-chapter-pack .dcp-demo { font-size: 9px; padding: 1px; }
 }
+
+
+@media(max-width:600px){body.has-chapter-pack:not(:is(.has-guanlan-stage,.has-zhixing-stage)) #view-project{padding-top:84px}body.has-chapter-pack #noaiRibbon{top:60px}}

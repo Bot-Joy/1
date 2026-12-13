@@ -30,9 +30,19 @@
       tx.onabort = tx.onerror = () => reject(tx.error || new Error('浏览器存储失败'));
     });
   }
-  const identity = () => ({ courseId: global.DAOAN_DATA.course.id, classId: 'c1', studentId: global.DAOAN_DATA.student.accountId, chapterId: 2 });
+  const identity = () => {
+    const auth = global.__DAOAN_AUTH__;
+    const session = auth?.studentSession;
+    return {
+      courseId: global.DAOAN_DATA.course.id,
+      classId: session?.classId || (session?.className?.includes('试跑') ? 'trial' : 'c1'),
+      studentId: auth?.mode === 'teacher_preview' ? 'preview:' + auth.teacherSession.account : global.DAOAN_DATA.student.accountId,
+      chapterId: 2
+    };
+  };
   const draftId = () => Object.values(identity()).join(':');
   async function submit(record) {
+    if (global.__DAOAN_AUTH__?.mode === 'teacher_preview') throw new Error('教师备课预览不能提交学生成果');
     if (!record.files?.length || !record.files.every(f => f.blob instanceof Blob)) throw new Error('请选择实际成果文件');
     await transaction('submissions', 'readwrite', store => store.add(record));
     if (channel) channel.postMessage('submitted');

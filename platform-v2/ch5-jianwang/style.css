@@ -226,6 +226,7 @@ td:has(.cell) { padding: 0; }
 .carry-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .carry-chips button { font-size: 12px; min-height: 28px; padding: 3px 9px; border: 1px solid rgba(191, 162, 100, .4); background: rgba(15, 31, 34, .88); }
 .bound-hint { font: 12.5px/1.5 var(--sans); color: #f0d79e; background: rgba(169, 132, 71, .16); border-left: 2px solid #d5b26e; padding: 6px 10px; margin: 0 0 8px; }
+.share-single-hint { font: 12px/1.55 var(--sans); color: #e2d4b0; background: rgba(16, 34, 38, .88); border-left: 2px solid #8fbab0; padding: 5px 9px; margin: -2px 0 8px; }
 .readonly-banner { font: 12.5px/1.5 var(--sans); color: #f4cdc0; background: rgba(94, 34, 24, .42); border-left: 2px solid #c96b52; padding: 6px 10px; margin: 0 0 10px; }
 .chart-save-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .chart-guide-box, .chart-empty-hint { padding: 14px; background: rgba(5, 14, 17, .7); border-left: 2px solid rgba(191, 162, 100, .45); margin-top: 8px; }
@@ -414,7 +415,11 @@ footer {
 @media (min-width: 761px) {
   body[data-step="2"] main, body[data-step="3"] main, body[data-step="4"] main,
   body[data-step="5"] main, body[data-step="6"] main { padding-top: 10px; padding-bottom: 8px; align-items: flex-start; }
-  .reading > .table-scroll { max-height: 258px; }
+  body[data-step="2"] .reading { padding: 10px 16px; }
+  body[data-step="2"] .excerpt { margin-top: 6px; padding-top: 6px; }
+  body[data-step="2"] .excerpt label { margin-bottom: 6px; }
+  body[data-step="2"] .action-row { margin-top: 8px; }
+  .reading > .table-scroll { max-height: 282px; }
   body[data-step="3"] .controls { padding: 10px 14px; }
   body[data-step="3"] .controls label { margin-bottom: 6px; }
   body[data-step="3"] .controls textarea { min-height: 48px; padding: 5px 8px; }

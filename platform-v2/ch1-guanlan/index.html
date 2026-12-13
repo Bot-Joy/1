@@ -95,7 +95,7 @@
 if (window.frameElement?.id !== 'guanlanStage' || !parent.__DAOAN_AUTH__ || !parent.DaoanCh1) {
   location.replace('../student.html');
 } else {
-  for (const file of ['data', 'sfx', 'fx', 'reports', 'play', 'bridge']) {
+  for (const file of ['../ritual-scroll', 'data', 'sfx', 'fx', 'reports', 'play', 'bridge']) {
     const script = document.createElement('script');
     script.async = false;
     script.src = file + '.js';

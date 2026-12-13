@@ -1,0 +1,32 @@
+{
+  "viewport": [
+    1500,
+    863
+  ],
+  "flow": "seven scenes through real input",
+  "rawQuiz": [
+    "1",
+    "0",
+    "0"
+  ],
+  "originalRetained": true,
+  "referenceReleased": true,
+  "nextChapter": 4,
+  "layout": {
+    "viewport": [
+      1500,
+      863
+    ],
+    "stage": [
+      1500,
+      803
+    ],
+    "overflow": false,
+    "stageOverflow": false,
+    "broken": [],
+    "referenceShown": false,
+    "scene": 6
+  },
+  "submissionAt": 1797139518171,
+  "actualDrawerChecked": true
+}

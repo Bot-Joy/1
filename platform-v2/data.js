@@ -130,8 +130,8 @@ window.DAOAN_DATA = {
     {
       id: 3, vol: "卷三", volClassical: "第三回", title: "智行合一", titleArt: "assets/title_ch3_zhixing.png", root: "鼻", rootIcon: "assets/root_03_nose.png", rootFull: "鼻嗅爱",
       topic: "汽车主动安全技术前沿",
-      gameIdea: "智驾宣传「照妖镜」真伪判别（原文创意参考）",
-      gameStatus: "玩法待定",
+      gameIdea: "以三阶追问为鉴 · 逐层显影辨伪与辐射知识图谱",
+      gameStatus: "六幕照妖辨伪（教学演示）",
       status: "in_progress", statusLabel: "进行中",
       access: "已解锁", deadline: "2026-12-18",
       shrineBlossom: false,
@@ -139,10 +139,10 @@ window.DAOAN_DATA = {
       scrollImg: "../wukong-ui-refs/06_six_chapters_scrolls/scroll_ch3_夜生白露.jpg",
       cutsceneImg: "../wukong-ui-refs/06_six_chapters_scrolls/cutscene_ch3_屁.png",
       score: { self: 86, selfLocked: true, dualTeacherLead: 88, dualTeacherIndustry: null, dualTeacher: null, ai: 83, total: null, state: "待评价", pass: false, isDemo: true, rubricPending: false },
-      personalTask: "个人样本 #C07：核查某车企暴雨夜 AEB 对静止施工锥桶的 ODD 边界与宣传话术偏差。",
+      personalTask: "雨夜施工路段：先过 ADAS 门槛资质启封法器，以三阶追问为鉴逐层照出四条智驾宣传语背后的真实边界，并拼装个人辐射知识图谱。",
       meditationPrompt: "技术宣传将 L2 辅助驾驶包装为“全场景接管”时，认知错位会如何演变为致命事故？",
       qualPassed: false,
-      requiredMeditations: 1,
+      requiredMeditations: 0,
       doneMeditations: 0,
       noAiPassed: false
     },

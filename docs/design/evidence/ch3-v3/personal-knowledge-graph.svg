@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 920" width="1400" height="920" role="img" aria-label="智行合一个人知识图谱">
+      <defs>
+        <radialGradient id="bgGlow" cx="50%" cy="46%" r="58%">
+          <stop offset="0%" stop-color="#112b30"/>
+          <stop offset="100%" stop-color="#061316"/>
+        </radialGradient>
+        <linearGradient id="hubGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#223638"/>
+          <stop offset="100%" stop-color="#0b1a1e"/>
+        </linearGradient>
+      </defs>
+      <rect width="1400" height="920" fill="url(#bgGlow)"/>
+      <rect x="18" y="18" width="1364" height="884" rx="12" fill="none" stroke="#c9a25e" stroke-opacity="0.4" stroke-width="1.4"/>
+      <g font-family="Songti SC, Noto Serif SC, PingFang SC, serif">
+        <text x="56" y="64" fill="#ffedc3" font-size="28" font-weight="700">智行合一 · 个人可视化知识图谱</text>
+        <text x="56" y="94" fill="#b7b4a2" font-size="14">备课预览 · 教学演示样本 · demo-v3-2026-12-13</text>
+        <text x="1344" y="72" text-anchor="end" fill="#e7c68c" font-size="14">已挂节点：5 个</text>
+        <path d="M 700 268 C 525 268, 525 158, 350 158" fill="none" stroke="#e7c68c" stroke-width="2.4" stroke-opacity="0.82"/><circle cx="350" cy="158" r="5" fill="#e7c68c"/><path d="M 266 180 C 266 220, 536 220, 536 260" fill="none" stroke="#e7c68c" stroke-width="1.4" stroke-opacity="0.55"/><circle cx="536" cy="260" r="3.5" fill="#e7c68c"/><path d="M 700 268 C 875 268, 875 158, 1050 158" fill="none" stroke="#7bc7b7" stroke-width="2.4" stroke-opacity="0.82"/><circle cx="1050" cy="158" r="5" fill="#7bc7b7"/><path d="M 1134 180 C 1134 220, 864 220, 864 260" fill="none" stroke="#7bc7b7" stroke-width="1.4" stroke-opacity="0.55"/><circle cx="864" cy="260" r="3.5" fill="#7bc7b7"/><path d="M 700 268 C 525 268, 525 398, 350 398" fill="none" stroke="#df8c6c" stroke-width="2.4" stroke-opacity="0.82"/><circle cx="350" cy="398" r="5" fill="#df8c6c"/><path d="M 266 420 C 266 460, 536 460, 536 500" fill="none" stroke="#df8c6c" stroke-width="1.4" stroke-opacity="0.55"/><circle cx="536" cy="500" r="3.5" fill="#df8c6c"/><path d="M 700 268 C 875 268, 875 398, 1050 398" fill="none" stroke="#b8a5e0" stroke-width="2.4" stroke-opacity="0.82"/><circle cx="1050" cy="398" r="5" fill="#b8a5e0"/><path d="M 1134 420 C 1134 460, 864 460, 864 500" fill="none" stroke="#b8a5e0" stroke-width="1.4" stroke-opacity="0.55"/><circle cx="864" cy="500" r="3.5" fill="#b8a5e0"/><path d="M 1134 420 C 1134 513, 864 513, 864 606" fill="none" stroke="#b8a5e0" stroke-width="1.4" stroke-opacity="0.55"/><circle cx="864" cy="606" r="3.5" fill="#b8a5e0"/>
+        <g>
+        <rect x="230" y="136" width="240" height="44" rx="8" fill="#0d2327" stroke="#e7c68c" stroke-width="1.6"/>
+        <text x="350" y="164" text-anchor="middle" fill="#e7c68c" font-size="18" font-weight="700">宣传宣称</text>
+      </g><g>
+            <rect x="56" y="214" width="480" height="92" rx="7" fill="#0b1f23" stroke="#e7c68c" stroke-opacity="0.65" stroke-width="1.2"/>
+            <rect x="56" y="214" width="5" height="92" rx="2" fill="#e7c68c"/>
+            <text x="74" y="240" fill="#ffedc3" font-size="16" font-weight="700">城市 NOA 话术</text>
+            <rect x="438" y="224" width="84" height="22" rx="4" fill="#231912" stroke="#e7c68c" stroke-opacity="0.7"/>
+            <text x="480" y="239" text-anchor="middle" fill="#e7c68c" font-size="12">偷换分级</text>
+            <text x="74" y="264" fill="#dcd5c2" font-size="13.5">现行国标下仍属 L2 级组合驾驶辅助，法律责任与突发接</text><text x="74" y="283" fill="#dcd5c2" font-size="13.5">管义务归驾驶员，手册明示严禁脱手。｜追问：直播间宣称 </text><text x="74" y="302" fill="#dcd5c2" font-size="13.5">L4 级智驾且可脱手，缺少正式准入公</text>
+          </g><g>
+        <rect x="930" y="136" width="240" height="44" rx="8" fill="#0d2327" stroke="#7bc7b7" stroke-width="1.6"/>
+        <text x="1050" y="164" text-anchor="middle" fill="#7bc7b7" font-size="18" font-weight="700">实测与手册证据</text>
+      </g><g>
+            <rect x="864" y="214" width="480" height="92" rx="7" fill="#0b1f23" stroke="#7bc7b7" stroke-opacity="0.65" stroke-width="1.2"/>
+            <rect x="864" y="214" width="5" height="92" rx="2" fill="#7bc7b7"/>
+            <text x="882" y="240" fill="#ffedc3" font-size="16" font-weight="700">座舱监测白皮书</text>
+            <rect x="1246" y="224" width="84" height="22" rx="4" fill="#231912" stroke="#7bc7b7" stroke-opacity="0.7"/>
+            <text x="1288" y="239" text-anchor="middle" fill="#7bc7b7" font-size="12">基本属实</text>
+            <text x="882" y="264" fill="#dcd5c2" font-size="13.5">手册写明触发条件、声光警告与最小风险策略，未承诺代替驾</text><text x="882" y="283" fill="#dcd5c2" font-size="13.5">驶，属合理人机共驾安全冗余。｜追问：技术手册明确交代电</text><text x="882" y="302" fill="#dcd5c2" font-size="13.5">容方向盘握持检测、DMS 视线监测触</text>
+          </g><g>
+        <rect x="230" y="376" width="240" height="44" rx="8" fill="#0d2327" stroke="#df8c6c" stroke-width="1.6"/>
+        <text x="350" y="404" text-anchor="middle" fill="#df8c6c" font-size="18" font-weight="700">风险与 ODD 边界</text>
+      </g><g>
+            <rect x="56" y="454" width="480" height="92" rx="7" fill="#0b1f23" stroke="#df8c6c" stroke-opacity="0.65" stroke-width="1.2"/>
+            <rect x="56" y="454" width="5" height="92" rx="2" fill="#df8c6c"/>
+            <text x="74" y="480" fill="#ffedc3" font-size="16" font-weight="700">暴雨夜 AEB 宣称</text>
+            <rect x="438" y="464" width="84" height="22" rx="4" fill="#231912" stroke="#df8c6c" stroke-opacity="0.7"/>
+            <text x="480" y="479" text-anchor="middle" fill="#df8c6c" font-size="12">夸大边界</text>
+            <text x="74" y="504" fill="#dcd5c2" font-size="13.5">试验仅在日间干燥路面常规车尾开展，无暴雨夜静止施工锥桶</text><text x="74" y="523" fill="#dcd5c2" font-size="13.5">记录；GB/T 39901 明确规定试验工况与 ODD</text><text x="74" y="542" fill="#dcd5c2" font-size="13.5"> 边界。｜追问：宣称“全天候 120</text>
+          </g><g>
+        <rect x="930" y="376" width="240" height="44" rx="8" fill="#0d2327" stroke="#b8a5e0" stroke-width="1.6"/>
+        <text x="1050" y="404" text-anchor="middle" fill="#b8a5e0" font-size="18" font-weight="700">三阶追问与待查</text>
+      </g><g>
+            <rect x="864" y="454" width="480" height="92" rx="7" fill="#0b1f23" stroke="#b8a5e0" stroke-opacity="0.65" stroke-width="1.2"/>
+            <rect x="864" y="454" width="5" height="92" rx="2" fill="#b8a5e0"/>
+            <text x="882" y="480" fill="#ffedc3" font-size="16" font-weight="700">单次演示外推</text>
+            <rect x="1246" y="464" width="84" height="22" rx="4" fill="#231912" stroke="#b8a5e0" stroke-opacity="0.7"/>
+            <text x="1288" y="479" text-anchor="middle" fill="#b8a5e0" font-size="12">依据不足</text>
+            <text x="882" y="504" fill="#dcd5c2" font-size="13.5">演示片段未附车速、距离、重复次数、软件版本与完整试验协</text><text x="882" y="523" fill="#dcd5c2" font-size="13.5">议，单次结果不可外推全工况。｜追问：单次短视频演示未公</text><text x="882" y="542" fill="#dcd5c2" font-size="13.5">开车速、距离、重复次数、软件版本与完</text>
+          </g><g>
+            <rect x="864" y="560" width="480" height="92" rx="7" fill="#0b1f23" stroke="#b8a5e0" stroke-opacity="0.65" stroke-width="1.2"/>
+            <rect x="864" y="560" width="5" height="92" rx="2" fill="#b8a5e0"/>
+            <text x="882" y="586" fill="#ffedc3" font-size="16" font-weight="700">雨夜施工反射率补查</text>
+            <rect x="1246" y="570" width="84" height="22" rx="4" fill="#231912" stroke="#b8a5e0" stroke-opacity="0.7"/>
+            <text x="1288" y="585" text-anchor="middle" fill="#b8a5e0" font-size="12">自建节点</text>
+            <text x="882" y="610" fill="#dcd5c2" font-size="13.5">建议补充不同水膜厚度与逆光条件下毫米波雷达/视觉融合检</text><text x="882" y="629" fill="#dcd5c2" font-size="13.5">测率。</text>
+          </g><g>
+      <rect x="566" y="222" width="268" height="92" rx="14" fill="url(#hubGrad)" stroke="#f0d295" stroke-width="2.2"/>
+      <rect x="574" y="230" width="252" height="76" rx="10" fill="none" stroke="#c9a25e" stroke-opacity="0.45" stroke-dasharray="4 4"/>
+      <text x="700" y="262" text-anchor="middle" fill="#fff2d2" font-size="22" font-weight="700">智驾主动安全</text>
+      <text x="700" y="292" text-anchor="middle" fill="#e7c68c" font-size="18" font-weight="700">边界核查知识图谱</text>
+    </g>
+        <g>
+      <rect x="56" y="710" width="1288" height="106" rx="8" fill="#0c1d20" stroke="#c9a25e" stroke-opacity="0.5"/>
+      <text x="78" y="738" fill="#efe6d2" font-size="15">个人总结论：综合核查结论：四条智驾宣传语中，暴雨夜 AEB 宣称超出日间干燥试验与 GB/T 39901 O</text><text x="78" y="762" fill="#efe6d2" font-size="15">DD 边界，城市 NOA 话术混淆 L2 与 L4 分级及驾驶员接管责任，单次演示短视频缺少复现协议与参数不</text><text x="78" y="786" fill="#efe6d2" font-size="15">可外推，仅座舱监测白皮书对触发条件与人机共驾冗余的表述较为克制。后续应重点查证原始试验报告、随车手册版本与雨</text>
+    </g>
+      </g>
+    </svg>

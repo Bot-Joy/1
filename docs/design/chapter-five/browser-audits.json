@@ -1,0 +1,407 @@
+{
+  "10-chromium-incense-1500": {
+    "width": 1500,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 1,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 567.5234375,
+      "bottom": 615.921875,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": false,
+    "noAi": true,
+    "broken": []
+  },
+  "12-chromium-incense-expired": {
+    "width": 1500,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 1,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 567.5234375,
+      "bottom": 615.921875,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": false,
+    "noAi": true,
+    "broken": []
+  },
+  "15-chromium-excerpts-1500": {
+    "width": 1500,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 2,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 699.0703125,
+      "bottom": 747.46875,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": false,
+    "noAi": false,
+    "broken": []
+  },
+  "16-chromium-excerpts-1305": {
+    "width": 1305,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 2,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 689.7734375,
+      "bottom": 738.171875,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": false,
+    "noAi": false,
+    "broken": []
+  },
+  "18-chromium-chart-1500": {
+    "width": 1500,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 3,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 712.421875,
+      "bottom": 760.8203125,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": true,
+    "noAi": false,
+    "broken": []
+  },
+  "19-chromium-chart-1305": {
+    "width": 1305,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 3,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 702.1875,
+      "bottom": 750.5859375,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": true,
+    "noAi": false,
+    "broken": []
+  },
+  "20-chromium-chain-1500": {
+    "width": 1500,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 4,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 702.6953125,
+      "bottom": 751.09375,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": false,
+    "noAi": false,
+    "broken": []
+  },
+  "21-chromium-chain-1305": {
+    "width": 1305,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 4,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 693.3984375,
+      "bottom": 741.796875,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": false,
+    "noAi": false,
+    "broken": []
+  },
+  "22-chromium-conclusion-1500": {
+    "width": 1500,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 5,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 653.84375,
+      "bottom": 702.2421875,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": true,
+    "noAi": false,
+    "broken": []
+  },
+  "23-chromium-conclusion-1305": {
+    "width": 1305,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 5,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 644.546875,
+      "bottom": 692.9453125,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": true,
+    "noAi": false,
+    "broken": []
+  },
+  "24-chromium-submit-1500": {
+    "width": 1500,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 6,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 643.71875,
+      "bottom": 692.1171875,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": false,
+    "noAi": false,
+    "broken": []
+  },
+  "25-chromium-submit-1305": {
+    "width": 1305,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 6,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 634.421875,
+      "bottom": 682.8203125,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": false,
+    "noAi": false,
+    "broken": []
+  },
+  "26-chromium-submit-1920": {
+    "width": 1920,
+    "height": 1080,
+    "frameHeight": 1020,
+    "step": 6,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 1020,
+    "primary": {
+      "top": 747.9375,
+      "bottom": 796.3359375,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": false,
+    "noAi": false,
+    "broken": []
+  },
+  "27-chromium-submit-340": {
+    "width": 340,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 6,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 1651,
+    "primary": {
+      "top": 1438.5546875,
+      "bottom": 1486.5546875,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": true,
+    "noAi": false,
+    "broken": []
+  },
+  "28-chromium-ending-1500": {
+    "width": 1500,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 7,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 689.4765625,
+      "bottom": 737.875,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": true,
+    "noAi": false,
+    "broken": []
+  },
+  "29-readonly-review-1500": {
+    "width": 1500,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 6,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 643.71875,
+      "bottom": 692.1171875,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": false,
+    "noAi": false,
+    "broken": []
+  },
+  "30-chromium-ending-1305": {
+    "width": 1305,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 7,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 680.1796875,
+      "bottom": 728.578125,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": true,
+    "noAi": false,
+    "broken": []
+  },
+  "31-fresh-teacher-preview": {
+    "width": 1500,
+    "height": 863,
+    "frameHeight": 803,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 573.53125,
+      "bottom": 621.9296875,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": false,
+    "noAi": false,
+    "broken": []
+  },
+  "32-mobile-report-bottom": {
+    "width": 340,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 6,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 1651,
+    "primary": {
+      "top": 590.5546875,
+      "bottom": 638.5546875,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": true,
+    "noAi": false,
+    "broken": []
+  },
+  "33-fresh-opening-1305": {
+    "width": 1305,
+    "height": 863,
+    "frameHeight": 803,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 565,
+      "bottom": 613.3984375,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": false,
+    "noAi": false,
+    "broken": []
+  },
+  "34-mission-scroll-1500": {
+    "width": 1500,
+    "height": 863,
+    "frameHeight": 803,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 508.796875,
+      "bottom": 557.1953125,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": false,
+    "noAi": false,
+    "broken": []
+  },
+  "35-mission-scroll-1305": {
+    "width": 1305,
+    "height": 863,
+    "frameHeight": 803,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": {
+      "top": 488.921875,
+      "bottom": 537.3203125,
+      "inside": true,
+      "overlap": false
+    },
+    "referenceLoaded": false,
+    "noAi": false,
+    "broken": []
+  },
+  "36-initial-sealed-1305": {
+    "width": 1305,
+    "height": 863,
+    "frameHeight": 803,
+    "step": 1,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "scrollHeight": 803,
+    "primary": null,
+    "referenceLoaded": true,
+    "noAi": false,
+    "broken": []
+  }
+}

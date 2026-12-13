@@ -198,8 +198,8 @@
     const messages = Array.isArray(saved.aiChat) ? saved.aiChat : [];
     const quotaUsed = messages.filter(m => m.role === 'user').length;
     return {
-      unlocked,
-      lockedReason: saved?.quizAt && !unlocked
+      unlocked: unlocked && !global.state?.noAiActive,
+      lockedReason: global.state?.noAiActive ? '打坐静思中 · AI 暂退，请回到原无 AI 环节完成封签。' : saved?.quizAt && !unlocked
         ? '未达启封门槛（须答对至少 3 题）· 本关法器与老猴子暂不可用，请以三阶追问为鉴，结合典籍独立完成。'
         : LOCK_MSG,
       quotaMax: QUOTA_MAX,
@@ -228,8 +228,8 @@
     const clean = String(text || '').trim();
     if (!clean) return { ok: false, error: '请先输入你想与老猴子探讨的问题。' };
     const saved = read();
-    if (!isAiUnlocked(saved)) {
-      return { ok: false, error: LOCK_MSG };
+    if (global.state?.noAiActive || !isAiUnlocked(saved)) {
+      return { ok: false, error: global.state?.noAiActive ? '打坐静思中 · AI 暂退' : LOCK_MSG };
     }
     const history = Array.isArray(saved.aiChat) ? [...saved.aiChat] : [];
     const used = history.filter(m => m.role === 'user').length;

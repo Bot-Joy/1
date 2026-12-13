@@ -3599,6 +3599,7 @@ window.addEventListener('resize', () => {
 }, { passive: true });
 
 function toggleBronzeMirror() {
+  if (window !== parent && parent.state?.noAiActive) { toast('打坐静思中 · AI 暂退，请回到原无 AI 环节完成封签。'); return; }
   mirrorActive = !mirrorActive;
   if (mirrorActive) {
     document.body.classList.add('holdingMirror');
@@ -4323,6 +4324,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (a === 'sent') {
+    if (window !== parent && parent.state?.noAiActive) { toast('打坐静思中 · AI 暂退'); return; }
     const idx = Number(key);
     if (snapSentence === idx) {
       snapSentence = -1;
@@ -4339,6 +4341,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (a === 'toggleMonkey') {
+    if (window !== parent && parent.state?.noAiActive) { toast('打坐静思中 · AI 暂退'); return; }
     monkeyOpen = !monkeyOpen;
     if (monkeyOpen) SFX.play('monkeySpeak');
     else SFX.play('tap', { freq: 360 });
@@ -4346,6 +4349,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (a === 'askMonkey') {
+    if (window !== parent && parent.state?.noAiActive) { toast('打坐静思中 · AI 暂退'); return; }
     const idx = Number(key);
     if (MONKEY_QA[idx]) {
       monkeyOpen = true;

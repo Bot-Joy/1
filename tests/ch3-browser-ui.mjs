@@ -33,7 +33,20 @@ export async function driver(page, {width, height, artifactDir}) {
   };
   const fill = async(selector,value)=>{await click(selector);await page.cdp('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'a',code:'KeyA',modifiers:4,windowsVirtualKeyCode:65});await page.cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'a',code:'KeyA',modifiers:4,windowsVirtualKeyCode:65});await page.cdp('Input.insertText',{text:value});};
   const shot=async name=>{
-    await wait(`(() => {const pack=window.DaoanChapterPack?.getState();if(pack?.activeTool&&getComputedStyle(document.querySelector('.dcp-drawer')).opacity!=='1')return false;if(pack?.curtainOpen&&getComputedStyle(document.querySelector('.dcp-curtain')).opacity!=='1')return false;const frame=document.querySelector('#zhixingStage');if(!frame||frame.inert||!frame.getClientRects().length)return true;const stage=frame.contentDocument?.querySelector('main');return !stage||getComputedStyle(stage).opacity==='1';})()`);
+    await wait(`(() => {
+      const pack=window.DaoanChapterPack?.getState();
+      if(pack){
+        const drawer=document.querySelector('.dcp-drawer'),backdrop=document.querySelector('.dcp-backdrop'),curtain=document.querySelector('.dcp-curtain');
+        const style=getComputedStyle(drawer);
+        // closeTool clears its body immediately, while the shell fades for 220ms.
+        // Never capture that empty closing shell as evidence of the stage.
+        if(style.opacity!==(pack.activeTool?'1':'0')||getComputedStyle(backdrop).opacity!==(pack.activeTool?'1':'0'))return false;
+        if(pack.activeTool&&(Math.abs(new DOMMatrixReadOnly(style.transform).m41)>.01||!drawer.querySelector('.dcp-drawer-body').childElementCount))return false;
+        if(getComputedStyle(curtain).opacity!==(pack.curtainOpen?'1':'0'))return false;
+      }
+      const frame=document.querySelector('#zhixingStage');if(!frame||frame.inert||!frame.getClientRects().length)return true;
+      const stage=frame.contentDocument?.querySelector('main');return !stage||getComputedStyle(stage).opacity==='1';
+    })()`);
     const capture=await page.cdp('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await fs.mkdir(artifactDir,{recursive:true});await fs.writeFile(artifactDir+'/'+name+'.png',Buffer.from(capture.data,'base64'));
   };
   const audit=async()=>read(`(() => {const frame=document.querySelector('#zhixingStage'),doc=frame?.contentDocument;return {viewport:[innerWidth,innerHeight],stage:doc&&[frame.contentWindow.innerWidth,frame.contentWindow.innerHeight],overflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:!!doc&&doc.documentElement.scrollWidth>frame.clientWidth,broken:[...document.images,...(doc?.images||[])].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.getAttribute('src')),referenceShown:!!doc?.querySelector('.review-row'),scene:frame?.contentWindow.ZhixingStage?.snapshot().scene};})()`);

@@ -1,0 +1,138 @@
+{
+  "viewport": [
+    340,
+    863
+  ],
+  "materials": [
+    {
+      "initial": {
+        "id": "promo",
+        "title": "宣传卷",
+        "fullTextPresent": true,
+        "textLength": 126,
+        "height": 358,
+        "scrollHeight": 456,
+        "scrollTop": 0,
+        "stageScroll": 0,
+        "overscroll": "contain"
+      },
+      "scrolled": {
+        "id": "promo",
+        "title": "宣传卷",
+        "fullTextPresent": true,
+        "textLength": 126,
+        "height": 358,
+        "scrollHeight": 456,
+        "scrollTop": 97.5,
+        "stageScroll": 0,
+        "overscroll": "contain"
+      }
+    },
+    {
+      "initial": {
+        "id": "test",
+        "title": "试验卷",
+        "fullTextPresent": true,
+        "textLength": 203,
+        "height": 358,
+        "scrollHeight": 674,
+        "scrollTop": 0,
+        "stageScroll": 0,
+        "overscroll": "contain"
+      },
+      "scrolled": {
+        "id": "test",
+        "title": "试验卷",
+        "fullTextPresent": true,
+        "textLength": 203,
+        "height": 358,
+        "scrollHeight": 674,
+        "scrollTop": 150,
+        "stageScroll": 0,
+        "overscroll": "contain"
+      }
+    },
+    {
+      "initial": {
+        "id": "manual",
+        "title": "手册卷",
+        "fullTextPresent": true,
+        "textLength": 227,
+        "height": 358,
+        "scrollHeight": 736,
+        "scrollTop": 0,
+        "stageScroll": 0,
+        "overscroll": "contain"
+      },
+      "scrolled": {
+        "id": "manual",
+        "title": "手册卷",
+        "fullTextPresent": true,
+        "textLength": 227,
+        "height": 358,
+        "scrollHeight": 736,
+        "scrollTop": 150,
+        "stageScroll": 0,
+        "overscroll": "contain"
+      }
+    }
+  ],
+  "opened": {
+    "activeTool": "cailiao",
+    "opacity": "1",
+    "bodyScroll": 0,
+    "bodyHeight": 760,
+    "bodyScrollHeight": 760,
+    "paragraph": "三份虚构材料：宣传卷、试验卷、手册卷。请合卷回到照妖镜台阅读原文与摘录，材料版本 C07-demo-2026-12-13。真实车企宣传、手册与 ODD 实测包待客户补齐。",
+    "paragraphRect": {
+      "x": 31,
+      "y": 212,
+      "width": 278,
+      "height": 180,
+      "top": 212,
+      "right": 309,
+      "bottom": 392,
+      "left": 31
+    },
+    "stageFrozen": true
+  },
+  "closing": {
+    "activeTool": null,
+    "opacity": "1",
+    "bodyChildren": 0
+  },
+  "frozenBefore": {
+    "stageY": 1819.5,
+    "readerY": 300,
+    "draft": "浮层复核：保留本人理由与卷内阅读位置。浮层复核：保留本人理由与卷内阅读位置。"
+  },
+  "restored": {
+    "stageY": 1819.5,
+    "readerY": 300,
+    "draft": "浮层复核：保留本人理由与卷内阅读位置。浮层复核：保留本人理由与卷内阅读位置。",
+    "opacity": "0",
+    "stageFrozen": false
+  },
+  "refreshed": {
+    "id": "test",
+    "title": "试验卷",
+    "fullTextPresent": true,
+    "textLength": 203,
+    "height": 358,
+    "scrollHeight": 674,
+    "scrollTop": 0,
+    "stageScroll": 0,
+    "overscroll": "contain"
+  },
+  "reentered": {
+    "id": "test",
+    "title": "试验卷",
+    "fullTextPresent": true,
+    "textLength": 203,
+    "height": 358,
+    "scrollHeight": 674,
+    "scrollTop": 0,
+    "stageScroll": 0,
+    "overscroll": "contain"
+  }
+}

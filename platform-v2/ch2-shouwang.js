@@ -1,0 +1,217 @@
+/* 卷二独立插件。通报取自需求书，额外卡片均明确作为教学模拟而非案情事实。 */
+(function (global) {
+  'use strict';
+  const store = global.DaoanSubmissions;
+  const esc = store.escape;
+  const STEPS = [['brief','入章 · 接令'],['evidence','一 · 四类取证'],['puzzle','二 · 兼听拼图'],['meditate','三 · 独立首判'],['matrix','四 · 三维析因'],['submit','五 · 对策与呈卷']];
+  const sources = ['警方通报','目击者','当事人陈述','环境资料'];
+  const roles = ['机动车驾驶员','电动车骑乘者','行人','道路环境','调查者'];
+  const dimensions = ['生理','心理','行为'];
+  const cards = [
+    { id:'P1', source:0, title:'事故经过', text:'2026 年 11 月 25 日 8 时许，扬州市南通西路。李某某（男，60 岁）驾小车送孙子上学，因操作不当先撞电动车，随后碰到行人。', answer:'fact', explanation:'需求书转述的事故通报支持这些事实，但年龄不等于已经证明的事故原因。', roles:[0,1,2] },
+    { id:'P2', source:0, title:'伤亡与调查边界', text:'事故造成 3 人受伤，其中 1 人重伤抢救无效死亡，另 2 人生命体征平稳。已排除酒驾毒驾，驾驶员被依法控制，责任仍在调查。', answer:'fact', explanation:'“被控制”不等于最终责任认定；不可把“仍在调查”改写为已定责。', roles:[4] },
+    { id:'W1', source:1, title:'一眼所见，是否全貌', text:'【教学模拟陈述，非真实证词】“当时车流很密，我只看到小车与电动车接触，没有看清碰撞前两者的轨迹。”', answer:'verify', explanation:'目击范围有限，需与监控、现场痕迹和时序交叉核验，不可据此推断完整经过。', roles:[0,1,4] },
+    { id:'W2', source:1, title:'网传图片', text:'【信息辨伪练习】图片图注明确写着“资料画面与新闻事件无关”，有人用它断言本次事故中行人闯红灯。', answer:'exclude', explanation:'无关资料画面不能进入本案证据链，更不能证明行人闯红灯。', roles:[] },
+    { id:'A1', source:2, title:'赶时间的猜测', text:'【教学模拟待核假设，非当事人原话】“送学时赶时间、分心或紧张是否可能影响操作？”现有材料没有回答。', answer:'verify', explanation:'心理状态需要访谈或其他证据支持。可能的机制不能写成已发生的事实。', roles:[0] },
+    { id:'A2', source:2, title:'弱势参与者的空白', text:'【教学模拟取证问题，非当事人原话】骑乘者是否佩戴头盔？行人碰撞前在何处、注意到什么？现有材料未提供答案。', answer:'verify', explanation:'防护、感知与行为均待核验。伤亡后果也不能直接证明某方存在过错。', roles:[1,2] },
+    { id:'E1', source:3, title:'早高峰道路', text:'需求书描述：城区日常通勤道路，早高峰接送学时段，人车混行，非机动车与步行人员交汇频繁。', answer:'fact', explanation:'环境描述可用于提出排查方向，但没有路宽、车速、信号或几何测量，不能虚构现场参数。', roles:[3] }
+  ];
+  const defaults = () => ({ step:'brief', accepted:false, source:0, inspected:{}, decisions:{}, attempts:[], assignments:{}, focusRole:0, chain:{}, thinking:false, thoughtDone:false, judgment:'', rationale:'', boundary:'', person:0, matrix:{}, files:[], submittedId:null, submittedAt:null, saving:false });
+  let game = defaults(), loaded = false, loadError = '', saveTimer, saveQueue = Promise.resolve(), storageFailed = false;
+  let lockMirrorFailed = false;
+  const lockKey = 'daoan:ch2:thinking:' + store.draftId();
+  const btn = (text, action, primary=false, disabled=false) => `<button type="button" class="${primary?'brush-gold-cta':'brush-ink-btn'}" onclick="DaoanCh2.${action}" ${disabled?'disabled':''}>${text}</button>`;
+  const note = text => `<p class="ch2-note">${text}</p>`;
+  const chapter = () => global.getChapter(2);
+  const say = (title, message) => global.toast(title, message);
+  function remember() {
+    storageFailed = false;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      const snapshot = structuredClone(game); delete snapshot.saving;
+      saveQueue = saveQueue.catch(() => {}).then(() => store.putDraft(snapshot));
+      saveQueue.catch(() => { storageFailed = true; say('草稿未保存', '浏览器存储不可用，请勿刷新。上传失败时可保留文件重试。'); });
+    }, 200);
+  }
+  function syncLock() {
+    if (!global.state) return;
+    if (game.thinking && !game.thoughtDone) { global.state.noAiActive=true; global.state.noAiMode='ch2_meditate'; }
+    else if (global.state.noAiMode === 'ch2_meditate') { global.state.noAiActive=false; global.state.noAiMode='jinzifa'; }
+  }
+  function progress() {
+    const ch=chapter();
+    ch.shrineBlossom=!!game.submittedId;
+    if(game.thoughtDone) { ch.noAiPassed=true; ch.doneMeditations=1; }
+    if(game.submittedId) { ch.status='completed'; ch.statusLabel='已上传'; ch.shrineBlossom=true; ch.score={state:'已上传 · 教师可查看',ai:null,total:null,uploadOnly:true}; }
+  }
+  async function init() {
+    try {
+      const saved=await store.getDraft();
+      if(saved?.data) game={...defaults(),...saved.data,saving:false};
+      if(game.step==='workshop') game.step='submit';
+      const records=(await store.list()).filter(s=>s.studentId===global.D.student.accountId&&s.courseId===global.D.course.id&&s.chapterId===2).sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt));
+      if(records[0]) { game.submittedId=records[0].id; game.submittedAt=records[0].submittedAt; }
+      try { if(localStorage.getItem(lockKey)==='locked') { game.thinking=true; game.thoughtDone=false; } } catch { lockMirrorFailed=true; }
+    } catch { loadError='无法读取本地记录，请检查浏览器存储权限后刷新；当前不能可靠提交。'; }
+    loaded=true; syncLock(); progress();
+    global.updateChrome();
+    if(global.state.view==='project'&&global.state.activeChapterId===2) renderProject();
+    else if(global.state.view==='home') global.renderHome();
+  }
+  function go(step) {
+    if(step==='workshop') step='submit';
+    if(!loaded || game.saving) return;
+    if(game.submittedId && step!=='submit') { say('成果已封存','可在教师端查看已提交的过程与附件。'); return; }
+    if(!STEPS.some(s=>s[0]===step)) return;
+    game.step=step; global.state.projTab=step; remember(); global.playSfx('playScrollTurn'); renderProject();
+  }
+  const choices = [['fact','可核事实'],['verify','待核线索'],['exclude','排除材料']];
+  // Five interlocking pieces share the exact same curved seams, including opposing tabs.
+  function puzzleEdge(from,to,tab=0) {
+    const dx=to[0]-from[0],dy=to[1]-from[1],len=Math.hypot(dx,dy),u=[dx/len,dy/len],n=[u[1],-u[0]];
+    const at=(offset,depth=0)=>[from[0]+u[0]*(len/2+offset)+n[0]*depth*tab,from[1]+u[1]*(len/2+offset)+n[1]*depth*tab].join(' ');
+    if(!tab)return `L ${to.join(' ')}`;
+    return `L ${at(-12)} C ${at(-12,6)} ${at(-23,6)} ${at(-23,18)} C ${at(-23,36)} ${at(23,36)} ${at(23,18)} C ${at(23,6)} ${at(12,6)} ${at(12)} L ${to.join(' ')}`;
+  }
+  function piecePath(x,y,width,height,tabs) {
+    const a=[x,y],b=[x+width,y],c=[x+width,y+height],d=[x,y+height];
+    return `M ${a.join(' ')} ${puzzleEdge(a,b,tabs[0])} ${puzzleEdge(b,c,tabs[1])} ${puzzleEdge(c,d,tabs[2])} ${puzzleEdge(d,a,tabs[3])} Z`;
+  }
+  function lowerPiece(left) {
+    // The upper row has three pieces; the lower row has two. Only outer upper
+    // pieces have a horizontal tab, keeping the central T junction continuous.
+    if(left) return `M 40 220 ${puzzleEdge([40,220],[240,220],-1)} L 340 220 ${puzzleEdge([340,220],[340,400],1)} L 40 400 Z`;
+    return `M 340 220 L 440 220 ${puzzleEdge([440,220],[640,220],-1)} L 640 400 L 340 400 ${puzzleEdge([340,400],[340,220],-1)} Z`;
+  }
+  function puzzleBoard() {
+    const paths=[piecePath(40,40,200,180,[0,1,1,0]),piecePath(240,40,200,180,[0,1,0,-1]),piecePath(440,40,200,180,[0,0,1,-1]),lowerPiece(true),lowerPiece(false)];
+    const centers=[[140,130],[340,130],[540,130],[190,310],[490,310]];
+    const labels=[['机动车','驾驶员'],['电动车','骑乘者'],['行人'],['道路环境'],['调查者']];
+    const colors=['#ae8842','#8d4d3e','#78855a','#4d777b','#8c6e52'];
+    return `<div class="ch2-puzzle"><svg class="ch2-puzzle-board" viewBox="0 0 680 448" role="group" aria-label="五方兼听拼图，点击拼片关联证据">
+      <defs><filter id="ch2-piece-shadow" x="-20%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#000" flood-opacity=".55"/></filter><pattern id="ch2-piece-grain" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9L9 0" stroke="#f6dfac" stroke-opacity=".06"/></pattern></defs>
+      ${paths.map((path,i)=>{const ids=game.assignments[i]||[],lit=ids.length>0,[x,y]=centers[i];return `<g class="ch2-piece ${lit?'is-lit':''}" role="button" tabindex="0" aria-pressed="${game.focusRole===i}" aria-label="${roles[i]}，${lit?'已系 '+ids.join('、'):'待关联证据'}" onclick="DaoanCh2.selectRole(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();DaoanCh2.selectRole(${i})}" style="--piece-color:${colors[i]}"><path class="ch2-piece-shape" d="${path}"/><path class="ch2-piece-grain" d="${path}" fill="url(#ch2-piece-grain)"/><g class="ch2-piece-label" text-anchor="middle"><text class="ch2-piece-number" x="${x}" y="${y-48}">${['壹','贰','叁','肆','伍'][i]} · ${lit?'已合':'待合'}</text>${labels[i].map((label,j)=>`<text class="ch2-piece-name" x="${x}" y="${y+(labels[i].length===1?0:-10)+j*27}">${label}</text>`).join('')}<text class="ch2-piece-state" x="${x}" y="${y+51}">${lit?'已系 '+esc(ids.join(' / ')):'点击关联线索'}</text></g></g>`;}).join('')}
+      </svg><p class="ch2-puzzle-caption">五方互证 · 缺一角，便少一种视野</p></div>`;
+  }
+  function evidence() {
+    const read=Object.keys(game.decisions).length;
+    return `<div class="ch2-kicker">四类线索 · 逐卡验真</div><h2>先辨来源，再落证据</h2>${note('信息边界提示：“网传图片标注「资料画面与新闻事件无关」——它能不能进你的证据链？”')}
+      <div class="ch2-sources">${sources.map((s,i)=>`<button class="ch2-token" aria-pressed="${game.source===i}" onclick="DaoanCh2.selectSource(${i})">${s} · ${cards.filter(c=>c.source===i&&game.decisions[c.id]).length}/${cards.filter(c=>c.source===i).length}</button>`).join('')}</div>
+      <div class="ch2-meter"><i style="width:${read/cards.length*100}%"></i></div>
+      ${cards.filter(c=>c.source===game.source).map(c=>`<article class="ch2-clue"><div class="ch2-kicker">${c.id} · ${c.title}</div><p>${esc(c.text)}</p><div class="ch2-options">${choices.map(([v,label])=>`<button aria-pressed="${game.decisions[c.id]===v}" onclick="DaoanCh2.classify('${c.id}','${v}')">${label}</button>`).join('')}</div>${game.decisions[c.id]?`<div class="ch2-feedback" role="status">${game.decisions[c.id]===c.answer?'核验一致':'已记录你的选择 · 请复核'}：${esc(c.explanation)}</div>`:''}</article>`).join('')}
+      <div class="ch2-actions">${btn('展开五方拼图',"go('puzzle')",true)}<span class="ch2-status">已辨 ${read}/${cards.length} 张 · 可修正，不因答错锁关</span></div>`;
+  }
+  function puzzle() {
+    const idx=game.focusRole, ids=game.assignments[idx]||[];
+    const joined=roles.filter((_,i)=>(game.assignments[i]||[]).length).length;
+    return `<div class="ch2-kicker">五方兼听 · 证据落位</div><h2>让缺角的叙事重新完整</h2>${note('“你只听了一方之词，拼图缺了一角，责任的天平已经歪了。” 点击拼图片，再为它选择支持或待核验的线索。')}
+      ${puzzleBoard()}
+      <div class="ch2-kicker">正在拼合 · ${roles[idx]} / ${joined} 角已亮</div><div class="ch2-evidence-row">${cards.filter(c=>c.id!=='W2'&&game.decisions[c.id]).map(c=>`<label><input type="checkbox" ${ids.includes(c.id)?'checked':''} onchange="DaoanCh2.bindEvidence(${idx},'${c.id}',this.checked)">${c.id} · ${c.title}</label>`).join('') || note('先在取证案台辨认线索，再回来系证。')}</div>
+      ${ids.length?note(ids.some(id=>cards.find(c=>c.id===id).roles.includes(idx))?'此角已有相关线索；待核材料仍需查证，不可视为已证实。':'已留存关联；这些线索是否真正支持此视角？请再对照来源。'):''}
+      <div class="ch2-split">${field('chain','event','经过链：已知发生了什么？','注明线索编号，按碰撞时序描述，勿补写未见事实。')}${field('chain','gap','待核链：还缺哪些信息？','监控轨迹、操作记录、参与者位置、头盔情况……')}</div>
+      <div class="ch2-actions">${btn('入静室 · 独立首判',"go('meditate')",true)}</div>`;
+  }
+  function field(group,key,label,placeholder='') {
+    const value=group==='root'?game[key]:(game[group]?.[key]||'');
+    return `<label class="ch2-field">${label}<textarea class="ink-textarea" placeholder="${esc(placeholder)}" ${game.submittedId||(group==='root'&&game.thoughtDone)?'readonly':''} oninput="DaoanCh2.setField('${group}','${key}',this.value)">${esc(value)}</textarea></label>`;
+  }
+  function meditate() {
+    return `<div class="ch2-focus"><img src="assets/root_02_ear.png" alt="耳听怒根器"><div class="ch2-kicker">禁字诀 · 独立判断</div><h2>此刻，只听见自己的判断</h2>${note('“现在 AI 暂退。请写下：你认为主责在谁？你的依据是什么？”')}${note('责任仍在调查。可以提出有依据的初步判断，也可以说明证据不足、暂不能判断；这里不预设责任答案，也不另设倒计时。')}
+      ${!game.thinking&&!game.thoughtDone?`<div class="ch2-actions">${btn('封缄法器 · 开始独立首判','startThinking()',true)}</div>`:`${field('root','judgment','我的初步判断','区分风险分析与最终责任认定。')}${field('root','rationale','判断依据','引用具体线索，同时说明其证明限度。')}${field('root','boundary','仍待核验与不能推断之处','哪些事实缺失，哪些结论不能从现有材料推出？')}<div class="ch2-actions">${game.thoughtDone?`<span class="ch2-status">独立首判已封存</span>${btn('展开三维分析',"go('matrix')",true)}`:btn('封存首判 · 出定','finishThinking()',true)}</div>`}</div>`;
+  }
+  function matrix() {
+    const who=roles[game.person];
+    return `<div class="ch2-kicker">三类参与者 × 三维人因</div><h2>一场事故，不止一种解释</h2><div class="ch2-persons">${roles.slice(0,3).map((r,i)=>`<button class="ch2-token" aria-pressed="${game.person===i}" onclick="DaoanCh2.selectPerson(${i})">${r}<small> · ${dimensions.filter((_,j)=>game.matrix[i+'-'+j]?.trim()).length}/3</small></button>`).join('')}</div>${note('每个维度写下观察或假设、依据与待核问题。年龄、受伤或未戴头盔均不能独立替代责任认定。')}
+      ${dimensions.map((d,i)=>field('matrix',game.person+'-'+i,`${who} · ${d}`,['年龄、感知、反应等因素有哪些证据？没有资料请明确写待核。','赶时间、注意分配、风险感知等是事实还是假设？','操作、观察、通行和防护行为，如何核验？'][i])).join('')}
+      <div class="ch2-actions">${btn('整理对策 · 呈卷上传',"go('submit')",true)}</div>`;
+  }
+  function missing() {
+    const gaps=[];
+    if(!game.accepted) gaps.push('领取事故任务');
+    if(cards.some(c=>!game.decisions[c.id])) gaps.push('辨认全部七张线索卡');
+    if(roles.some((_,i)=>!(game.assignments[i]||[]).length)) gaps.push('为五方视角分别关联线索');
+    if(!game.chain.event?.trim()||!game.chain.gap?.trim()) gaps.push('填写经过链与待核链');
+    if(!game.thoughtDone) gaps.push('完成无 AI 独立首判');
+    if([0,1,2].some(i=>[0,1,2].some(j=>!game.matrix[i+'-'+j]?.trim()))) gaps.push('完成三类参与者九项分析');
+    if(!game.files.some(f=>f.kind==='slides')) gaps.push('上传 PPT / PPTX');
+    if(!game.files.some(f=>f.kind==='audio')) gaps.push('上传音频讲解');
+    return gaps;
+  }
+  function submitView() {
+    if(game.submittedId) return receipt();
+    const gaps=missing();
+    return `<div class="ch2-kicker">对策工坊 · 个人呈卷匣</div><h2>把守护写进方案，呈卷归档</h2>${note('在人、车、路、管四个方向形成改善对策，直接整理进PPT，附上音频讲解后在此上传，无需重复填写网页对策表单。')}
+      <div class="ch2-deliverable-guide"><span class="ch2-stamp">护安策</span><div><h3>一份方案，四方守护</h3><p class="ch2-note">人：风险识别与出行防护　车：检查与辅助安全<br>路：混行与过街组织　管：接送学时段协同管理</p><details><summary>展开 15 页 PPT 组卷建议</summary><p class="ch2-note">1–2 页：事故背景与信息边界；3–5 页：线索与五方拼图；6–8 页：三维分析；9–12 页：人、车、路、管对策；13–14 页：实施主体与检验指标；15 页：结语与来源。此为排版建议，系统不自动评定页数或内容质量。</p></details></div></div>
+      <div class="ch2-upload" ondragover="event.preventDefault();this.classList.add('is-over')" ondragleave="this.classList.remove('is-over')" ondrop="event.preventDefault();this.classList.remove('is-over');DaoanCh2.addFiles(event.dataTransfer.files)"><h3>拖入成果，或选择文件</h3><label class="ch2-note">PPT / PPTX、MP3 / WAV / M4A / OGG / WEBM / AAC / FLAC，单文件不超过 50 MB<input id="ch2Files" type="file" multiple accept=".ppt,.pptx,.mp3,.wav,.m4a,.ogg,.webm,.aac,.flac" onchange="DaoanCh2.addFiles(this.files);this.value=''" ${game.saving?'disabled':''}></label></div>
+      ${game.files.map((f,i)=>`<div class="ch2-file"><span>${f.kind==='slides'?'策论卷':'讲解音'} · ${esc(f.name)} <small>${store.size(f.size)}</small></span><button onclick="DaoanCh2.removeFile(${i})" ${game.saving?'disabled':''}>移除</button></div>`).join('')}
+      ${gaps.length?note('待收齐：'+gaps.map(esc).join('；')):'<p class="ch2-status">过程与附件已收齐，可以正式呈卷。</p>'}
+      <div class="ch2-actions">${btn(game.saving?'正在保存成果…':'钤印呈卷 · 上传成果','submit()',true,!!gaps.length||game.saving||!!loadError)}</div>${scopeNote()}`;
+  }
+  function scopeNote() { return note('本地预览：文件保存在当前浏览器。请用同一浏览器、同一地址打开教师端查阅；尚未发送到服务器或其他设备。'); }
+  function receipt() {
+    return `<div class="ch2-receipt ch2-complete"><span class="ch2-stamp" style="color:#c8765b;border-color:#c8765b">已呈卷</span><h2>兼听则明，守望归途</h2><p class="ch2-status">成果已上传 · 教师可查看</p>${note(esc(game.submittedAt?new Date(game.submittedAt).toLocaleString('zh-CN'):''))}${note('你的线索辨析、五方拼图、独立判断、三维分析和改善对策已随附件封存。无需等待 AI 评价。')}<div class="ch2-actions">${btn('启程卷三',"nextChapter()",true)}<a class="brush-ink-btn" href="teacher.html#submissions" target="_blank" rel="noopener">查看教师接收端 ↗</a></div>${scopeNote()}</div>`;
+  }
+  function brief() {
+    return `<div class="ch2-split"><div><div class="ch2-kicker">第二回 · 守望归途 / 兼听拼图</div><h2>归途未尽，兼听见明</h2>${note('“道安天命人，一起三方卷入的真实交通事故摆在眼前。老猴子只给你事故信息的碎片，真相要你兼听判断。”')}<div class="ch2-route">${STEPS.slice(1).map(([id,label],i)=>`<button onclick="DaoanCh2.go('${id}')"><b>0${i+1}</b>${label.slice(4)}</button>`).join('')}</div>${note('个人独立取证，不等待组员。查清已知，标明未知，再为人、车、路、管提出改善对策。')}<div class="ch2-actions">${btn(game.accepted?'重回取证案台':'领取守护令 · 展开线索','accept()',true)}</div></div><article class="ch2-paper"><span class="ch2-stamp">事故通报</span><h3>扬州 · 南通西路</h3><p>2026 年 11 月 25 日 8 时许，早高峰接送学时段。李某某（男，60 岁）驾驶小车送孙子上学，因操作不当先撞电动车，随后又碰到行人。</p><p>3 人受伤，其中 1 人重伤抢救无效死亡，另 2 人生命体征平稳。已排除酒驾毒驾，驾驶员被依法控制，责任仍在调查。</p><p>城区通勤道路，人车混行，非机动车与步行人员交汇频繁。</p><p><small>来源：课程需求说明书对事故通报的转述，未附原始通报链接。后续补充卡片中的模拟陈述均明确标注。</small></p></article></div>`;
+  }
+  function renderProject() {
+    syncLock();
+    document.getElementById('projMuralBg').style.backgroundImage=`url('${chapter().scrollImg}')`;
+    document.getElementById('projVolSeal').textContent='卷二';
+    document.getElementById('projTitle').textContent='守望归途 · 兼听拼图';
+    document.getElementById('projMeta').textContent=`${global.D.course.className} · ${global.D.student.name} · 个人独立取证 · ${game.submittedId?'成果已上传':game.thinking&&!game.thoughtDone?'无 AI 独立首判中':'五方取证进行中'}`;
+    if(global.state.projTab==='workshop') global.state.projTab='submit';
+    if(STEPS.some(s=>s[0]===global.state.projTab)) game.step=global.state.projTab;
+    if(game.submittedId) game.step='submit';
+    document.getElementById('projSubtabs').innerHTML=STEPS.map(([id,label])=>`<button class="sub-btn ${game.step===id?'active':''}" data-sub="${id}" onclick="DaoanCh2.go('${id}')">${label}</button>`).join('');
+    const body=document.getElementById('projBody');
+    body.innerHTML=`<div class="ch2-stage">${!loaded?note('正在展开守护案卷…'):loadError?note(esc(loadError)):({brief,evidence,puzzle,meditate,matrix,submit:submitView})[game.step]()}</div>`;
+    if(storageFailed||lockMirrorFailed) body.insertAdjacentHTML('beforeend',note('浏览器存储受限，请勿刷新，检查权限后重试。'));
+    global.updateChrome();
+  }
+  async function addFiles(list) {
+    if(game.saving||game.submittedId) return;
+    const errors=[];
+    for(const f of Array.from(list)) {
+      const ext=f.name.split('.').pop().toLowerCase();
+      const kind=['ppt','pptx'].includes(ext)?'slides':['mp3','wav','m4a','ogg','webm','aac','flac'].includes(ext)?'audio':null;
+      if(!kind||!f.size||f.size>50*1048576) { errors.push(f.name); continue; }
+      if(game.files.length>=6) { errors.push(f.name); continue; }
+      if(!game.files.some(x=>x.name===f.name&&x.size===f.size)) game.files.push({name:f.name,size:f.size,type:f.type,kind,blob:f});
+    }
+    remember(); renderProject();
+    if(errors.length) say('部分文件未加入', '请使用支持的格式、非空且不超过 50 MB，最多六份附件：'+errors.join('、'));
+  }
+  async function submit() {
+    if(game.saving||game.submittedId) return;
+    const gaps=missing(); if(gaps.length) { say('卷宗尚未收齐',gaps.join('；')); return; }
+    if(game.thinking&&!game.thoughtDone) { say('请先封存首判','独立判断完成后才能提交。'); return; }
+    game.saving=true; renderProject();
+    const submittedAt=new Date().toISOString();
+    const id='ch2-'+crypto.randomUUID();
+    const process=structuredClone({ decisions:game.decisions, attempts:game.attempts, assignments:game.assignments, chain:game.chain, judgment:game.judgment, rationale:game.rationale, boundary:game.boundary, matrix:game.matrix, strategyInAttachments:true, thoughtDone:game.thoughtDone });
+    try {
+      await store.submit({id,...store.identity(),studentName:global.D.student.name,studentNo:global.D.student.studentNo,chapterTitle:'卷二 · 守望归途',submittedAt,files:game.files,process,assessmentMode:'teacher-view-only',viewedAt:null});
+      game.submittedId=id; game.submittedAt=submittedAt; game.saving=false; progress(); remember();
+      global.state.submittedSnapshots.unshift({ver:'卷二上传回执',time:submittedAt,chapter:'卷二',status:'已上传 · 教师可查看'});
+      say('兼听则明，守望归途','成果与过程已保存，教师可查看；本关不触发 AI 评价。');
+    } catch { game.saving=false; say('上传未完成','浏览器存储失败，文件与草稿仍保留在当前页面，请检查存储空间后重试。'); }
+    renderProject();
+  }
+  global.DaoanCh2={
+    STEPS,getState:()=>game,init,renderProject,go,addFiles,submit,
+    accept(){game.accepted=true;remember();go('evidence');},
+    selectSource(i){game.source=i;remember();renderProject();},
+    classify(id,value){const c=cards.find(c=>c.id===id);if(!c||!choices.some(x=>x[0]===value))return;game.decisions[id]=value;game.attempts.push({id,value,correct:value===c.answer,time:new Date().toISOString()});remember();global.playSfx('playSeal');renderProject();},
+    selectRole(i){game.focusRole=i;renderProject();},
+    bindEvidence(i,id,on){const ids=new Set(game.assignments[i]||[]);on?ids.add(id):ids.delete(id);game.assignments[i]=[...ids];remember();renderProject();},
+    setField(group,key,value){if(game.submittedId||(group==='root'&&game.thoughtDone))return;if(group==='root')game[key]=value;else game[group][key]=value;remember();},
+    selectPerson(i){game.person=i;remember();renderProject();},
+    startThinking(){if(global.state.noAiActive&&global.state.noAiMode!=='ch2_meditate'){say('另一静思尚未完成','请先完成当前无 AI 环节。');return;}game.thinking=true;try{localStorage.setItem(lockKey,'locked');}catch{lockMirrorFailed=true;}syncLock();remember();renderProject();},
+    finishThinking(){if(!game.judgment.trim()||!game.rationale.trim()||!game.boundary.trim()){say('请留下完整的独立判断','填写初步判断、依据与仍待核验之处；不要求特定责任答案。');return;}game.thoughtDone=true;game.thinking=false;try{localStorage.removeItem(lockKey);}catch{lockMirrorFailed=true;}progress();syncLock();remember();renderProject();},
+    removeFile(i){if(game.saving||game.submittedId)return;game.files.splice(i,1);remember();renderProject();},
+    nextChapter(){global.openProject(3,'brief');},
+    renderReceipt:receipt
+  };
+  global.addEventListener('pagehide',()=>{if(loaded){clearTimeout(saveTimer);store.putDraft(structuredClone({...game,saving:false})).catch(()=>{});}});
+})(window);

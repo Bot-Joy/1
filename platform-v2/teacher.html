@@ -958,7 +958,7 @@ table .btn-primary {
 
 .analysis-grid {
   display: grid;
-  grid-template-columns: minmax(370px, .95fr) minmax(0, 1.05fr);
+  grid-template-columns: repeat(2, minmax(0, 400px));
   gap: 20px;
 }
 
@@ -1448,10 +1448,6 @@ table .btn-primary {
 .score-number small { font-size:11px; color:var(--muted); }
 .weight-bar { display:grid; grid-template-columns:1fr 3fr 1fr; }
 .weight-seg { font-variant-numeric:tabular-nums; }
-#courseDates th:nth-child(4) { width:108px; }
-#courseDates th:nth-child(6) { width:152px; }
-#courseDates input { padding:6px; font-size:13px; }
-#courseDates .med-input { width:72px; text-align:center; }
 #quotaForm .quota-input { width:90px; margin-inline:8px; }
 .volumes { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:14px; margin:18px 0; }
 .volumes label { font-size:13px; }
@@ -1514,6 +1510,16 @@ table .btn-primary {
   font-size: 12.5px;
   color: var(--ink-2);
 }
+.submission-toolbar { display:flex; align-items:center; gap:18px; justify-content:space-between; flex-wrap:wrap; margin-bottom:20px; }
+.submission-toolbar .note { flex:1; min-width:200px; }
+.submission-table { overflow-x:auto; }
+.submission-detail { margin-top:26px; border-top:1px solid var(--line); padding-top:24px; }
+.submission-file { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:16px 0; border-bottom:1px solid var(--line); }
+.submission-file > div { flex:1; min-width:180px; overflow-wrap:anywhere; }
+.submission-process { margin-top:20px; }
+.submission-process p { white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0; color:var(--ink-2); }
+.submission-process h4 { margin:22px 0 10px; color:var(--celadon); }
+#submissionAudio audio { width:100%; margin-top:20px; }
 @media(max-width:1050px){.volumes {grid-template-columns:repeat(3,1fr)}.dim-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -1533,14 +1539,14 @@ table .btn-primary {
       <nav class="side-nav" aria-label="书院工作台模块">
         <div class="nav-group-title">教学管理 / 六项</div>
         <button class="nav-btn" data-sec="classes" onclick="openSec('classes')"><span>课程与班级总览</span></button>
-        <button class="nav-btn" data-sec="curriculum" onclick="openSec('curriculum')"><span>六章配置与解锁控制</span></button>
         <button class="nav-btn" data-sec="rules" onclick="openSec('rules')"><span>个人任务与教学包检查</span></button>
-        <button class="nav-btn" data-sec="eval" onclick="openSec('eval')"><span>三主体评阅工作台</span><span class="nav-badge tabular">2 待评</span></button>
+        <button class="nav-btn" data-sec="eval" onclick="openSec('eval')"><span>教师评阅工作台</span><span class="nav-badge tabular">2 待评</span></button>
+        <button class="nav-btn" data-sec="submissions" onclick="openSec('submissions')"><span>学生成果查看</span></button>
         <button class="nav-btn" data-sec="analytics" onclick="openSec('analytics')"><span>学情分析与薄弱点诊断</span></button>
         <button class="nav-btn" data-sec="cert" onclick="openSec('cert')"><span>成果归档与摘箍自动认证</span></button>
         <div class="nav-group-title">平台治理 / 二项</div>
         <button class="nav-btn" data-sec="admin-tools" onclick="openSec('admin-tools')"><span>DeepSeek 网关与配额策略</span></button>
-        <button class="nav-btn" data-sec="admin-ops" onclick="openSec('admin-ops')"><span>国标典籍与影神图资源治理</span></button>
+        <button class="nav-btn" data-sec="admin-ops" onclick="openSec('admin-ops')"><span>资源治理</span></button>
       </nav>
     </div>
 
@@ -1576,9 +1582,7 @@ table .btn-primary {
 
 
       <section id="sec-eval" class="section"></section>
-
-
-      <section id="sec-curriculum" class="section"></section>
+      <section id="sec-submissions" class="section"></section>
 
 
       <section id="sec-rules" class="section"></section>
@@ -1601,6 +1605,8 @@ table .btn-primary {
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
+<script src="submission-store.js"></script>
+<script src="teacher-submissions.js"></script>
 <script>
 const D = window.DAOAN_DATA,
   T = D.teacher;
@@ -1713,7 +1719,6 @@ const state = {
   filter: 'all',
   resources: 'standards',
   archive: null,
-  version: 2,
   drafts: {},
   notes: [],
   logs: [],
@@ -1933,7 +1938,7 @@ const isTeacher = () => state.role === 'teacher';
 const totalRequiredMeditations = () => chapters.reduce((sum, c) => sum + c.requiredMeditations, 0);
 const completedMeditationsFor = s => chapters.reduce((sum, c, idx) => sum + Math.min(c.requiredMeditations, s.medByChapter[idx] || 0), 0);
 const certified = s => s.done >= chapters.length && completedMeditationsFor(s) >= totalRequiredMeditations();
-const pendingCount = () => currentQueue().filter(e => evaluation(e).total == null).length;
+const pendingCount = () => currentQueue().filter(e => e.chapterIdx !== 1 && evaluation(e).total == null).length;
 const time = () => new Date().toLocaleTimeString('zh-CN', { hour12: false });
 
 function notify(message) {
@@ -1984,7 +1989,7 @@ function setRole(role) {
 }
 const views = {
   classes: renderClasses,
-  curriculum: renderCurriculum,
+  submissions: renderSubmissions,
   rules: renderRules,
   eval: renderEval,
   analytics: renderAnalytics,
@@ -2010,9 +2015,14 @@ function openSec(sec) {
   renderAll();
   window.scrollTo(0, 0);
 }
+window.teacherSubmissionContext = () => ({ sec: state.sec, classId: state.classId, role: state.role });
+function renderSubmissions() {
+  return head('接收卷二改善对策 PPT、音频讲解与个人过程记录。上传完成即可查看，无需等待 AI 评价。') +
+    card('卷二 · 个人成果匣', DaoanTeacherSubmissions.render());
+}
 function renderAll() {
   document.querySelector('.section.active').innerHTML = views[state.sec]() +
-    '<div class="section-foot"><span>道安书院 · V2.1 个人项目教研工作台</span><span>本地会话演示 · 刷新后恢复样例</span></div>';
+    `<div class="section-foot"><span>道安书院 · V2.1 个人项目教研工作台</span><span>${state.sec === 'submissions' ? '成果保存在当前浏览器 · 刷新后保留' : '本地会话演示 · 刷新后恢复样例'}</span></div>`;
   const badge = document.querySelector('.nav-badge');
   const cnt = pendingCount();
   badge.hidden = !cnt;
@@ -2043,8 +2053,7 @@ function renderClasses() {
   ]) + `<div class="grid-12">${card('六卷修习 · 个人成果提交进度', chapters.map((c, i) => `
     <div class="chapter-row"><span class="chapter-index">${c.vol} · ${c.title}</span>
     <div class="track"><i style="width:${roster.length ? (counts[i] / roster.length * 100) : 0}%"></i></div>
-    <span class="tabular muted">${counts[i]} / ${roster.length} 人</span></div>`).join('') +
-    button('配置六章与打坐点', "openSec('curriculum')"))}
+    <span class="tabular muted">${counts[i]} / ${roster.length} 人</span></div>`).join(''))}
     ${card('本周教研案头', `<p class="narrative">六关全程采用个人项目机制：个人领题、独立取证、独立交卷，不设同伴交换或等待他人。完成必做操作与规定打坐（禁字诀）无 AI 节点并提交即可解锁下一章。</p>
       <div class="log">${chapters[focusIdx].vol} · ${chapters[focusIdx].title}<p class="muted">${chapters[focusIdx].deadline} 截止 · 任课教师陈明远 / 校外双师林致远</p></div>
       <div class="log">独立课程账号 · 已发放 ${roster.filter(s => s.issued).length} / ${roster.length} 人
@@ -2182,53 +2191,6 @@ function checkPackage(i) {
   notify(`已核验 ${c.vol}（${c.pkgVersion}）：${c.pkgStatus === 'demo' ? '演示包依赖与材料完整。' : '已记录素材配置缺口，禁止静默放行。'}`);
 }
 
-function renderCurriculum() {
-  const reqTotal = totalRequiredMeditations();
-  const rows = chapters.map((c, i) => `<tr>
-    <td><strong>${c.vol} · ${c.title}</strong><div class="muted">${c.quiz ? 'AI 准入 · ' + c.quiz : '无 AI 前置小测'}</div></td>
-    <td>${esc(c.record)}</td>
-    <td>${esc(c.node)}</td>
-    <td>${isTeacher()
-      ? `<input class="input-box med-input tabular" type="number" min="0" max="3" step="1" data-med-idx="${i}" aria-label="${c.vol}必做打坐点数" required value="${c.requiredMeditations}">`
-      : `<span class="tabular">${c.requiredMeditations} 点</span>`}</td>
-    <td>${esc(c.file)}</td>
-    <td>${isTeacher()
-      ? `<input class="input-box" type="date" data-date-idx="${i}" aria-label="${c.vol}截止日期" required value="${c.deadline}">`
-      : c.deadline}</td>
-  </tr>`).join('');
-  return head('完成本章必做操作与规定打坐（禁字诀）无 AI 环节并提交个人成果即解锁下一章，不等评分。小游戏答错仅影响评分，绝不阻塞交卷。') +
-    `<div class="policy-grid">
-      <div><strong>按节点核验 AI 准入</strong><p class="note">仅卷三、卷四配置前置小测；其余卷按活动节点授权 DeepSeek，未配置动作默认关闭。</p></div>
-      <div><strong>打坐（禁字诀）无 AI 环节</strong><p class="note">打坐即禁字诀，凡涉及打坐均属无 AI 环节（切页进入法器页同样封禁）。每卷必做打坐点数可设为 0，动态汇总至摘箍判定。</p></div>
-      <div><strong>提交即通 · 不退回锁关</strong><p class="note">提交个人成果立即开放章末回顾画卷与下一卷；不达标按原成果评分并记录备忘，不退回重做、不锁后续章节。</p></div>
-    </div>` +
-    card('六卷任务、打坐点与解锁配置', `<form id="courseDates" onsubmit="publishDates(event)">
-      <div class="med-config-strip">
-        <span>当前动态必做打坐点总计：<strong class="tabular">${reqTotal} 点</strong>（${chapters.map(c => `${c.vol} ${c.requiredMeditations}`).join(' · ')}）</span>
-        <span class="muted">单卷可配置为 0；卷六 30 秒肃穆时刻不计入打坐点</span>
-      </div>
-      ${table(['卷次 / AI 准入', '个人探究与平台内记录', '打坐（禁字诀）无 AI 环节', '必做打坐点数', '个人报告与附件', '截止日期'], rows)}
-      ${isTeacher() ? '<div class="actions"><button class="btn-primary">保存并发布本班配置</button><span class="muted">修改必做打坐点数后，摘箍认证看板实时动态重算</span></div>' : '<p class="note legend">仅任课教师可调整本班打坐点数与截止日期。</p>'}
-    </form>`, pill(`班级配置 · 第 ${state.version} 版`, 'jade'));
-}
-function publishDates(event) {
-  event.preventDefault();
-  if (!isTeacher()) return;
-  const medInputs = Array.from(event.target.querySelectorAll('input[data-med-idx]'));
-  const dateInputs = Array.from(event.target.querySelectorAll('input[data-date-idx]'));
-  const meds = medInputs.map(el => el.valueAsNumber);
-  if (!meds.every(n => Number.isSafeInteger(n) && n >= 0 && n <= 3)) {
-    notify('每卷必做打坐点数须为 0 至 3 的整数。');
-    return;
-  }
-  meds.forEach((n, i) => { chapters[i].requiredMeditations = n; });
-  dateInputs.forEach((el, i) => { chapters[i].deadline = el.value; });
-  state.version++;
-  audit('发布六卷配置', `第 ${state.version} 版 · 必做打坐合计 ${totalRequiredMeditations()} 点（${meds.join('/')}）`);
-  renderAll();
-  notify(`已更新六章配置：当前必做打坐点总计 ${totalRequiredMeditations()} 点，摘箍状态已同步重算。`);
-}
-
 function evaluation(e) {
   const valid = v => Number.isFinite(v) && v >= 0 && v <= 100;
   if (!e.rubricConfigured) {
@@ -2252,6 +2214,7 @@ function evaluation(e) {
   return { rows, total, dual };
 }
 function gradeStatus(e) {
+  if (e?.chapterIdx === 1) return '成果仅供教师查看';
   if (!e) return '待评价';
   if (!e.rubricConfigured) return '试跑班量表待配置 · 不补算总分';
   if (e.queued) return 'AI 已排队 · 待评价';
@@ -2266,6 +2229,7 @@ function draftFor(e) {
   return state.drafts[state.classId + state.role + e.student] ??= { score: e[field] ?? '', feedback: '', tag: tags[0] };
 }
 function scorePanel(e) {
+  if (e.chapterIdx === 1) return card('卷二 · 成果查看', '<p class="note">本关仅上传 PPT、音频讲解与个人过程记录，不参与 AI 评分。实际上传文件请在成果匣查看。</p>' + button('打开学生成果匣', "openSec('submissions')", true));
   const cls = currentClass();
   const roster = currentRoster();
   const studentInfo = roster.find(s => s.name === e.student);
@@ -2337,7 +2301,7 @@ function renderEval() {
   const queue = currentQueue();
   const filtered = queue.filter(e =>
     state.filter === 'all' ||
-    (state.filter === 'pending' ? evaluation(e).total == null : state.notes.some(n => n.classId === state.classId && n.student === e.student))
+    (state.filter === 'pending' ? e.chapterIdx !== 1 && evaluation(e).total == null : state.notes.some(n => n.classId === state.classId && n.student === e.student))
   );
   if (filtered.length && !filtered.includes(currentEntry())) state.selected = queue.indexOf(filtered[0]);
   const list = filtered.map(e => `<button type="button" class="queue-btn ${currentEntry() === e ? 'active' : ''}" onclick="state.selected=${queue.indexOf(e)};renderAll()">
@@ -2399,13 +2363,11 @@ function renderAnalytics() {
     ['DeepSeek 检索记录较多，个人报告中缺少原文定位', '对照厂商手册与规范原文，示范如何标注条款与适用边界。'],
     ['个人线索拼图后的分析矩阵过度依赖单方陈述', '在课堂上并列客观现场痕迹与口述证据，复盘二者的证明力权重。']
   ];
-  const classNotes = state.notes.filter(n => n.classId === state.classId);
   const dimCards = radarDims.map((d, i) => {
     const val = cls.radar[i];
     return `<div class="dim-item"><strong>${d.name}</strong>${pill(val == null ? '待配置' : `样例 ${val.toFixed(1)}`, val == null ? 'gold' : 'jade')}<div>${d.focus}</div></div>`;
   }).join('');
-  return head('结合前置小测、个人操作留痕与报告分析本班学情。四维能力星盘源自课程正式量表映射，与学生端游戏化「三项修为（研学 / 思辨 / 心力）」口径完全独立。',
-    button('教学备忘 · ' + classNotes.length, "document.getElementById('notes').scrollIntoView({block:'center'})")) +
+  return head('结合前置小测、个人操作留痕与报告分析本班学情。四维能力星盘源自课程正式量表映射，与学生端游戏化「三项修为（研学 / 思辨 / 心力）」口径完全独立。') +
     `<div class="analysis-grid">${card('四维能力星盘', radarSVG(cls.radar) + `
       <div class="radar-caption"><span><i></i>已映射演示维度</span><span><i class="reference"></i>80 分参考刻度</span></div>
       <div class="dim-grid">${dimCards}</div>
@@ -2415,8 +2377,7 @@ function renderAnalytics() {
       ${card('共性盲区 · 循证诊断', T.blindSpots.map(({ title, chapter, affected, rate }, i) => `
         <div class="blind-item"><div class="muted">${esc(chapter)}</div><div class="blind-top"><strong>${esc(title)}</strong><span class="tabular">${esc(rate)}</span></div>
         <div class="note">${affected} 人 · ${interventions[i][0]}</div><div class="advice">教学干预 / ${interventions[i][1]}</div></div>`).join('') +
-        button('对照原始评阅记录', "openSec('eval')", true))}</div>
-      <div id="notes">${card('问题标签与教学备忘', logs(classNotes))}</div>`;
+        button('对照原始评阅记录', "openSec('eval')", true))}</div>`;
 }
 
 function archiveLines(s) {
@@ -2464,7 +2425,6 @@ function renderCert() {
     card('摘箍自动达标与过程归档看板', `
       <div class="med-config-strip">
         <span>动态打坐点分母：<strong class="tabular">${reqMed === 0 ? '无必做打坐（0 点）' : reqMed + ' 点'}</strong>（${chapters.map(c => `${c.vol} ${c.requiredMeditations}`).join(' · ')}；卷六 30 秒肃穆时刻不计入）</span>
-        ${button('调整章节打坐点配置', "openSec('curriculum')")}
       </div>
       ${table(['学生 / 学号', '六卷提交进度', '规定打坐（禁字诀）进度', '自动摘箍状态', '异步成绩（仅归档）', '过程档案'], students.map(s => {
         const i = roster.indexOf(s);
@@ -2542,8 +2502,7 @@ function renderAdminOps() {
     const queue = currentQueue();
     body = card('本次会话 · 操作留痕', logs(state.logs)) +
       card('AI 评分 · 超时重试队列', queue.map((e, i) => e.timeout ? `<div class="actions">${esc(e.student)} · ${esc(e.chapter)} · ${esc(gradeStatus(e))}
-        ${button(e.queued ? 'AI 已排队' : '重新排队重试 AI 评分', `retryAI(${i})`, false, e.queued)}</div>` : '').join('') || '<p class="note">当前班级无 AI 评分超时任务。</p>') +
-      card('DeepSeek 网关调用留痕 · 样例', callHistory());
+        ${button(e.queued ? 'AI 已排队' : '重新排队重试 AI 评分', `retryAI(${i})`, false, e.queued)}</div>` : '').join('') || '<p class="note">当前班级无 AI 评分超时任务。</p>');
   }
   return head('查阅课程引用的现行国标典籍与影神图案例，追踪本次会话的账号、教学包、评价与 DeepSeek 网关操作。') +
     tabs('resources', [['standards', '国标典籍'], ['cases', '影神图卷库'], ['logs', '任务与操作留痕']]) + body;

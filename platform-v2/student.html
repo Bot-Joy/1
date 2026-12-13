@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>道安天命人 · 交通安全审计师成长计划</title>
+<link rel="stylesheet" href="ch2-shouwang.css" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23a83226'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23f8efe4' font-family='serif' font-size='18'%3E道%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -3318,6 +3319,8 @@
 <script src="data.js?v=6"></script>
 <script src="sfx.js?v=3"></script>
 <script src="ch1-wuzhou.js?v=6"></script>
+<script src="submission-store.js"></script>
+<script src="ch2-shouwang.js"></script>
 <script>
 const D = window.DAOAN_DATA;
 const SFX = window.DaoanSFX;
@@ -3390,6 +3393,8 @@ function updateChrome() {
   const ribbon = document.getElementById('noaiRibbon');
   if (state.noAiActive && state.noAiMode === 'ch1_meditate' && window.DaoanCh1) {
     window.DaoanCh1.syncNoAiRibbon();
+  } else if (state.noAiActive && state.noAiMode === 'ch2_meditate' && ribbon) {
+    ribbon.innerHTML = `<span class="seal-h">卷二 · 禁字诀</span><span>独立首判进行中 · DeepSeek 法器已封缄</span><button class="brush-ink-btn" onclick="openProject(2,'meditate')">返回卷二首判</button>`;
   } else if (ribbon) {
     ribbon.innerHTML = `
       <span class="seal-h">打坐 · 禁字诀</span>
@@ -3476,6 +3481,10 @@ function renderHome() {
 }
 
 function openProject(id, sub='brief') {
+  if (state.noAiActive && state.noAiMode === 'ch2_meditate' && id !== 2) {
+    toast('卷二首判尚未封存', '请先回到卷二完成独立判断，再启程其他关卡。');
+    return;
+  }
   const ch = getChapter(id);
   if (ch.status === 'locked') { playSfx('playSeal'); toast('此卷暂未解锁', ch.lockReason); return; }
   playSfx('playConfirm');
@@ -3483,6 +3492,9 @@ function openProject(id, sub='brief') {
   if (id === 1) {
     const ch1Tabs = ['brief','translate','normalize','meditate','puzzle','submit','scroll'];
     state.projTab = ch1Tabs.includes(sub) ? sub : 'brief';
+  } else if (id === 2 && window.DaoanCh2) {
+    const mappedSub = ({game:'evidence',worksheet:'submit',workshop:'submit',jinzifa:'meditate'})[sub] || sub;
+    state.projTab = DaoanCh2.STEPS.some(s => s[0] === mappedSub) ? mappedSub : 'brief';
   } else {
     const mappedSub = sub === 'jinzifa' ? 'meditate' : sub;
     const stdTabs = ['brief','game','qual','meditate','worksheet'];
@@ -3491,6 +3503,10 @@ function openProject(id, sub='brief') {
   openView('project', { silent: true });
 }
 function switchProjTab(sub) {
+  if (state.activeChapterId === 2 && window.DaoanCh2) {
+    window.DaoanCh2.go(sub);
+    return;
+  }
   if (state.activeChapterId === 1 && window.DaoanCh1) {
     window.DaoanCh1.goStep(sub);
     return;
@@ -3500,6 +3516,10 @@ function switchProjTab(sub) {
 
 /* ======== 2. 项目场景容器 ======== */
 function renderProject() {
+  if (state.activeChapterId === 2 && window.DaoanCh2) {
+    window.DaoanCh2.renderProject();
+    return;
+  }
   if (state.activeChapterId === 1 && window.DaoanCh1) {
     window.DaoanCh1.renderProject();
     return;
@@ -3645,6 +3665,7 @@ function submitMeditation() {
   renderProject();
 }
 function toggleNoAi(on) {
+  if (state.noAiActive && state.noAiMode === 'ch2_meditate') { openProject(2,'meditate'); return; }
   playSfx(on ? 'playSeal' : 'playNavClick');
   state.noAiActive = on;
   state.noAiMode = 'jinzifa';
@@ -3653,6 +3674,7 @@ function toggleNoAi(on) {
   renderProject();
 }
 function finishNoAi() {
+  if (state.noAiActive && state.noAiMode === 'ch2_meditate') { openProject(2,'meditate'); return; }
   playSfx('playConfirm');
   const ch = getChapter(state.activeChapterId);
   ch.noAiPassed = true;
@@ -4642,6 +4664,10 @@ function renderXiuyang() {
           </div>
         </div>
       </div>`;
+    if (state.evalChapterId === 2 && window.DaoanCh2) {
+      const tabs = `<div class="eval-vol-tabs">${[1,2,3].map(id => `<button class="sub-btn ${id===2?'active':''}" onclick="state.evalChapterId=${id};renderXiuyang()">卷${['','一','二','三'][id]}</button>`).join('')}</div>`;
+      right = tabs + (DaoanCh2.getState().submittedId ? DaoanCh2.renderReceipt() : `<div class="ink-veil"><h2 class="ink-h2">卷二 · 成果上传记录</h2><p class="sans">本关只上传成果供教师查看，不进行 AI 评分。</p><button class="brush-gold-cta" onclick="openProject(2,'submit')">前往呈卷匣</button></div>`);
+    }
   } else if (state.xiuyangTab === 'shrine') {
     right = renderShrineStage();
   } else if (state.xiuyangTab === 'scroll') {
@@ -5222,6 +5248,9 @@ document.addEventListener('pointerover', (e) => {
 });
 
 openView('home', { silent: true });
+DaoanCh2.init().then(() => {
+  if (new URLSearchParams(location.search).get('chapter') === '2') openProject(2, 'brief');
+});
 </script>
 </body>
 </html>

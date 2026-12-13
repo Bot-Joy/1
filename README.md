@@ -16,6 +16,10 @@
 | [`ARCHITECTURE_V2.md`](./ARCHITECTURE_V2.md) | **V2.1 · 权威单一架构总纲** | 个人项目主流程、独立课程账号、三主体 `20/60/20` 评价规则、Stage Shell + 六关异构插件契约、数据库与后端演进设计 |
 | [`DESIGN_AND_FRAMEWORK.md`](./DESIGN_AND_FRAMEWORK.md) | **v2.1 · 视觉与前端设计规范** | 一案双境美学法则、Design Tokens、全站唯一选中态「方案 D」、玄石微叩音效规范、美术资产流水线与双端页面母版 |
 
+六关游戏设计原始需求文档：[《道安天命人教学智能体需求说明书（六个闯关小游戏）》](./docs/requirements/道安天命人教学智能体需求说明书（六个闯关小游戏）.docx)，原样归档于 `docs/requirements/`，供关卡玩法与需求查阅。
+
+卷二最新实现与提交规则见 [卷二兼听拼图实现说明](./docs/chapter-2.md)：个人独立取证，成果仅上传供教师查看，不执行自评或 AI 评分；此项以最新确认优先于早期通用评分约定。
+
 > **历史归档说明**：根目录下的 [`TECH_ARCHITECTURE.md`](./TECH_ARCHITECTURE.md) 与 [`SPEC_REFACTOR_ISSUES.md`](./SPEC_REFACTOR_ISSUES.md) 均为 2026-12-09 早期重构档案（已标注废止/归档头），涉及旧版四层工作单、生生互评、退回锁关、缩地青符等规则均已由 `ARCHITECTURE_V2.md` V2.1 取代，仅作历史参考，请勿作为新开发依据。
 
 ---

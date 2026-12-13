@@ -1,4 +1,4 @@
-/* Account-owned chapter-three adapter (v3: 5 scenes + threshold-gated dual-entry Old Monkey AI). */
+/* Account-owned chapter-three adapter (v4: 6-scene strictly-sequential flow + threshold-gated dual-entry Old Monkey AI). */
 (function (global) {
   'use strict';
   let frame, latest, lastStored, memory, conflict = false, lastDone;
@@ -45,7 +45,7 @@
   }
 
   function isAiUnlocked(saved = read()) {
-    return saved?.schemaVersion === 3 && !!saved.quizAt && !!saved.qualPassed;
+    return saved?.schemaVersion === 4 && !!saved.quizAt && !!saved.qualPassed;
   }
 
   function syncGateLock(saved = read()) {
@@ -63,19 +63,19 @@
     if (!global.D || !global.state) return;
     const ch = global.D.chapters.find(c => c.id === 3);
     const next = global.D.chapters.find(c => c.id === 4);
-    const isV3 = saved?.schemaVersion === 3;
-    const done = isV3 && !!saved.submission;
-    const available = isPreview() || global.D.chapters.find(c => c.id === 2).status === 'completed' || (isV3 && !!saved.claimed);
+    const isV4 = saved?.schemaVersion === 4;
+    const done = isV4 && !!saved.submission;
+    const available = isPreview() || global.D.chapters.find(c => c.id === 2).status === 'completed' || (isV4 && !!saved.claimed);
     const qualPassed = isAiUnlocked(saved);
 
     ch.status = done ? 'completed' : available ? 'in_progress' : 'locked';
     ch.access = available ? '已解锁' : '未解锁';
     ch.statusLabel = done ? '已呈卷 · 成绩待评' : available ? '照妖可玩' : '待卷二呈卷';
     ch.lockReason = '卷二个人完整成果提交后启程；教师可从书院独立预览。';
-    ch.gameStatus = '五幕照妖辨伪（教学演示）';
+    ch.gameStatus = '六幕照妖辨伪（教学演示）';
     ch.rootLit = done;
     ch.shrineBlossom = done;
-    ch.quizRecorded = isV3 && !!saved.quizAt;
+    ch.quizRecorded = isV4 && !!saved.quizAt;
     ch.qualPassed = qualPassed;
     ch.noAiPassed = false;
     ch.doneMeditations = 0;
@@ -136,8 +136,15 @@
     if (ctx.scene === 3) {
       return [
         '四条知识图谱分支各自最适合放哪类证据或追问？',
-        '写“个人总结论”时，怎样同时交代已知依据与待查边界？',
+        '如何把宣传话术与实测底片的落差在图谱中串联起来？',
         '如果我还想补充一个个人节点，什么角度最有审计价值？'
+      ];
+    }
+    if (ctx.scene === 4) {
+      return [
+        '写“个人核查结论”时，怎样同时交代已知依据与待查边界？',
+        '自评反思（20%）从哪些角度复盘更有工程审计深度？',
+        '呈卷前如何最后核对四条宣传语的证据链是否完整？'
       ];
     }
     return [
@@ -174,7 +181,10 @@
       return '照妖镜不止照“假”，也能照见“克制而有据”的工程表述。\n\n审视这条座舱监测说明时，可以双向核查：\n• 正向看：是否明确交代了传感手段、分级预警机制与最小风险策略，且未夸口替代驾驶？\n• 边界看：戴墨镜、夜间强逆光、遮挡或手套握持时，监测系统自身是否存在误报或漏报边界？\n既不盲信，也不为了质疑而质疑，由你结合底片独立定夺。';
     }
     if (ctx.scene === 3) {
-      return '拼知识图谱时，把零散证据收拢成「看得见的因果骨架」就成功了一半：\n• 「宣传宣称」放高光话术与核心承诺；\n• 「实测与手册证据」放照妖底片里的客观记录与标准出处；\n• 「风险与 ODD 边界」放雨夜、静止异形目标、接管权责等局限；\n• 「三阶追问与待查」放你还需要进一步索证的版本、协议或自建补充节点。\n写总结论时，把「已核实什么」「未证实什么」「给驾驶员的边界提示」说清即可。';
+      return '拼知识图谱时，把零散证据收拢成「看得见的因果骨架」就成功了一半：\n• 「宣传宣称」放高光话术与核心承诺；\n• 「实测与手册证据」放照妖底片里的客观记录与标准出处；\n• 「风险与 ODD 边界」放雨夜、静止异形目标、接管权责等局限；\n• 「三阶追问与待查」放你还需要进一步索证的版本、协议或自建补充节点。\n挂齐节点后，点击右下按钮即可进入第四幕写总结与自评。';
+    }
+    if (ctx.scene === 4) {
+      return '写个人核查结论与自评反思时，不妨紧扣三点：\n1. **已核实与未证实分开说**：哪些有国标/手册明文支撑，哪些缺乏雨夜或重复试验依据；\n2. **明确 ODD 边界提示**：给真实驾驶员最关键的接管与使用边界提醒；\n3. **复盘自身思维变化**：自评里坦诚记录你在照妖追问与拼图谱时最难拿捏的判断点。';
     }
     if (/odd|运行设计域|边界/.test(low)) {
       return 'ODD（运行设计域）可以理解成主动安全系统的“安全说明书边界”——它规定系统在哪些道路类型、车速区间、天气光照、目标形态下经过设计验证。\n\n凡是跳过 ODD 谈“全天候、全场景”的宣传，都值得你举起照妖鉴追问它的原始试验工况和手册限制条款。';
@@ -338,8 +348,8 @@
     if (!frame) {
       frame = document.createElement('iframe');
       frame.id = 'zhixingStage';
-      frame.title = '卷三 · 智行合一 · 五幕照妖辨伪舞台';
-      frame.src = 'ch3-zhixing/index.html?v=6';
+      frame.title = '卷三 · 智行合一 · 六幕照妖辨伪舞台';
+      frame.src = 'ch3-zhixing/index.html?v=7';
       frame.addEventListener('load', () => {
         const p = global.DaoanChapterPack.getState();
         pause(!p.active || p.curtainOpen || !!p.activeTool);

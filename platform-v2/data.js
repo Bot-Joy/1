@@ -131,7 +131,7 @@ window.DAOAN_DATA = {
       id: 3, vol: "卷三", volClassical: "第三回", title: "智行合一", titleArt: "assets/title_ch3_zhixing.png", root: "鼻", rootIcon: "assets/root_03_nose.png", rootFull: "鼻嗅爱",
       topic: "汽车主动安全技术前沿",
       gameIdea: "青铜照妖鉴 · 宣传语三阶追问与可视化知识图谱",
-      gameStatus: "五幕照妖辨伪（教学演示）",
+      gameStatus: "六幕照妖辨伪（教学演示）",
       status: "in_progress", statusLabel: "进行中",
       access: "已解锁", deadline: "2026-12-18",
       shrineBlossom: false,

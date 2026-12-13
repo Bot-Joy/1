@@ -1,11 +1,18 @@
-/* Chapter 3 v3: 5-scene flow + threshold-gated dual-entry Old Monkey AI + real-time mirror X-ray + visual KG assembly. */
+/* Chapter 3 v4: 6-scene strictly-sequential single-screen flow + threshold-gated dual-entry Old Monkey AI + radial mind-map KG. */
 (() => {
   'use strict';
   const C = window.ZHIXING_CONTENT;
   const host = parent.DaoanCh3;
   const main = document.querySelector('main');
   const monkeyDock = document.querySelector('#monkeyDock');
-  const labels = ['序 · 雨夜受命', '一 · 门槛资质', '二 · 宣传语与三阶追问', '三 · 拼知识图谱与呈卷', '终 · 辨伪归真'];
+  const labels = [
+    '序 · 雨夜受命',
+    '一 · 门槛资质',
+    '二 · 宣传语追问',
+    '三 · 拼知识图谱',
+    '四 · 自评呈卷',
+    '终 · 辨伪归真'
+  ];
   const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   function freshClaims() {
@@ -20,9 +27,13 @@
     }]));
   }
 
+  function freshSelfChecks() {
+    return Object.fromEntries(C.selfCheckItems.map(item => [item.id, false]));
+  }
+
   function fresh() {
     return {
-      schemaVersion: 3,
+      schemaVersion: 4,
       version: C.version,
       scene: 0,
       reached: 0,
@@ -30,12 +41,13 @@
       quiz: ['', '', '', ''],
       quizAt: null,
       qualPassed: false,
-      activeClaimId: null,
+      activeClaimId: C.claims[0].id,
       claimStep: 1,
       claims: freshClaims(),
       graphPlacements: {},
       customNodes: [],
       conclusion: '',
+      selfChecks: freshSelfChecks(),
       reflection: '',
       aiChat: [],
       submission: null,
@@ -46,13 +58,13 @@
   function hydrate(raw) {
     const base = fresh();
     if (!raw || typeof raw !== 'object' || Object.keys(raw).length === 0) return base;
-    if (raw.schemaVersion !== 3) {
-      base.log.push({ event: '旧版草稿平滑初始化至五幕结构', at: Date.now() });
+    if (raw.schemaVersion !== 4) {
+      base.log.push({ event: '旧版残留草稿自动初始化为六幕新流程', at: Date.now() });
       return base;
     }
-    const merged = { ...base, ...raw, schemaVersion: 3, version: C.version };
-    merged.scene = Math.max(0, Math.min(4, Number(merged.scene) || 0));
-    merged.reached = Math.max(merged.scene, Math.min(4, Number(merged.reached) || 0));
+    const merged = { ...base, ...raw, schemaVersion: 4, version: C.version };
+    merged.scene = Math.max(0, Math.min(5, Number(merged.scene) || 0));
+    merged.reached = Math.max(merged.scene, Math.min(5, Number(merged.reached) || 0));
     if (!Array.isArray(merged.quiz) || merged.quiz.length !== 4) merged.quiz = ['', '', '', ''];
     merged.claims = freshClaims();
     if (raw.claims && typeof raw.claims === 'object') {
@@ -60,15 +72,20 @@
         if (raw.claims[c.id]) merged.claims[c.id] = { ...merged.claims[c.id], ...raw.claims[c.id] };
       }
     }
+    merged.selfChecks = { ...freshSelfChecks(), ...(raw.selfChecks && typeof raw.selfChecks === 'object' ? raw.selfChecks : {}) };
     if (!merged.graphPlacements || typeof merged.graphPlacements !== 'object') merged.graphPlacements = {};
     if (!Array.isArray(merged.customNodes)) merged.customNodes = [];
     if (!Array.isArray(merged.aiChat)) merged.aiChat = [];
     if (!Array.isArray(merged.log)) merged.log = [];
-    if (merged.activeClaimId && !C.claims.some(c => c.id === merged.activeClaimId)) merged.activeClaimId = null;
+    if (!merged.activeClaimId || !C.claims.some(c => c.id === merged.activeClaimId)) {
+      merged.activeClaimId = (C.claims.find(c => !merged.claims[c.id]?.done) || C.claims[0]).id;
+    }
     merged.claimStep = [1, 2, 3].includes(Number(merged.claimStep)) ? Number(merged.claimStep) : 1;
     if (merged.submission) {
-      merged.reached = 4;
-      if (merged.scene !== 4) merged.scene = 4;
+      merged.reached = 5;
+      if (merged.scene !== 5) merged.scene = 5;
+    } else if (merged.scene === 5) {
+      merged.scene = Math.min(4, merged.reached);
     }
     return merged;
   }
@@ -76,7 +93,10 @@
   let s = hydrate(host.loadForStage());
   let paused = false;
   let statusTimer;
+  let restartTimer;
   let orderOpen = false;
+  let quizIdx = Math.max(0, s.quiz.findIndex(v => v === '') === -1 ? 0 : s.quiz.findIndex(v => v === ''));
+  let claimFrontView = false;
   let reviewTab = 'compare';
   let restartPending = false;
   let selectedCardId = null;
@@ -87,9 +107,10 @@
   let customFormOpen = false;
   let monkeyOpen = false;
   let monkeyDraft = '';
-  let mirrorPos = { x: 0.72, y: 0.50 }; // normalized glass center over xray-stage
+  let mirrorPos = { x: 0.72, y: 0.50 };
   let mirrorDragging = false;
   let wireResizeObserver = null;
+  let lastRenderedScene = -1;
   const scrolls = {};
 
   const btn = (action, text, cls = 'primary', extra = '') => `<button type="button" class="${cls}" data-action="${action}" ${extra}>${text}</button>`;
@@ -117,6 +138,7 @@
           id: 'card-' + c.id,
           claimId: c.id,
           title: c.title,
+          shortTitle: c.shortTitle,
           source: c.source,
           seal: rec.seal,
           xray: c.xrayText,
@@ -154,8 +176,8 @@
       steps: labels.map((label, id) => ({
         id: String(id),
         label,
-        disabled: id === 4 ? !s.submission : id > s.reached,
-        done: id < s.reached || (id === 4 && !!s.submission)
+        disabled: id === 5 ? !s.submission : id > s.reached,
+        done: id < s.reached || (id === 5 && !!s.submission)
       })),
       currentStep: String(s.scene)
     });
@@ -174,21 +196,57 @@
   }
 
   function go(index, advance = false) {
-    if (index === 4 && !s.submission) return;
+    if (index < 0 || index > 5) return;
+    if (index === 5 && !s.submission) return;
     if (index > s.reached && !advance) return;
     clearTimeout(statusTimer);
     document.querySelector('#notice').classList.remove('visible');
     scrolls[s.scene] = { x: scrollX, y: scrollY };
     s.scene = index;
     s.reached = Math.max(s.reached, index);
-    if (index !== 2) s.activeClaimId = null;
+    if (index === 2) {
+      if (!s.activeClaimId || !C.claims.some(c => c.id === s.activeClaimId)) {
+        s.activeClaimId = (C.claims.find(c => !s.claims[c.id]?.done) || C.claims[0]).id;
+      }
+      claimFrontView = false;
+      mirrorPos = { x: 0.72, y: 0.50 };
+    }
+    if (index === 1 && !s.quizAt) {
+      const firstEmpty = s.quiz.findIndex(v => v === '');
+      quizIdx = firstEmpty === -1 ? 3 : firstEmpty;
+    }
     save();
     render();
-    scrollTo({ top: scrolls[index]?.y || 0, behavior: 'instant' });
+    scrollTo({ top: index === 5 ? (scrolls[index]?.y || 0) : 0, behavior: 'instant' });
   }
 
-  function heading(kicker, title, description = '') {
-    return `<div class="eyebrow">${kicker}</div><h2>${title}</h2>${description ? `<p class="lead">${description}</p>` : ''}`;
+  function resetStage() {
+    s = fresh();
+    orderOpen = false;
+    quizIdx = 0;
+    claimFrontView = false;
+    reviewTab = 'compare';
+    restartPending = false;
+    clearTimeout(restartTimer);
+    selectedCardId = null;
+    draggingCardId = null;
+    customFormOpen = false;
+    customTitle = '';
+    customNote = '';
+    monkeyOpen = false;
+    monkeyDraft = '';
+    mirrorPos = { x: 0.72, y: 0.50 };
+    clearTimeout(statusTimer);
+    document.querySelector('#notice')?.classList.remove('visible');
+    updateRestartBtn();
+    save('重开本关 · 从雨夜受命重新启程');
+    render();
+    scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function updateRestartBtn() {
+    const el = document.querySelector('#restartStage');
+    if (el) el.textContent = restartPending ? '确认重开?' : '重开本关';
   }
 
   /* ======== Scene 0: 序 · 雨夜受命 ======== */
@@ -199,160 +257,141 @@
         left: `<div class="msEyebrowRow"><span class="msEyebrow">卷三 · 智行合一 · 鼻嗅爱</span><span class="msSealStamp">审计令</span></div>
           <h1 class="msTitle">照妖辨伪</h1>
           <blockquote class="msQuestion">「高光智驾宣称，能否经得起暴雨夜施工路段的实景检验？」</blockquote>
-          <p class="msBrief">一宗围绕汽车主动安全与智驾宣传的个人边界核查委托。先过 ADAS 门槛资质以启封老猴子法器，再执青铜照妖鉴逐条穿透四则宣发语完成三阶追问，终将沉淀的证据卡亲手拼成个人可视化知识图谱。</p>
-          <div class="msContract"><span class="msContractLine">个人成果：门槛记录 · 四则三阶追问与盖印 · 可视化知识图谱 SVG</span><span class="msDemoStamp">教学演示情境 · 虚构样本不作真实车型或法规依据</span></div>`,
-        right: `<div class="msRightHead"><span class="msRightKicker">本关三步修习路线</span><span class="msRightRule"></span></div>
+          <p class="msBrief">围绕汽车主动安全与智驾宣传的个人边界核查委托：先过 ADAS 门槛资质以启封老猴子法器，再执青铜鉴逐条穿透四则宣发语并完成三阶追问，终将沉淀的证据卡亲手拼成辐射状个人知识图谱并钤印呈卷。</p>
+          <div class="msContract"><span class="msContractLine">个人成果：门槛记录 · 四则三阶追问与盖印 · 知识图谱 SVG · 总结与自评</span><span class="msDemoStamp">教学演示情境 · 虚构样本不作真实车型或法规依据</span></div>`,
+        right: `<div class="msRightHead"><span class="msRightKicker">本关四步修习路线</span><span class="msRightRule"></span></div>
           <ol class="msRoadmap">
-            <li class="msStep"><span class="msStepNode"><em>壹</em></span><div class="msStepBody"><b>门槛资质启封法器</b><p>完成 4 道 ADAS 核心概念核验；达标即同步启封行囊「法器」与舞台右侧悬浮「老猴子」，未达标亦可凭照妖鉴独立完成。</p></div></li>
-            <li class="msStep"><span class="msStepNode"><em>贰</em></span><div class="msStepBody"><b>宣传语三阶追问照妖</b><p>点开 4 条真假混杂宣传语，移青铜鉴透视底层证据，依次完成追依据、追边界、追来源与实体盖印。</p></div></li>
-            <li class="msStep"><span class="msStepNode"><em>叁</em></span><div class="msStepBody"><b>拼知识图谱钤印呈卷</b><p>将沉淀的知识卡拖挂至四条主干分支自动连线成图，支持补充节点与导出图谱 SVG，钤朱砂印呈卷后展开原答对照。</p></div></li>
+            <li class="msStep"><span class="msStepNode"><em>壹</em></span><div class="msStepBody"><b>门槛资质启封法器</b><p>逐题完成 4 道 ADAS 基础核验；达标即启封行囊「法器」与悬浮「老猴子」，未达标亦可独立核查。</p></div></li>
+            <li class="msStep"><span class="msStepNode"><em>贰</em></span><div class="msStepBody"><b>宣传语照妖追问</b><p>移青铜鉴实时透视底层证据，逐条完成追依据、追边界、来源核对与实体盖印。</p></div></li>
+            <li class="msStep"><span class="msStepNode"><em>叁</em></span><div class="msStepBody"><b>拼辐射状知识图谱</b><p>将沉淀的知识卡拖挂至四条主干分支自动连线成图，支持补充个人节点与导出 SVG。</p></div></li>
+            <li class="msStep"><span class="msStepNode"><em>肆</em></span><div class="msStepBody"><b>自评反思与钤印呈卷</b><p>复核个人图谱，写下核查结论与 20% 自评后钤朱砂印呈卷，终幕展开原答对照。</p></div></li>
           </ol>
-          <div class="msFooterAction">${btn('claim', s.claimed ? '<span class="orderSeal">令</span>循迹继续 <span class="orderArrow">→</span>' : '<span class="orderSeal">令</span>领命 · 封入案卷 <span class="orderArrow">→</span>', 'btnScrollOrder')}</div>`
+          <div class="msFooterAction">${btn('claim', s.claimed ? '<span class="orderSeal">令</span>领命继续 <span class="orderArrow">→</span>' : '<span class="orderSeal">令</span>领命 · 封入案卷 <span class="orderArrow">→</span>', 'btnScrollOrder')}</div>`
       });
     }
     return `<div class="opening-copy">
-      <div class="eyebrow">第三回 · 鼻嗅爱 · 汽车主动安全前沿</div>
+      <div class="eyebrow">第三回 · 鼻嗅爱</div>
       <h1>智行合一</h1>
       <p class="opening-sub">照妖辨伪</p>
-      <p class="lead">高光智驾宣称遇上暴雨夜施工实景——<br>执青铜鉴透视底片，以三阶追问辨析真伪边界。</p>
-      <div class="opening-clash">
-        <div class="clash-pill"><span>宣称话术</span><b>「全天候遇障必停 · 上车脱手更轻松」</b></div>
-        <div class="clash-pill is-real"><span>雨夜实景</span><b>湿滑反光 · 静止施工锥桶 · ODD 边界未明</b></div>
-      </div>
+      <p class="lead">暴雨夜施工锥桶前，高光智驾宣称真假难辨。<br>执青铜鉴透视底片，以三阶追问辨析边界。</p>
       <div class="action-row">${btn('open-order', '展开审计令 →', 'btnScrollOrder')}</div>
     </div>
     <div class="opening-relic">
       <img src="assets/bronze-mirror.png" alt="青铜照妖鉴">
-      <span class="eyebrow">门槛启法器 · 照妖辨伪 · 成图呈卷</span>
     </div>`;
   }
 
-  /* ======== Scene 1: 一 · 门槛资质 ======== */
+  /* ======== Scene 1: 一 · 门槛资质 (Single Card, 1 Question at a Time) ======== */
   function renderThreshold() {
     const locked = !!s.quizAt;
-    const answered = s.quiz.filter(v => v !== '').length;
-    let verdictBanner = '';
     if (locked) {
-      verdictBanner = s.qualPassed
-        ? `<div class="gate-verdict is-passed" role="status">
-            <div class="gate-verdict-head"><span class="gate-badge">门槛验明通过</span><strong>法器与悬浮老猴子已启封</strong></div>
-            <p>顶部行囊「法器」与舞台右侧悬浮「老猴子头像」已同步点亮且共享对话记录。现在即可点击右侧老猴子头像试问，或直接进入二幕展开宣传语照妖。</p>
-            <div class="action-row">
-              ${btn('go-claims', '进入二幕 · 宣传语与三阶追问 →', 'btnScrollOrder')}
-              ${btn('open-monkey', '先向老猴子请教 →', 'secondary')}
-            </div>
-          </div>`
-        : `<div class="gate-verdict is-locked" role="status">
-            <div class="gate-verdict-head"><span class="gate-badge">未达启封门槛</span><strong>本关法器与老猴子暂不可用</strong></div>
-            <p>未达启封门槛 · 本关法器与老猴子暂不可用，请凭照妖鉴与典籍独立完成（不影响继续推进，呈卷后统一对照原答）。</p>
-            <div class="action-row">
-              ${btn('go-claims', '凭照妖鉴独立进入二幕 →', 'btnScrollOrder')}
-            </div>
-          </div>`;
+      return `<section class="threshold-stage" aria-label="门槛资质验明结果">
+        <article class="threshold-slip is-verdict" role="status">
+          <div class="slip-top">
+            <span class="slip-badge ${s.qualPassed ? 'is-passed' : 'is-locked'}">${s.qualPassed ? '门槛验明通过' : '未达启封门槛'}</span>
+            <span class="slip-dim">一 · 门槛资质</span>
+          </div>
+          <h2 class="verdict-title">${s.qualPassed ? '法器与悬浮老猴子已启封' : '本关法器暂不可用 · 独立核查'}</h2>
+          <p class="verdict-body">${s.qualPassed
+            ? '顶部行囊「法器」与舞台右下悬浮「老猴子头像」已同步点亮并共享会话。你在追问与拼图谱时可随时请教思路；原答已忠实封存，呈卷后统一对照。'
+            : '本关法器与老猴子暂不启封，但绝不阻断你的修习进度——请凭青铜照妖鉴与典籍独立完成核查。原答已忠实封存，呈卷后终幕统一对照解析。'}</p>
+          <div class="verdict-actions">
+            ${btn('go-claims', '前往二幕 · 宣传语追问 →', 'btnScrollOrder')}
+            ${s.qualPassed ? btn('open-monkey', '先问老猴子 →', 'secondary') : ''}
+          </div>
+        </article>
+      </section>`;
     }
-    return `${heading('一 · 门槛资质 · ADAS 基础核验', '启封法器之门', '完成 4 道主动安全与 ODD 基础题，直接决定本关老猴子 AI 法器是否启封。过程不判单题对错、不剧透答案，原答忠实封存至终幕回看。')}
-      ${verdictBanner}
-      <section class="threshold-grid" aria-label="ADAS 门槛资质四题">
-        ${C.thresholdQuestions.map((q, i) => `
-          <section class="q-card ${s.quiz[i] !== '' ? 'is-answered' : ''}" role="group" aria-labelledby="tq-head-${i}">
-            <div class="q-card-head" id="tq-head-${i}"><span class="q-dim">第 ${i + 1} 题 · ${esc(q.dim)}</span><span class="q-title">${esc(q.title)}</span></div>
-            <div class="quiz-options">
-              ${q.options.map((opt, j) => `
-                <label class="${s.quiz[i] === String(j) ? 'is-picked' : ''}">
-                  <input type="radio" name="tq${i}" data-quiz="${i}" value="${j}" ${s.quiz[i] === String(j) ? 'checked' : ''} ${locked ? 'disabled' : ''}>
-                  <span>${esc(opt)}</span>
-                </label>`).join('')}
+
+    const q = C.thresholdQuestions[quizIdx];
+    const picked = s.quiz[quizIdx];
+    const allAnswered = s.quiz.every(v => v !== '');
+    const letters = ['A', 'B', 'C'];
+
+    return `<section class="threshold-stage" aria-label="ADAS 门槛资质逐题作答">
+      <article class="threshold-slip" role="group" aria-labelledby="tq-stem">
+        <header class="slip-top">
+          <div class="slip-progress">
+            <span class="slip-count">第 <strong>${quizIdx + 1}</strong> 题 / 共 ${C.thresholdQuestions.length} 题</span>
+            <div class="slip-dots" aria-label="答题进度">
+              ${C.thresholdQuestions.map((_, i) => {
+                const isCur = i === quizIdx;
+                const isAns = s.quiz[i] !== '';
+                const canJump = i <= quizIdx || isAns || (i === quizIdx + 1 && picked !== '');
+                return `<button type="button" class="slip-dot ${isCur ? 'is-current' : ''} ${isAns ? 'is-answered' : ''}" data-quiz-jump="${i}" ${canJump ? '' : 'disabled'} aria-label="第 ${i + 1} 题"></button>`;
+              }).join('')}
             </div>
-          </section>`).join('')}
-      </section>
-      ${!locked ? `<div class="threshold-footer">
-        <span class="meta">已选 ${answered} / 4 题 · 答对 3 题及以上启封行囊法器与悬浮老猴子；未达标仍可独立通关。</span>
-        <div class="action-row">${btn('submit-quiz', '交卷验明门槛 →', 'btnScrollOrder')}</div>
-      </div>` : `<p class="meta" style="margin-top:14px;">原答已忠实封存，终幕呈卷后统一展开各题参考解析。</p>`}`;
+          </div>
+          <span class="slip-dim">${esc(q.dim)}</span>
+        </header>
+
+        <h2 class="slip-question" id="tq-stem">${esc(q.title)}</h2>
+
+        <div class="slip-options" role="radiogroup" aria-labelledby="tq-stem">
+          ${q.options.map((opt, j) => {
+            const isPicked = picked === String(j);
+            return `<label class="slip-option ${isPicked ? 'is-picked' : ''}">
+              <input type="radio" name="tq-active" data-quiz="${quizIdx}" value="${j}" ${isPicked ? 'checked' : ''}>
+              <span class="slip-opt-key">${letters[j]}</span>
+              <span class="slip-opt-text">${esc(opt)}</span>
+            </label>`;
+          }).join('')}
+        </div>
+
+        <div class="slip-foot">
+          <button type="button" class="secondary slip-prev" data-action="quiz-prev" ${quizIdx === 0 ? 'disabled' : ''}>← 上一题</button>
+          ${quizIdx < C.thresholdQuestions.length - 1
+            ? `<button type="button" class="btnScrollOrder slip-next" data-action="quiz-next" ${picked === '' ? 'disabled' : ''}>下一题 →</button>`
+            : `<button type="button" class="btnScrollOrder slip-submit" data-action="submit-quiz" ${allAnswered ? '' : 'disabled'}>封存初答 · 验明权限 →</button>`}
+        </div>
+      </article>
+    </section>`;
   }
 
-  /* ======== Scene 2: 二 · 宣传语与三阶追问 ======== */
+  /* ======== Scene 2: 二 · 宣传语追问 (Direct 2-Column Focused Stage, Zero Overview) ======== */
   function renderClaimsScene() {
-    const doneCount = completedClaimsCount();
-    const allDone = doneCount === C.claims.length;
-
-    if (!s.activeClaimId) {
-      return `${heading('二 · 宣传语与三阶追问', '照妖辨伪', '四条真假混杂的智驾宣传语（教学演示样本）。点开任一条，执青铜照妖鉴透视底层证据，围绕该宣传语依次完成一阶追依据、二阶追边界、三阶追来源与盖印。')}
-        <div class="claims-status-bar">
-          <div class="claims-progress">已结案 <strong>${doneCount} / ${C.claims.length}</strong> 条 · 沉淀知识卡 <strong>${doneCount}</strong> 张</div>
-          <span class="meta">${s.qualPassed ? '老猴子已就位：点开宣传语后可随时拉起右侧对话探讨' : '独立核查模式：可随时通过顶栏行囊翻阅典籍与核验尺'}</span>
-        </div>
-        <section class="claim-overview-grid" aria-label="四条智驾宣传语总览">
-          ${C.claims.map((c, idx) => {
-            const rec = s.claims[c.id];
-            const stateTag = rec.done ? `已结案 · ${rec.seal}` : (rec.xrayPinned || rec.step1 || rec.step2 ? '追问中' : '待查');
-            const stateCls = rec.done ? 'is-done' : (rec.xrayPinned || rec.step1 || rec.step2 ? 'is-working' : '');
-            return `<article class="claim-card ${stateCls}">
-              <div class="claim-card-head">
-                <span class="claim-source">案卷 ${['壹', '贰', '叁', '肆'][idx]} · ${esc(c.source)}</span>
-                <span class="claim-state-pill ${stateCls}">${esc(stateTag)}</span>
-              </div>
-              <h3>${esc(c.title)}</h3>
-              <blockquote class="claim-quote">「${esc(c.quote)}」</blockquote>
-              <p class="claim-card-foot">${rec.done ? `已沉淀知识卡 · 依据与边界追问已入卷` : '点开执青铜照妖鉴透视底片，展开三阶追问与盖印'}</p>
-              <div class="claim-card-act">
-                <button type="button" class="claim-open-btn" data-open-claim="${c.id}">${rec.done ? '复看 / 修订案卷 →' : '点开照妖追问 →'}</button>
-              </div>
-            </article>`;
-          }).join('')}
-        </section>
-        <div class="action-row claims-next-row">
-          ${btn('go-graph', allDone ? '携带 4 张知识卡 · 拼知识图谱 →' : `尚有 ${C.claims.length - doneCount} 条待结案 · 完成后拼图谱`, 'btnScrollOrder', allDone ? '' : '')}
-        </div>`;
-    }
-
     const claim = C.claims.find(c => c.id === s.activeClaimId) || C.claims[0];
     const rec = s.claims[claim.id];
     const locked = !!s.submission;
     const step = s.claimStep;
+    const doneCount = completedClaimsCount();
+    const otherUndone = C.claims.some(c => c.id !== claim.id && !s.claims[c.id].done);
+    const finishLabel = !otherUndone
+      ? '四证已齐 · 拼知识图谱 →'
+      : (rec.done ? '更新结案 · 下一条 →' : '盖印结案 · 下一条 →');
 
     const stepBody = step === 1 ? `
       <div class="inquiry-panel">
-        <div class="inquiry-prompt"><strong>一阶 · 追依据：</strong>宣称背后缺少哪些可复核原始数据、重复记录或试验协议？</div>
+        <p class="inquiry-prompt"><strong>一阶 · 追依据：</strong>这条宣称缺少或具备哪些可复核原始试验数据与协议？</p>
         <div class="angle-chips" aria-label="一阶启发角度">
-          ${claim.step1Chips.map((chip, i) => `<button type="button" class="angle-chip" data-chip-field="step1" data-chip-index="${i}" ${locked ? 'disabled' : ''}>+ ${esc(chip)}</button>`).join('')}
+          ${claim.step1Chips.slice(0, 2).map((chip, i) => `<button type="button" class="angle-chip" data-chip-field="step1" data-chip-index="${i}" ${locked ? 'disabled' : ''}>+ ${esc(chip)}</button>`).join('')}
         </div>
-        <label class="field">
-          <span>我的依据追问（可点选角度快速引入，再结合底片补充）</span>
-          <textarea data-claim-field="step1" placeholder="写下这条宣传语缺少或已具备哪些可复核原始依据…" ${locked ? 'readonly' : ''}>${esc(rec.step1)}</textarea>
-        </label>
+        <textarea class="inquiry-area" rows="4" data-claim-field="step1" placeholder="结合左侧底片，写下可复核原始依据或数据缺口…" ${locked ? 'readonly' : ''}>${esc(rec.step1)}</textarea>
         <div class="inquiry-nav">
-          <span class="meta">${rec.xrayPinned ? '已定影显证，可对照左侧底片作答' : '提示：先拖移青铜鉴透视并点「定影显证」看清底片'}</span>
-          <button type="button" class="secondary" data-claim-step="2">下一阶 · 追边界 →</button>
+          <span class="meta">${rec.xrayPinned ? '底片已显影，可对照作答' : '提示：拖移左侧青铜鉴并点「定影显证」'}</span>
+          <button type="button" class="secondary inquiry-next-btn" data-claim-step="2">下一阶 · 追边界 →</button>
         </div>
       </div>`
       : step === 2 ? `
       <div class="inquiry-panel">
-        <div class="inquiry-prompt"><strong>二阶 · 追边界：</strong>系统在雨夜、静止异形目标或接管权责上存在什么 ODD 局限？</div>
+        <p class="inquiry-prompt"><strong>二阶 · 追边界：</strong>雨夜、静止异形目标或接管权责上，有哪些 ODD 局限？</p>
         <div class="angle-chips" aria-label="二阶启发角度">
-          ${claim.step2Chips.map((chip, i) => `<button type="button" class="angle-chip" data-chip-field="step2" data-chip-index="${i}" ${locked ? 'disabled' : ''}>+ ${esc(chip)}</button>`).join('')}
+          ${claim.step2Chips.slice(0, 2).map((chip, i) => `<button type="button" class="angle-chip" data-chip-field="step2" data-chip-index="${i}" ${locked ? 'disabled' : ''}>+ ${esc(chip)}</button>`).join('')}
         </div>
-        <label class="field">
-          <span>我的边界追问（写清工况局限或人机权责边界）</span>
-          <textarea data-claim-field="step2" placeholder="写下暴雨夜、静止异形目标、分级权责等适用边界…" ${locked ? 'readonly' : ''}>${esc(rec.step2)}</textarea>
-        </label>
+        <textarea class="inquiry-area" rows="4" data-claim-field="step2" placeholder="写清工况局限、传感器弱点或人机权责边界…" ${locked ? 'readonly' : ''}>${esc(rec.step2)}</textarea>
         <div class="inquiry-nav">
-          <button type="button" class="secondary" data-claim-step="1">← 回到一阶</button>
-          <button type="button" class="secondary" data-claim-step="3">下一阶 · 追来源与盖印 →</button>
+          <button type="button" class="secondary" data-claim-step="1">← 上一阶</button>
+          <button type="button" class="secondary inquiry-next-btn" data-claim-step="3">下一阶 · 来源与盖印 →</button>
         </div>
       </div>`
       : `
       <div class="inquiry-panel">
-        <div class="inquiry-prompt"><strong>三阶 · 追来源与盖印：</strong>核对出处/版本（选填简记），并亲手盖下你的辨伪印章（过程绝不判对错）。</div>
-        <div class="angle-chips" aria-label="三阶出处核验参考">
-          ${claim.step3Chips.map((chip, i) => `<button type="button" class="angle-chip" data-chip-field="step3Source" data-chip-index="${i}" ${locked ? 'disabled' : ''}>+ ${esc(chip)}</button>`).join('')}
+        <p class="inquiry-prompt"><strong>三阶 · 来源与盖印：</strong>简记核对出处（选填），并亲手盖下你的辨伪印章。</p>
+        <div class="angle-chips" aria-label="三阶出处参考">
+          ${claim.step3Chips.slice(0, 2).map((chip, i) => `<button type="button" class="angle-chip" data-chip-field="step3Source" data-chip-index="${i}" ${locked ? 'disabled' : ''}>+ ${esc(chip)}</button>`).join('')}
         </div>
-        <label class="field">
-          <span>核对出处与版本（选填简记）</span>
-          <textarea class="compact-area" data-claim-field="step3Source" placeholder="例如：核对随车手册版本、第三方完整报告日期与测试协议…" ${locked ? 'readonly' : ''}>${esc(rec.step3Source)}</textarea>
-        </label>
+        <input type="text" class="inquiry-source-input" data-claim-field="step3Source" value="${esc(rec.step3Source)}" placeholder="选填：拟核对的手册版本、报告编号或试验协议…" ${locked ? 'readonly' : ''}>
         <div class="seal-picker-block">
-          <span class="seal-picker-label">亲手盖下辨伪印（四选一 · 忠实封存原判）</span>
           <div class="seal-grid" role="group" aria-label="辨伪实体印章">
             ${C.seals.map(sealName => `
               <button type="button" class="seal-stamp-btn ${rec.seal === sealName ? 'is-stamped' : ''}" data-pick-seal="${sealName}" aria-pressed="${rec.seal === sealName}" ${locked ? 'disabled' : ''}>
@@ -361,28 +400,44 @@
           </div>
         </div>
         <div class="inquiry-nav">
-          <button type="button" class="secondary" data-claim-step="2">← 回到二阶</button>
-          ${!locked ? btn('finish-claim', rec.done ? '更新结案记录 ✓' : '盖印结案 · 沉淀知识卡 ✓', 'btnScrollOrder') : ''}
+          <button type="button" class="secondary" data-claim-step="2">← 上一阶</button>
+          ${!locked ? btn('finish-claim', finishLabel, 'btnScrollOrder') : btn('go-graph', '查看知识图谱 →', 'btnScrollOrder')}
         </div>
       </div>`;
 
+    const showingFilm = rec.xrayPinned && !claimFrontView;
+
     return `
       <div class="wb-topbar">
-        <button type="button" class="secondary wb-back" data-action="back-overview">← 返回四条总览</button>
-        <nav class="wb-switcher" aria-label="切换宣传语">
-          ${C.claims.map((c, idx) => `<button type="button" class="wb-pill ${c.id === claim.id ? 'is-active' : ''} ${s.claims[c.id].done ? 'is-done' : ''}" data-open-claim="${c.id}">${['壹', '贰', '叁', '肆'][idx]} · ${esc(c.title)}${s.claims[c.id].done ? ' ✓' : ''}</button>`).join('')}
+        <nav class="wb-switcher" aria-label="四条宣传语切换">
+          ${C.claims.map((c, idx) => {
+            const done = s.claims[c.id].done;
+            const active = c.id === claim.id;
+            return `<button type="button" class="wb-pill ${active ? 'is-active' : ''} ${done ? 'is-done' : ''}" data-open-claim="${c.id}">
+              <span class="wb-pill-idx">${['壹', '贰', '叁', '肆'][idx]}</span>
+              <span class="wb-pill-name">${esc(c.shortTitle)}</span>
+              <span class="wb-pill-state">${done ? '已结案 ✓' : '待查'}</span>
+            </button>`;
+          }).join('')}
         </nav>
+        <div class="wb-counter">
+          <span>已结案 <strong>${doneCount}/4</strong></span>
+          ${doneCount === C.claims.length ? `<button type="button" class="wb-jump-graph" data-action="go-graph">拼知识图谱 →</button>` : ''}
+        </div>
       </div>
+
       <div class="wb-grid">
-        <section class="xray-column" aria-label="青铜照妖鉴透视台">
-          <div class="xray-stage ${rec.xrayPinned ? 'is-pinned' : ''}" id="xrayStage" data-claim-id="${claim.id}">
+        <section class="xray-column" aria-label="青铜照妖鉴透视展牌">
+          <div class="xray-stage ${showingFilm ? 'is-pinned' : ''} ${rec.xrayPinned && claimFrontView ? 'is-front-view' : ''}" id="xrayStage" data-claim-id="${claim.id}">
             <div class="xray-surface">
-              <div class="xray-surface-meta"><span class="claim-source">${esc(claim.source)}</span><span class="xray-tag-hint">${rec.xrayPinned ? '已定影显证' : '拖移青铜鉴照向牌面'}</span></div>
+              <div class="xray-surface-meta">
+                <span class="claim-source">${esc(claim.source)}</span>
+                <span class="xray-tag-hint">${rec.xrayPinned ? '已显影' : '拖镜照影'}</span>
+              </div>
               <h3>${esc(claim.title)}</h3>
               <blockquote class="xray-quote">「${esc(claim.quote)}」</blockquote>
-              <p class="xray-subhint">将右侧青铜照妖鉴拖移至宣传语牌面上方，镜面玻璃内将实时透视底层真实底片。</p>
             </div>
-            <div class="xray-reveal" id="xrayReveal" aria-hidden="${!rec.xrayPinned}">
+            <div class="xray-reveal" id="xrayReveal" aria-hidden="${!showingFilm}">
               <div class="xray-reveal-inner">
                 <div class="xray-reveal-eyebrow">${esc(claim.xrayTitle)}</div>
                 <p class="xray-reveal-text">${esc(claim.xrayText)}</p>
@@ -394,16 +449,18 @@
             </div>
             <div class="mirror-lens-ring ${rec.xrayPinned ? 'is-hidden' : ''}" id="mirrorLensRing" aria-hidden="true"></div>
           </div>
+
           <div class="xray-controls">
-            <button type="button" class="secondary" data-action="sweep-mirror">移镜照影</button>
-            <button type="button" class="${rec.xrayPinned ? 'secondary' : 'primary compact-primary'}" data-action="pin-xray">${rec.xrayPinned ? '已定影显证 ✓（可再拖镜复看）' : '定影显证 · 固定底片'}</button>
+            ${!rec.xrayPinned
+              ? `<button type="button" class="secondary" data-action="sweep-mirror">移镜照影</button>
+                 <button type="button" class="primary compact-primary" data-action="pin-xray">定影显证</button>`
+              : `<span class="xray-pinned-badge">✓ 底片已显影</span>
+                 <button type="button" class="secondary" data-action="toggle-front">${claimFrontView ? '切回看底片' : '翻回看宣传语'}</button>`}
           </div>
-          ${rec.xrayPinned ? `<div class="pinned-evidence-note"><strong>已固定底片证据：</strong>${esc(claim.xrayText)}</div>` : ''}
         </section>
 
-        <section class="inquiry-column case-paper" aria-label="三阶追问工作台">
+        <section class="inquiry-column case-paper" aria-label="三阶追问宣纸卡">
           <div class="inquiry-head">
-            <div class="eyebrow">围绕本条宣传语 · 三阶追问</div>
             <h3>${esc(claim.title)}${rec.done ? ` <span class="done-seal-chip">${esc(rec.seal)}</span>` : ''}</h3>
           </div>
           <div class="step-tabs" role="tablist" aria-label="三阶追问步骤">
@@ -430,9 +487,8 @@
     const sh = stage.clientHeight;
     if (!sw || !sh) return;
 
-    const mirrorW = Math.min(248, Math.max(150, sw * 0.38));
+    const mirrorW = Math.min(238, Math.max(146, sw * 0.37));
     const mirrorH = mirrorW * (1312 / 1199);
-    // Exact glass center measured on bronze-mirror.png (cx=0.432, cy=0.320, r=0.205*w)
     const offsetX = mirrorW * 0.432;
     const offsetY = mirrorH * 0.320;
     const glassR = mirrorW * 0.206;
@@ -442,11 +498,13 @@
 
     actor.style.width = mirrorW + 'px';
     actor.style.height = mirrorH + 'px';
+
     if (pinned) {
-      actor.style.left = (sw - mirrorW * 0.52) + 'px';
-      actor.style.top = (sh - mirrorH * 0.48) + 'px';
-      reveal.style.clipPath = 'circle(150% at 50% 50%)';
-      reveal.style.webkitClipPath = 'circle(150% at 50% 50%)';
+      actor.style.left = (sw - mirrorW * 0.46) + 'px';
+      actor.style.top = (sh - mirrorH * 0.42) + 'px';
+      const clip = claimFrontView ? 'circle(0px at 50% 50%)' : 'circle(150% at 50% 50%)';
+      reveal.style.clipPath = clip;
+      reveal.style.webkitClipPath = clip;
       ring.classList.add('is-hidden');
     } else {
       actor.style.left = (gx - offsetX) + 'px';
@@ -463,15 +521,15 @@
     actor.setAttribute('aria-valuenow', String(Math.round(mirrorPos.x * 100)));
   }
 
-  /* ======== Scene 3: 三 · 拼知识图谱与呈卷 ======== */
-  function buildGraphSvg(data = s) {
+  /* ======== Radial Mind-Map SVG Generator (3-Tier Horizontal Radial Layout) ======== */
+  function buildGraphSvg(data = s, { preview = false } = {}) {
     const cards = C.claims.filter(c => data.claims[c.id]?.done).map(c => {
       const rec = data.claims[c.id];
       return {
         id: 'card-' + c.id,
         title: c.title,
         badge: rec.seal || '已结案',
-        text: `${c.xrayText}｜追问：${rec.step1 || rec.step2 || ''}`.slice(0, 72)
+        sub: (rec.step1 || rec.step2 || c.xrayText || '').slice(0, 22)
       };
     });
     const byBranch = Object.fromEntries(C.graphBranches.map(b => [b.id, []]));
@@ -481,134 +539,154 @@
     }
     for (const cn of (data.customNodes || [])) {
       if (byBranch[cn.branchId]) {
-        byBranch[cn.branchId].push({ id: cn.id, title: cn.title, badge: '自建节点', text: cn.note || '个人补充观察与待查事项', isCustom: true });
+        byBranch[cn.branchId].push({
+          id: cn.id,
+          title: cn.title,
+          badge: '自建',
+          sub: (cn.note || '个人补充观察').slice(0, 22),
+          isCustom: true
+        });
       }
     }
 
-    const wrap = (txt, maxChars) => {
-      const out = [];
-      for (const para of String(txt || '').split('\n')) {
-        if (!para.trim()) continue;
-        const chunks = Array.from(para.matchAll(new RegExp(`.{1,${maxChars}}`, 'gu')), m => m[0]);
-        out.push(...chunks);
-      }
-      return out.slice(0, 3);
-    };
+    const totalNodes = Object.values(byBranch).reduce((acc, arr) => acc + arr.length, 0);
+    const leftTopCount = Math.max(1, byBranch.claim.length);
+    const leftBotCount = Math.max(1, byBranch.boundary.length);
+    const rightTopCount = Math.max(1, byBranch.evidence.length);
+    const rightBotCount = Math.max(1, byBranch.inquiry.length);
 
-    const topMax = Math.max(byBranch.claim.length, byBranch.evidence.length, 1);
-    const botMax = Math.max(byBranch.boundary.length, byBranch.inquiry.length, 1);
-    const cardH = 92;
-    const cardGap = 14;
-    const topBandH = Math.max(250, 76 + topMax * (cardH + cardGap));
-    const botBandH = Math.max(250, 76 + botMax * (cardH + cardGap));
-    const hubY = 128 + topBandH * 0.56;
-    const botStartY = 148 + topBandH;
-    const footerY = botStartY + botBandH + 24;
-    const conclLines = wrap('个人总结论：' + (data.conclusion || '待完善个人总结论'), 54);
-    const svgH = Math.max(920, footerY + 54 + conclLines.length * 24 + 34);
-    const svgW = 1400;
+    const leafH = 58;
+    const leafGap = 14;
+    const bandTopH = Math.max(preview ? 210 : 184, Math.max(leftTopCount, rightTopCount) * (leafH + leafGap) + 38);
+    const bandBotH = Math.max(preview ? 210 : 184, Math.max(leftBotCount, rightBotCount) * (leafH + leafGap) + 38);
+
+    const headerH = preview ? 46 : 86;
+    const footerH = preview ? 22 : 98;
+    const bodyTop = headerH + 16;
+    const topCenterY = bodyTop + bandTopH / 2;
+    const botCenterY = bodyTop + bandTopH + 24 + bandBotH / 2;
+    const hubY = (topCenterY + botCenterY) / 2;
+    const svgW = 1240;
     const hubX = svgW / 2;
+    const svgH = Math.round(bodyTop + bandTopH + 24 + bandBotH + footerH);
 
-    const branchCfg = [
-      { id: 'claim', x: 350, y: 158, side: 'left', startY: 214, accent: '#e7c68c', label: '宣传宣称' },
-      { id: 'evidence', x: 1050, y: 158, side: 'right', startY: 214, accent: '#7bc7b7', label: '实测与手册证据' },
-      { id: 'boundary', x: 350, y: botStartY, side: 'left', startY: botStartY + 56, accent: '#df8c6c', label: '风险与 ODD 边界' },
-      { id: 'inquiry', x: 1050, y: botStartY, side: 'right', startY: botStartY + 56, accent: '#b8a5e0', label: '三阶追问与待查' }
+    const branches = [
+      { id: 'claim', x: 392, y: topCenterY, side: 'left', accent: '#e7c68c', label: '宣传宣称' },
+      { id: 'boundary', x: 392, y: botCenterY, side: 'left', accent: '#df8c6c', label: '风险与 ODD 边界' },
+      { id: 'evidence', x: 848, y: topCenterY, side: 'right', accent: '#7bc7b7', label: '实测与手册证据' },
+      { id: 'inquiry', x: 848, y: botCenterY, side: 'right', accent: '#b8a5e0', label: '三阶追问与待查' }
     ];
 
-    let paths = '';
+    const hubW = 204;
+    const hubH = 92;
+    const pillW = 178;
+    const pillH = 42;
+    const leafW = 248;
+
+    let wires = '';
     let nodes = '';
 
-    for (const br of branchCfg) {
-      const bx = br.x;
-      const by = br.y;
-      const midX = (hubX + bx) / 2;
-      paths += `<path d="M ${hubX} ${hubY} C ${midX} ${hubY}, ${midX} ${by}, ${bx} ${by}" fill="none" stroke="${br.accent}" stroke-width="2.4" stroke-opacity="0.82"/>`;
-      paths += `<circle cx="${bx}" cy="${by}" r="5" fill="${br.accent}"/>`;
+    for (const br of branches) {
+      const isLeft = br.side === 'left';
+      const hubAnchorX = isLeft ? hubX - hubW / 2 : hubX + hubW / 2;
+      const pillInnerX = isLeft ? br.x + pillW / 2 : br.x - pillW / 2;
+      const pillOuterX = isLeft ? br.x - pillW / 2 : br.x + pillW / 2;
+      const midX = (hubAnchorX + pillInnerX) / 2;
 
-      const headW = 240;
-      const headH = 44;
-      const hx = bx - headW / 2;
-      const hy = by - headH / 2;
+      wires += `<path d="M ${hubAnchorX} ${hubY} C ${midX} ${hubY}, ${midX} ${br.y}, ${pillInnerX} ${br.y}" fill="none" stroke="${br.accent}" stroke-width="2.6" stroke-opacity="0.86"/>`;
+      wires += `<circle cx="${hubAnchorX}" cy="${hubY}" r="4" fill="${br.accent}"/><circle cx="${pillInnerX}" cy="${br.y}" r="4.5" fill="${br.accent}"/>`;
+
+      const px = br.x - pillW / 2;
+      const py = br.y - pillH / 2;
       nodes += `<g>
-        <rect x="${hx}" y="${hy}" width="${headW}" height="${headH}" rx="8" fill="#0d2327" stroke="${br.accent}" stroke-width="1.6"/>
-        <text x="${bx}" y="${by + 6}" text-anchor="middle" fill="${br.accent}" font-size="18" font-weight="700">${esc(br.label)}</text>
+        <rect x="${px}" y="${py}" width="${pillW}" height="${pillH}" rx="21" fill="#0d2428" stroke="${br.accent}" stroke-width="1.8"/>
+        <circle cx="${px + 18}" cy="${br.y}" r="4.5" fill="${br.accent}"/>
+        <text x="${br.x + 6}" y="${br.y + 6}" text-anchor="middle" fill="${br.accent}" font-size="16" font-weight="700">${esc(br.label)}</text>
       </g>`;
 
       const list = byBranch[br.id];
       if (!list.length) {
-        const ex = br.side === 'left' ? 76 : 860;
-        const ey = br.startY + 18;
-        nodes += `<rect x="${ex}" y="${ey}" width="464" height="54" rx="6" fill="#091a1e" stroke="#475b5c" stroke-dasharray="5 5"/>
-          <text x="${ex + 232}" y="${ey + 32}" text-anchor="middle" fill="#899993" font-size="14">该分支暂未挂入节点</text>`;
+        const lx = isLeft ? 24 : svgW - 24 - leafW;
+        const ly = br.y - 22;
+        const leafAnchorX = isLeft ? lx + leafW : lx;
+        const lmx = (pillOuterX + leafAnchorX) / 2;
+        wires += `<path d="M ${pillOuterX} ${br.y} C ${lmx} ${br.y}, ${lmx} ${br.y}, ${leafAnchorX} ${br.y}" fill="none" stroke="${br.accent}" stroke-width="1.2" stroke-opacity="0.34" stroke-dasharray="4 4"/>`;
+        nodes += `<rect x="${lx}" y="${ly}" width="${leafW}" height="44" rx="10" fill="#08181c" stroke="#475c5d" stroke-dasharray="4 4"/>
+          <text x="${lx + leafW / 2}" y="${ly + 27}" text-anchor="middle" fill="#889993" font-size="13">暂未挂入节点</text>`;
       } else {
+        const totalH = list.length * leafH + (list.length - 1) * leafGap;
+        const startY = br.y - totalH / 2;
         list.forEach((item, idx) => {
-          const cw = 480;
-          const cx = br.side === 'left' ? 56 : 864;
-          const cy = br.startY + idx * (cardH + cardGap);
-          const anchorX = br.side === 'left' ? cx + cw : cx;
-          const anchorY = cy + cardH / 2;
-          const startX = br.side === 'left' ? hx + 36 : hx + headW - 36;
-          const startY = hy + headH;
-          const ctrlY = (startY + anchorY) / 2;
-          paths += `<path d="M ${startX} ${startY} C ${startX} ${ctrlY}, ${anchorX} ${ctrlY}, ${anchorX} ${anchorY}" fill="none" stroke="${br.accent}" stroke-width="1.4" stroke-opacity="0.55"/>`;
-          paths += `<circle cx="${anchorX}" cy="${anchorY}" r="3.5" fill="${br.accent}"/>`;
+          const lx = isLeft ? 24 : svgW - 24 - leafW;
+          const ly = startY + idx * (leafH + leafGap);
+          const leafMidY = ly + leafH / 2;
+          const leafAnchorX = isLeft ? lx + leafW : lx;
+          const lmx = (pillOuterX + leafAnchorX) / 2;
 
-          const textLines = wrap(item.text, 27);
+          wires += `<path d="M ${pillOuterX} ${br.y} C ${lmx} ${br.y}, ${lmx} ${leafMidY}, ${leafAnchorX} ${leafMidY}" fill="none" stroke="${br.accent}" stroke-width="1.6" stroke-opacity="0.68"/>`;
+          wires += `<circle cx="${leafAnchorX}" cy="${leafMidY}" r="3.2" fill="${br.accent}"/>`;
+
           nodes += `<g>
-            <rect x="${cx}" y="${cy}" width="${cw}" height="${cardH}" rx="7" fill="#0b1f23" stroke="${br.accent}" stroke-opacity="0.65" stroke-width="1.2"/>
-            <rect x="${cx}" y="${cy}" width="5" height="${cardH}" rx="2" fill="${br.accent}"/>
-            <text x="${cx + 18}" y="${cy + 26}" fill="#ffedc3" font-size="16" font-weight="700">${esc(item.title)}</text>
-            <rect x="${cx + cw - 98}" y="${cy + 10}" width="84" height="22" rx="4" fill="#231912" stroke="${br.accent}" stroke-opacity="0.7"/>
-            <text x="${cx + cw - 56}" y="${cy + 25}" text-anchor="middle" fill="${br.accent}" font-size="12">${esc(item.badge)}</text>
-            ${textLines.map((ln, li) => `<text x="${cx + 18}" y="${cy + 50 + li * 19}" fill="#dcd5c2" font-size="13.5">${esc(ln)}</text>`).join('')}
+            <rect x="${lx}" y="${ly}" width="${leafW}" height="${leafH}" rx="10" fill="${item.isCustom ? '#141a2b' : '#0b2024'}" stroke="${br.accent}" stroke-opacity="0.72" stroke-width="1.3"/>
+            <rect x="${isLeft ? lx + leafW - 4 : lx}" y="${ly + 6}" width="4" height="${leafH - 12}" rx="2" fill="${br.accent}"/>
+            <text x="${lx + 12}" y="${ly + 23}" fill="#ffedc3" font-size="14.5" font-weight="700">${esc(item.title.slice(0, 11))}</text>
+            <rect x="${lx + leafW - 70}" y="${ly + 9}" width="58" height="19" rx="9" fill="#231912" stroke="${br.accent}" stroke-opacity="0.72"/>
+            <text x="${lx + leafW - 41}" y="${ly + 22}" text-anchor="middle" fill="${br.accent}" font-size="10.5">${esc(item.badge)}</text>
+            <text x="${lx + 12}" y="${ly + 45}" fill="#c8c5b4" font-size="11.5">${esc(item.sub.slice(0, 18))}</text>
           </g>`;
         });
       }
     }
 
-    // Center hub
     nodes += `<g>
-      <rect x="${hubX - 134}" y="${hubY - 46}" width="268" height="92" rx="14" fill="url(#hubGrad)" stroke="#f0d295" stroke-width="2.2"/>
-      <rect x="${hubX - 126}" y="${hubY - 38}" width="252" height="76" rx="10" fill="none" stroke="#c9a25e" stroke-opacity="0.45" stroke-dasharray="4 4"/>
-      <text x="${hubX}" y="${hubY - 6}" text-anchor="middle" fill="#fff2d2" font-size="22" font-weight="700">智驾主动安全</text>
-      <text x="${hubX}" y="${hubY + 24}" text-anchor="middle" fill="#e7c68c" font-size="18" font-weight="700">边界核查知识图谱</text>
+      <rect x="${hubX - hubW / 2}" y="${hubY - hubH / 2}" width="${hubW}" height="${hubH}" rx="18" fill="url(#hubGrad)" stroke="#f0d295" stroke-width="2.2"/>
+      <rect x="${hubX - hubW / 2 + 7}" y="${hubY - hubH / 2 + 7}" width="${hubW - 14}" height="${hubH - 14}" rx="12" fill="none" stroke="#c9a25e" stroke-opacity="0.4" stroke-dasharray="4 4"/>
+      <text x="${hubX}" y="${hubY - 6}" text-anchor="middle" fill="#fff2d2" font-size="21" font-weight="700">智驾主动安全</text>
+      <text x="${hubX}" y="${hubY + 22}" text-anchor="middle" fill="#e7c68c" font-size="17" font-weight="700">边界核查图谱</text>
     </g>`;
 
-    const conclBlock = `<g>
-      <rect x="56" y="${footerY}" width="${svgW - 112}" height="${34 + conclLines.length * 24}" rx="8" fill="#0c1d20" stroke="#c9a25e" stroke-opacity="0.5"/>
-      ${conclLines.map((ln, i) => `<text x="78" y="${footerY + 28 + i * 24}" fill="#efe6d2" font-size="15">${esc(ln)}</text>`).join('')}
+    const conclText = String(data.conclusion || '').trim();
+    const footerBlock = preview ? '' : `<g>
+      <rect x="44" y="${svgH - 82}" width="${svgW - 88}" height="52" rx="10" fill="#0b1d20" stroke="#c9a25e" stroke-opacity="0.45"/>
+      <text x="64" y="${svgH - 51}" fill="#efe6d2" font-size="14.5">个人核查结论：${esc((conclText || '已完成四条宣传语照妖追问与个人图谱整理').slice(0, 74))}</text>
     </g>`;
 
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" role="img" aria-label="智行合一个人知识图谱">
+    const headerBlock = preview
+      ? `<text x="44" y="34" fill="#e7c68c" font-size="15" font-weight="700">辐射状个人知识图谱 · 已挂 ${totalNodes} 个节点</text>`
+      : `<text x="44" y="54" fill="#ffedc3" font-size="26" font-weight="700">智行合一 · 个人辐射状知识图谱</text>
+         <text x="44" y="80" fill="#b7b4a2" font-size="13.5">${esc(host.owner().name)} · 教学演示样本 · ${esc(C.version)}</text>
+         <text x="${svgW - 44}" y="62" text-anchor="end" fill="#e7c68c" font-size="14">已挂节点：${totalNodes} 个</text>`;
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="智行合一个人知识图谱">
       <defs>
-        <radialGradient id="bgGlow" cx="50%" cy="46%" r="58%">
-          <stop offset="0%" stop-color="#112b30"/>
+        <radialGradient id="bgGlow" cx="50%" cy="48%" r="58%">
+          <stop offset="0%" stop-color="#122e33"/>
           <stop offset="100%" stop-color="#061316"/>
         </radialGradient>
         <linearGradient id="hubGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#223638"/>
+          <stop offset="0%" stop-color="#22383b"/>
           <stop offset="100%" stop-color="#0b1a1e"/>
         </linearGradient>
       </defs>
       <rect width="${svgW}" height="${svgH}" fill="url(#bgGlow)"/>
-      <rect x="18" y="18" width="${svgW - 36}" height="${svgH - 36}" rx="12" fill="none" stroke="#c9a25e" stroke-opacity="0.4" stroke-width="1.4"/>
+      <rect x="14" y="14" width="${svgW - 28}" height="${svgH - 28}" rx="12" fill="none" stroke="#c9a25e" stroke-opacity="0.34" stroke-width="1.2"/>
       <g font-family="Songti SC, Noto Serif SC, PingFang SC, serif">
-        <text x="56" y="64" fill="#ffedc3" font-size="28" font-weight="700">智行合一 · 个人可视化知识图谱</text>
-        <text x="56" y="94" fill="#b7b4a2" font-size="14">${esc(host.owner().name)} · 教学演示样本 · ${esc(C.version)}</text>
-        <text x="${svgW - 56}" y="72" text-anchor="end" fill="#e7c68c" font-size="14">已挂节点：${Object.values(byBranch).reduce((a, b) => a + b.length, 0)} 个</text>
-        ${paths}
+        ${headerBlock}
+        ${wires}
         ${nodes}
-        ${conclBlock}
+        ${footerBlock}
       </g>
     </svg>`;
   }
 
+  /* ======== Scene 3: 三 · 拼知识图谱 (Light Radial Mind-Map + Compact Right Panel, Zero Scroll) ======== */
   function renderGraphScene() {
     const locked = !!s.submission;
     const poolCards = getPoolCards();
     const unplaced = poolCards.filter(c => !s.graphPlacements[c.id]);
     const totalMounted = mountedNodesCount();
+    const readyNext = totalMounted >= 4;
+
     const byBranch = Object.fromEntries(C.graphBranches.map(b => [b.id, []]));
     for (const card of poolCards) {
       const b = s.graphPlacements[card.id];
@@ -618,116 +696,120 @@
       if (byBranch[cn.branchId]) byBranch[cn.branchId].push({ ...cn, isCustom: true });
     }
 
-    const renderBranch = (br) => {
+    const renderBranchRow = (br) => {
       const items = byBranch[br.id];
-      const dropHint = selectedCardId && !locked ? '点击挂入此分支 +' : '拖入或点选卡片挂至此分支';
-      return `<section class="kg-branch ${selectedCardId && !locked ? 'is-accepting' : ''}" data-branch-zone="${br.id}" style="--branch-accent:${br.accent}">
-        <div class="kg-branch-head" data-branch-target="${br.id}" role="button" tabindex="0" aria-label="${esc(br.label)}分支，已挂 ${items.length} 个节点">
-          <span class="kg-branch-dot"></span>
-          <div class="kg-branch-titles">
-            <strong>${esc(br.label)}</strong>
-            <small>${esc(br.desc)}</small>
-          </div>
-          <span class="kg-branch-count">${items.length}</span>
-        </div>
-        <div class="kg-branch-nodes">
-          ${items.length ? items.map(item => `
-            <div class="kg-node-chip ${item.isCustom ? 'is-custom' : ''}" draggable="${!locked && !item.isCustom}" data-mounted-id="${esc(item.id)}">
-              <div class="kg-node-head">
-                <strong>${esc(item.title)}</strong>
-                <span class="kg-node-tag">${item.isCustom ? '补充节点' : esc(item.seal)}</span>
-                ${!locked ? `<button type="button" class="kg-node-remove" data-remove-node="${esc(item.id)}" data-remove-custom="${item.isCustom ? '1' : '0'}" aria-label="撤回节点 ${esc(item.title)}">×</button>` : ''}
+      const accepting = selectedCardId && !locked;
+      const leavesHtml = items.length
+        ? items.map(item => {
+            const fullTip = item.isCustom
+              ? `自建节点：${item.title}${item.note ? '｜' + item.note : ''}`
+              : `${item.title}（${item.seal}）\n底片：${item.xray}\n追问：${item.step1 || item.step2}`;
+            return `<div class="kg-leaf-node ${item.isCustom ? 'is-custom' : ''}" draggable="${!locked && !item.isCustom}" data-mounted-id="${esc(item.id)}" data-leaf-branch="${br.id}" title="${esc(fullTip)}">
+              <div class="kg-leaf-top">
+                <strong class="kg-leaf-title">${esc(item.title)}</strong>
+                ${!locked ? `<button type="button" class="kg-leaf-remove" data-remove-node="${esc(item.id)}" data-remove-custom="${item.isCustom ? '1' : '0'}" aria-label="撤回 ${esc(item.title)}">×</button>` : ''}
               </div>
-              <p>${esc(item.isCustom ? (item.note || '个人补充思考') : item.xray)}</p>
-            </div>`).join('') : `<div class="kg-branch-empty" data-branch-target="${br.id}">${dropHint}</div>`}
-        </div>
-      </section>`;
+              <div class="kg-leaf-meta">
+                <span class="kg-leaf-tag">${item.isCustom ? '自建节点' : esc(item.seal)}</span>
+              </div>
+              <div class="kg-leaf-popover" role="tooltip">
+                <strong>${esc(item.title)}</strong>
+                <p>${esc(item.isCustom ? (item.note || '个人补充节点') : item.xray)}</p>
+                ${!item.isCustom && (item.step1 || item.step2) ? `<small>追问：${esc(item.step1 || item.step2)}</small>` : ''}
+              </div>
+            </div>`;
+          }).join('')
+        : `<div class="kg-leaf-ghost ${accepting ? 'is-accepting' : ''}" data-branch-target="${br.id}">${accepting ? '点此挂入 +' : '拖入或点选挂卡'}</div>`;
+
+      const pillHtml = `<button type="button" class="kg-branch-pill ${accepting ? 'is-accepting' : ''}" data-branch-target="${br.id}" data-branch-pill="${br.id}" aria-label="${esc(br.label)}，已挂 ${items.length} 个节点">
+        <span class="kg-pill-dot"></span>
+        <span class="kg-pill-text">${esc(br.label)}</span>
+        <span class="kg-pill-count">${items.length}</span>
+      </button>`;
+
+      return `<div class="kg-branch-row is-${br.side}" data-branch-zone="${br.id}" style="--branch-accent:${br.accent}">
+        ${br.side === 'left'
+          ? `<div class="kg-leaves">${leavesHtml}</div>${pillHtml}`
+          : `${pillHtml}<div class="kg-leaves">${leavesHtml}</div>`}
+      </div>`;
     };
 
-    const br = Object.fromEntries(C.graphBranches.map(b => [b.id, b]));
-    return `${heading('三 · 拼知识图谱与呈卷', '以据成图 · 钤印呈卷', '将二幕沉淀的 4 张知识/证据卡拖拽或点选挂入四条主干分支，自动连线成图；还可补充自定义节点、导出可视化图谱 SVG，写下总结论与自评后正式呈卷。')}
-      <section class="kg-canvas" aria-label="暗漆金线可视化知识图谱拼装台">
-        <div class="kg-board" id="kgBoard">
-          <svg class="kg-wires" id="kgWires" aria-hidden="true"></svg>
-          <div class="kg-col kg-col-left">
-            ${renderBranch(br.claim)}
-            ${renderBranch(br.boundary)}
-          </div>
-          <div class="kg-col kg-col-center">
-            <div class="kg-hub" id="kgHub">
-              <span class="kg-hub-kicker">核心主题</span>
-              <h3>智驾主动安全<br>边界核查</h3>
-              <span class="kg-hub-stat">已挂入 ${totalMounted} 个节点（需 ≥ 4）</span>
-            </div>
-          </div>
-          <div class="kg-col kg-col-right">
-            ${renderBranch(br.evidence)}
-            ${renderBranch(br.inquiry)}
-          </div>
-        </div>
-      </section>
+    const brMap = Object.fromEntries(C.graphBranches.map(b => [b.id, b]));
 
-      <div class="kg-lower-deck">
-        <section class="kg-pool-panel" aria-label="待拼知识卡槽与自定义节点">
-          <div class="kg-panel-head">
-            <div>
-              <h3>待拼卡槽（${unplaced.length} / ${poolCards.length} 待挂）</h3>
-              <p class="meta">${selectedCardId ? '已选中卡片：请点击上方任意分支标题或空白区挂卡' : '支持直接拖拽卡片到上方分支，或先点选卡片再点目标分支'}</p>
+    return `
+      <div class="scene-head-bar">
+        <div class="scene-head-left">
+          <span class="eyebrow">三 · 拼知识图谱</span>
+          <span class="head-sep">·</span>
+          <span class="head-sub">拖卡或点选分支胶囊，将四证与个人补充连成辐射脑图</span>
+        </div>
+        <span class="head-stat ${readyNext ? 'is-ready' : ''}">已挂节点 <strong>${totalMounted}</strong> 个（需 ≥ 4）</span>
+      </div>
+
+      <div class="kg-workspace">
+        <section class="kg-canvas" aria-label="辐射状思维导图画布">
+          <div class="kg-board" id="kgBoard">
+            <svg class="kg-wires" id="kgWires" aria-hidden="true"></svg>
+            <div class="kg-wing kg-wing-left">
+              ${renderBranchRow(brMap.claim)}
+              ${renderBranchRow(brMap.boundary)}
             </div>
-            ${!locked ? `<button type="button" class="secondary" data-action="toggle-custom">${customFormOpen ? '收起添加' : '+ 添加个人节点'}</button>` : ''}
+            <div class="kg-center">
+              <div class="kg-hub" id="kgHub">
+                <span class="kg-hub-kicker">核心主题</span>
+                <h3>智驾主动安全<br>边界核查</h3>
+              </div>
+            </div>
+            <div class="kg-wing kg-wing-right">
+              ${renderBranchRow(brMap.evidence)}
+              ${renderBranchRow(brMap.inquiry)}
+            </div>
           </div>
-          ${customFormOpen && !locked ? `
-            <div class="custom-node-form">
-              <div class="custom-row">
-                <label><span>挂入分支</span>
-                  <select data-custom-input="branch">
+        </section>
+
+        <aside class="kg-side-panel" aria-label="待拼知识卡与导出操作">
+          <div class="kg-side-pool">
+            <div class="kg-side-head">
+              <h3>待拼知识卡 <span>(${unplaced.length}/${poolCards.length})</span></h3>
+              <p class="meta">${selectedCardId ? '已选中卡片 · 点左侧分支胶囊挂入' : '拖拽至左侧分支，或点选卡片挂入'}</p>
+            </div>
+            <div class="kg-pool-list">
+              ${unplaced.length ? unplaced.map(card => `
+                <article class="kg-pool-card ${selectedCardId === card.id ? 'is-selected' : ''}" draggable="${!locked}" data-pool-card="${card.id}" tabindex="0">
+                  <div class="kg-pool-card-head">
+                    <strong>${esc(card.title)}</strong>
+                    <span class="kg-leaf-tag">${esc(card.seal)}</span>
+                  </div>
+                  <p class="kg-pool-summary">${esc(card.xray)}</p>
+                  ${selectedCardId === card.id && !locked ? `<div class="kg-quick-assign">
+                    ${C.graphBranches.map(b => `<button type="button" data-quick-branch="${b.id}" data-quick-card="${card.id}">${esc(b.label)}</button>`).join('')}
+                  </div>` : ''}
+                </article>`).join('') : `<div class="kg-pool-done">四张证据卡均已入图！可继续撤回换枝，或添加个人节点。</div>`}
+            </div>
+          </div>
+
+          <div class="kg-side-custom">
+            ${!locked ? `<button type="button" class="kg-add-toggle" data-action="toggle-custom">${customFormOpen ? '− 收起添加节点' : '+ 添加个人节点'}</button>` : ''}
+            ${customFormOpen && !locked ? `
+              <div class="custom-node-form">
+                <div class="custom-row">
+                  <select data-custom-input="branch" aria-label="挂入分支">
                     ${C.graphBranches.map(b => `<option value="${b.id}" ${customBranch === b.id ? 'selected' : ''}>${esc(b.label)}</option>`).join('')}
                   </select>
-                </label>
-                <label><span>节点标题</span>
-                  <input type="text" data-custom-input="title" value="${esc(customTitle)}" placeholder="如：待查雨夜毫米波雷达衰减">
-                </label>
-              </div>
-              <label><span>补充说明（选填）</span>
-                <input type="text" data-custom-input="note" value="${esc(customNote)}" placeholder="简写你想补充的证据线索、国标对照或个人疑问">
-              </label>
-              <div class="action-row" style="margin-top:10px;">
-                ${btn('add-custom-node', '添入图谱', 'primary compact-primary')}
-              </div>
-            </div>` : ''}
-          <div class="kg-pool-list">
-            ${unplaced.length ? unplaced.map(card => `
-              <article class="kg-pool-card ${selectedCardId === card.id ? 'is-selected' : ''}" draggable="${!locked}" data-pool-card="${card.id}" tabindex="0">
-                <div class="kg-pool-card-head">
-                  <strong>${esc(card.title)}</strong>
-                  <span class="kg-node-tag">${esc(card.seal)}</span>
+                  <input type="text" data-custom-input="title" value="${esc(customTitle)}" placeholder="节点标题（如：雨夜雷达衰减）">
                 </div>
-                <p class="kg-pool-xray">底片：${esc(card.xray)}</p>
-                <p class="kg-pool-q">追问：${esc(card.step1 || card.step2)}</p>
-                ${selectedCardId === card.id && !locked ? `<div class="kg-quick-assign">
-                  <span>快捷挂入：</span>
-                  ${C.graphBranches.map(b => `<button type="button" data-quick-branch="${b.id}" data-quick-card="${card.id}">${esc(b.label)}</button>`).join('')}
-                </div>` : ''}
-              </article>`).join('') : `<div class="kg-pool-done">全部 4 张宣传语知识卡均已挂入图谱！你可以继续调整分支、补充个人节点，或在右侧完成总结论并钤印呈卷。</div>`}
+                <div class="custom-row-2">
+                  <input type="text" data-custom-input="note" value="${esc(customNote)}" placeholder="简短说明（选填）">
+                  ${btn('add-custom-node', '添入', 'primary compact-primary')}
+                </div>
+              </div>` : ''}
           </div>
-        </section>
 
-        <section class="kg-submit-desk" aria-label="结论、自评与钤印呈卷">
-          <label class="field">
-            <span>个人总结论</span>
-            <textarea data-field="conclusion" placeholder="综合四条宣传语的照妖发现、ODD 边界局限与待补查证事项，写下你的审计结论…" ${locked ? 'readonly' : ''}>${esc(s.conclusion)}</textarea>
-          </label>
-          <label class="field">
-            <span>自评反思 · 20%</span>
-            <textarea class="compact-area" data-field="reflection" placeholder="复盘你在本次照妖追问与图谱拼装中的收获与仍待补强之处…" ${locked ? 'readonly' : ''}>${esc(s.reflection)}</textarea>
-          </label>
-          <p class="pending">三主体评阅（自评 20% + 双师 60% + AI 20%）呈卷后保持待评态，不虚构演示分数。</p>
-          <div class="action-row kg-submit-actions">
-            ${btn('download-svg', '下载知识图谱 SVG', 'secondary')}
-            ${btn('submit', locked ? '查看终幕回顾 →' : '钤印正式呈卷 →', 'btnScrollOrder report-submit-btn')}
+          <div class="kg-side-foot">
+            ${btn('download-svg', '下载图谱 SVG', 'secondary kg-svg-btn')}
+            ${btn('go-submit', readyNext ? '图谱已成 · 前往自评呈卷 →' : `尚缺 ${4 - totalMounted} 个节点`, 'btnScrollOrder kg-next-btn')}
           </div>
-          <p class="status-line">${locked ? '原答、图谱与自评已封存锁定；卷四已解锁。' : `已挂节点 ${totalMounted} 个（至少 4 个）· 只检查完整性，绝不以对错阻断呈卷。`}</p>
-        </section>
+        </aside>
       </div>`;
   }
 
@@ -760,49 +842,119 @@
     const hc = rel(hub);
     let paths = '';
 
-    board.querySelectorAll('.kg-branch').forEach(section => {
-      const branchId = section.dataset.branchZone;
-      const accent = C.graphBranches.find(b => b.id === branchId)?.accent || '#e7c68c';
-      const head = section.querySelector('.kg-branch-head');
-      if (!head) return;
-      const b = rel(head);
+    board.querySelectorAll('.kg-branch-row').forEach(row => {
+      const branchId = row.dataset.branchZone;
+      const cfg = C.graphBranches.find(b => b.id === branchId);
+      const accent = cfg?.accent || '#e7c68c';
+      const pill = row.querySelector('.kg-branch-pill');
+      if (!pill) return;
+      const p = rel(pill);
+      const isHorizontal = Math.abs(p.cx - hc.cx) > 70;
 
-      // Determine anchor direction (desktop side-by-side vs narrow stacked)
-      if (Math.abs(b.cx - hc.cx) > 90) {
-        const isLeft = b.cx < hc.cx;
+      if (isHorizontal) {
+        const isLeft = p.cx < hc.cx;
         const x1 = isLeft ? hc.left : hc.right;
         const y1 = hc.cy;
-        const x2 = isLeft ? b.right : b.left;
-        const y2 = b.cy;
+        const x2 = isLeft ? p.right : p.left;
+        const y2 = p.cy;
         const mx = (x1 + x2) / 2;
-        paths += `<path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="${accent}" stroke-width="2.2" stroke-opacity="0.72"/>`;
+        paths += `<path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="${accent}" stroke-width="2.4" stroke-opacity="0.82"/>`;
         paths += `<circle cx="${x1}" cy="${y1}" r="3.5" fill="${accent}"/><circle cx="${x2}" cy="${y2}" r="4" fill="${accent}"/>`;
+
+        const leaves = row.querySelectorAll('.kg-leaf-node, .kg-leaf-ghost');
+        leaves.forEach(leaf => {
+          const lf = rel(leaf);
+          const isGhost = leaf.classList.contains('kg-leaf-ghost');
+          const sx = isLeft ? p.left : p.right;
+          const sy = p.cy;
+          const tx = isLeft ? lf.right : lf.left;
+          const ty = lf.cy;
+          const lmx = (sx + tx) / 2;
+          paths += `<path d="M ${sx} ${sy} C ${lmx} ${sy}, ${lmx} ${ty}, ${tx} ${ty}" fill="none" stroke="${accent}" stroke-width="${isGhost ? 1.2 : 1.6}" stroke-opacity="${isGhost ? 0.32 : 0.66}" ${isGhost ? 'stroke-dasharray="4 4"' : ''}/>`;
+          if (!isGhost) paths += `<circle cx="${tx}" cy="${ty}" r="2.8" fill="${accent}"/>`;
+        });
       } else {
         const x1 = hc.cx;
-        const y1 = b.cy < hc.cy ? hc.top : hc.bottom;
-        const x2 = b.cx;
-        const y2 = b.cy < hc.cy ? b.bottom : b.top;
+        const y1 = p.cy < hc.cy ? hc.top : hc.bottom;
+        const x2 = p.cx;
+        const y2 = p.cy < hc.cy ? p.bottom : p.top;
         const my = (y1 + y2) / 2;
-        paths += `<path d="M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}" fill="none" stroke="${accent}" stroke-width="1.8" stroke-opacity="0.6"/>`;
+        paths += `<path d="M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}" fill="none" stroke="${accent}" stroke-width="1.8" stroke-opacity="0.62"/>`;
       }
-
-      // Secondary curves from branch head down to each mounted node chip
-      const chips = section.querySelectorAll('.kg-node-chip');
-      chips.forEach(chip => {
-        const c = rel(chip);
-        const sx = b.left + 18;
-        const sy = b.bottom;
-        const tx = c.left;
-        const ty = c.cy;
-        paths += `<path d="M ${sx} ${sy} C ${sx} ${ty}, ${sx + 10} ${ty}, ${tx} ${ty}" fill="none" stroke="${accent}" stroke-width="1.4" stroke-opacity="0.52"/>`;
-        paths += `<circle cx="${tx}" cy="${ty}" r="2.8" fill="${accent}"/>`;
-      });
     });
 
     svg.innerHTML = paths;
   }
 
-  /* ======== Scene 4: 终 · 辨伪归真 ======== */
+  /* ======== Scene 4: 四 · 个人总结与自评呈卷 (Dedicated Single Screen, Zero Scroll) ======== */
+  function renderSubmitScene() {
+    const locked = !!s.submission;
+    const totalMounted = mountedNodesCount();
+    const svgPreview = buildGraphSvg(s, { preview: true });
+
+    return `
+      <div class="scene-head-bar">
+        <div class="scene-head-left">
+          <span class="eyebrow">四 · 个人总结与自评呈卷</span>
+          <span class="head-sep">·</span>
+          <span class="head-sub">复核个人知识图谱，填写核查结论与自评（20%）后钤印呈卷</span>
+        </div>
+        <span class="head-stat is-ready">已挂节点 <strong>${totalMounted}</strong> 个</span>
+      </div>
+
+      <div class="submit-grid">
+        <section class="submit-preview-col" aria-label="个人知识图谱缩略预览">
+          <div class="submit-preview-head">
+            <h3>个人知识图谱</h3>
+            <span class="meta">实时同步自三幕画布</span>
+          </div>
+          <div class="submit-svg-box">${svgPreview}</div>
+          <div class="submit-preview-foot">
+            <div class="submit-seals-row" aria-label="四条宣传语盖印一览">
+              ${C.claims.map(c => {
+                const seal = s.claims[c.id]?.seal || '未印';
+                return `<span class="mini-seal-pill"><b>${esc(c.shortTitle)}</b><em>${esc(seal)}</em></span>`;
+              }).join('')}
+            </div>
+            <div class="submit-preview-acts">
+              ${!locked ? btn('back-graph', '← 返回微调图谱', 'secondary') : ''}
+              ${btn('download-svg', '下载图谱 SVG', 'secondary')}
+            </div>
+          </div>
+        </section>
+
+        <section class="submit-desk-col" aria-label="个人总结、自评与钤印呈卷案台">
+          <div class="desk-block">
+            <div class="desk-block-head">
+              <h3>1 · 个人核查结论</h3>
+            </div>
+            <textarea class="desk-area" rows="4" data-field="conclusion" placeholder="综合四条宣传语的照妖底片、ODD 边界局限与待查协议，写下你的审计结论…" ${locked ? 'readonly' : ''}>${esc(s.conclusion)}</textarea>
+          </div>
+
+          <div class="desk-block">
+            <div class="desk-block-head">
+              <h3>2 · 自评与反思</h3>
+              <span class="self-eval-badge">自评 20% · 随呈卷锁定</span>
+            </div>
+            <div class="self-checks-row" role="group" aria-label="自评核对维度">
+              ${C.selfCheckItems.map(item => `
+                <label class="self-check-chip ${s.selfChecks[item.id] ? 'is-checked' : ''}">
+                  <input type="checkbox" data-self-check="${item.id}" ${s.selfChecks[item.id] ? 'checked' : ''} ${locked ? 'disabled' : ''}>
+                  <span>${esc(item.label)}</span>
+                </label>`).join('')}
+            </div>
+            <textarea class="desk-area is-reflect" rows="3" data-field="reflection" placeholder="复盘你在照妖追问、边界辨析与图谱梳理中的收获与仍待补强之处…" ${locked ? 'readonly' : ''}>${esc(s.reflection)}</textarea>
+          </div>
+
+          <div class="desk-submit-block">
+            ${btn('submit', locked ? '查看终幕回顾 →' : '钤印正式呈卷 →', 'btnScrollOrder report-submit-btn')}
+            <p class="desk-note">双师 60% 与 AI 20% 呈卷后待评 · 只检完整性不以对错阻断</p>
+          </div>
+        </section>
+      </div>`;
+  }
+
+  /* ======== Scene 5: 终 · 辨伪归真 ======== */
   function renderCompareTab() {
     const snap = s.submission?.answers;
     if (!snap) return '';
@@ -853,6 +1005,8 @@
     if (!s.submission) return '';
     const snap = s.submission.answers;
     const aiRounds = (s.aiChat || []).filter(m => m.role === 'user').length;
+    const checkedLabels = C.selfCheckItems.filter(it => snap.selfChecks?.[it.id]).map(it => it.label);
+
     const tabContent = reviewTab === 'compare'
       ? renderCompareTab()
       : reviewTab === 'graph'
@@ -860,11 +1014,12 @@
             <div class="end-svg-frame">${s.submission.diagram}</div>
             <div class="end-graph-notes">
               <div>
-                <h3>个人总结论 · 已封存</h3>
+                <h3>个人核查结论 · 已封存</h3>
                 <div class="answer">${esc(snap.conclusion)}</div>
               </div>
               <div>
                 <h3>自评反思（20%）· 已锁定</h3>
+                ${checkedLabels.length ? `<p class="meta" style="margin:0 0 6px;">自评勾选：${esc(checkedLabels.join(' · '))}</p>` : ''}
                 <div class="answer">${esc(snap.reflection)}</div>
               </div>
             </div>
@@ -883,7 +1038,9 @@
             </div>
           </div>`;
 
-    return `${heading('终 · 辨伪归真', '镜明心定', '你已完成卷三个人核查与知识图谱呈卷。现统一展开门槛原答、四条宣传语三阶追问对照与封存图谱。')}
+    return `<div class="eyebrow">终 · 辨伪归真</div>
+      <h2>镜明心定</h2>
+      <p class="lead">你已完成卷三个人核查与知识图谱呈卷。现统一展开门槛原答、四条宣传语三阶追问对照与封存图谱。</p>
       <div class="root-award">
         <img src="../assets/root_03_nose.png" alt="根器鼻嗅爱">
         <div>
@@ -900,7 +1057,7 @@
         ${btn('next', '启程卷四 · 把脉通衢 →', 'btnScrollOrder')}
         ${btn('home', '返回六境首页', 'secondary')}
         ${btn('export', '导出完整个人卷宗', 'secondary')}
-        ${host.isPreview() ? btn('preview-reset', restartPending ? '确认另开预览卷' : '另开预览卷', 'secondary') : ''}
+        ${btn('restart-now', '重开本关', 'secondary')}
       </div>
       <p class="pending">本章使用虚构教学演示样本，参考解析仅作课程辨析示范，不作为真实车型性能、法规条文或事故责任依据。</p>`;
   }
@@ -951,26 +1108,30 @@
     if (log) log.scrollTop = log.scrollHeight;
   }
 
-  /* ======== Main Render & Auto-Sizing ======== */
-  function sizeConclusion() {
-    const editor = main.querySelector('textarea[data-field="conclusion"]');
-    if (!editor) return;
-    editor.style.height = 'auto';
-    editor.style.height = Math.max(120, editor.scrollHeight + 2) + 'px';
-  }
-
+  /* ======== Main Render ======== */
   function render() {
     if (wireResizeObserver) { wireResizeObserver.disconnect(); wireResizeObserver = null; }
     document.body.className = `scene-${s.scene} ${s.scene === 0 ? 'opening' : ''}`;
     document.documentElement.classList.toggle('paused', paused);
-    main.classList.toggle('msCanvas', s.scene === 4);
-    main.innerHTML = [renderOpening, renderThreshold, renderClaimsScene, renderGraphScene, renderEndScene][s.scene]();
-    main.classList.remove('arriving');
-    void main.offsetWidth;
-    main.classList.add('arriving');
+    main.classList.toggle('msCanvas', s.scene === 5);
+
+    const renderers = [
+      renderOpening,
+      renderThreshold,
+      renderClaimsScene,
+      renderGraphScene,
+      renderSubmitScene,
+      renderEndScene
+    ];
+    main.innerHTML = renderers[s.scene]();
+    if (lastRenderedScene !== s.scene) {
+      lastRenderedScene = s.scene;
+      main.classList.remove('arriving');
+      void main.offsetWidth;
+      main.classList.add('arriving');
+    }
 
     document.querySelector('#edition').textContent = C.badge;
-    sizeConclusion();
 
     if (s.scene === 2 && s.activeClaimId) {
       requestAnimationFrame(updateMirrorLens);
@@ -1004,6 +1165,7 @@
     if (!C.graphBranches.some(b => b.id === branchId)) return;
     s.graphPlacements[cardId] = branchId;
     selectedCardId = null;
+    if (mountedNodesCount() >= 4) s.reached = Math.max(s.reached, 4);
     sound('playConfirm');
     save(`知识卡挂入「${C.graphBranches.find(b => b.id === branchId).label}」`);
     render();
@@ -1016,26 +1178,18 @@
     if (action === 'home') return host.home();
     if (action === 'next') return s.submission && host.nextChapter();
     if (action === 'export') return download('智行合一-个人卷宗.json', JSON.stringify(s, null, 2), 'application/json');
-    if (action === 'download-svg') return download('智行合一-个人知识图谱.svg', s.submission?.diagram || buildGraphSvg(), 'image/svg+xml');
+    if (action === 'download-svg') return download('智行合一-个人知识图谱.svg', s.submission?.diagram || buildGraphSvg(s, { preview: false }), 'image/svg+xml');
 
-    if (action === 'preview-reset' && host.isPreview()) {
+    if (action === 'restart-now') {
       if (!restartPending) {
         restartPending = true;
-        notify('再次点击确认，仅清除当前教师的卷三预览存档。');
-        render();
+        updateRestartBtn();
+        notify('再次点击「确认重开」将从「序 · 雨夜受命」重新开始本关。');
+        clearTimeout(restartTimer);
+        restartTimer = setTimeout(() => { restartPending = false; updateRestartBtn(); }, 4500);
         return;
       }
-      s = fresh();
-      restartPending = false;
-      orderOpen = false;
-      reviewTab = 'compare';
-      monkeyOpen = false;
-      selectedCardId = null;
-      clearTimeout(statusTimer);
-      document.querySelector('#notice')?.classList.remove('visible');
-      save('教师另开独立预览卷');
-      render();
-      scrollTo({ top: 0, behavior: 'instant' });
+      resetStage();
       return;
     }
 
@@ -1043,11 +1197,21 @@
     if (action === 'claim') {
       s.claimed ||= Date.now();
       save('领取个人审计令');
-      return go(Math.max(1, s.reached), true);
+      return go(1, true);
+    }
+
+    if (action === 'quiz-prev') {
+      if (quizIdx > 0) { quizIdx--; render(); }
+      return;
+    }
+    if (action === 'quiz-next') {
+      if (s.quiz[quizIdx] === '') return notify('请先选择当前题目的答案。');
+      if (quizIdx < C.thresholdQuestions.length - 1) { quizIdx++; render(); }
+      return;
     }
 
     if (action === 'submit-quiz') {
-      if (s.quiz.some(v => v === '')) return notify('请完成全部 4 道 ADAS 门槛题后再交卷。');
+      if (s.quiz.some(v => v === '')) return notify('请完成全部 4 道 ADAS 门槛题后再封存初答。');
       const correctCount = C.thresholdQuestions.reduce((acc, q, i) => acc + (Number(s.quiz[i]) === q.answer ? 1 : 0), 0);
       s.quizAt = Date.now();
       s.qualPassed = correctCount >= C.thresholdPassMin;
@@ -1066,13 +1230,11 @@
     }
 
     if (action === 'go-claims') return go(2, true);
-    if (action === 'back-overview') { s.activeClaimId = null; save(); render(); return; }
 
     if (action === 'sweep-mirror') {
       if (!s.activeClaimId) return;
-      mirrorPos = mirrorPos.x > 0.55 ? { x: 0.36, y: 0.48 } : { x: 0.62, y: 0.52 };
+      mirrorPos = mirrorPos.x > 0.52 ? { x: 0.36, y: 0.48 } : { x: 0.62, y: 0.52 };
       updateMirrorLens();
-      notify('青铜照妖鉴已移至牌面 · 镜内可见底层底片，点「定影显证」可固定阅读。');
       return;
     }
 
@@ -1080,8 +1242,16 @@
       if (!s.activeClaimId) return;
       const rec = s.claims[s.activeClaimId];
       rec.xrayPinned = true;
+      claimFrontView = false;
       sound('playConfirm');
       save(`照妖定影显证：${C.claims.find(c => c.id === s.activeClaimId)?.title || ''}`);
+      render();
+      return;
+    }
+
+    if (action === 'toggle-front') {
+      if (!s.activeClaimId) return;
+      claimFrontView = !claimFrontView;
       render();
       return;
     }
@@ -1090,35 +1260,38 @@
       if (!s.activeClaimId || s.submission) return;
       const claim = C.claims.find(c => c.id === s.activeClaimId);
       const rec = s.claims[claim.id];
-      if (!rec.xrayPinned) return notify('请先移青铜鉴透视并点击「定影显证」，再结案盖印。');
+      if (!rec.xrayPinned) return notify('请先移青铜鉴透视并点击「定影显证」，再盖印结案。');
       if (!rec.step1.trim()) { s.claimStep = 1; render(); return notify('请完成「一阶 · 追依据」的简短记录。'); }
       if (!rec.step2.trim()) { s.claimStep = 2; render(); return notify('请完成「二阶 · 追边界」的简短记录。'); }
-      if (!rec.seal) return notify('请在下方四枚实体印章中亲手盖下一枚辨伪印。');
+      if (!rec.seal) return notify('请亲手盖下一枚辨伪印章。');
       rec.done = true;
       rec.doneAt = Date.now();
       sound('playSeal');
       const nextUndone = C.claims.find(c => !s.claims[c.id].done);
       if (nextUndone) {
-        notify(`「${claim.title}」已结案并沉淀知识卡！已自动切至下一条待查宣传语。`);
         s.activeClaimId = nextUndone.id;
         s.claimStep = 1;
+        claimFrontView = false;
         mirrorPos = { x: 0.72, y: 0.50 };
+        save(`宣传语结案盖印：${claim.title}`);
+        render();
+        notify(`「${claim.shortTitle}」已结案沉淀知识卡，已切至「${nextUndone.shortTitle}」。`);
       } else {
         s.reached = Math.max(s.reached, 3);
-        s.activeClaimId = null;
-        notify('全部 4 条宣传语均已三阶追问结案！可前往三幕拼装个人知识图谱。');
+        save(`宣传语结案盖印：${claim.title}`);
+        go(3, true);
       }
-      save(`宣传语结案盖印：${claim.title}`);
-      render();
       return;
     }
 
     if (action === 'go-graph') {
       if (completedClaimsCount() < C.claims.length) {
-        return notify(`还有 ${C.claims.length - completedClaimsCount()} 条宣传语未完成三阶追问与盖印，请先结案。`);
+        return notify(`还有 ${C.claims.length - completedClaimsCount()} 条宣传语未结案，请先完成盖印。`);
       }
       return go(3, true);
     }
+
+    if (action === 'back-graph') return go(3);
 
     if (action === 'toggle-custom') {
       customFormOpen = !customFormOpen;
@@ -1138,22 +1311,30 @@
       customTitle = '';
       customNote = '';
       customFormOpen = false;
+      if (mountedNodesCount() >= 4) s.reached = Math.max(s.reached, 4);
       sound('playConfirm');
       save('新增个人知识图谱节点');
       render();
       return;
     }
 
+    if (action === 'go-submit') {
+      if (mountedNodesCount() < 4) {
+        return notify(`请至少将 4 个节点挂入知识图谱分支（当前已挂 ${mountedNodesCount()} 个）。`);
+      }
+      return go(4, true);
+    }
+
     if (action === 'submit') {
-      if (s.submission) return go(4);
+      if (s.submission) return go(5);
       if (!s.claimed || !s.quizAt || completedClaimsCount() < C.claims.length) {
         return notify('请先完成前序门槛与 4 条宣传语三阶追问，再正式呈卷。');
       }
       if (mountedNodesCount() < 4) {
-        return notify(`请至少将 4 张知识卡或节点挂入知识图谱分支（当前已挂 ${mountedNodesCount()} 个）。`);
+        return notify(`请至少挂入 4 个知识图谱节点（当前已挂 ${mountedNodesCount()} 个）。`);
       }
       if (!s.conclusion.trim() || !s.reflection.trim()) {
-        return notify('请补齐「个人总结论」与「自评反思（20%）」后再钤印呈卷。');
+        return notify('请补齐「个人核查结论」与「自评反思（20%）」后再钤印呈卷。');
       }
       const answers = structuredClone({
         quiz: s.quiz,
@@ -1162,6 +1343,7 @@
         graphPlacements: s.graphPlacements,
         customNodes: s.customNodes,
         conclusion: s.conclusion,
+        selfChecks: s.selfChecks,
         reflection: s.reflection
       });
       s.submission = {
@@ -1169,7 +1351,7 @@
         at: Date.now(),
         version: C.version,
         answers,
-        diagram: buildGraphSvg(),
+        diagram: buildGraphSvg(s, { preview: false }),
         rubric: '待配置',
         evaluation: { self: null, dualTeacher: null, ai: null, total: null }
       };
@@ -1180,13 +1362,22 @@
       }
       sound('playSeal');
       main.classList.add('ritual');
-      go(4, true);
+      go(5, true);
     }
   }
 
   /* ======== Stage Events ======== */
   main.addEventListener('click', e => {
     if (paused) return;
+
+    const jumpDot = e.target.closest('[data-quiz-jump]');
+    if (jumpDot && !jumpDot.disabled && !s.quizAt) {
+      quizIdx = Number(jumpDot.dataset.quizJump);
+      sound();
+      render();
+      return;
+    }
+
     const removeBtn = e.target.closest('[data-remove-node]');
     if (removeBtn && !s.submission) {
       const id = removeBtn.dataset.removeNode;
@@ -1231,11 +1422,11 @@
     if (b.dataset.openClaim) {
       s.activeClaimId = b.dataset.openClaim;
       s.claimStep = 1;
+      claimFrontView = false;
       mirrorPos = { x: 0.72, y: 0.50 };
       sound();
       save();
       render();
-      scrollTo({ top: 0, behavior: 'instant' });
       return;
     }
 
@@ -1283,13 +1474,17 @@
     const el = e.target;
     if (paused || s.submission) return;
     if (el.dataset.quiz !== undefined && !s.quizAt) {
-      s.quiz[Number(el.dataset.quiz)] = el.value;
-      const card = el.closest('.q-card');
-      card?.classList.add('is-answered');
-      card?.querySelectorAll('label').forEach(lb => lb.classList.toggle('is-picked', lb.contains(el)));
-      const answered = s.quiz.filter(v => v !== '').length;
-      const meta = main.querySelector('.threshold-footer .meta');
-      if (meta) meta.textContent = `已选 ${answered} / 4 题 · 答对 3 题及以上启封行囊法器与悬浮老猴子；未达标仍可独立通关。`;
+      const idx = Number(el.dataset.quiz);
+      s.quiz[idx] = el.value;
+      sound();
+      save();
+      render();
+      return;
+    }
+    if (el.dataset.selfCheck !== undefined) {
+      s.selfChecks[el.dataset.selfCheck] = !!el.checked;
+      el.closest('.self-check-chip')?.classList.toggle('is-checked', !!el.checked);
+      sound();
       save();
       return;
     }
@@ -1306,7 +1501,6 @@
     }
     if (el.dataset.field) {
       s[el.dataset.field] = el.value;
-      if (el.dataset.field === 'conclusion') sizeConclusion();
       save();
     }
   });
@@ -1329,10 +1523,10 @@
     const actor = e.target.closest('#mirrorActor');
     const isTouch = e.pointerType === 'touch';
     if (!actor && !isTouch) return;
-    // If pinned, dragging the mirror temporarily lets the player inspect with lens again
     if (s.activeClaimId && s.claims[s.activeClaimId]?.xrayPinned) {
       s.claims[s.activeClaimId].xrayPinned = false;
-      stage.classList.remove('is-pinned');
+      claimFrontView = false;
+      stage.classList.remove('is-pinned', 'is-front-view');
       main.querySelector('#mirrorActor')?.classList.remove('is-parked');
     }
     mirrorDragging = true;
@@ -1371,7 +1565,7 @@
     }
   });
 
-  /* ======== HTML5 Drag & Drop for Knowledge Graph Assembly ======== */
+  /* ======== HTML5 Drag & Drop for Radial Mind-Map Assembly ======== */
   main.addEventListener('dragstart', e => {
     if (paused || s.submission) return;
     const card = e.target.closest('[data-pool-card], [data-mounted-id]');
@@ -1463,7 +1657,7 @@
     }
   });
 
-  /* ======== Global Keyboard & Window Resize ======== */
+  /* ======== Global Keyboard & Footer Buttons ======== */
   document.addEventListener('keydown', e => {
     const pack = parent.DaoanChapterPack;
     if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.target.closest('input,textarea,select,[contenteditable]')) {
@@ -1482,12 +1676,14 @@
   });
 
   document.querySelector('#exportDraft').addEventListener('click', () => handle('export'));
+  document.querySelector('#restartStage').addEventListener('click', () => handle('restart-now'));
 
   window.ZhixingStage = {
     go: id => go(Number(id)),
     pause: value => { paused = !!value; document.documentElement.classList.toggle('paused', paused); },
     snapshot: () => structuredClone(s),
     export: () => handle('export'),
+    reset: () => resetStage(),
     syncAi: aiState => renderMonkeyDock(aiState),
     applyAiHistory: (history, eventLabel) => {
       s.aiChat = structuredClone(history);

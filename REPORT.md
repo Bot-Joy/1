@@ -1,50 +1,49 @@
-# 卷三《智行合一·照妖辨伪》五幕重构与双入口老猴子 AI 验收报告
+# 卷三《智行合一·照妖辨伪》六幕单屏极简重构验收报告（v4）
 
-2026-12-13。在原工作区分支 `mai773769770-tech/ch3-game-and-design-specs` 完成卷三《智行合一·照妖辨伪》按最终拍板方案的彻底重构：取消打坐与禁字诀、改为 **5 幕结构（5 颗进境玉珠）**、实现 **ADAS 门槛资质控双入口老猴子 AI（行囊「法器」+ 舞台右侧悬浮老猴子抽屉实时共享对话）**、**宣传语与三阶追问合二为一（青铜照妖鉴实时 `clip-path` 透视显影 + 实体盖印）** 及 **轻量拼装式可视化知识图谱与真正可视化图谱 SVG 导出**。未修改 8899 主线服务，未执行 `git push` / `merge` / `publish`。
+2026-12-13。在原工作区分支 `mai773769770-tech/ch3-game-and-design-specs` 围绕试玩痛点完成根因排查与全面减法重构：升级至 **6 幕严格单向推进（6 颗进境玉珠、`schemaVersion: 4`）**，根治旧存档残留导致的跳过开场/全章展露问题；重构每一幕为 **1500×863 与 1305×863 桌面单屏收尽** 布局（序幕去冗余方框、一幕单卡逐题作答与原地验明结果签、二幕直达聚焦双栏照妖并去重定影文案、三幕真正横向三层辐射状思维导图 + 右侧紧凑拼装面板、四幕独立单屏个人总结与 20% 自评呈卷、终幕宣纸长卷同步辐射图谱）。未修改 8899 主线服务，未执行 `git push` / `merge` / `publish`。
 
 ## 可玩预览入口（8903 端口运行中）
 
 1. 教师独立登录：[http://127.0.0.1:8903/platform-v2/teacher-login.html](http://127.0.0.1:8903/platform-v2/teacher-login.html)（演示账号 `T202601 / shuyuan2026`）。
-2. 卷三隔离预览直达：[http://127.0.0.1:8903/platform-v2/student.html?preview=teacher&chapter=3](http://127.0.0.1:8903/platform-v2/student.html?preview=teacher&chapter=3)（独立 `preview:` 存档，不碰学生进度；终幕双击「另开预览卷」可重玩体验双路径）。
+2. 卷三隔离预览直达：[http://127.0.0.1:8903/platform-v2/student.html?preview=teacher&chapter=3](http://127.0.0.1:8903/platform-v2/student.html?preview=teacher&chapter=3)（独立 `preview:` 存档，已预清理为序幕全新初始态；底栏右侧随时可点「重开本关」二次确认重走）。
 3. 卷一回归与六境总图：[http://127.0.0.1:8903/platform-v2/student.html?preview=teacher](http://127.0.0.1:8903/platform-v2/student.html?preview=teacher)。
 4. 正常学生登录：[http://127.0.0.1:8903/platform-v2/student-login.html](http://127.0.0.1:8903/platform-v2/student-login.html)。
 
-## 核心改动清单
+## 根因排查与核心改动清单
 
-| 文件 | 改动内容 |
+| 问题 / 模块 | 根因与改动内容 |
 | --- | --- |
-| `platform-v2/chapter-pack.js`、`chapter-pack.css` | 新增通用 `gateLocked`（门槛锁法器，印标「锁」+ 提示「须通过 ADAS 门槛资质后启封」），与卷一 `noAiLock`（打坐·禁字诀，印标「禁」）完全隔离；新增行囊「法器」交互式老猴子对话容器样式并修复移动端抽屉关闭态视口偏移 |
-| `platform-v2/data.js`、`student.html` | 更新卷三 `requiredMeditations: 0`、五幕文案与首页脚标；将卷三 `faqi` 工具接入同步老猴子对话并妥善归还清理钩子 |
-| `platform-v2/ch3-zhixing.js` | 重构卷三宿主桥接与共享 `DaoanCh3.ai` 会话总线（教学演示离线模拟网关 + 预留 DeepSeek 代理接口），实现行囊「法器」与右侧悬浮老猴子抽屉的会话、配额与场景/宣传语上下文实时双向同步 |
-| `platform-v2/ch3-zhixing/content.js`、`play.js`、`style.css`、`index.html` | 全新五幕引擎（`schemaVersion: 3` 平滑兼容旧版草稿）：序幕实景冲突 + 共享双木轴《审计令》→ 一幕 4 题 ADAS 门槛资质（不判单题对错、不剧透）→ 二幕 4 条宣传语总览 + 聚焦工作台（青铜照妖鉴实时 `clip-path: circle(R at X Y)` 指针拖拽/触控透视显影 + 定影显证 + 一/二/三阶追问与 4 枚实体盖印）→ 三幕暗漆金线可视化知识图谱（拖拽/点选挂卡、实时 SVG 贝塞尔连线、手动添加补充节点、导出真正可视化图谱 SVG、朱砂印呈卷）→ 终幕 `.msCanvas` 宣纸三签回顾（原答对照 + 封存图谱 + 三主体待评态留痕 + 解锁卷四）与右侧悬浮老猴子 AI 抽屉 |
-| `platform-v2/ch3-zhixing/assets/` | 保留 `rain-road.png`、`rain-desk.png`、`bronze-mirror.png`、`cinnabar-seal.png`；复用 `ch1-guanlan/assets/old-monkey-avatar.jpg` 与 `assets/root_03_nose.png`；清理已零引用的 `rain-quiet.png` 与 `evidence-scroll.png` |
-| `tests/ch3-v3-qa.mjs`、`docs/design/chapter-three.md`、`docs/design/chapter-guide.md` | 新增双路径 + 四视口 + 卷一回归全自动真实 Chromium 验收脚本并同步设计规范文档 |
+| 旧存档跳关与流程感缺失 | 旧版 `schemaVersion: 3` 残留存档（含已呈卷状态）会直接恢复至终幕或解锁全部顶栏玉珠，且一幕四题平铺、二幕先展示 2×2 卡片列表。现升级至 `schemaVersion: 4`（遇旧存档干净重置为第 0 幕 `reached: 0`）、严格单幕渲染 DOM、顶部 6 颗玉珠严格单向解锁，并在底栏右侧提供「重开本关」 |
+| `platform-v2/ch3-zhixing.js`、`data.js`、`student.html` | 同步 `schemaVersion: 4`、6 幕文案与版本防缓存参数（`?v=7` / `?v=4`）；为第 3 幕（知识图谱）与第 4 幕（总结自评）补充专属老猴子上下文快捷问题与引导回应 |
+| 第 0 幕 `序 · 雨夜受命` | 删除开场左侧「宣称话术 / 雨夜实景」两个冗余文字框，恢复电影感深墨负空间 + 两行导语 +「展开审计令 →」+ 右侧雨夜施工实景与青铜鉴；双木轴《审计令》精简为四步路线并保证单屏收尽 |
+| 第 1 幕 `一 · 门槛资质` | 删除顶部长说明与 2×2 四题摊开，改为居中单张宣纸试笺**严格一题一题递进**（`第 1 题 / 共 4 题` + 4 枚进度圆点 + 主题小签 + 3 个大选项 + 上/下一题，第 4 题「封存初答 · 验明权限 →」），交卷后原地平滑切换为「验明结果签」（绝不显示单题对错） |
+| 第 2 幕 `二 · 宣传语追问` | 取消 2×2 总览页，直达聚焦双栏舞台：顶条 4 枚紧凑宣发签条；左栏（47%）青铜鉴真实 `clip-path` 拖拽透视 + 单行操作（定影后直接切换底片视图与「翻回看宣传语」互切，彻底删除底下重复打印的底片文字框）；右栏（53%）三阶追问每次仅聚焦当前一阶，三阶 4 枚印章单行 4 列排布，结案自动递进下一条 |
+| 第 3 幕 `三 · 拼知识图谱` | 彻底替换 4 个巨型方盒，改为左 72% **横向三层辐射状思维导图**（中心主题金框 → 左 2 右 2 紧凑分支胶囊 → 动态 SVG 贝塞尔细曲线连接紧凑双行叶节点，完整展示标题+印章+`×` 且悬停浮层看完整底片/追问）+ 右 28% 紧凑拼装面板（待拼卡、`+ 添加个人节点`、底部常驻「下载图谱 SVG」与「图谱已成 · 前往自评呈卷 →」） |
+| 第 4 幕 `四 · 自评呈卷` | 独立单屏专属画面：左 52% 实时高清辐射图谱 SVG 预览 + 四条盖印一览 +「返回微调图谱 / 下载图谱 SVG」；右 48% 暗漆金墨呈卷案台一屏尽览 `1 · 个人核查结论`、`2 · 自评与反思（自评 20% · 随呈卷锁定 + 3 项自评勾选维度 + 反思）`、`钤印正式呈卷 →` 朱砂印主按钮 |
+| 第 5 幕 `终 · 辨伪归真` | 保持 `.msCanvas` 宣纸长卷 + 深玉鎏金「根器 · 鼻嗅爱」徽章 + 三页签（同步新版辐射脑图 SVG 与自评勾选留痕）+ 启程卷四入口 |
+| `tests/ch3-v4-qa.mjs`、`docs/design/chapter-three.md` | 新建六幕双路径 + 单屏几何硬约束 + 四视口 + 卷一回归全自动真实 Chromium 验收驱动并同步设计规范 |
 
-## 实机 Chromium 验收结果（`docs/design/evidence/ch3-v3/qa-result.json`）
+## 实机 Chromium 验收结果（`docs/design/evidence/ch3-v4/qa-result.json`）
 
-全部 29 次跨视口与关键状态审计 **100% 通过**（零横向溢出、零断图、零 `打坐静思中/禁字诀` 残留、零 `C07` 内部编号）：
+全部 **33 次跨视口与关键状态审计 100% 通过**（零横向溢出、零断图、零 `打坐静思中/禁字诀` 残留、零 `C07` 内部编号）：
 
-1. **路径 A（门槛未过 · `1500×863`）**：
-   - 序幕验证顶栏精确 5 颗玉珠、行囊「法器」与悬浮老猴子双锁且均提示「须通过 ADAS 门槛资质后启封」；
-   - 一幕刻意全错提交（0/4）→ 验证不判单题对错、不泄露参考答案、提示「未达启封门槛」且两处 AI 入口继续锁定；
-   - 不依赖 AI 完整跑通二幕 4 条宣传语追问盖印、三幕拼知识图谱与呈卷、终幕展开原答对照并解锁卷四。
-2. **路径 B（门槛通过 · 双入口 AI 同步 + 真指针照妖 + 可视化知识图谱 + 刷新恢复）**：
-   - 一幕答对 4/4 通过门槛 → 行囊「法器」与右侧悬浮老猴子头像同步启封；
-   - 右侧老猴子抽屉发问试探「直接要标准答案与印章」→ 老猴子拒绝剧透、未出现任何标准印章名；切至顶栏行囊「法器」确认同一会话与配额（`1/12`）即时同步，并在行囊「法器」发第 2 轮提问，验证双入口配额同步至 `2/12`；
-   - 二幕点开「暴雨夜 AEB 宣称」，真实 CDP 鼠标指针拖拽青铜照妖鉴触发 `#xrayReveal` 实时 `clip-path` 变化（`circle(50px at 457px 155px)` → `circle(50px at 279px 150px)`），同屏拉起右侧老猴子确认感知当前宣传语并互动；完成全部 4 条三阶追问盖印并刷新恢复通过；
-   - 三幕验证 HTML5 拖拽挂卡 + 点选挂卡 + 手动新增自定义节点「雨夜施工反射率补查」，实测画布实时绘出 9 条 SVG 贝塞尔连线；真实下载导出可视化知识图谱 [personal-knowledge-graph.svg](docs/design/evidence/ch3-v3/personal-knowledge-graph.svg)（含中心主题、4 分支贝塞尔曲线与全部已挂/补充节点，无 `C07`）；刷新恢复后钤印呈卷，终幕展开发布后原答对照并跳转卷四。
-3. **四视口检查（`1920`、`1500`、`1305`、`340`）**：
-   - 5 幕全视口严格校验 `hostInnerWidth <= width` 且零横溢、零断图；`340` 窄屏实测宣传语总览、照妖工作台、拉起全宽右侧老猴子抽屉、知识图谱与终幕长卷均清晰顺畅。
-4. **卷一（`五洲观澜`）实机回归**：
-   - 真实打开卷一验证共享双木轴任务书、随身行囊、`noAiLock` 禁字诀（「打坐 · 禁字诀」与印标「禁」）、`1500`/`340` 零溢出零断图，且 `localStorage` 前后字节级完全一致（`ch1StorageUnchanged: true`）。
+1. **单屏完整度硬指标（`1500×863` 与 `1305×863`，iframe 视口高 `803px`）**：
+   - 第 0 幕开场与审计令、第 1 幕逐题卡与验明结果签、第 2 幕双栏照妖与三阶盖印、第 3 幕辐射思维导图与右侧面板、第 4 幕图谱预览与自评呈卷——**全部满足 `stageScrollH <= 803`（零垂直溢出），且全部主按钮均位于底栏上方（`visibleAboveFooter: true`）且与右下悬浮老猴子零遮挡（`overlapsFab: false`）**！
+2. **旧存档重置与单向流程验证**：
+   - 预写入旧版 `schemaVersion: 3` 已呈卷存档后进入，100% 干净重置为 `schemaVersion: 4`、第 0 幕 `序 · 雨夜受命`（`reached: 0`）、顶栏精确 6 颗玉珠且第 1–5 颗全部 `disabled`。
+3. **路径 A（门槛未过 0/4）+ 底栏「重开本关」+ 路径 B（门槛通过 4/4）**：
+   - 路径 A 逐题选错 → 原地显示「未达启封门槛」、不判单题对错、双入口 AI 保持锁定，仍可独立完成 4 条宣传语追问、辐射脑图拼装、独立自评呈卷并解锁卷四；
+   - 点击底栏右侧「重开本关」二次确认 → 干净归零回到序幕；
+   - 路径 B 答对 4/4 → 双入口老猴子启封同步（防剧透拒绝泄露印章、行囊法器与右侧抽屉配额 `1/12 → 2/12` 同步）；二幕真 CDP 鼠标拖拽青铜鉴实时更新 `clip-path`（`circle(47px at 447px 204px)` → `circle(47px at 224px 195px)`）、定影与翻回宣传语切换正常且零重复文字；三幕拖拽+点选挂卡+新增个人节点「雨夜施工反射率补查」实时绘出 9 条 SVG 贝塞尔连线并导出 [personal-knowledge-graph.svg](docs/design/evidence/ch3-v4/personal-knowledge-graph.svg)；四幕刷新恢复完整保留图谱、自评勾选与结论，钤朱砂印呈卷进入终幕并跳转卷四。
+4. **四视口（`1920`、`1500`、`1305`、`340`）与卷一实机回归**：
+   - 全部视口零横溢零断图；卷一验证任务书、`noAiLock` 禁字诀（「打坐 · 禁字诀」与印标「禁」）、`1500/340` 零溢出且 `localStorage` 字节级零改动（`ch1StorageUnchanged: true`）。
 
-## 关键实机截图与导出图谱（`docs/design/evidence/ch3-v3/`）
+## 关键实机截图与导出图谱（`docs/design/evidence/ch3-v4/`）
 
-- 序幕与门槛锁态：[1500-00-opening.png](docs/design/evidence/ch3-v3/1500-00-opening.png) · [1500-00-mission-scroll.png](docs/design/evidence/ch3-v3/1500-00-mission-scroll.png) · [1500-00-gate-locked.png](docs/design/evidence/ch3-v3/1500-00-gate-locked.png)
-- 门槛未过 vs 通过：[1500-01-threshold-fail.png](docs/design/evidence/ch3-v3/1500-01-threshold-fail.png) · [1500-01-threshold-pass.png](docs/design/evidence/ch3-v3/1500-01-threshold-pass.png)
-- 双入口老猴子 AI 同步：[1500-ai-floating-drawer.png](docs/design/evidence/ch3-v3/1500-ai-floating-drawer.png) · [1500-ai-pack-faqi.png](docs/design/evidence/ch3-v3/1500-ai-pack-faqi.png) · [1500-02-claim-with-monkey.png](docs/design/evidence/ch3-v3/1500-02-claim-with-monkey.png)
-- 宣传语照妖透视与三阶追问盖印：[1500-02-claims-overview.png](docs/design/evidence/ch3-v3/1500-02-claims-overview.png) · [1500-02-mirror-xray-live.png](docs/design/evidence/ch3-v3/1500-02-mirror-xray-live.png) · [1500-02-claim-step1-pinned.png](docs/design/evidence/ch3-v3/1500-02-claim-step1-pinned.png) · [1500-02-claim-step3-seal.png](docs/design/evidence/ch3-v3/1500-02-claim-step3-seal.png)
-- 可视化知识图谱拼装与呈卷：[1500-03-knowledge-graph.png](docs/design/evidence/ch3-v3/1500-03-knowledge-graph.png) · [1500-03-knowledge-graph-submit.png](docs/design/evidence/ch3-v3/1500-03-knowledge-graph-submit.png) · [personal-knowledge-graph.svg](docs/design/evidence/ch3-v3/personal-knowledge-graph.svg)
-- 终幕宣纸回顾三签：[1500-04-end-compare.png](docs/design/evidence/ch3-v3/1500-04-end-compare.png) · [1500-04-end-graph.png](docs/design/evidence/ch3-v3/1500-04-end-graph.png) · [1500-04-end-trace.png](docs/design/evidence/ch3-v3/1500-04-end-trace.png)
-- 340px 窄屏关键态：[340-00-opening.png](docs/design/evidence/ch3-v3/340-00-opening.png) · [340-01-threshold.png](docs/design/evidence/ch3-v3/340-01-threshold.png) · [340-02-claims-overview.png](docs/design/evidence/ch3-v3/340-02-claims-overview.png) · [340-02-claim-workbench.png](docs/design/evidence/ch3-v3/340-02-claim-workbench.png) · [340-02-monkey-drawer.png](docs/design/evidence/ch3-v3/340-02-monkey-drawer.png) · [340-03-knowledge-graph.png](docs/design/evidence/ch3-v3/340-03-knowledge-graph.png) · [340-04-end-compare.png](docs/design/evidence/ch3-v3/340-04-end-compare.png)
-- 卷一回归与多视口抽证：[1500-ch1-regression.png](docs/design/evidence/ch3-v3/1500-ch1-regression.png)（同目录另存 `1920-*` 与 `1305-*` 完整五幕截图及 [qa-result.json](docs/design/evidence/ch3-v3/qa-result.json)）。
+- 序幕极简开场与审计令：[1500-00-opening.png](docs/design/evidence/ch3-v4/1500-00-opening.png) · [1305-00-opening.png](docs/design/evidence/ch3-v4/1305-00-opening.png) · [1500-00-mission-scroll.png](docs/design/evidence/ch3-v4/1500-00-mission-scroll.png)
+- 一幕单卡逐题与原地结果签：[1500-01-threshold-q1.png](docs/design/evidence/ch3-v4/1500-01-threshold-q1.png) · [1500-01-threshold-fail.png](docs/design/evidence/ch3-v4/1500-01-threshold-fail.png) · [1500-01-threshold-pass.png](docs/design/evidence/ch3-v4/1500-01-threshold-pass.png) · [1500-ai-floating-drawer.png](docs/design/evidence/ch3-v4/1500-ai-floating-drawer.png) · [1500-ai-pack-faqi.png](docs/design/evidence/ch3-v4/1500-ai-pack-faqi.png)
+- 二幕直达双栏照妖与三阶盖印：[1500-02-mirror-xray-live.png](docs/design/evidence/ch3-v4/1500-02-mirror-xray-live.png) · [1500-02-claim-step1.png](docs/design/evidence/ch3-v4/1500-02-claim-step1.png) · [1500-02-claim-step3-seal.png](docs/design/evidence/ch3-v4/1500-02-claim-step3-seal.png) · [1305-02-claim-step3-seal.png](docs/design/evidence/ch3-v4/1305-02-claim-step3-seal.png)
+- 三幕辐射状思维导图与导出 SVG：[1500-03-radial-mindmap.png](docs/design/evidence/ch3-v4/1500-03-radial-mindmap.png) · [1305-03-radial-mindmap.png](docs/design/evidence/ch3-v4/1305-03-radial-mindmap.png) · [1920-03-radial-mindmap.png](docs/design/evidence/ch3-v4/1920-03-radial-mindmap.png) · [personal-knowledge-graph.svg](docs/design/evidence/ch3-v4/personal-knowledge-graph.svg)
+- 四幕独立单屏自评呈卷：[1500-04-self-eval-submit.png](docs/design/evidence/ch3-v4/1500-04-self-eval-submit.png) · [1305-04-self-eval-submit.png](docs/design/evidence/ch3-v4/1305-04-self-eval-submit.png)
+- 五幕宣纸终幕三签：[1500-05-end-compare.png](docs/design/evidence/ch3-v4/1500-05-end-compare.png) · [1500-05-end-graph.png](docs/design/evidence/ch3-v4/1500-05-end-graph.png) · [1500-05-end-trace.png](docs/design/evidence/ch3-v4/1500-05-end-trace.png)
+- 340px 窄屏与卷一回归：[340-00-opening.png](docs/design/evidence/ch3-v4/340-00-opening.png) · [340-01-threshold-q1.png](docs/design/evidence/ch3-v4/340-01-threshold-q1.png) · [340-02-claim-step3-seal.png](docs/design/evidence/ch3-v4/340-02-claim-step3-seal.png) · [340-03-radial-mindmap.png](docs/design/evidence/ch3-v4/340-03-radial-mindmap.png) · [340-04-self-eval-submit.png](docs/design/evidence/ch3-v4/340-04-self-eval-submit.png) · [1500-ch1-regression.png](docs/design/evidence/ch3-v4/1500-ch1-regression.png)（完整数据见 [qa-result.json](docs/design/evidence/ch3-v4/qa-result.json)）。

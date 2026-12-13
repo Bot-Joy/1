@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 592" width="1240" height="592" preserveAspectRatio="xMidYMid meet" role="img" aria-label="智行合一个人知识图谱">
+      <defs>
+        <radialGradient id="bgGlow" cx="50%" cy="48%" r="58%">
+          <stop offset="0%" stop-color="#122e33"/>
+          <stop offset="100%" stop-color="#061316"/>
+        </radialGradient>
+        <linearGradient id="hubGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#22383b"/>
+          <stop offset="100%" stop-color="#0b1a1e"/>
+        </linearGradient>
+      </defs>
+      <rect width="1240" height="592" fill="url(#bgGlow)"/>
+      <rect x="14" y="14" width="1212" height="564" rx="12" fill="none" stroke="#c9a25e" stroke-opacity="0.34" stroke-width="1.2"/>
+      <g font-family="Songti SC, Noto Serif SC, PingFang SC, serif">
+        <text x="44" y="54" fill="#ffedc3" font-size="26" font-weight="700">智行合一 · 个人辐射状知识图谱</text>
+         <text x="44" y="80" fill="#b7b4a2" font-size="13.5">备课预览 · 教学演示样本 · demo-v4-2026-12-13</text>
+         <text x="1196" y="62" text-anchor="end" fill="#e7c68c" font-size="14">已挂节点：5 个</text>
+        <path d="M 518 298 C 499.5 298, 499.5 194, 481 194" fill="none" stroke="#e7c68c" stroke-width="2.6" stroke-opacity="0.86"/><circle cx="518" cy="298" r="4" fill="#e7c68c"/><circle cx="481" cy="194" r="4.5" fill="#e7c68c"/><path d="M 303 194 C 287.5 194, 287.5 194, 272 194" fill="none" stroke="#e7c68c" stroke-width="1.6" stroke-opacity="0.68"/><circle cx="272" cy="194" r="3.2" fill="#e7c68c"/><path d="M 518 298 C 499.5 298, 499.5 402, 481 402" fill="none" stroke="#df8c6c" stroke-width="2.6" stroke-opacity="0.86"/><circle cx="518" cy="298" r="4" fill="#df8c6c"/><circle cx="481" cy="402" r="4.5" fill="#df8c6c"/><path d="M 303 402 C 287.5 402, 287.5 402, 272 402" fill="none" stroke="#df8c6c" stroke-width="1.6" stroke-opacity="0.68"/><circle cx="272" cy="402" r="3.2" fill="#df8c6c"/><path d="M 722 298 C 740.5 298, 740.5 194, 759 194" fill="none" stroke="#7bc7b7" stroke-width="2.6" stroke-opacity="0.86"/><circle cx="722" cy="298" r="4" fill="#7bc7b7"/><circle cx="759" cy="194" r="4.5" fill="#7bc7b7"/><path d="M 937 194 C 952.5 194, 952.5 194, 968 194" fill="none" stroke="#7bc7b7" stroke-width="1.6" stroke-opacity="0.68"/><circle cx="968" cy="194" r="3.2" fill="#7bc7b7"/><path d="M 722 298 C 740.5 298, 740.5 402, 759 402" fill="none" stroke="#b8a5e0" stroke-width="2.6" stroke-opacity="0.86"/><circle cx="722" cy="298" r="4" fill="#b8a5e0"/><circle cx="759" cy="402" r="4.5" fill="#b8a5e0"/><path d="M 937 402 C 952.5 402, 952.5 366, 968 366" fill="none" stroke="#b8a5e0" stroke-width="1.6" stroke-opacity="0.68"/><circle cx="968" cy="366" r="3.2" fill="#b8a5e0"/><path d="M 937 402 C 952.5 402, 952.5 438, 968 438" fill="none" stroke="#b8a5e0" stroke-width="1.6" stroke-opacity="0.68"/><circle cx="968" cy="438" r="3.2" fill="#b8a5e0"/>
+        <g>
+        <rect x="303" y="173" width="178" height="42" rx="21" fill="#0d2428" stroke="#e7c68c" stroke-width="1.8"/>
+        <circle cx="321" cy="194" r="4.5" fill="#e7c68c"/>
+        <text x="398" y="200" text-anchor="middle" fill="#e7c68c" font-size="16" font-weight="700">宣传宣称</text>
+      </g><g>
+            <rect x="24" y="165" width="248" height="58" rx="10" fill="#0b2024" stroke="#e7c68c" stroke-opacity="0.72" stroke-width="1.3"/>
+            <rect x="268" y="171" width="4" height="46" rx="2" fill="#e7c68c"/>
+            <text x="36" y="188" fill="#ffedc3" font-size="14.5" font-weight="700">城市 NOA 话术</text>
+            <rect x="202" y="174" width="58" height="19" rx="9" fill="#231912" stroke="#e7c68c" stroke-opacity="0.72"/>
+            <text x="231" y="187" text-anchor="middle" fill="#e7c68c" font-size="10.5">偷换分级</text>
+            <text x="36" y="210" fill="#c8c5b4" font-size="11.5">缺 L4 官方准入公告，口播与用户手</text>
+          </g><g>
+        <rect x="303" y="381" width="178" height="42" rx="21" fill="#0d2428" stroke="#df8c6c" stroke-width="1.8"/>
+        <circle cx="321" cy="402" r="4.5" fill="#df8c6c"/>
+        <text x="398" y="408" text-anchor="middle" fill="#df8c6c" font-size="16" font-weight="700">风险与 ODD 边界</text>
+      </g><g>
+            <rect x="24" y="373" width="248" height="58" rx="10" fill="#0b2024" stroke="#df8c6c" stroke-opacity="0.72" stroke-width="1.3"/>
+            <rect x="268" y="379" width="4" height="46" rx="2" fill="#df8c6c"/>
+            <text x="36" y="396" fill="#ffedc3" font-size="14.5" font-weight="700">暴雨夜 AEB 宣称</text>
+            <rect x="202" y="382" width="58" height="19" rx="9" fill="#231912" stroke="#df8c6c" stroke-opacity="0.72"/>
+            <text x="231" y="395" text-anchor="middle" fill="#df8c6c" font-size="10.5">夸大边界</text>
+            <text x="36" y="418" fill="#c8c5b4" font-size="11.5">缺暴雨夜 120 km/h 及静止施</text>
+          </g><g>
+        <rect x="759" y="173" width="178" height="42" rx="21" fill="#0d2428" stroke="#7bc7b7" stroke-width="1.8"/>
+        <circle cx="777" cy="194" r="4.5" fill="#7bc7b7"/>
+        <text x="854" y="200" text-anchor="middle" fill="#7bc7b7" font-size="16" font-weight="700">实测与手册证据</text>
+      </g><g>
+            <rect x="968" y="165" width="248" height="58" rx="10" fill="#0b2024" stroke="#7bc7b7" stroke-opacity="0.72" stroke-width="1.3"/>
+            <rect x="968" y="171" width="4" height="46" rx="2" fill="#7bc7b7"/>
+            <text x="980" y="188" fill="#ffedc3" font-size="14.5" font-weight="700">座舱监测白皮书</text>
+            <rect x="1146" y="174" width="58" height="19" rx="9" fill="#231912" stroke="#7bc7b7" stroke-opacity="0.72"/>
+            <text x="1175" y="187" text-anchor="middle" fill="#7bc7b7" font-size="10.5">基本属实</text>
+            <text x="980" y="210" fill="#c8c5b4" font-size="11.5">技术手册交代触发逻辑、分级预警与最小</text>
+          </g><g>
+        <rect x="759" y="381" width="178" height="42" rx="21" fill="#0d2428" stroke="#b8a5e0" stroke-width="1.8"/>
+        <circle cx="777" cy="402" r="4.5" fill="#b8a5e0"/>
+        <text x="854" y="408" text-anchor="middle" fill="#b8a5e0" font-size="16" font-weight="700">三阶追问与待查</text>
+      </g><g>
+            <rect x="968" y="337" width="248" height="58" rx="10" fill="#0b2024" stroke="#b8a5e0" stroke-opacity="0.72" stroke-width="1.3"/>
+            <rect x="968" y="343" width="4" height="46" rx="2" fill="#b8a5e0"/>
+            <text x="980" y="360" fill="#ffedc3" font-size="14.5" font-weight="700">单次演示外推</text>
+            <rect x="1146" y="346" width="58" height="19" rx="9" fill="#231912" stroke="#b8a5e0" stroke-opacity="0.72"/>
+            <text x="1175" y="359" text-anchor="middle" fill="#b8a5e0" font-size="10.5">依据不足</text>
+            <text x="980" y="382" fill="#c8c5b4" font-size="11.5">短视频缺车速、目标距离、重复次数与软</text>
+          </g><g>
+            <rect x="968" y="409" width="248" height="58" rx="10" fill="#141a2b" stroke="#b8a5e0" stroke-opacity="0.72" stroke-width="1.3"/>
+            <rect x="968" y="415" width="4" height="46" rx="2" fill="#b8a5e0"/>
+            <text x="980" y="432" fill="#ffedc3" font-size="14.5" font-weight="700">雨夜施工反射率补查</text>
+            <rect x="1146" y="418" width="58" height="19" rx="9" fill="#231912" stroke="#b8a5e0" stroke-opacity="0.72"/>
+            <text x="1175" y="431" text-anchor="middle" fill="#b8a5e0" font-size="10.5">自建</text>
+            <text x="980" y="454" fill="#c8c5b4" font-size="11.5">补查不同水膜厚度与逆光下的视觉/毫米</text>
+          </g><g>
+      <rect x="518" y="252" width="204" height="92" rx="18" fill="url(#hubGrad)" stroke="#f0d295" stroke-width="2.2"/>
+      <rect x="525" y="259" width="190" height="78" rx="12" fill="none" stroke="#c9a25e" stroke-opacity="0.4" stroke-dasharray="4 4"/>
+      <text x="620" y="292" text-anchor="middle" fill="#fff2d2" font-size="21" font-weight="700">智驾主动安全</text>
+      <text x="620" y="320" text-anchor="middle" fill="#e7c68c" font-size="17" font-weight="700">边界核查图谱</text>
+    </g>
+        <g>
+      <rect x="44" y="510" width="1152" height="52" rx="10" fill="#0b1d20" stroke="#c9a25e" stroke-opacity="0.45"/>
+      <text x="64" y="541" fill="#efe6d2" font-size="14.5">个人核查结论：综合核查结论：暴雨夜 AEB 宣称超出日间干燥常规车尾试验记录；城市 NOA 将 L2 包装为 L4 混淆法责；单次演示缺协议与重复统计；座舱 DM</text>
+    </g>
+      </g>
+    </svg>

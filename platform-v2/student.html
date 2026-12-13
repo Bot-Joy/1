@@ -3340,10 +3340,10 @@
 
 <div class="toast" id="toastBox"></div>
 
-<script src="data.js?v=6"></script>
+<script src="data.js?v=7"></script>
 <script src="sfx.js?v=3.0-guanlan"></script>
 <script src="ch1-wuzhou.js?v=8"></script>
-<script src="ch3-zhixing.js?v=3"></script>
+<script src="ch3-zhixing.js?v=4"></script>
 <script src="chapter-pack.js?v=3"></script>
 <script>
 const D = window.DAOAN_DATA;
@@ -3528,7 +3528,7 @@ function renderHome() {
     </div>
     <div class="hero-foot-meta">${sel.id===1
       ? `截止 <span class="tabular">${sel.deadline}</span> · 个人独立成图 · 打坐（禁字诀）300 秒无 AI · 成绩待评`
-      : sel.id === 3 ? `截止 <span class="tabular">${sel.deadline}</span> · 门槛资质${sel.qualPassed?'已通 · 法器启封':(sel.quizRecorded?'未达门槛 · 独立作答':'待核验')} · 五幕照妖辨伪 · 教学演示`
+      : sel.id === 3 ? `截止 <span class="tabular">${sel.deadline}</span> · 门槛资质${sel.qualPassed?'已通 · 法器启封':(sel.quizRecorded?'未达门槛 · 独立作答':'待核验')} · 六幕照妖辨伪 · 教学演示`
       : `截止 <span class="tabular">${sel.deadline}</span> · 资质${sel.qualPassed?'已通':'待测'} · 打坐（禁字诀）${(sel.requiredMeditations || 0) === 0 ? '本卷配 0 点' : (sel.noAiPassed?'已完成':'待静思')}`}</div>`;
 
   const r = D.student.resources;

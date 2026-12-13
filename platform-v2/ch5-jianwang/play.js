@@ -1,832 +1,229 @@
-/* A complete individual inquiry. Stage writes only through the authenticated host. */
+/* Six-stage chapter. Shared shell, scroll, drawer, save adapter remain host-owned. */
 (() => {
-  'use strict';
-  const host = parent.DaoanCh5, db = JianwangData, inquiry = JianwangInquiry;
-  const names = ['序 · 暮馆受命', '一 · 落笔初判', '二 · 开卷核数', '三 · 落图见势', '四 · 联卷追因', '五 · 归案立论', '六 · 自评呈卷', '终 · 鉴往知来'];
-  const $ = s => document.querySelector(s);
-  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const raw = host.loadForStage();
-  if (raw.packageSnapshot) db.usePackage(raw.packageSnapshot);
-  const pack = db.pack;
-  let s = raw.schemaVersion === 1 ? raw : { schemaVersion: 1, revision: 0, packageVersion: pack.version, step: 0, reached: 0, initial: {}, evidence: [], charts: [], notes: {}, aiChat: [], log: [], timer: { elapsed: 0, since: null } };
-  s.packageSnapshot ||= structuredClone(pack);
-  let paused = false, stale = false, mission = false, selectedCell = null, filter = '', zoom = 1, activeTable = 'D01', endTab = 'answer', reference = null;
-  let selectedChartId = null, summaryChartId = null, chartBoundFrom = '';
-  let chart = { relation: '', table: 'D02', year: '*', category: '*', metric: 'accidents', measure: 'count', type: 'bar', title: '' };
-  let compare = { a: 'D02', b: 'D03', category: '晴', bCategory: '城市道路', metric: 'accidents', year: '2024' };
-  if (s.chartConfig) chart = { ...chart, ...s.chartConfig };
-  if (s.compareConfig) compare = { ...compare, ...s.compareConfig };
-  const tables = () => pack.tables;
-  const table = id => tables().find(t => t.id === id) || tables()[0];
-  const shown = v => v === null || v === undefined ? '—' : Number.isInteger(v) ? String(v) : Number(v).toFixed(2);
-  const btn = (action, text, disabled = false, cls = '') => `<button type="button" data-action="${action}" class="${cls}" ${disabled ? 'disabled' : ''}>${text}</button>`;
-  const options = (items, v) => items.map(([value, label]) => `<option value="${esc(value)}" ${String(v) === String(value) ? 'selected' : ''}>${esc(label)}</option>`).join('');
-  function select(key, label, items, value, group = 'chart', disabled = !!s.submission) {
-    return `<label>${label}<select data-${group}="${key}" aria-label="${label}" ${disabled ? 'disabled' : ''}>${options(items, value)}</select></label>`;
+ 'use strict';
+ const H=parent.DaoanCh5,D=JianwangData,R=JianwangInquiry,$=q=>document.querySelector(q),K=Object.keys(D.metrics);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const names=['暮馆受命','打坐预判','验明身份','四项辨读与Excel','跨表串联与表13','学生定案建议','初判对照与呈卷','只读回顾'];
+ let raw=H.loadForStage(),s=raw.schemaVersion===2?raw:{schemaVersion:2,claimed:Date.now(),revision:0,step:0,reached:0,initial:{},identities:{},reading:{},independent:[],charts:[],chain:{refs:[{},{}]},yoy:{},decision:{refs:[]},reflection:{},rounds:{},aiChat:[],log:[]};
+ if(raw.dataSnapshot)Object.assign(D,R.clone(raw.dataSnapshot));
+ s.dataSnapshot||=R.clone({label:D.label,version:D.version,metrics:D.metrics,total:D.total,tables:D.tables,readingRows:D.readingRows,derived:D.derived,yoy:D.yoy});
+ s.owner||=R.clone(H.owner());
+ let active='01',tab=s.submission?'original':'raw',chainTab='chain',chartIndex=0,reviewChart=0,paused=false,stale=false,mission=false,sealPreview=false;
+ const locked=()=>!!s.submission, exhausted=n=>(s.rounds[n]?.attempts.length||0)>=3;
+ const viewActions=['closeDialog','export','exportJson','newPreview','expandTable','expandReview','expandWork','reviewOriginal','reviewReference','reviewAttempts','rawTab','derivedTab','chartsTab','chart0','chart1','chainTab','yoyTab'];
+ const b=(action,text,disabled=false,cls='')=>'<button type="button" data-action="'+action+'" class="'+cls+'" '+(disabled||(locked()&&!viewActions.includes(action))?'disabled':'')+'>'+text+'</button>';
+ function get(path){return path.split('.').reduce((o,k)=>o?.[k],s);}
+ function put(path,value){const parts=path.split('.');let o=s;for(const k of parts.slice(0,-1))o=o[k]??={};o[parts.at(-1)]=value;}
+ function input(path,label,type='text',disabled=false){return '<label>'+label+'<input aria-label="'+esc(label)+'" data-path="'+path+'" type="'+type+'" value="'+esc(get(path))+'" '+(locked()||disabled?'disabled':'')+' '+(type==='number'?'step="any"':'maxlength="500"')+'></label>';}
+ function field(path,label,disabled=false){return '<label>'+label+'<textarea aria-label="'+esc(label)+'" data-path="'+path+'" rows="3" maxlength="7000" '+(locked()||disabled?'readonly':'')+'>'+esc(get(path))+'</textarea></label>';}
+ function select(path,label,items,disabled=false){return '<label>'+label+'<select aria-label="'+esc(label)+'" data-path="'+path+'" '+(locked()||disabled?'disabled':'')+'><option value="">请选择</option>'+items.map(x=>{const[v,t]=Array.isArray(x)?x:[x,x];return '<option value="'+esc(v)+'" '+(String(get(path))===String(v)?'selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select></label>';}
+ function checkbox(path,label,disabled=false){return '<label class="tick"><input type="checkbox" data-path="'+path+'" aria-label="'+esc(label)+'" '+(get(path)?'checked':'')+' '+(locked()||disabled?'disabled':'')+'>'+label+'</label>';}
+ function note(msg){$('#notice').textContent=msg;$('#notice').classList.add('visible');clearTimeout(note.timer);note.timer=setTimeout(()=>$('#notice').classList.remove('visible'),4500);}
+ function save(){
+  if(stale)return false;s.revision++;s.savedAt=Date.now();
+  const ok=H.persist(s);$('#saveStatus').textContent=ok?'草稿已存 · v'+s.revision:'保存失败或其他标签已更新 · 请导出后刷新';
+  if(!ok){stale=true;note('本地存储失败或版本冲突；请导出当前作品并刷新，不计学业重试。');}
+  return ok;
+ }
+ function go(n){if(n<0||n>s.reached||(!s.initialSeal&&n>1))return;s.step=n;if(!locked())save();render();scrollTo(0,0);}
+ function advance(n){const previous={step:s.step,reached:s.reached};s.reached=Math.max(s.reached,n);s.step=n;if(save()){render();scrollTo(0,0);}else{Object.assign(s,previous);render();}}
+ function status(name,max){
+  const r=s.rounds[name];return '<p class="program">【程序核验】'+(r?'已核验 '+r.attempts.length+'/3 次 · 允许次数内最高 '+r.highest.toFixed(2)+' / '+max+' 分'+(exhausted(name)?' · 计分锁定；未合格须课堂补救':' · 已通过项保留，未通过项集中重试'):'草稿自由编辑 · 必填提示不计重试')+'</p>';
+ }
+ function checks(name){
+  const r=s.rounds[name];if(!r)return '';
+  return '<details class="feedback"><summary>程序核验记录与未通过项</summary>'+Object.entries(r.accepted).map(([id,x])=>name==='identity'?'<p>图'+id+' · '+(x.passed?'已获来源资格':'未合格 · 部分得分 '+(x.score*20/21).toFixed(2))+'<small>'+x.checks.filter(c=>!c.pass).map(c=>c.label).join('、')+'</small></p>':'<p>'+esc(x.label)+' · '+(x.pass?'核验通过':'尚未通过')+'</p>').join('')+'</details>';
+ }
+ function table(t){
+  return '<div class="table-scroll"><table><caption>图'+t.id+' · '+esc(t.title)+'<span>'+D.label+' · '+D.version+'</span></caption><thead><tr><th>对象</th>'+K.map(m=>'<th>'+D.metrics[m].label+'<small>（'+D.metrics[m].unit+'）</small></th>').join('')+'</tr></thead><tbody>'+t.rows.map(r=>'<tr><th>'+r.name+'</th>'+K.map(m=>'<td>'+r.values[m]+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div class="source"><p>A · 出处：'+t.meta.source+'；2025年；'+t.meta.region+'；'+t.meta.coverage+'统计；版本 '+t.meta.version+'</p><p>B · 范围：'+t.meta.object+'；'+t.meta.scope+'（相对于'+t.meta.parentPopulation+'）；'+t.meta.grain+'</p><p>C · 数值注释：构成比小数0.22；'+(t.id==='13'?'本表是独立小样本，无大样本分母。':'大样本总体100000起／10000死亡人数／150000受伤人数／100000万元；各指标分别作分母。')+'</p><p>D · 对照注释：同年快报90起、全项100起，非前后年份；机动车事故80起属于全部道路事故子集。</p></div>';
+ }
+ function intro(){
+  if(mission)return DaoanRitual.mission({label:'第五关勘数委托书',left:'<p class="eyebrow">第五回 · 身本忧</p><h2>鉴往知来</h2><p>二十一图，皆藏案情。侦探，请开场。</p><p>道安天命人，从独立预判出发，以原表、亲手图表与证据链形成自己的调查卷。</p><p class="demo">'+D.label+' · 待正式原表替换</p>',right:'<h3>本卷六环节</h3><ol><li>打坐预判，核对封存后开放追问</li><li>21图验明身份与辨错</li><li>四项辨读，Excel双图与人工核对</li><li>不同原表串联，表13同比反算</li><li>独立定案与改善建议</li><li>对照初判，自评呈卷与只读回顾</li></ol><p>过程积分100分，由程序核验；不替代课程正式评价。本地预设追问尚未连接真实AI。</p>'+b('begin','领命 · 独立落笔 →',false,'primary')});
+  return '<section class="opening"><p class="eyebrow">第五回 · 根器「身本忧」</p><h1>鉴往知来</h1><h2>影神图侦探</h2><p>二十一图，皆藏案情。侦探，请开场。</p><p class="small">'+D.label+' · 个人独立调查 · 六环节循证</p>'+b('mission','展开勘数委托书 →',false,'primary')+'</section>';
+ }
+ function initial(){
+  const a=s.initialSeal?.answers||s.initial;
+  return '<section class="quiet"><header class="sitHeader"><div class="sitCountryTag">一 · 打坐预判 / 5分</div><h2 class="sitTitle">先留一笔初判</h2><p>道安天命人，先独立写下你预判的事故主因，以及此刻的判断依据。</p></header><p class="program">'+(s.initialSeal?'【程序】初判已封存，原稿保留。':'独立预判中 · 老猴子暂不介入')+'</p><div class="sitForm">'+(s.initialSeal?'<div class="readonly-copy"><h3>预判主因</h3><p>'+esc(a.claim)+'</p><h3>目前依据</h3><p>'+esc(a.reason)+'</p></div>':field('initial.claim','预判主因')+field('initial.reason','目前依据'))+(sealPreview&&!s.initialSeal?'<section class="seal-preview"><h3>核对待封存原文</h3><p>'+esc(a.claim)+'</p><p>'+esc(a.reason)+'</p>'+b('seal','确认封存原文 · 开卷验图 →',false,'primary')+b('editInitial','继续编辑')+'</section>':s.initialSeal?b('identity','初判已封 · 开卷验图 →',false,'primary'):b('previewSeal','核对原文并封存 →',false,'primary'))+'<p class="small">封存前自由编辑，不计重试；本环节不设独立倒计时。</p></div></section>';
+ }
+ function identity(){
+  const t=D.table(active),a=s.identities[active]||{},r=s.rounds.identity?.accepted?.[active],done=r?.passed,disabled=done||exhausted('identity');
+  return '<div class="identity-grid"><nav class="cabinet" aria-label="21图目录">'+D.tables.map(t=>'<button data-table="'+t.id+'" class="'+(active===t.id?'active':'')+'">图'+t.id+' '+t.title+'<small>'+(s.rounds.identity?.accepted?.[t.id]?.passed?'来源合格':s.rounds.identity?.accepted?.[t.id]?'未合格 · 有记录':s.identities[t.id]?.basis?'草稿已填':'待核验')+'</small></button>').join('')+'</nav><article class="reading">'+table(t)+b('expandTable','放大当前原表')+'</article><aside class="verify"><h3>当前核验 · 图'+active+'</h3><p class="small">身份来自原表注释；待审批注可正确也可有错，原始数据始终保留。</p>'+select('identities.'+active+'.coverage','统计口径',['快报','全项'],disabled)+select('identities.'+active+'.scope','总体范围',['总量','子集'],disabled)+'<p class="audit-text">'+esc(t.audit.text)+'</p>'+select('identities.'+active+'.problem','待审记录有无问题',[['false','无问题'],['true','有问题']],disabled)+select('identities.'+active+'.kind','记录类型',['无误','百分数换算','统计口径混用','子集冒充总体'],disabled)+select('identities.'+active+'.basis','原表依据位置',[['A','A · 出处与表头'],['B','B · 范围与总体'],['C','C · 数值与分母注释'],['D','D · 对照口径注释']],disabled)+field('identities.'+active+'.explanation','自写依据说明（留档，不按关键词判分）',disabled)+'<p class="program">'+(done?'【程序】身份与口径核验通过 · 已获来源资格。':r?'【程序】尚未通过 · 部分得分 '+(r.score*20/21).toFixed(2)+'，暂无来源资格。':'草稿尚未计分')+'</p>'+b('nextTable',active==='21'?'已填写 · 回到集中核验':'保留草稿 · 下一图 →',false,'accent-btn')+'</aside></div>'+status('identity',20)+checks('identity')+'<div class="action-row"><span>覆盖 '+Object.keys(s.rounds.identity?.accepted||{}).length+'/21 · 合格 '+D.tables.filter(t=>R.sourceOK(s,t.id)).length+'/21</span>'+b('checkIdentity','集中核验21图（首次＋两次重试）',exhausted('identity'),'primary')+(Object.keys(s.rounds.identity?.accepted||{}).length===21?b('toRead','记录留档 · 进入四项辨读 →',false,'primary'):'')+'</div>';
+ }
+ function readings(){
+  const frozen=exhausted('read')||s.readQualified;
+  const r=s.reading;
+  return '<div class="read-grid"><article>'+D.readingRows.filter((v,i,a)=>a.findIndex(x=>x.table===v.table)===i).map(v=>table(D.table(v.table))).join('')+'</article><section><p class="small">先独立填写；此时图表辅助关闭。每行出处固定在题目旁，单位须自己选择。</p>'+D.readingRows.map(x=>'<fieldset><legend>图'+x.table+' / '+D.table(x.table).rows.find(v=>v.id===x.row).name+' / 2025</legend><div class="form-grid">'+K.map(m=>input('reading.'+x.row+'-'+m,D.metrics[m].label+' · '+x.row,'number',frozen||s.rounds.read?.accepted?.['raw-'+m]?.pass)).join('')+'</div></fieldset>').join('')+'<div class="form-grid">'+K.map(m=>select('reading.unit-'+m,D.metrics[m].label+'读数单位',['起','人','万元'],frozen||s.rounds.read?.accepted?.['raw-'+m]?.pass)).join('')+'</div>'+b('independent','提交本题独立读数 · 开放制图辅助',frozen,'primary')+'<p class="program">独立记录 '+s.independent.length+' 版；保留首次原答，读数提交不消耗计分核验次数。</p></section></div>';
+ }
+ function derived(){
+  const frozen=exhausted('read')||s.readQualified;
+  return '<p>分别写出派生数、单位与分母。百分数及人/起均保留两位小数；原始整数不可套用±0.5%容差。</p><div class="derived-grid">'+D.derived.map(d=>'<fieldset><legend>'+d.label+'</legend>'+input('reading.'+d.id,'数值 · '+d.label,'number',frozen||s.rounds.read?.accepted?.[d.id]?.pass)+select('reading.'+d.id+'-unit','单位 · '+d.label,['%','人/起','起','人'],frozen||s.rounds.read?.accepted?.[d.id]?.pass)+select('reading.'+d.id+'-den','分母 · '+d.label,['100000起','10000人','150000人','100000万元','410起'],frozen||s.rounds.read?.accepted?.denominators?.pass)+'</fieldset>').join('')+'</div>';
+ }
+ function initChart(i){s.charts[i]||={id:'chart-'+(i+1),table:'',title:'',purpose:'',data:[],manual:{},points:[{index:'',value:''},{index:'',value:''}],version:D.version};return s.charts[i];}
+ function chartSvg(c){
+  const groups=K.filter(m=>(c.data||[]).some(r=>r.metric===m)),height=100+groups.length*180;
+  let out='<svg xmlns="http://www.w3.org/2000/svg" width="880" height="'+height+'" viewBox="0 0 880 '+height+'"><rect width="880" height="'+height+'" fill="#0b2024"/><g font-family="sans-serif" fill="#eee4cf"><text x="25" y="30" font-size="22">'+esc(c.title||'学生输入数据草图')+'</text><text x="25" y="57" font-size="14">'+D.label+' · '+D.version+'</text>';
+  groups.forEach((m,g)=>{
+   const rows=c.data.filter(r=>r.metric===m),max=Math.max(1,...rows.map(r=>Number(r.value)||0)),y=95+g*180;
+   out+='<text x="25" y="'+y+'" font-size="17">'+D.metrics[m].label+'（'+D.metrics[m].unit+'）· 独立坐标</text>';
+   rows.forEach((r,i)=>{const x=120+i*620/rows.length,h=(Number(r.value)||0)/max*95;out+='<rect x="'+x+'" y="'+(y+110-h)+'" width="60" height="'+h+'" fill="#c6a86b"/><text x="'+x+'" y="'+(y+100-h)+'" font-size="15">'+esc(r.value)+'</text><text x="'+x+'" y="'+(y+135)+'" font-size="13">图'+esc(r.table)+' '+esc(r.row)+'</text>';});
+  });return out+'</g></svg>';
+ }
+ function charts(){
+  const c=initChart(chartIndex),v=R.chart(s,c),frozen=c.qualified||exhausted('read'),open=s.independent.length>0;
+  if(!open)return '<p class="program">本题尚未提交独立读数，制图辅助与数据导出均关闭。</p>'+b('rawTab','返回独立辨数',false,'primary');
+  return '<div class="row">'+[0,1].map(i=>b('chart'+i,'作品'+(i+1)+(s.charts[i]?.qualified?' · 合格':''),false,chartIndex===i?'active':'')).join('')+'</div><div class="chart-work-grid"><section>'+select('charts.'+chartIndex+'.table','图表原表来源',D.tables.filter(t=>R.sourceOK(s,t.id)&&['01','03'].includes(t.id)).map(t=>[t.id,'图'+t.id+' '+t.title]),frozen)+input('charts.'+chartIndex+'.title','学生图题','text',frozen)+field('charts.'+chartIndex+'.purpose','比较目的（自己填写）',frozen)+'<p class="small">1. 下载本人已提交读数CSV，在Excel中打开、整理并制图。2. 将实际作图范围另存为同列CSV并导入。3. 导入Excel图表导出的PNG/SVG作品；原工作簿可附存。截图仅作为作品留痕，不代表自动专业评审。</p><div class="mini-actions">'+b('csv','下载本人读数 CSV',!c.table||frozen)+b('draftSvg','下载程序制图草图 SVG',!c.data.length||frozen)+b('chartQuestion','请教制图参数',frozen)+'</div><p class="small">程序草图仅使用已提交/导入的学生数值，不生成图注、观察或结论；量纲不同分图独立坐标。</p><label>导入实际绘图数据 CSV<input type="file" data-upload="csv" accept=".csv" '+(frozen?'disabled':'')+'></label><label>导入实际图表作品 PNG/SVG<input type="file" data-upload="work" accept=".png,.svg,.jpg,.jpeg" '+(frozen?'disabled':'')+'></label><label>附存Excel工作簿（可选；不自动解析）<input type="file" data-upload="workbook" accept=".xlsx,.xls" '+(frozen?'disabled':'')+'></label><p class="program">已导入 '+c.data.length+' 个数据点 · 作品 '+esc(c.work?.name||'未导入')+' · 工作簿 '+esc(c.workbook?.name||'未附存')+'</p><details><summary>当前映射与来源</summary><pre>'+esc(JSON.stringify(c.data,null,2))+'</pre></details></section><section><h3>人工核对</h3>'+Object.entries({range:'数据范围与Excel范围一致',title:'标题与比较目的对应',axes:'坐标及不同量纲分图',legend:'图例与对象对应',units:'单位与分母清楚',points:'至少两点回到原表逐格核对'}).map(([k,t])=>checkbox('charts.'+chartIndex+'.manual.'+k,t,frozen)).join('')+c.points.map((p,i)=>'<div class="form-grid">'+select('charts.'+chartIndex+'.points.'+i+'.index','核对点'+(i+1),c.data.map((r,j)=>[String(j),'图'+r.table+'/'+r.row+'/'+r.metric]),frozen)+input('charts.'+chartIndex+'.points.'+i+'.value','核对点'+(i+1)+'人工读值','number',frozen)+'</div>').join('')+'<p class="program">【程序】数值映射 '+(c.checked?(v.mapped?'已核验':'未通过'):'待集中核验')+' ／ 人工核对 '+(c.checked?(v.manual?'已记录':'未齐'):'待集中核验')+' ／ 证据资格 '+(c.qualified?'合格':'未授予')+'</p>'+(c.work?'<img class="student-work" alt="学生导入图表作品 · '+D.label+'" src="'+esc(c.work.dataUrl)+'">'+b('expandWork','放大作品'):'<p class="small">导入作品后显示原图；本页不自动填入观察或解释。</p>')+'</section></div>';
+ }
+ function readView(){return '<nav class="local-tabs">'+b('rawTab','独立辨数',false,tab==='raw'?'active':'')+b('derivedTab','比例与分母',false,tab==='derived'?'active':'')+b('chartsTab','Excel双图与人工核对',false,tab==='charts'?'active':'')+'</nav>'+(tab==='raw'?readings():tab==='derived'?derived():charts())+status('read',25)+checks('read')+'<div class="action-row"><span>至少2张合格图表，合计覆盖四指标。</span>'+b('checkRead','集中核验辨读与双图',exhausted('read')||s.readQualified,'primary')+(s.readQualified?b('toChain','作品入卷 · 进入串联 →',false,'primary'):'')+'</div>';}
+ function evidenceCatalog(){
+  return '<details class="evidence-reuse"><summary>引用已有图表与证据链（无需重复填写）</summary>'+R.eligibleCharts(s).map(c=>'<article><strong>'+esc(c.id+' / '+c.title)+' · 图'+c.table+'</strong><p>'+c.data.map(r=>esc(r.row+' / '+D.metrics[r.metric].label+' '+r.value+r.unit)).join('；')+'</p><small>2025 / '+D.version+' / '+D.label+'</small></article>').join('')+(s.chainQualified?'<p>已合格证据链：'+esc(s.chain.phenomenon)+'；机理为学生解释，尚待验证。</p>':'')+'</details>';
+ }
+ function refs(){
+  return [0,1].map(i=>{
+   const p='chain.refs.'+i, r=s.chain.refs[i],c=s.charts.find(c=>c.id===r.chart),frozen=s.chainQualified||exhausted('chain');
+   return '<fieldset><legend>证据'+(i+1)+' · 图号与原表</legend>'+select(p+'.chart','引用图表'+(i+1),R.eligibleCharts(s).map(c=>[c.id,c.id+' / 图'+c.table+' '+c.title]),frozen)+select(p+'.table','原表图号'+(i+1),D.tables.map(t=>[t.id,'图'+t.id+' '+t.title]),frozen)+select(p+'.row','对象行'+(i+1),(D.table(r.table)?.rows||[]).map(r=>[r.id,r.name]),frozen)+select(p+'.metric','指标'+(i+1),K.map(m=>[m,D.metrics[m].label]),frozen)+input(p+'.value','引用数值'+(i+1),'number',frozen)+select(p+'.unit','引用单位'+(i+1),['起','人','万元','%','人/起'],frozen)+select(p+'.denominator','引用分母'+(i+1),['原始数量，无分母','100000起','10000人','未知'],frozen)+select(p+'.year','引用年份'+(i+1),['2025','2024','未知'],frozen)+select(p+'.version','引用版本'+(i+1),[D.version,'未知'],frozen)+'</fieldset>';
+  }).join('');
+ }
+ function chainView(){
+  const frozen=exhausted('chain'),lockRefs=s.chainQualified||frozen;
+  return '<nav class="local-tabs">'+b('chainTab','跨表四段证据链',false,chainTab==='chain'?'active':'')+b('yoyTab','表13 · 独立小样本',false,chainTab==='yoy'?'active':'')+'</nav>'+evidenceCatalog()+(chainTab==='chain'?'<p class="small">只并列可比的边际分布。没有成对个案，不生成相关系数，不认定因果；百分数与人/起不可直接相减。</p><div class="two-col">'+refs()+'</div>'+select('chain.mode','比较方式',['并列边际分布','个案关联','相关系数','因果证明','未知口径'],lockRefs)+'<div class="two-col">'+field('chain.phenomenon','现象')+field('chain.evidence','证据（图号、数值等）')+field('chain.mechanism','课堂知识与可能机理（学生原文）')+field('chain.needed','待验证数据与检验步骤')+'</div>':'<p class="program">'+D.label+' · 表13为独立小样本，不得与读图大样本混算。</p><p>现期值＝基期值×（1＋同比率）；反算2024基数，相对标准基数误差≤0.5%。零基数、−100%同比和缺失数据不能强算。</p><div class="derived-grid">'+D.yoy.map(y=>'<fieldset><legend>'+D.metrics[y.metric].label+'</legend><p>2025：'+y.current+D.metrics[y.metric].unit+'；同比 '+(y.rate>0?'+':'')+y.rate+'%</p>'+input('yoy.'+y.metric,'2024基数 · '+D.metrics[y.metric].label,'number',frozen||s.rounds.chain?.accepted?.['base-'+y.metric]?.pass)+select('yoy.'+y.metric+'-unit','2024单位 · '+D.metrics[y.metric].label,['起','人','万元'],frozen||s.rounds.chain?.accepted?.['base-'+y.metric]?.pass)+'</fieldset>').join('')+'</div>'+field('yoy.formula','反算公式与计算过程')+select('yoy.direction','变化方向',['财损降，事故与伤亡升','财损升，事故与伤亡降','四项均升','四项均降','暂不能判定'],frozen||s.rounds.chain?.accepted?.direction?.pass)+field('yoy.explanation','背离原因解释（学生提出）')+field('yoy.needed','还需什么数据验证解释'))+status('chain',30)+checks('chain')+'<div class="action-row">'+b('checkChain','集中核验跨表链与表13',frozen,'primary')+(s.chainQualified&&R.chain(s).yoyRecorded?b('toDecision','串联留档 · 进入定案 →',false,'primary'):'')+'</div>';
+ }
+ function decisionView(){
+  return evidenceCatalog()+'<p class="small">既有证据链与图表直接入卷；你负责判断与建议，程序只检查结构和引用。</p><div class="two-col"><section>'+field('decision.finding','主要发现')+'<fieldset><legend>支持证据（直接引用已有图表与合格链）</legend>'+R.eligibleCharts(s).map(c=>'<label class="tick"><input type="checkbox" data-decision-ref="'+c.id+'" '+(s.decision.refs.includes(c.id)?'checked':'')+' '+(locked()?'disabled':'')+'>'+esc(c.id+' / '+c.title)+'</label>').join('')+'</fieldset>'+field('decision.knowledge','课堂知识')+field('decision.mechanism','可能机理')+field('decision.limits','适用范围、局限或待验证项')+'</section><section><h3>至少一条改善建议</h3>'+field('decision.problem','针对问题')+field('decision.measure','改善措施')+field('decision.target','作用对象')+field('decision.verify','验证办法')+'</section></div>'+status('decision',15)+checks('decision')+'<div class="action-row">'+b('checkDecision','程序核验并保存定案稿',exhausted('decision'),'primary')+(s.decisionQualified?b('toReflection','定案稿已存 · 对照初判 →',false,'primary'):'')+'</div>';
+ }
+ function finalView(){
+  const a=s.initialSeal.answers;
+  return '<div class="two-col comparison"><article><h3>不可改初判</h3><p>'+esc(a.claim)+'</p><p>'+esc(a.reason)+'</p></article><article><h3>当前定案稿 · 只读对照</h3><p>'+esc(s.decision.finding)+'</p><p>'+esc(s.decision.mechanism)+'</p><p>'+esc(s.decision.measure)+'</p></article></div>'+evidenceCatalog()+'<div class="two-col"><section>'+select('reflection.choice','与初判相比',['保留','部分修正','重新判断','暂不能确定'])+field('reflection.comparison','相合或相左之处')+field('reflection.reason','变化或保留的依据')+select('reflection.chart','关联关键合格证据',R.eligibleCharts(s).map(c=>[c.id,c.id+' / '+c.title]))+'</section><section>'+field('reflection.unresolved','尚未解决的问题')+field('reflection.self','自评与继续查证的问题')+checkbox('reflection.confirm','已核对成果清单，确认按本人原文原图呈卷')+'</section></div><details id="completeness"><summary>呈卷成果清单（缺项检查不消耗重试）</summary>'+(R.missing(s).length?R.missing(s).map(x=>'<p>待齐：'+x+'</p>').join(''):'<p>规定成果已齐备。</p>')+'</details><p class="small">不另设报告上传门槛；正式呈卷按本人原文原图汇编，一次封存后只读。</p><div class="action-row">'+b('checkFinal','检查完整性',false)+b('submit','正式呈卷并封存 →',false,'primary')+'</div>';
+ }
+ function review(){
+  const p=s.submission.snapshot,charts=p.charts,c=charts[reviewChart]||charts[0];
+  return '<p class="program">【程序】案卷已封存 · 初判、原答与最终成果均已留档。</p><h2>鉴往知来，规律已现。</h2><p class="demo">'+D.label+' · 过程积分 '+s.submission.score.toFixed(2)+' / 100（不替代课程正式评价）</p><nav class="local-tabs">'+b('reviewOriginal','个人原稿',false,tab==='original'?'active':'')+b('reviewReference','程序口径与计算参考',false,tab==='reference'?'active':'')+b('reviewAttempts','首次／最终作答',false,tab==='attempts'?'active':'')+'</nav>'+(tab==='reference'?reference():tab==='attempts'?'<div class="review-text">'+['identity','read','chain','decision'].map(k=>'<details><summary>'+({identity:'身份核验',read:'四项辨读',chain:'跨表与同比',decision:'学生定案'}[k])+' · 最高 '+(p.rounds[k]?.highest||0).toFixed(2)+' 分</summary><h3>首次作答</h3><pre>'+esc(JSON.stringify(p.rounds[k]?.attempts[0],null,2))+'</pre><h3>最终计分作答</h3><pre>'+esc(JSON.stringify(p.rounds[k]?.attempts.at(-1),null,2))+'</pre></details>').join('')+'</div>':'<div class="two-col"><section><h3>封存初判</h3><p>'+esc(p.initialSeal.answers.claim)+'</p><p>'+esc(p.initialSeal.answers.reason)+'</p><h3>学生定案与建议</h3>'+Object.entries(p.decision).filter(([k])=>k!=='refs').map(([k,v])=>'<p><strong>'+esc({finding:'发现',knowledge:'课堂知识',mechanism:'机理',limits:'局限',problem:'针对问题',measure:'措施',target:'对象',verify:'验证'}[k])+'：</strong>'+esc(v)+'</p>').join('')+'<h3>对照反思与自评</h3>'+Object.entries(p.reflection).map(([k,v])=>'<p>'+esc(v)+'</p>').join('')+'</section><section><label>只读切换已有图表<select id="reviewChart">'+charts.map((c,i)=>'<option value="'+i+'" '+(reviewChart===i?'selected':'')+'>'+esc(c.title)+'</option>').join('')+'</select></label>'+(c?.work?'<img class="student-work" alt="'+D.label+' · 封存学生图表" src="'+esc(c.work.dataUrl)+'">'+b('expandReview','放大封存作品'):'')+'<h3>四段证据链</h3>'+['phenomenon','evidence','mechanism','needed'].map(k=>'<p>'+esc(p.chain[k])+'</p>').join('')+'<h3>表13原答</h3><pre>'+esc(JSON.stringify(p.yoy,null,2))+'</pre></section></div>')+'<div class="action-row">'+b('export','导出个人调查卷 HTML',false,'primary')+b('exportJson','导出完整快照 JSON')+(H.isPreview()?b('newPreview','另开新鲜教师试玩'):'')+'</div>';
+ }
+ function reference(){
+  return '<div class="review-text"><p>'+D.label+' · 程序预设参考仅在呈卷后开放。开放性机理、结论、建议没有自动标准答案。</p><h3>21图身份与待审记录依据</h3>'+D.tables.map(t=>'<p>图'+t.id+' '+t.title+'：'+t.meta.coverage+' / '+t.meta.scope+'；记录'+(t.audit.problem?'有问题':'无误')+' / '+t.audit.kind+'；依据 '+t.audit.basis+'</p>').join('')+'<h3>读图计算</h3>'+D.derived.map(d=>'<p>'+d.label+'：'+d.value.toFixed(2)+d.unit+'；分母 '+d.denominator+'</p>').join('')+'<p>侧面碰撞41680÷100000；3004÷10000；坠车410÷100000与394÷410；超速3140÷100000与569÷10000。比例转换乘100%。不同分类不能相加，两张边际表不证明个案关联、相关系数或因果。</p><h3>表13独立小样本反算</h3>'+D.yoy.map(y=>'<p>'+D.metrics[y.metric].label+'：'+y.current+' ÷ (1 '+(y.rate>=0?'+':'−')+' '+Math.abs(y.rate/100)+') = '+y.base+D.metrics[y.metric].unit+'</p>').join('')+'<p>财损降，事故与伤亡升。相对误差＝|作答−标准基数|÷|标准基数|≤0.005；零基数同比无定义，须核查原始记录；缺失或−100%同比无法唯一反算。解释由学生提出，须补数据验证。</p></div>';
+ }
+ function renderMonkey(){
+  const ai=H.ai.getState();$('#monkeyDock').innerHTML='<button id="monkeyFab" class="monkey-fab" aria-label="老猴子 · '+(ai.unlocked?'本地追问':'暂不介入')+'" '+(!ai.unlocked?'disabled':'')+'><img src="../ch1-guanlan/assets/old-monkey-avatar.jpg" alt="老猴子"><span>'+(ai.unlocked?'请教取证':'暂不介入')+'</span></button>';
+  $('#monkeyFab').onclick=()=>{if(H.ai.getState().unlocked)parent.DaoanChapterPack.openTool('faqi');};
+ }
+ function render(){
+  document.body.dataset.step=s.step;$('#scene').style.backgroundImage='url("'+(s.step===1?'../ch1-guanlan/assets/snow.jpg':'assets/archive-dusk.png')+'")';
+  let body=s.step===0?intro():s.step===1?initial():s.step===2?identity():s.step===3?readView():s.step===4?chainView():s.step===5?decisionView():s.step===6?finalView():review();
+  $('main').innerHTML=s.step<=1?body:'<section class="chapter"><header><p class="eyebrow">卷五 · '+(s.step===7?'只读回顾':s.step+'/6')+' · '+D.label+'</p><h2>'+names[s.step]+'</h2><p class="small">'+({2:'逐图查验身份与待审记录，完整填写21图后集中核验。',3:'学生先读数、后制图，程序数值核验与人工核对分别记录。',4:'现象→证据→机理→待验证数据；表13为独立小样本。',5:'依据自己的合格作品形成判断，写清建议与验证办法。',6:'对照固定初判与定案原文，完成反思、自评并正式呈卷。',7:'已封存 · 回看、切图、导出均不改写原稿。'}[s.step]||'')+'</p></header>'+body+'</section>';
+  $('#workMenuWrap').innerHTML='<details class="work-menu"><summary>作品与导出 ▴</summary>'+b('export','导出当前调查卷 HTML')+b('exportJson','导出当前存档 JSON')+'</details>';
+  $('#saveStatus').textContent=stale?'保存失败或其他标签已更新 · 当前未保存，请导出后刷新':locked()?'已呈卷封存 · 只读快照':'草稿已存 · v'+s.revision;
+  H.receive({step:s.step,label:names[s.step],steps:names.map((label,i)=>({id:String(i),label,disabled:i>s.reached,done:i<s.reached}))});renderMonkey();
+ }
+ function completeIdentity(){return D.tables.every(t=>['coverage','scope','problem','kind','basis'].every(k=>R.filled(s.identities[t.id]?.[k])));}
+ function completeRead(){return D.readingRows.every(x=>K.every(m=>R.number(s.reading[x.row+'-'+m])!==null))&&K.every(m=>R.filled(s.reading['unit-'+m]))&&D.derived.every(d=>R.number(s.reading[d.id])!==null&&R.filled(s.reading[d.id+'-unit'])&&R.filled(s.reading[d.id+'-den']))&&s.charts.length>=2&&s.charts.slice(0,2).every(c=>c?.data.length&&c?.work&&R.filled(c.title)&&R.filled(c.purpose)&&['range','title','axes','legend','units','points'].every(k=>c.manual?.[k])&&c.points.every(p=>R.filled(p.index)&&R.number(p.value)!==null));}
+ function run(name,res,answers,max){
+  const saved=R.clone(s.rounds),r=R.attempt(s,name,res,answers,max);
+  if(!r.ok){note(r.error);return false;}
+  if(!save()){s.rounds=saved;return false;}return true;
+ }
+ function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ function csvData(c){
+  const read=s.independent.at(-1)?.answers||{};
+  return D.readingRows.filter(x=>x.table===c.table).flatMap(x=>K.map(m=>({table:x.table,row:x.row,metric:m,value:read[x.row+'-'+m],unit:read['unit-'+m],year:'2025',version:D.version})));
+ }
+ function exportHtml(){
+  const p=locked()?s.submission.snapshot:s;
+  const html='<!doctype html><meta charset="utf-8"><title>第五关个人调查卷 · '+D.label+'</title><style>body{max-width:1100px;margin:35px auto;font:17px/1.8 sans-serif}img{max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere}article{border-bottom:1px solid #aaa;padding:20px 0}</style><h1>鉴往知来 · 学生个人调查卷</h1><p>'+D.label+' · 待正式原表替换 · '+(locked()?'已正式封存':'草稿')+'</p><h2>初判原文</h2><p>'+esc(p.initialSeal?.answers.claim||p.initial.claim)+'</p><p>'+esc(p.initialSeal?.answers.reason||p.initial.reason)+'</p><h2>学生图表原图与对应数据</h2>'+p.charts.map(c=>'<article><h3>'+esc(c.title)+'</h3><p>'+D.label+' / 图'+c.table+' / '+D.version+'</p><p>'+esc(c.purpose)+'</p>'+(c.work?'<img src="'+esc(c.work.dataUrl)+'" alt="学生原图">':'')+'<pre>'+esc(JSON.stringify(c.data,null,2))+'</pre><p>数值已核验：'+R.chart(p,c).mapped+'；人工核对记录：'+R.chart(p,c).manual+'</p></article>').join('')+'<h2>四段证据链与表13原答</h2><pre>'+esc(JSON.stringify({chain:p.chain,yoy:p.yoy},null,2))+'</pre><h2>定案建议原文</h2><pre>'+esc(JSON.stringify(p.decision,null,2))+'</pre><h2>对照反思自评原文</h2><pre>'+esc(JSON.stringify(p.reflection,null,2))+'</pre><h2>首次与最终计分记录</h2><pre>'+esc(JSON.stringify(p.rounds,null,2))+'</pre>'+(locked()?'<h2>程序口径与计算参考</h2>'+reference():'');
+  download('第五关-'+(locked()?'封存':'草稿')+'-'+D.label+'.html',html,'text/html;charset=utf-8');
+ }
+ function expand(html){$('#chartDialog').innerHTML=b('closeDialog','合卷')+html;$('#chartDialog').showModal();}
+ async function upload(file,kind){
+  if(locked()||exhausted('read'))return;
+  const c=initChart(chartIndex);if(c.qualified)return;
+  if(file.size>1.5*1024*1024)return note('每份作品请小于1.5MB，以免本地存储不足；不计重试。');
+  try{
+   if(kind==='csv'){c.data=R.csv(await file.text());c.csv={name:file.name,text:await file.text()};c.independent=R.clone(s.independent.at(-1));c.manual={};c.points=[{index:'',value:''},{index:'',value:''}];}
+   else {if(kind==='work'&&!/\.(png|svg|jpe?g)$/i.test(file.name))throw Error('请导入PNG、JPEG或SVG图表作品。');const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());const sha256=[...new Uint8Array(hash)].map(v=>v.toString(16).padStart(2,'0')).join('');c[kind]={name:file.name,size:file.size,type:file.type,dataUrl,sha256};}
+   if(!save()){render();return;}render();note(kind==='csv'?'实际绘图数据已导入，待集中核验。':'实际作品已留存；仍需人工核对与数值核验。');
+  }catch(e){note(e.message||'文件未能读取，不计重试。');}
+ }
+ document.addEventListener('input',e=>{
+  const path=e.target.dataset.path;if(!path||locked()||e.target.disabled||e.target.readOnly)return;
+  put(path,e.target.type==='checkbox'?e.target.checked:e.target.value);
+  if(path.startsWith('initial.'))sealPreview=false;
+  if(path.startsWith('decision.'))s.decisionQualified=!!s.rounds.decision&&Object.values(s.rounds.decision.accepted).every(c=>c.pass)&&R.decision(s).passed;
+  if(path.startsWith('chain.'))s.chainQualified=['sources','values','structure'].every(k=>s.rounds.chain?.accepted?.[k]?.pass)&&R.chain(s).chainPassed;
+  save();
+ });
+ document.addEventListener('change',e=>{
+  if(e.target.id==='reviewChart'){reviewChart=Number(e.target.value);render();return;}
+  if(locked())return;
+  if(e.target.dataset.upload&&e.target.files[0])return upload(e.target.files[0],e.target.dataset.upload);
+  if(e.target.dataset.decisionRef){const id=e.target.dataset.decisionRef;s.decision.refs=e.target.checked?[...new Set([...s.decision.refs,id])]:s.decision.refs.filter(x=>x!==id);s.decisionQualified=!!s.rounds.decision&&Object.values(s.rounds.decision.accepted).every(c=>c.pass)&&R.decision(s).passed;save();}
+  if(e.target.matches('select[data-path]')){
+   put(e.target.dataset.path,e.target.value);save();
+   if(/chain.refs.\d+.table$/.test(e.target.dataset.path)||/^charts.\d+.table$/.test(e.target.dataset.path))render();
   }
-  function field(key, label, placeholder = '', rows = 2, group = 'notes', readonly = !!s.submission, value = undefined) {
-    return `<label class="${s.step === 1 ? 'sitQ' : ''}"><span class="sitQLabel">${label}</span><textarea class="${s.step === 1 ? 'sitInkField' : ''}" aria-label="${label}" data-field="${key}" data-group="${group}" maxlength="5000" rows="${rows}" placeholder="${placeholder}" ${readonly ? 'readonly' : ''}>${esc(value === undefined ? s[group]?.[key] : value)}</textarea></label>`;
+ });
+ document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-table]');if(t){active=t.dataset.table;render();return;}
+  const action=e.target.closest('[data-action]')?.dataset.action;if(!action)return;
+  if(action==='closeDialog')return $('#chartDialog').close();
+  if(action==='export')return exportHtml();
+  if(action==='exportJson')return download('第五关-'+D.label+'.json',JSON.stringify(s,null,2),'application/json');
+  if(action==='newPreview')return H.newPreview();
+  if(action==='expandTable')return expand(table(D.table(active)));
+  if(action==='expandReview')return expand('<p>'+D.label+'</p><img class="student-work" src="'+esc(s.submission.snapshot.charts[reviewChart].work.dataUrl)+'" alt="封存作品">');
+  if(action==='expandWork')return expand('<p>'+D.label+'</p><img class="student-work" src="'+esc(s.charts[chartIndex].work.dataUrl)+'" alt="学生原图">');
+  if(action==='reviewOriginal'||action==='reviewReference'||action==='reviewAttempts'){tab=action==='reviewOriginal'?'original':action==='reviewReference'?'reference':'attempts';render();return;}
+  if(action==='rawTab'||action==='derivedTab'||action==='chartsTab'){tab=action==='rawTab'?'raw':action==='derivedTab'?'derived':'charts';render();return;}
+  if(action==='chart0'||action==='chart1'){chartIndex=Number(action.at(-1));render();return;}
+  if(action==='chainTab'||action==='yoyTab'){chainTab=action==='chainTab'?'chain':'yoy';render();return;}
+  if(locked())return;
+  if(action==='mission'){mission=true;render();}
+  if(action==='begin')advance(1);
+  if(action==='previewSeal'){if(!R.filled(s.initial.claim)||!R.filled(s.initial.reason))return note('【程序】尚缺预判／判断依据，请补齐后封存。');sealPreview=true;render();}
+  if(action==='editInitial'){sealPreview=false;render();}
+  if(action==='seal'&&sealPreview&&!s.initialSeal){s.initialSeal={at:Date.now(),answers:R.clone(s.initial)};advance(2);}
+  if(action==='identity')advance(2);
+  if(action==='nextTable'){const a=s.identities[active];if(!a||!['coverage','scope','problem','kind','basis'].every(k=>R.filled(a[k])))return note('草稿尚缺身份或待审记录字段；此提示不计重试。');active=String(Math.min(21,Number(active)+1)).padStart(2,'0');render();}
+  if(action==='checkIdentity'){
+   if(!completeIdentity())return note('请先填齐21图的五项核验字段；此提示不计重试。');
+   const items=Object.fromEntries(D.tables.map(t=>[t.id,R.identity(t,s.identities[t.id])]));
+   if(run('identity',items,s.identities,20)){render();note('【程序】21图记录已保存；合格与部分得分分别显示。');}
   }
-  function note(msg) { $('#notice').textContent = msg; $('#notice').classList.add('visible'); clearTimeout(note.t); note.t = setTimeout(() => $('#notice').classList.remove('visible'), 4000); }
-  function updateSaveStatus(ok = true) {
-    const el = $('#saveStatus');
-    if (!el) return;
-    if (!ok) { el.textContent = '未能保存 · 请先从作品菜单导出，再刷新'; return; }
-    el.textContent = s.submission ? `已呈卷封存 · v${s.revision}` : `草稿已存 · v${s.revision}`;
+  if(action==='toRead'&&Object.keys(s.rounds.identity?.accepted||{}).length===21){if(!R.sourceOK(s,'01')||!R.sourceOK(s,'03'))return note('图01与03尚无来源资格，不能进行规定辨读与双图；重试耗尽须课堂补救。');advance(3);}
+  if(action==='rawTab'||action==='derivedTab'||action==='chartsTab'){tab=action==='rawTab'?'raw':action==='derivedTab'?'derived':'charts';render();}
+  if(action==='independent'){
+   if(!D.readingRows.every(x=>K.every(m=>R.number(s.reading[x.row+'-'+m])!==null))||!K.every(m=>R.filled(s.reading['unit-'+m])))return note('请补齐本题12个原始读数与四项单位；不计重试。');
+   s.independent.push({at:Date.now(),answers:R.clone(s.reading)});save();tab='derived';render();
   }
-  function save() {
-    if (stale) return false;
-    s.revision++; s.savedAt = Date.now();
-    if (!s.submission) { s.chartConfig = { ...chart }; s.compareConfig = { ...compare }; }
-    const ok = host.persist(s);
-    updateSaveStatus(ok);
-    if (!ok) { stale = true; note('存档失败或已有其他标签更新。当前作答仍可导出，请刷新读取最新版本。'); }
-    return ok;
+  if(action==='chart0'||action==='chart1'){chartIndex=Number(action.at(-1));initChart(chartIndex);render();}
+  if(action==='csv'&&s.independent.length){const c=initChart(chartIndex);const data=csvData(c);download('图'+c.table+'-'+D.label+'-本人读数.csv','\uFEFFtable,row,metric,value,unit,year,version\n'+data.map(r=>Object.values(r).join(',')).join('\n'),'text/csv;charset=utf-8');}
+  if(action==='draftSvg'&&s.independent.length){const c=s.charts[chartIndex];download('学生参数草图-'+D.label+'.svg',chartSvg(c),'image/svg+xml');}
+  if(action==='chartQuestion'&&s.independent.length){H.ai.sendMessage('制图参数如何自己核对？');parent.DaoanChapterPack.openTool('faqi');}
+  if(action==='checkRead'){
+   if(!completeRead())return note('辨读、派生单位分母、两份实际CSV和图表作品尚未齐备；不计重试。');
+   const chartRecords=s.charts.map(c=>({...c,work:c.work?{name:c.work.name,size:c.work.size,sha256:c.work.sha256}:null,workbook:c.workbook?{name:c.workbook.name,size:c.workbook.size,sha256:c.workbook.sha256}:null}));
+   const v=R.read(s);if(run('read',R.checksToItems(v.checks),{reading:s.reading,charts:chartRecords,independent:s.independent},25)){
+    s.charts.forEach(c=>{c.checked=true;c.qualified=R.chart(s,c).passed;});
+    const accepted=s.rounds.read.accepted;s.readQualified=R.numericRead(s).every(c=>accepted[c.id]?.pass)&&R.eligibleCharts(s).length>=2&&K.every(m=>R.eligibleCharts(s).some(c=>c.data.some(r=>r.metric===m)));save();render();
+   }
   }
-  function log(event) { s.log.push({ event, at: Date.now() }); }
-  function elapsed() { return Math.min(300000, s.timer.elapsed + (s.timer.since ? Math.max(0, Date.now() - s.timer.since) : 0)); }
-  function remaining() { return Math.max(0, Math.ceil((300000 - elapsed()) / 1000)); }
-  function checkpoint() { if (s.timer.since) { s.timer.elapsed = elapsed(); s.timer.since = null; } }
-  function resumeTimer() { if (!paused && s.step === 1 && s.started && !s.initialSeal && remaining()) s.timer.since = Date.now(); }
-  function header() {
-    host.receive({
-      step: s.step,
-      label: names[s.step],
-      steps: names.map((label, i) => ({
-        id: String(i),
-        label,
-        disabled: i > s.reached || (!!s.claimed && !s.initialSeal && i !== 1) || (i === 7 && !s.submission),
-        done: i < s.reached
-      }))
-    });
+  if(action==='toChain'&&s.readQualified)advance(4);
+  if(action==='chainTab'||action==='yoyTab'){chainTab=action==='chainTab'?'chain':'yoy';render();}
+  if(action==='checkChain'){
+   const c=s.chain,y=R.chain(s);if(!['phenomenon','evidence','mechanism','needed','mode'].every(k=>R.filled(c[k]))||!c.refs.every(r=>['chart','table','row','metric','value','unit','denominator','year','version'].every(k=>String(r[k]??'').trim()))||!y.yoyRecorded)return note('请补齐两项结构化引用、四段链及表13全部记录；不计重试。');
+   if(run('chain',R.checksToItems(y.checks),{chain:s.chain,yoy:s.yoy},30)){s.chainQualified=R.chain(s).chainPassed;save();render();}
   }
-  function go(n) {
-    if (n < 0 || n > s.reached || (!s.initialSeal && s.claimed && n !== 1) || (n === 7 && !s.submission)) return;
-    checkpoint(); s.step = n; resumeTimer();
-    if (s.submission) { render(); scrollTo(0, 0); return; }
-    if (save()) { render(); scrollTo(0, 0); }
+  if(action==='toDecision'&&s.chainQualified&&R.chain(s).yoyRecorded)advance(5);
+  if(action==='checkDecision'){
+   if(!['finding','knowledge','mechanism','limits','problem','measure','target','verify'].every(k=>R.filled(s.decision[k]))||!s.decision.refs.length)return note('请补齐发现、证据关联、课堂知识、局限与建议四项；不计重试。');
+   const v=R.decision(s);if(run('decision',R.checksToItems(v.checks),s.decision,15)){s.decisionQualified=v.passed;save();render();}
   }
-  function advance(n) {
-    checkpoint(); s.reached = Math.max(s.reached, n); s.step = n; resumeTimer(); log(names[n]);
-    if (save()) { render(); scrollTo(0, 0); }
+  if(action==='toReflection'&&s.decisionQualified)advance(6);
+  if(action==='checkFinal'){note(R.missing(s).length?'【程序】尚缺：'+R.missing(s).join('、'):'【程序】规定成果齐备，可正式呈卷。');render();}
+  if(action==='submit'){
+   const missing=R.missing(s);if(missing.length)return note('【程序】本次未封存，尚缺：'+missing.join('、'));
+   const snapshot=R.clone(s);s.submission={at:Date.now(),schemaVersion:2,snapshot,score:0,boundary:'浏览器本地执行；非服务端防篡改',dataLabel:D.label};s.submission.score=R.score(s);s.step=7;s.reached=7;
+   if(save()){tab='original';render();}else{delete s.submission;s.step=6;s.reached=6;}
   }
-  function stamp() { parent.DaoanSFX?.playConfirm?.(); }
-
-  const question = '2022—2024年，这个虚构区域的事故数量和分类构成有哪些变化，哪些判断还需补证？';
-  const tasks = [
-    '',
-    '依据题边问题与中性材料概览，独立静思300秒，写下含对象、年份、指标的待验判断、理由和所需证据；三项齐全后封存。',
-    '选择能支持或质疑自己初判的至少两项数据，点选数值并说明取证用途与口径，摘入可回溯证据簿。',
-    '先决定本图想比较哪种关系，再配置参数、命名并写个人观察；保存至少两张能检验初判的证据图。',
-    '用甲乙两份不同原表交叉核验一条观察，并对甲表同一对象作相邻年同比；留下局部证据链。',
-    '对照封存初判与左侧已有证据，说明保留、修正或暂缓的理由；在此整合一次正式结论与后续核查建议。',
-    '核对自动汇总的正式结论、联卷与清晰大图，只补自评反思并确认报告附卷，成果齐备后正式呈卷。',
-    '把自己的图、证据和同比算式与相关参考对读，保留不可变原答，准备进入卷六。'
-  ];
-
-  function materialOverview() {
-    return `<div class="material-overview"><p><strong>调查范围：</strong>虚构教学区域全部已登记事故（2022—2024年）。</p><p><strong>四份演示原表：</strong>D01 年度事故总览（区域合计）、D02 天气分类汇总（晴/雨/雪）、D03 道路分类汇总（城市道路/公路）、D04 车辆类型汇总（小客车/货车）。</p><p><strong>可用指标：</strong>每表均含事故起数（起）、死亡人数（人）、受伤人数（人）；零值与缺失分别标记。</p><p class="small">边界提示：四表为同一总量的边际汇总，不含个案联合记录，也无交通量、行驶里程或人群暴露量。</p></div>`;
-  }
-
-  function citation(e, compact = false) {
-    const t = table(e.table), r = t.rows[e.row] || t.rows[0];
-    const m = pack.metrics[e.metric];
-    return compact
-      ? `${e.table} · ${r.category} · ${e.year}年 · ${m.label} ${shown(e.value)}${m.unit}`
-      : `${e.table} / ${e.packageVersion || pack.version} / ${r.category} / ${e.year}年 / ${m.label} ${shown(e.value)}${m.unit}`;
-  }
-
-  function evidenceAccess() {
-    const src = s.submission || s;
-    const evList = src.evidence || [];
-    const chList = src.charts || [];
-    const chain = src.chain;
-    return `<details class="inquiry-access"><summary>调查与证据 · ${evList.length}摘录 / ${chList.length}图 / ${chain ? 1 : 0}比较</summary><div class="inquiry-content"><section><h4>我的封存初判</h4><p>${esc(src.initialSeal?.answers?.claim || s.initial?.claim || '尚未封存初判')}</p><details class="sub-details"><summary>调查问题与中性材料概览</summary><p>${question}</p>${materialOverview()}</details></section><section><h4>已摘录证据（${evList.length}）</h4>${evList.map((e, i) => `<article class="mini-item"><button type="button" class="link-btn" data-trace="${i}">${esc(citation(e, true))}</button><p>${esc(e.note)}</p><div class="mini-actions">${!s.submission ? `<button type="button" data-use-evidence="${i}">用于制图</button><button type="button" data-compare-evidence="${i}">用作甲表</button>` : ''}${s.step === 5 && !s.submission ? `<button type="button" data-cite="evidence:${i}">引用入结论</button>` : ''}</div></article>`).join('') || '<p class="small">还没有摘录。</p>'}</section><section><h4>已保存证据图（${chList.length}）</h4>${chList.map((c, i) => `<article class="mini-item"><button type="button" class="link-btn" data-evidence-chart="${esc(c.id)}">图${i + 1} · ${esc(c.config.title)}</button><p>${esc(c.observation)}</p><div class="mini-actions"><button type="button" data-expand-chart="${esc(c.id)}">大图</button>${!s.submission ? `<button type="button" data-compare-chart="${esc(c.id)}">用作甲表</button>` : ''}${s.step === 5 && !s.submission ? `<button type="button" data-cite="chart:${i}">引用入结论</button>` : ''}</div></article>`).join('') || '<p class="small">还没有保存图。</p>'}</section><section><h4>当前联卷比较</h4>${chain ? `<p><strong>${esc(chain.tableA)} × ${esc(chain.tableB)}</strong> · ${esc(chain.comparison?.category)} · ${esc(chain.comparison?.text)}</p><p>${esc(chain.observation)}</p><p class="small">局限：${esc(chain.limitation)} · 待补：${esc(chain.further)}</p>${s.step === 5 && !s.submission ? '<div class="mini-actions"><button type="button" data-cite="chain">引用比较与算式</button><button type="button" data-action="carryFurther">带入待核查事项</button></div>' : ''}` : '<p class="small">尚未保存跨表证据链。</p>'}</section></div></details>`;
-  }
-
-  function taskAccess() {
-    return `<div class="task-access">${s.step >= 2 ? evidenceAccess() : ''}<details class="route-access"><summary>全卷行路 · ${s.step + 1}/8幕</summary><nav aria-label="卷五全部八幕">${names.map((n, i) => {
-      const disabled = i > s.reached || (!s.initialSeal && s.claimed && i !== 1) || (i === 7 && !s.submission);
-      return `<button type="button" data-go="${i}" class="${i === s.step ? 'is-current' : i < s.reached ? 'is-done' : ''}" ${disabled ? 'disabled' : ''}><span>${n}</span><small>${i === s.step ? '当前' : disabled ? '未解锁' : '可回看'}</small></button>`;
-    }).join('')}</nav></details>${s.submission ? '<span class="readonly-badge">已呈卷 · 只读回看</span>' : ''}</div>`;
-  }
-
-  function renderWorkMenu() {
-    const wrap = $('#workMenuWrap');
-    if (!wrap) return;
-    wrap.innerHTML = `<details class="work-menu"><summary>作品与导出 ▴</summary><div class="work-menu-list">${btn('export', '导出调查卷 HTML')}${s.attachment ? btn('downloadAttachment', '下载已附报告') : ''}${s.submission ? btn('exportJson', '导出呈卷快照 JSON') : ''}</div></details>`;
-  }
-
-  const CHART_COLORS = ['#e7c68c', '#8fbab0', '#d19d94'];
-  const LINE_DASHES = ['', '8 4', '3 3'];
-  const LINE_CSS = ['solid', 'dashed', 'dotted'];
-
-  function chartLegend(c) {
-    const t = table(c.table);
-    const rows = c.category === '*' ? t.rows : t.rows.filter(r => r.category === c.category);
-    return `<p class="legend"><span class="legend-head">图例：</span>${rows.map(r => {
-      const idx = Math.max(0, t.rows.indexOf(r)) % 3;
-      const swatch = c.type === 'line'
-        ? `<i class="swatch-line" style="border-top-color:${CHART_COLORS[idx]};border-top-style:${LINE_CSS[idx]}"></i>`
-        : `<i class="swatch-bar" style="background:${CHART_COLORS[idx]}"></i>`;
-      return `<span class="legend-item">${swatch}${esc(r.category)}</span>`;
-    }).join('')}<span class="legend-note">· “—”为缺失，折线断开</span></p>`;
-  }
-
-  function dataReading(c, openByDefault = false) {
-    const d = c.data || db.series(c.config || c);
-    return `<details class="values-reading" ${openByDefault ? 'open' : ''}><summary>选用数值与来源 · ${d.values.length}项</summary><div class="table-scroll compact-table"><table><thead><tr><th>年份</th><th>类别</th><th>数值（${esc(d.unit)}）</th></tr></thead><tbody>${d.values.map(v => `<tr><td>${v.year}年</td><th scope="row">${esc(v.category)}</th><td>${shown(v.value)}</td></tr>`).join('')}</tbody></table></div><p class="source">${esc(d.table.id)} · ${esc(d.table.source)}<br>范围：${esc(d.table.scope)} · 粒度：${esc(d.table.grain)}<br>${esc(d.table.note)}</p></details>`;
-  }
-
-  function chartSvg(c) {
-    const d = db.series(c), vals = d.values, max = Math.max(1, ...vals.filter(v => v.value !== null).map(v => v.value));
-    const t = table(c.table);
-    const width = Math.max(660, Math.min(820, 120 + vals.length * 78));
-    const height = 384, left = 62, top = 74, right = 24, bottom = 84, plotW = width - left - right, plotH = height - top - bottom, band = plotW / Math.max(1, vals.length);
-    const x = i => left + band * (i + .5), y = v => top + plotH - v / max * plotH;
-    let mark = '';
-    if (c.type === 'line') {
-      const cats = [...new Set(vals.map(v => v.category))];
-      cats.forEach(cat => {
-        const idx = Math.max(0, t.rows.findIndex(r => r.category === cat)) % 3;
-        const dash = LINE_DASHES[idx] ? ` stroke-dasharray="${LINE_DASHES[idx]}"` : '';
-        let points = [];
-        vals.forEach((v, i) => {
-          if (v.category !== cat) return;
-          if (v.value === null) {
-            if (points.length) mark += `<polyline points="${points.join(' ')}" fill="none" stroke="${CHART_COLORS[idx]}" stroke-width="2.5"${dash}/>`;
-            points = [];
-          } else points.push(`${x(i)},${y(v.value)}`);
-        });
-        if (points.length) mark += `<polyline points="${points.join(' ')}" fill="none" stroke="${CHART_COLORS[idx]}" stroke-width="2.5"${dash}/>`;
-      });
-    }
-    mark += vals.map((v, i) => {
-      const idx = Math.max(0, t.rows.findIndex(r => r.category === v.category)) % 3;
-      const shape = v.value === null ? ''
-        : c.type === 'bar'
-          ? `<rect x="${x(i) - Math.min(34, band * .28)}" y="${y(v.value)}" width="${Math.min(68, band * .56)}" height="${plotH - (y(v.value) - top)}" fill="${CHART_COLORS[idx]}" opacity=".88"/>`
-          : `<circle cx="${x(i)}" cy="${y(v.value)}" r="4.5" fill="${CHART_COLORS[idx]}" stroke="#0d191b" stroke-width="1.5"/>`;
-      return `${shape}<text x="${x(i)}" y="${v.value === null ? top + plotH / 2 : Math.max(54, y(v.value) - 10)}" text-anchor="middle" font-size="14" font-weight="600">${shown(v.value)}</text><text x="${x(i)}" y="${height - 56}" text-anchor="middle" font-size="13">${v.year}</text><text x="${x(i)}" y="${height - 36}" text-anchor="middle" font-size="13">${esc(v.category)}</text>`;
-    }).join('');
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(c.title || '个人证据图')}" style="background:#0f1b1d;color:#f2e5cd;font-family:'PingFang SC',system-ui,sans-serif"><title>${esc(c.title || '个人证据图')}</title><g fill="currentColor"><text x="${left}" y="24" font-size="14" font-weight="600">${esc(pack.metrics[c.metric].label)}（${d.unit}）${c.measure === 'share' ? ' · 分母为同表同年类别合计' : ''}</text><path d="M${left} 38H${width - right}" stroke="#bca16d" opacity=".18"/>${[0, .5, 1].map(r => `<path d="M${left} ${y(max * r)}H${width - right}" stroke="#bca16d" opacity=".26"/><text x="${left - 10}" y="${y(max * r) + 4}" text-anchor="end" font-size="13">${shown(max * r)}</text>`).join('')}${mark}<text x="${width - right}" y="${height - 12}" font-size="12" fill="#c5c1b3" text-anchor="end">${esc(d.table.id)} · ${pack.version} · 演示数据</text></g></svg>`;
-  }
-
-  function chartReader(c, showExpand = true) {
-    const svg = chartSvg(c.config);
-    return `<figure class="chart-reader"><div class="chart-reader-head"><figcaption>${esc(c.config.title)}</figcaption>${showExpand ? `<button type="button" class="expand-btn" data-expand-chart="${esc(c.id)}">放大全览</button>` : ''}</div><div class="plot-scroll" tabindex="0" aria-label="证据图阅读区，窄屏可左右滑动">${svg}</div>${chartLegend(c.config)}<p class="chart-obs">${esc(c.observation)}</p><p class="small">保持可读字号；窄屏可横向滑动阅读，或展开数值表与大图核查。</p>${dataReading(c)}</figure>`;
-  }
-
-  function openChartDialog(c) {
-    const dlg = $('#chartDialog');
-    if (!dlg || !c) return;
-    dlg.innerHTML = `<div class="dialog-shell"><header class="dialog-head"><div><p class="eyebrow">证据图大图核查 · ${esc(c.config.table)}</p><h3>${esc(c.config.title)}</h3></div><button type="button" data-action="closeDialog">关闭（Esc）</button></header><div class="dialog-body"><div class="plot-scroll dialog-plot" tabindex="0">${chartSvg(c.config)}</div>${chartLegend(c.config)}<p class="chart-obs"><strong>个人观察：</strong>${esc(c.observation)}</p>${dataReading(c, true)}</div></div>`;
-    if (typeof dlg.showModal === 'function') {
-      if (!dlg.open) dlg.showModal();
-    } else {
-      dlg.setAttribute('open', '');
-    }
-  }
-
-  function closeChartDialog() {
-    const dlg = $('#chartDialog');
-    if (!dlg) return;
-    if (typeof dlg.close === 'function' && dlg.open) dlg.close();
-    else dlg.removeAttribute('open');
-  }
-
-  function missingView() {
-    if (s.submission) return `<section id="completeness" class="completeness is-ready" aria-live="polite"><p>已正式呈卷 · 成果锁定不可改</p></section>`;
-    const items = inquiry.missing(s);
-    return `<section id="completeness" class="completeness ${items.length ? 'is-missing' : 'is-ready'}" aria-live="polite"><p>${items.length ? `尚缺 ${items.length} 项 · 仅检查完整性，不判对错` : '成果已齐备 · 可正式呈卷'}</p>${items.length ? `<ul>${items.map(m => `<li><button type="button" data-locate="${m.step}|${m.field}">${esc(m.label)} →</button></li>`).join('')}</ul>` : ''}</section>`;
-  }
-
-  function intro() {
-    if (mission) return missionView();
-    return `<section class="opening"><p class="eyebrow">第五回 · 根器「身本忧」</p><h1>鉴往知来</h1><h2>数据侦探</h2><div class="hair"></div><p>暮馆卷柜，藏着数字，也藏着尚未回答的问题。<br>留一笔初判，亲手核数成图，再据证立论。</p><p class="small">个人独立调查 · 300秒静思 · 四份可读演示原表</p>${btn('mission', '展开勘数委托书 →', false, 'primary')}</section>`;
-  }
-
-  function missionView() {
-    return DaoanRitual.mission({
-      label: '卷五勘数委托书',
-      left: `<div class="msKicker">暮馆勘数令 · 个人调查</div><h2 class="msTitle">数字能说明什么？</h2><p class="msQuestion">${question}</p>${materialOverview()}<p class="demo">演示数据·非真实事故统计（21张真实原表尚待提供；本卷无编程要求）</p>`,
-      right: `<h3>本卷行路与成果要求</h3><ol><li>听香静思300秒，封存一条含对象、年份、指标的独立初判</li><li>核对四表口径，留下至少两项可回溯证据摘录</li><li>自选比较关系与图形，保存至少两张含标题与个人观察的证据图</li><li>并置两份不同原表作跨表核验与同比计算，整合个人结论、补自评反思并附卷呈交</li></ol><p>过程不判对错；呈卷后统一开放参考对照，完整提交即解锁卷六，正式量表待配。</p>${s.submission ? btn('review', '已呈卷 · 返回回顾 →', false, 'primary') : btn('claim', '领命 · 落笔初判 →', false, 'primary')}`
-    });
-  }
-
-  function initialView() {
-    const sealed = !!s.initialSeal, initial = sealed ? s.initialSeal.answers : s.initial;
-    const t = remaining();
-    return `<div class="time"><strong id="timer">${s.started ? fmt(t) : '05:00'}</strong><span class="jinQuietBadge"><span class="jinMiniSeal">${sealed ? '封' : '禁'}</span><span id="timerLabel" class="jinQuietText">${sealed ? '原始初判已封存' : '禁字诀 · AI 暂退'}</span></span></div><section class="quiet"><header class="sitHeader"><div class="sitCountryTag">落笔初判 · 个人独立静思</div><h2 class="sitTitle">${sealed ? '封签回看' : '听香静思'}</h2><p class="task-line">${tasks[1]}</p><details class="initial-overview"><summary>查看调查问题与中性材料概览（不提前露答案）</summary><div class="initial-overview-body"><p>${question}</p>${materialOverview()}</div></details></header>${!s.started ? `<p class="sitPrelude">先阅题边问题与中性材料概览，为后续核验留下一条可检验判断。<br>点炉后静思五分钟，写下判断、理由与所需证据。<br>足时封存之后，再同步开放老猴子。</p>${btn('light', '点炉入定 · 开始300秒 →', false, 'primary')}` : `<div class="sitForm">${[
-      ['claim', '一 · 你想检验的事故数据判断是什么？', '写清关注的对象/类别、年份范围与指标（起数或伤亡人数）'],
-      ['reason', '二 · 你目前为何这样判断？', '说明这是基于经验、概念还是待核查假设，不要求已看原表'],
-      ['need', '三 · 需要什么证据才能检验？', '写出需要核查哪类表、哪些年份/口径或何种补充资料']
-    ].map(([k, q, ph]) => `<label class="sitQ"><span class="sitQLabel">${q}</span><textarea class="sitInkField" aria-label="${q}" data-field="${k}" data-group="initial" rows="2" maxlength="5000" placeholder="${ph}" ${sealed ? 'readonly' : ''}>${esc(initial[k])}</textarea></label>`).join('')}<div class="sitActionRow">${sealed ? btn('to2', '初判已封 · 开卷核数 →', false, 'primary') : btn('seal', '香尽可封签 · ' + fmt(t), t > 0, 'primary')}</div><p class="small">计时足300秒且三项完整后封存；原始初判永久保留。开启行囊会暂停计时。</p></div>`}</section>`;
-  }
-
-  function fmt(n) { return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); }
-
-  function tableHtml(t, interactive = false) {
-    return `<div class="table-scroll" tabindex="0" aria-label="${esc(t.title)}原表局部阅读区"><table style="font-size:${15 * zoom}px"><caption>${esc(t.id + ' · ' + t.title)}<span>${esc(pack.label + ' · ' + pack.version + (interactive ? ' · 点击任意数值选证' : ' · 单层表内滚动'))}</span></caption><thead><tr><th scope="col">${esc(t.dimension)}</th>${t.years.map(y => `<th scope="colgroup" colspan="${t.metrics.length}">${y}年</th>`).join('')}</tr><tr><th>类别</th>${t.years.map(() => t.metrics.map(m => `<th scope="col">${esc(pack.metrics[m].label)}<small>（${pack.metrics[m].unit}）</small></th>`).join('')).join('')}</tr></thead><tbody>${t.rows.map((r, ri) => `<tr><th scope="row">${esc(r.category)}</th>${t.years.map(y => t.metrics.map(m => `<td id="${t.id}-${ri}-${y}-${m}">${interactive ? `<button type="button" class="cell ${selectedCell?.table === t.id && selectedCell?.row === ri && selectedCell?.year === y && selectedCell?.metric === m ? 'chosen' : ''}" data-cell="${t.id}|${ri}|${y}|${m}" aria-label="${esc(`${t.id} ${r.category} ${y}年 ${pack.metrics[m].label} ${shown(r.values[y][m])}`)}">${shown(r.values[y][m])}</button>` : shown(r.values[y][m])}</td>`).join('')).join('')}</tr>`).join('')}</tbody></table></div><details class="source-reading"><summary>统计范围、口径与出处（摘录自动保存）</summary><p class="source">范围：${esc(t.scope)} · 粒度：${esc(t.grain)}<br>来源：${esc(t.source)}<br>注：${esc(t.note)}</p></details>`;
-  }
-
-  function evidenceView() {
-    const t = table(activeTable);
-    return `<section class="chapter"><header><p class="eyebrow">二 · 开卷核数</p><h2>卷柜寻证</h2></header><div class="archive-grid"><nav class="cabinet" aria-label="档案卷柜"><label>检索现有材料<input id="search" type="search" value="${esc(filter)}" placeholder="表名、天气、道路…"></label><div id="tableList">${tableList()}</div><p class="small">共四份演示表；正式21表尚未到馆。</p></nav><article class="reading"><div class="row"><h3>${esc(t.id + ' · ' + t.title)}</h3><span class="zoom-controls">${btn('zoomOut', '缩小')}${btn('zoomIn', '放大')}</span></div>${tableHtml(t, true)}<div class="excerpt"><p id="cellInfo" class="${selectedCell ? 'is-selected' : ''}">${selectedCell ? '已选中 · ' + esc(citation(selectedCell, true)) + '（单位、范围与出处自动保存）' : '请点选上方原表中的一个数值（含 0 或“—”缺失标记）'}</p><label>取证用途与口径备注 · 必填<input id="excerptNote" maxlength="1000" placeholder="这项数值如何支持或质疑初判？有哪些口径边界需留意？" ${s.submission ? 'readonly' : ''}></label><div class="excerpt-actions">${btn('excerpt', '摘录入证据簿', !!s.submission, 'accent-btn')}</div></div></article><aside class="evidence-book"><h3>个人证据簿 · ${s.evidence.length}/2项（至少）</h3><div class="local-scroll">${s.evidence.map((e, i) => `<article><button type="button" class="link-btn" data-trace="${i}">${esc(citation(e, true))}</button><p>${esc(e.note)}</p><div class="mini-actions">${!s.submission && s.evidence.length >= 2 ? `<button type="button" data-use-evidence="${i}">用于制图</button>` : ''}${!s.submission ? btn('removeEvidence-' + i, '撤回此条') : ''}</div></article>`).join('') || '<p class="small">摘录自动保留表号、版本、单位与单元格位置，后续制图与归案可随手调用。</p>'}</div></aside></div><div class="action-row"><span class="small">完成条件：至少两项摘录 · 当前已留 ${s.evidence.length} 项</span>${btn('to3', '核数留痕 · 落图见势 →', s.evidence.length < 2, 'primary')}</div></section>`;
-  }
-
-  function tableList() {
-    return tables().filter(t => `${t.title}${t.dimension}${t.id}`.includes(filter)).map(t => `<button type="button" class="shelf ${activeTable === t.id ? 'selected' : ''}" data-table="${t.id}"><small>${t.id} · ${t.dimension}</small><strong>${t.title}</strong><span>${t.years[0]}—${t.years.at(-1)} · ${t.rows.length}类</span></button>`).join('') || '<p class="small">没有匹配的现有原表。</p>';
-  }
-
-  function chartView() {
-    const readOnly = !!s.submission;
-    const savedList = readOnly ? s.submission.charts : s.charts;
-    const activeSaved = readOnly ? inquiry.resolveSavedChart(savedList, selectedChartId) : inquiry.savedChart(savedList, selectedChartId);
-    if (readOnly && activeSaved) selectedChartId = activeSaved.id;
-    const viewCfg = readOnly && activeSaved
-      ? { ...activeSaved.config, relation: activeSaved.config.relation || (activeSaved.config.measure === 'share' ? 'share' : 'trend') }
-      : chart;
-    const viewObs = readOnly && activeSaved ? activeSaved.observation : (s.notes.chartObservation || '');
-    const t = table(viewCfg.table);
-    const d = db.series(viewCfg);
-    const ready = readOnly || !!viewCfg.relation;
-    const savedIndex = activeSaved ? savedList.findIndex(c => c.id === activeSaved.id) : -1;
-    const quickCarry = !readOnly && s.evidence.length
-      ? `<div class="quick-carry"><span class="small">从我的摘录直接用于制图：</span><div class="carry-chips">${s.evidence.map((e, i) => `<button type="button" data-use-evidence="${i}">${esc(e.table + ' · ' + (table(e.table).rows[e.row]?.category || '') + ' · ' + pack.metrics[e.metric].label)}</button>`).join('')}</div></div>`
-      : '';
-    const singleCategoryShareHint = viewCfg.measure === 'share' && t.rows.length <= 1
-      ? `<p class="share-single-hint">口径提示：${esc(t.id)}仅含单类「${esc(t.rows[0].category)}」，年内构成比恒为100%；可切换 ${tables().filter(v => v.rows.length > 1).map(v => v.id).join('/')} 查看分类构成。</p>`
-      : '';
-    return `<section class="chapter"><header><p class="eyebrow">三 · 落图见势</p><h2>亲手勘数成图</h2></header><div class="chart-grid"><aside class="controls">${readOnly && activeSaved ? `<p class="readonly-banner">已呈卷 · 只读回看（图${savedIndex + 1} / 共${savedList.length}张），原图与观察均来自不可变快照。</p>` : ''}${quickCarry}${chartBoundFrom && !readOnly ? `<p class="bound-hint">已承接材料：${esc(chartBoundFrom)}（可自由改选原表或关系）</p>` : ''}${select('relation', '第一步：本图想比较什么关系 · 必选', [
-      ['', '请选择比较关系（选后展开配置）'],
-      ['trend', '跨年趋势 · 看同一对象2022—2024变化'],
-      ['category', '类别比较 · 看同一年不同类别对比'],
-      ['share', '年内构成 · 看部分占同表当年合计']
-    ], viewCfg.relation, 'chart', readOnly)}${ready ? `${select('table', '制图原表', tables().map(v => [v.id, `${v.id} ${v.title}`]), viewCfg.table, 'chart', readOnly)}${singleCategoryShareHint}<div class="pair">${select('year', '年份', [['*', '全部年份'], ...t.years.map(y => [y, y + '年'])], viewCfg.year, 'chart', readOnly)}${select('category', '类别', [['*', '全部类别'], ...t.rows.map(r => [r.category, r.category])], viewCfg.category, 'chart', readOnly)}</div><details class="chart-options" ${readOnly ? 'open' : ''}><summary>指标、表达量与图形 · 可自由调整</summary><div class="pair">${select('metric', '统计指标', t.metrics.map(m => [m, pack.metrics[m].label]), viewCfg.metric, 'chart', readOnly)}${select('measure', '表达量', [['count', '数量'], ['share', '同表年内构成比']], viewCfg.measure, 'chart', readOnly)}</div>${select('type', '图形', [['bar', '柱形图'], ['line', '折线图']], viewCfg.type, 'chart', readOnly)}<p class="small">折线常用于跨年变化，柱形便于同期对比；构成比以同表同年全部类别合计为分母。图种与两图组合均不设唯一标准。</p></details><label>图表标题 · 必填<input data-chart="title" value="${esc(viewCfg.title)}" maxlength="100" aria-label="图表标题" placeholder="例如：2022—2024年事故起数变化" ${readOnly ? 'readonly' : ''}></label>${field('chartObservation', '个人观察 · 必填', '这张图如何支持或质疑初判？写出所见数值与边界。', 2, 'notes', readOnly, viewObs)}<p class="small">保存要求：关系配置＋标题＋个人观察；至少两张图，可从不同角度检验判断。</p>${!readOnly ? `<div class="chart-save-row">${btn('saveChart', '保存这张个人证据图', false, 'primary')}${selectedChartId ? btn('newChart', '新建下一张图') : ''}</div>` : ''}` : '<div class="chart-guide-box"><p>先在上方选定本图想比较的关系，再展开参数并即时出图。</p><p class="small">也可以直接点击上方的个人摘录，或展开顶栏右侧「调查与证据」调用已摘录对象。</p></div>'}</aside><article class="chart-desk"><div class="chart-reader-head"><h3 id="chartTitle">${esc(viewCfg.title || (ready ? '未命名证据图' : '先选比较关系，再配置出图'))}</h3>${ready ? `<button type="button" class="expand-btn" data-expand-live="1">放大全览</button>` : ''}</div>${ready ? `<div id="chartPreview" class="plot-scroll" tabindex="0" aria-label="证据图阅读区，窄屏可左右滑动">${chartSvg(viewCfg)}</div>${chartLegend(viewCfg)}${dataReading({ config: viewCfg, data: d })}` : '<div class="chart-empty-hint"><p>完成两张图即可推进至「联卷追因」。</p><p class="small">提示：你可以一张看总量或某类跨年趋势，另一张看类别比较或年内构成；也可以按自己的调查问题自由组合。</p></div>'}<div class="saved-charts"><h3>已保存证据图 · ${savedList.length}/2 张（至少）</h3><div class="saved-chart-list">${savedList.map((c, i) => `<div class="saved-chip"><button type="button" data-chart-open="${esc(c.id)}" aria-pressed="${selectedChartId === c.id}">图${i + 1} · ${esc(c.config.title)}</button>${!readOnly ? `<button type="button" class="chip-del" data-delete-chart="${i}" aria-label="撤回图${i + 1}">撤回</button>` : ''}</div>`).join('') || '<p class="small">保存后可随时点选回看每张图的配置与个人观察。</p>'}</div></div></article></div><div class="action-row">${btn('back2', '← 回看原表')}<span class="small">完成条件：至少 2 张含标题与观察的图 · 已存 ${savedList.length}/2 张</span>${btn('to4', '两图入卷 · 联卷追因 →', savedList.length < 2, 'primary')}</div></section>`;
-  }
-
-  function comparisonResult(cfg = compare) {
-    const t = table(cfg.a), r = t.rows.find(v => v.category === cfg.category) || t.rows[0], y = Number(cfg.year);
-    const prev = r.values[y - 1]?.[cfg.metric] ?? null, curr = r.values[y]?.[cfg.metric] ?? null;
-    return { table: t.id, category: r.category, metric: cfg.metric, year: y, previousYear: y - 1, previous: prev, current: curr, ...db.yoy(prev, curr), unit: pack.metrics[cfg.metric].unit, packageVersion: pack.version };
-  }
-
-  function yoyFormulaLine(r) {
-    if (r.previous === null || r.current === null) {
-      return `上期 ${shown(r.previous)} / 本期 ${shown(r.current)} · 存在缺失值“—”，不得当作 0，不能计算同比。`;
-    }
-    if (r.previous === 0) {
-      return `上期 0${r.unit} / 本期 ${shown(r.current)}${r.unit} · 分母为 0，同比百分比不定义（净变化 ${r.current >= 0 ? '+' : ''}${shown(r.current)}${r.unit}）。`;
-    }
-    return `（${shown(r.current)} － ${shown(r.previous)}）÷ ${shown(r.previous)} × 100% = ${r.text}`;
-  }
-
-  function compareView() {
-    const readOnly = !!s.submission;
-    const cfg = readOnly && s.submission.chain
-      ? { a: s.submission.chain.tableA, b: s.submission.chain.tableB, category: s.submission.chain.comparison.category, bCategory: s.submission.chain.bCategory || table(s.submission.chain.tableB).rows[0].category, metric: s.submission.chain.comparison.metric, year: String(s.submission.chain.comparison.year) }
-      : compare;
-    const a = table(cfg.a), b = table(cfg.b), r = comparisonResult(cfg);
-    const br = b.rows.find(v => v.category === cfg.bCategory) || b.rows[0];
-    const bv = br.values[cfg.year]?.[cfg.metric] ?? null;
-    const sameTable = a.id === b.id;
-    return `<section class="chapter"><header><p class="eyebrow">四 · 联卷追因</p><h2>两卷并置，证据成链</h2></header><div class="compare-tools">${select('a', '甲表 · 同比证据', tables().map(t => [t.id, t.id + ' ' + t.title]), a.id, 'compare', readOnly)}${select('b', '乙表 · 交叉核验证据', tables().map(t => [t.id, t.id + ' ' + t.title]), b.id, 'compare', readOnly)}${select('category', '甲表同比对象', a.rows.map(v => [v.category, v.category]), r.category, 'compare', readOnly)}${select('metric', '两表核验指标', a.metrics.map(m => [m, pack.metrics[m].label]), cfg.metric, 'compare', readOnly)}${select('year', '同比本期', a.years.slice(1).map(y => [y, `${y}比${y - 1}年`]), cfg.year, 'compare', readOnly)}</div><div class="compare-grid"><article class="comparison-evidence"><div class="calculation" id="liveCalculation"><h3>甲表即时同比 · ${esc(a.id + ' ' + r.category + ' · ' + pack.metrics[r.metric].label)}</h3><div class="period-values"><span>上期（${r.previousYear}年）<strong>${shown(r.previous)}${r.previous === null ? '' : r.unit}</strong></span><span>本期（${r.year}年）<strong>${shown(r.current)}${r.current === null ? '' : r.unit}</strong></span><span>同比变化<strong>${esc(r.text)}</strong></span></div><p class="formula-line">${esc(yoyFormulaLine(r))}</p><p class="small">同对象、范围、单位可比；0 与“—”缺失性质不同。</p></div><div class="b-evidence ${sameTable ? 'is-warn' : ''}">${select('bCategory', '乙表核验对象', b.rows.map(v => [v.category, v.category]), br.category, 'compare', readOnly)}<p class="b-reading"><strong>${esc(b.id + ' · ' + br.category)}</strong> / ${esc(cfg.year)}年 / ${esc(pack.metrics[cfg.metric].label)}：<strong>${shown(bv)}${bv === null ? '' : r.unit}</strong></p>${sameTable ? '<p class="warn-text">甲乙表当前为同一原表，请改选两份不同原表以便跨表核验。</p>' : `<p class="small">分工：甲表提供「${esc(a.dimension)}」对象的跨年同比变化；乙表提供「${esc(b.dimension)}」维度的独立读数，用来补充或限定甲表观察。</p>`}</div><p class="small boundary-note">口径边界：两表均为边际汇总，不能拼成天气×车型等个体联合分布，不能直接推断因果或个体风险。</p></article><article class="chain-writing">${field('observation', '1. 局部观察 · 必填（连起甲表同比与乙表读数）', '记录甲表同比与乙表读数分别呈现了什么现象。', 2, 'notes', readOnly, readOnly ? s.submission.chain.observation : undefined)}${field('explanation', '2. 可能解释 · 必填（仅记本链待验解释）', '提出可能原因或替代解释；正式总结论留待下一幕整合。', 2, 'notes', readOnly, readOnly ? s.submission.chain.explanation : undefined)}${field('limitation', '3. 本链局限 · 必填（当前材料不能证明什么）', '说明边际表、缺少暴露量或零/缺失带来的推断边界。', 2, 'notes', readOnly, readOnly ? s.submission.chain.limitation : undefined)}${field('further', '4. 本链待补 · 必填（下一步还需核查哪项信息）', '具体写明仍需补充的指标、暴露量或个案记录。', 2, 'notes', readOnly, readOnly ? s.submission.chain.further : undefined)}<p id="chainStatus" class="small">${readOnly ? '已呈卷 · 只读回看（证据链 1/1组）' : `草稿随填写自动保存 · 已入卷证据链 ${s.chain ? 1 : 0}/1组；点击下方主按钮即保存并归案。`}</p></article></div><div class="compare-tables"><details class="full-table"><summary>独立核读完整甲表 · ${esc(a.id + ' ' + a.title)}（单层展开阅读）</summary>${tableHtml(a)}</details><details class="full-table"><summary>独立核读完整乙表 · ${esc(b.id + ' ' + b.title)}（单层展开阅读）</summary>${tableHtml(b)}</details></div><div class="action-row">${btn('back3', '← 回看证据图')}<span class="small">完成条件：两份不同原表 ＋ 同比对象 ＋ 四项局部记录</span>${btn('to5', readOnly ? '只读回看 · 归案立论 →' : '保存证据链 · 归案立论 →', false, 'primary')}</div></section>`;
-  }
-
-  function conclusionView() {
-    const readOnly = !!s.submission;
-    const src = readOnly ? s.submission : s;
-    const seal = src.initialSeal || { answers: s.initial || {}, at: Date.now() };
-    return `<section class="chapter"><header><p class="eyebrow">五 · 归案立论</p><h2>回看那一笔初判</h2></header><div class="conclusion-grid"><div class="conclusion-left"><article class="sealed-note"><span class="seal-mark">原判<br>封存</span><h3>最初的判断</h3><p>${esc(seal.answers.claim)}</p><h3>当时的理由</h3><p>${esc(seal.answers.reason)}</p><h3>所需证据</h3><p>${esc(seal.answers.need)}</p><p class="small">${new Date(seal.at).toLocaleString()} · 足时300秒 · 封存后不可覆盖</p></article><aside class="case-materials"><h3>本案已有材料 · 随时引用</h3><div class="local-scroll compact-materials"><div class="mat-group"><h4>摘录（${src.evidence.length}项）</h4>${src.evidence.map((e, i) => `<div class="mat-row"><span>${esc(citation(e, true))}</span>${!readOnly ? `<button type="button" data-cite="evidence:${i}">引用</button>` : ''}</div>`).join('') || '<p class="small">暂无摘录</p>'}</div><div class="mat-group"><h4>已存证据图（${src.charts.length}张）</h4>${src.charts.map((c, i) => `<div class="mat-row"><span>图${i + 1} · ${esc(c.config.title)}</span><span><button type="button" data-expand-chart="${esc(c.id)}">看图</button>${!readOnly ? `<button type="button" data-cite="chart:${i}">引用</button>` : ''}</span></div>`).join('') || '<p class="small">暂无证据图</p>'}</div><div class="mat-group"><h4>联卷摘要</h4>${src.chain ? `<p class="small"><strong>${esc(src.chain.tableA)} × ${esc(src.chain.tableB)}</strong> · ${esc(src.chain.comparison?.category)} ${esc(src.chain.comparison?.text)}</p><p class="small">${esc(src.chain.observation)}</p>${!readOnly ? `<div class="mini-actions"><button type="button" data-cite="chain">引用比较与算式</button><button type="button" data-action="carryFurther">带入待核查事项</button></div>` : ''}` : '<p class="small">暂无联卷记录</p>'}</div></div></aside></div><article class="conclusion-form">${select('decision', '我对初判的处理 · 必填', [['', '请选择'], ['保留', '保留'], ['修正', '修正'], ['暂缓', '暂缓']], src.notes.decision, 'notes', readOnly)}${field('decisionReason', '处理理由 · 必填', '说明哪项证据支持保留、修正或暂缓原初判。', 2, 'notes', readOnly, src.notes.decisionReason)}${field('conclusion', '个人正式调查结论 · 必填（唯一一次整合）', '可点击左侧“引用”带入表号/图号/算式，再写清自己的结论与适用边界。', 4, 'notes', readOnly, src.notes.conclusion)}${field('suggestion', '建议与后续核查 · 必填', '可点左侧“带入待核查事项”复用联卷记录，再补完整续查方向。', 3, 'notes', readOnly, src.notes.suggestion)}<div class="action-row">${btn('back4', '← 回看联卷')}${btn('to6', readOnly ? '只读回看 · 自评呈卷 →' : '归案留论 · 自评呈卷 →', false, 'primary')}</div></article></div></section>`;
-  }
-
-  function summary() {
-    const src = s.submission || s;
-    const charts = src.charts || [];
-    const c = inquiry.resolveSavedChart(charts, summaryChartId);
-    if (c) summaryChartId = c.id;
-    return `<h3>个人调查摘要 · 自动复用</h3><div class="summary-block"><p><strong>正式结论：</strong>${esc(src.notes.conclusion || '尚未填写正式结论')}</p><p><strong>初判处理：</strong>${esc(src.notes.decision || '未选')} · ${esc(src.notes.decisionReason || '尚未填写理由')}</p><p><strong>核查建议：</strong>${esc(src.notes.suggestion || '尚未填写建议')}</p>${src.notes.summary ? `<p class="small"><strong>历史补充摘要：</strong>${esc(src.notes.summary)}</p>` : ''}</div><details class="summary-chain"><summary>联卷与同比摘要 · ${esc(src.chain ? `${src.chain.tableA} × ${src.chain.tableB}` : '未保存')}</summary>${src.chain ? `<p>${esc(src.chain.comparison?.table)} ${esc(src.chain.comparison?.category)}：${esc(src.chain.comparison?.text)}</p><p>${esc(src.chain.observation)}</p><p class="small">局限：${esc(src.chain.limitation)} · 待补：${esc(src.chain.further)}</p>` : '<p class="small">尚未完成联卷。</p>'}</details><p class="small">${src.evidence.length}项可追溯摘录 · ${charts.length}张证据图 · ${src.chain ? '1组跨表与同比' : '联卷待补'}</p>${charts.length ? `<nav class="chart-switch" aria-label="逐张核读证据图">${charts.map((v, i) => `<button type="button" data-summary-chart="${esc(v.id)}" aria-pressed="${c?.id === v.id}">图${i + 1} · ${esc(v.config.title)}</button>`).join('')}</nav>${chartReader(c, true)}` : '<p class="small">还没有保存证据图。</p>'}${s.step === 6 ? `<div class="summary-back">${btn('back5', '← 回看归案与原判')}</div>` : ''}`;
-  }
-
-  function submissionView() {
-    const readOnly = !!s.submission;
-    const src = readOnly ? s.submission : s;
-    return `<section class="chapter submission"><header><p class="eyebrow">六 · 自评呈卷</p><h2>钤印个人调查卷</h2></header><div class="submit-grid"><article class="submission-summary local-scroll">${summary()}</article><article class="submit-form"><p class="reuse-note">正式结论、联卷和证据图已自动复用，无需重复写总结；本幕只补自评反思并确认报告附卷。</p><label>自评记录 · 本轮必填<select data-notes="selfRating" aria-label="自评记录" ${readOnly ? 'disabled' : ''}><option value="">请选择</option>${options([['尚需补证', '尚需补证'], ['基本完成', '基本完成'], ['证据较充分', '证据较充分']], src.notes.selfRating)}</select></label>${field('reflection', '自评反思 · 必填（哪一步改变了你的认识？）', '简要记录哪项核数、图表或同比让你更新或限定了自己的判断。', 2, 'notes', readOnly, src.notes.reflection)}<div class="attachment"><span>报告附卷 · 必填</span><div class="attach-row">${btn('generateAttachment', '自动生成并附上报告', readOnly, 'accent-btn')}<details class="upload-alt"><summary>或上传已有报告</summary><label class="file-button">选择本地文件<input id="attachment" type="file" ${readOnly ? 'disabled' : ''} accept=".doc,.docx,.pdf,.txt,.md,.png,.jpg,.jpeg"></label><p class="small">支持 DOC / DOCX / PDF / TXT / MD / PNG / JPG，≤4MB。</p></details></div><p id="attachmentInfo" class="small">${src.attachment ? `${esc(src.attachment.name)} · ${src.attachment.size} 字节 · 已附卷（下载归底部作品菜单）` : '点击上方按钮即可直接汇总当前调查并附卷，无需先下载再上传。'}</p></div>${missingView()}<details class="scoring"><summary>正式计分待配置 · 全部分数仍待评</summary><p>本轮自评记录与反思必填，呈卷后锁定不可改。正式量表尚缺，评价结构为自评20%＋双师60%＋AI20%；全部分数保持待评，AI不可手填。完整提交即解锁卷六。</p></details>${readOnly ? btn('review', '已呈卷 · 返回回顾 →', false, 'primary') : btn('submit', '钤印正式呈卷 →', false, 'primary seal-submit')}</article></div></section>`;
-  }
-
-  async function loadReference() {
-    if (reference) return;
-    try {
-      const r = await fetch('reference.json');
-      if (!r.ok) throw Error();
-      reference = await r.json();
-      if (s.step === 7) render();
-    } catch (_) {
-      note('参考卷暂未载入，可稍后重试。');
-    }
-  }
-
-  function referenceLinks(sub) {
-    const cmp = sub.chain?.comparison;
-    const targets = inquiry.referenceTargets(sub);
-    return `<div class="ref-bridge"><h4>本人的计算与相关参考锚点</h4>${cmp ? `<p class="calc-recap"><strong>${esc(cmp.table + ' · ' + cmp.category)}</strong>（${cmp.previousYear}年 ${shown(cmp.previous)} → ${cmp.year}年 ${shown(cmp.current)}${cmp.current === null ? '' : cmp.unit}）<br>${esc(yoyFormulaLine(cmp))}</p>` : ''}<nav class="reference-links" aria-label="对读相关参考段落">${targets.map(t => `<a href="#reference-${t.idx}" data-ref-jump="${t.idx}">${esc(t.label)}</a>`).join('')}</nav><details class="self-evidence-compare"><summary>对读自己保存的图与摘录（${sub.charts.length}图 / ${sub.evidence.length}摘录）</summary>${sub.charts.map(c => chartReader(c, true)).join('')}<div class="evidence-recap">${sub.evidence.map(e => `<p class="small">${esc(citation(e, true))} · ${esc(e.note)}</p>`).join('')}</div></details></div>`;
-  }
-
-  function endingView() {
-    const sub = s.submission;
-    if (!sub) return '<p>呈卷后开放。</p>';
-    return `<section class="chapter ending"><header><p class="eyebrow">终 · 鉴往知来 · 根器「身本忧」</p><h2>据证立言，知所未明</h2><p class="end-meta">个人卷已封存 · 卷六已解锁 · 成绩待评</p></header><nav class="end-tabs">${[['answer', '原答与参考'], ['work', '个人调查卷'], ['trace', '修习留痕']].map(([id, title]) => `<button type="button" data-tab="${id}" aria-pressed="${endTab === id}">${title}</button>`).join('')}</nav><article class="end-body local-scroll" tabindex="0" aria-label="原答与参考局部阅读区">${endTab === 'answer' ? `<div class="answer-grid"><section><h3>学生原答 · 不可变快照</h3><h4>封存初判</h4><p>${esc(sub.initialSeal.answers.claim)}</p><p class="small">初判理由：${esc(sub.initialSeal.answers.reason)}</p><p class="small">所需证据：${esc(sub.initialSeal.answers.need)}</p><h4>归案结论</h4><p><strong>${esc(sub.notes.decision)}</strong> · ${esc(sub.notes.decisionReason)}</p><p>${esc(sub.notes.conclusion)}</p><p class="small">建议：${esc(sub.notes.suggestion)}</p>${referenceLinks(sub)}<h4>跨表论证</h4><p>${esc(sub.chain.observation)}</p><p class="small">可能解释：${esc(sub.chain.explanation)}</p><p class="small">局限：${esc(sub.chain.limitation)} · 待补：${esc(sub.chain.further)}</p></section><section class="ref-column"><h3>参考解析 · 条件与多种解释</h3><p class="small">点击左侧锚点可定位对应段落；保留、修正或暂缓均可成理，不设唯一标准结论。</p>${reference ? reference.paragraphs.map((p, i) => `<p id="reference-${i}" class="ref-para"><span class="ref-idx">参${i + 1}</span>${esc(p)}</p>`).join('') : '<p>正在开启呈卷后参考卷…</p>'}</section></div>` : endTab === 'work' ? summary() : `<h3>修习留痕</h3><p>足时300秒 · 原始初判封存于 ${new Date(sub.initialSeal.at).toLocaleString()}</p><p>呈卷于 ${new Date(sub.at).toLocaleString()} · 数据包 ${esc(sub.packageVersion)}</p><p>自评20%：已封存记录，分数待正式量表；双师60%：待评；AI20%：待真实服务与量表。总分待评，缺项不当0。</p>${sub.log.map(e => `<p class="small">${new Date(e.at).toLocaleTimeString()} · ${esc(e.event)}</p>`).join('')}<p class="small">演示数据与本机存档用于玩法验证。21张正式原表、真实DeepSeek、服务端计时与跨设备同步尚待接入。</p>`}</article><div class="action-row">${btn('exportJson', '导出不可变卷宗 JSON')}${host.isPreview() ? btn('newPreview', '另开教师预览') : ''}${btn('nextChapter', '启程卷六 · 审患护安 →', false, 'primary')}</div></section>`;
-  }
-
-  function render() {
-    document.body.classList.toggle('sit', s.step === 1);
-    document.body.classList.toggle('low', parent.state?.settings?.inkMotion === false || matchMedia('(prefers-reduced-motion: reduce)').matches);
-    $('#scene').style.backgroundImage = `url('${s.step === 1 ? '../ch1-guanlan/assets/snow.jpg' : 'assets/archive-dusk.png'}')`;
-    document.body.dataset.step = s.step;
-    $('main').innerHTML = [intro, initialView, evidenceView, chartView, compareView, conclusionView, submissionView, endingView][s.step]();
-    if (s.step >= 2) {
-      const h = $('.chapter>header');
-      if (h) h.insertAdjacentHTML('beforeend', `<div class="header-meta"><p class="task-line">${tasks[s.step]}</p>${taskAccess()}</div>`);
-    }
-    updateSaveStatus(!stale);
-    renderWorkMenu();
-    header();
-    renderMonkey();
-    if (s.step === 7) loadReference();
-  }
-
-  function renderMonkey() {
-    const ai = host.ai.getState();
-    $('#monkeyDock').innerHTML = `<button id="monkeyFab" class="monkey-fab" type="button" aria-label="老猴子 · ${ai.unlocked ? '方法问答' : '禁字封禁'}"><img src="../ch1-guanlan/assets/old-monkey-avatar.jpg" alt="老猴子"><span>${ai.unlocked ? '请教方法' : '禁字 · 暂退'}</span></button>`;
-    $('#monkeyFab').onclick = () => { if (!ai.unlocked) note(ai.reason); else parent.DaoanChapterPack.openTool('faqi'); };
-  }
-
-  function requireFields(obj, keys) {
-    const missing = keys.filter(k => !String(obj[k] || '').trim());
-    if (missing.length) {
-      note('请补齐本幕尚未填写的项目。这里只检查完整性，不评判内容。');
-      document.querySelector(`[data-field="${missing[0]}"],[data-notes="${missing[0]}"]`)?.focus();
-      return false;
-    }
-    return true;
-  }
-
-  function saveChart() {
-    if (!chart.relation) return note('请先选择本图想比较的关系。');
-    if (!chart.title.trim() || !s.notes.chartObservation?.trim()) return note('请填写图表标题与个人观察。');
-    const d = db.series(chart);
-    const saved = { id: 'chart-' + Date.now(), config: { ...chart }, data: structuredClone(d), svg: chartSvg(chart), observation: s.notes.chartObservation.trim(), at: Date.now(), packageVersion: pack.version, source: d.table.source };
-    s.charts.push(saved);
-    log('保存证据图：' + chart.title.trim());
-    selectedChartId = null;
-    chart = { ...chart, title: '' };
-    s.notes.chartObservation = '';
-    if (save()) { stamp(); render(); note(`第 ${s.charts.length} 张证据图已保存。可切换关系或原表继续制图。`); }
-  }
-
-  function saveChain() {
-    if (compare.a === compare.b) { note('请选择两份不同原表并置。'); return false; }
-    if (!requireFields(s.notes, ['observation', 'explanation', 'limitation', 'further'])) return false;
-    const b = table(compare.b), br = b.rows.find(v => v.category === compare.bCategory) || b.rows[0];
-    s.chain = {
-      tableA: compare.a,
-      tableB: compare.b,
-      bCategory: br.category,
-      bValue: br.values[compare.year]?.[compare.metric] ?? null,
-      comparison: comparisonResult(compare),
-      ...Object.fromEntries(['observation', 'explanation', 'limitation', 'further'].map(k => [k, s.notes[k].trim()])),
-      at: Date.now(),
-      packageVersion: pack.version
-    };
-    log('记录跨表与同比证据链');
-    if (!save()) return false;
-    render();
-    note('证据链已记录。');
-    return true;
-  }
-
-  function reportText() {
-    const src = s.submission || s;
-    const lines = [
-      pack.label,
-      '个人调查卷 · ' + host.owner().name,
-      '数据包：' + pack.version,
-      '初判：' + (src.initialSeal?.answers?.claim || ''),
-      '初判理由：' + (src.initialSeal?.answers?.reason || ''),
-      '所需证据：' + (src.initialSeal?.answers?.need || ''),
-      '初判处理：' + (src.notes.decision || '') + '；' + (src.notes.decisionReason || ''),
-      '个人正式结论：' + (src.notes.conclusion || ''),
-      '建议与后续核查：' + (src.notes.suggestion || '')
-    ];
-    if (src.notes.summary) lines.push('补充摘要：' + src.notes.summary);
-    lines.push(
-      ...src.evidence.map(e => citation(e) + '；' + e.note + '；来源：' + table(e.table).source),
-      ...src.charts.map(c => c.config.title + '：' + c.data.values.map(v => v.label + ' ' + shown(v.value) + c.data.unit).join('；') + '；观察：' + c.observation),
-      '证据链：' + JSON.stringify(src.chain),
-      '自评：' + (src.notes.selfRating || '') + '；' + (src.notes.reflection || ''),
-      '自评20%＋双师60%＋AI20%；正式量表待补，分数待评。'
-    );
-    return lines.join('\n\n');
-  }
-
-  function download(name, data, type) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([data], { type }));
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  }
-
-  function exportHtml() {
-    const source = s.submission || s;
-    const html = `<!doctype html><html lang="zh"><meta charset="utf-8"><title>个人调查卷</title><style>body{max-width:1000px;margin:40px auto;padding:20px;font:16px/1.8 serif}svg{width:100%}pre{white-space:pre-wrap}figure{break-inside:avoid}</style><h1>鉴往知来 · 个人调查卷</h1><p>${pack.label} · ${pack.version}</p><pre>${esc(source.initialSeal ? reportText() : JSON.stringify(source, null, 2))}</pre>${(source.charts || []).map(c => `<figure><h2>${esc(c.config.title)}</h2>${chartSvg(c.config)}<p>${esc(c.observation)}</p><p>来源：${esc(c.source)} · ${esc(c.packageVersion)}</p></figure>`).join('')}<h2>可追溯引用</h2>${(source.evidence || []).map(e => `<p>${esc(citation(e))}<br>${esc(table(e.table).scope + '；' + table(e.table).note)}</p>`).join('')}`;
-    download('鉴往知来-个人调查卷.html', html, 'text/html;charset=utf-8');
-  }
-
-  async function makeAttachment(file) {
-    if (s.submission) return;
-    if (file.size > 4 * 1024 * 1024 || !/\.(docx?|pdf|txt|md|png|jpe?g)$/i.test(file.name)) return note('请选平台支持的报告格式，大小不超过4MB。');
-    const data = await file.arrayBuffer(), hash = await crypto.subtle.digest('SHA-256', data);
-    const bytes = new Uint8Array(data); let binary = '';
-    for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-    s.attachment = { name: file.name, size: file.size, type: file.type || 'application/octet-stream', sha256: [...new Uint8Array(hash)].map(v => v.toString(16).padStart(2, '0')).join(''), contentBase64: btoa(binary), at: Date.now() };
-    log('报告附卷：' + file.name);
-    if (save()) { render(); note('报告已自动生成并附卷。'); }
-  }
-
-  function submit() {
-    if (s.submission) return;
-    const missing = inquiry.missing(s);
-    if (missing.length) {
-      const el = $('#completeness');
-      if (el) { el.outerHTML = missingView(); $('#completeness')?.scrollIntoView({ block: 'nearest' }); }
-      return note(`尚缺 ${missing.length} 项：${missing.map(m => m.label).join('、')}。`);
-    }
-    const snapshot = structuredClone({
-      at: Date.now(), schemaVersion: 1, packageVersion: pack.version, packageSnapshot: pack, dataBoundary: pack.label,
-      owner: host.owner(), initialSeal: s.initialSeal, evidence: s.evidence, charts: s.charts, chain: s.chain,
-      notes: s.notes, attachment: s.attachment, aiChat: s.aiChat, log: s.log,
-      scores: { self: null, dualTeacher: null, ai: null, total: null, weights: [20, 60, 20], rubricPending: true }
-    });
-    s.submission = snapshot; s.reached = 7; s.step = 7;
-    if (save()) { stamp(); render(); } else { s.submission = null; s.step = 6; }
-  }
-
-  function openChart(id) {
-    const list = s.submission ? s.submission.charts : s.charts;
-    const c = inquiry.savedChart(list, id);
-    if (!c) return;
-    selectedChartId = c.id;
-    if (!s.submission) {
-      chart = { ...c.config, relation: c.config.relation || (c.config.measure === 'share' ? 'share' : 'trend') };
-      s.notes.chartObservation = c.observation;
-      chartBoundFrom = `回看已存图《${c.config.title}》`;
-    }
-    render();
-  }
-
-  function useEvidence(v) {
-    if (!v || s.submission) return;
-    const cat = table(v.table).rows[v.row]?.category || '*';
-    chart = { ...chart, table: v.table, category: cat, metric: v.metric, year: '*', title: '' };
-    selectedChartId = null;
-    s.notes.chartObservation = '';
-    chartBoundFrom = citation(v, true);
-    if (s.reached < 3) {
-      if (s.evidence.length >= 2) { advance(3); note('已带入摘录对象，请选择比较关系后制图。'); return; }
-      return note('请先完成至少两项摘录，再进入制图。');
-    }
-    if (s.step !== 3) go(3); else { save(); render(); }
-    note('已带入摘录对象，可选择比较关系并配置图。');
-  }
-
-  function useComparison(id, category, metric) {
-    if (s.submission) return;
-    const bId = compare.b === id ? (tables().find(t => t.id !== id)?.id || compare.b) : compare.b;
-    compare = {
-      ...compare,
-      a: id,
-      b: bId,
-      category: category || table(id).rows[0].category,
-      bCategory: table(bId).rows[0].category,
-      metric: metric || table(id).metrics[0],
-      year: String(table(id).years.at(-1))
-    };
-    if (s.reached < 4) {
-      save();
-      return note('甲表对象已记入草稿；保存至少两张图后进入联卷即可直接使用。');
-    }
-    if (s.step !== 4) go(4); else { save(); render(); }
-    note('已将所选材料设为联卷甲表。');
-  }
-
-  function closePopovers(except = null) {
-    document.querySelectorAll('details.inquiry-access[open], details.route-access[open], details.work-menu[open]').forEach(d => {
-      if (d !== except) d.removeAttribute('open');
-    });
-  }
-
-  document.addEventListener('input', e => {
-    if (e.target.id === 'search') { filter = e.target.value; $('#tableList').innerHTML = tableList(); return; }
-    const key = e.target.dataset.field;
-    if (key && !s.submission && !(e.target.dataset.group === 'initial' && s.initialSeal)) {
-      s[e.target.dataset.group][key] = e.target.value;
-      save();
-      if (s.step === 6 && $('#completeness')) $('#completeness').outerHTML = missingView();
-    }
-    if (e.target.dataset.chart === 'title' && !s.submission) {
-      chart.title = e.target.value;
-      if ($('#chartTitle')) $('#chartTitle').textContent = chart.title || '未命名证据图';
-      save();
-    }
-  });
-
-  document.addEventListener('change', e => {
-    if (s.submission) return;
-    if (e.target.id === 'attachment') { if (e.target.files[0]) makeAttachment(e.target.files[0]); return; }
-    for (const group of ['chart', 'compare', 'notes']) {
-      const key = e.target.dataset[group];
-      if (!key) continue;
-      if (group === 'chart') selectedChartId = null;
-      const target = group === 'chart' ? chart : group === 'compare' ? compare : s.notes;
-      target[key] = e.target.value;
-      if (group === 'chart' && key === 'relation') {
-        if (chart.relation === 'trend') { chart.year = '*'; chart.type = 'line'; chart.measure = 'count'; }
-        if (chart.relation === 'category') { chart.year = String(table(chart.table).years.at(-1)); chart.category = '*'; chart.type = 'bar'; chart.measure = 'count'; }
-        if (chart.relation === 'share') {
-          if (table(chart.table).rows.length <= 1) {
-            const multi = tables().find(v => v.rows.length > 1);
-            if (multi) { chart.table = multi.id; chart.category = '*'; chart.metric = multi.metrics[0]; chartBoundFrom = ''; }
-          }
-          chart.measure = 'share';
-          chart.type = 'bar';
-        }
-      }
-      if (group === 'chart' && key === 'table') { chart.category = '*'; chart.metric = table(chart.table).metrics[0]; chart.year = '*'; chartBoundFrom = ''; }
-      if (group === 'compare' && key === 'a') { compare.category = table(compare.a).rows[0].category; compare.metric = table(compare.a).metrics[0]; compare.year = String(table(compare.a).years.at(-1)); }
-      if (group === 'compare' && key === 'b') { compare.bCategory = table(compare.b).rows[0].category; }
-      if (save() && group !== 'notes') render();
-      else if (s.step === 6 && $('#completeness')) $('#completeness').outerHTML = missingView();
-    }
-  });
-
-  document.addEventListener('click', e => {
-    const insideDetails = e.target.closest('details.inquiry-access, details.route-access, details.work-menu');
-    closePopovers(insideDetails);
-
-    const dlg = $('#chartDialog');
-    if (dlg && e.target === dlg) { closeChartDialog(); return; }
-
-    const refJump = e.target.closest('[data-ref-jump]');
-    if (refJump) {
-      e.preventDefault();
-      const idx = refJump.dataset.refJump;
-      const target = document.getElementById('reference-' + idx);
-      if (target) {
-        document.querySelectorAll('.ref-para.is-highlighted').forEach(p => p.classList.remove('is-highlighted'));
-        target.classList.add('is-highlighted');
-        target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      }
-      return;
-    }
-
-    const expandSaved = e.target.closest('[data-expand-chart]');
-    if (expandSaved) {
-      const list = s.submission ? s.submission.charts : s.charts;
-      const c = inquiry.savedChart(list, expandSaved.dataset.expandChart);
-      if (c) openChartDialog(c);
-      return;
-    }
-
-    const expandLive = e.target.closest('[data-expand-live]');
-    if (expandLive) {
-      const list = s.submission ? s.submission.charts : s.charts;
-      const activeSaved = s.submission ? inquiry.resolveSavedChart(list, selectedChartId) : null;
-      const cfg = activeSaved ? activeSaved.config : chart;
-      const obs = activeSaved ? activeSaved.observation : (s.notes.chartObservation || '尚未填写个人观察');
-      openChartDialog({ id: 'live', config: { ...cfg, title: cfg.title || '当前草稿证据图' }, data: db.series(cfg), observation: obs });
-      return;
-    }
-
-    const route = e.target.closest('[data-go]');
-    if (route) { closePopovers(); return go(Number(route.dataset.go)); }
-
-    const locate = e.target.closest('[data-locate]');
-    if (locate) {
-      const [stepStr, key] = locate.dataset.locate.split('|');
-      const step = Number(stepStr);
-      if (step !== s.step) go(step);
-      const findTarget = () =>
-        document.querySelector(`[data-field="${key}"],[data-notes="${key}"],[data-action="${key}"],#${key}`) ||
-        (key === 'chartObservation' ? document.querySelector('[data-chart="relation"]') : null);
-      const f = findTarget();
-      if (f) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); f.focus(); }
-      return;
-    }
-
-    const summaryOpen = e.target.closest('[data-summary-chart]');
-    if (summaryOpen) { summaryChartId = summaryOpen.dataset.summaryChart; render(); return; }
-
-    const evidenceChart = e.target.closest('[data-evidence-chart]');
-    if (evidenceChart) {
-      closePopovers();
-      selectedChartId = evidenceChart.dataset.evidenceChart;
-      if (s.step !== 3) go(3);
-      openChart(selectedChartId);
-      return;
-    }
-
-    const use = e.target.closest('[data-use-evidence]');
-    if (use && !s.submission) { closePopovers(); return useEvidence(s.evidence[Number(use.dataset.useEvidence)]); }
-
-    const ce = e.target.closest('[data-compare-evidence]');
-    if (ce && !s.submission) {
-      closePopovers();
-      const v = s.evidence[Number(ce.dataset.compareEvidence)];
-      return useComparison(v.table, table(v.table).rows[v.row]?.category, v.metric);
-    }
-
-    const cc = e.target.closest('[data-compare-chart]');
-    if (cc && !s.submission) {
-      closePopovers();
-      const c = s.charts.find(v => v.id === cc.dataset.compareChart)?.config;
-      if (c) return useComparison(c.table, c.category === '*' ? table(c.table).rows[0].category : c.category, c.metric);
-    }
-
-    const cite = e.target.closest('[data-cite]');
-    if (cite && !s.submission) {
-      const [kind, i] = cite.dataset.cite.split(':');
-      const text = kind === 'evidence'
-        ? citation(s.evidence[Number(i)], true)
-        : kind === 'chart'
-          ? `图${Number(i) + 1}《${s.charts[Number(i)].config.title}》（${s.charts[Number(i)].config.table}）`
-          : `${s.chain.tableA} × ${s.chain.tableB} / ${s.chain.comparison.category} / ${yoyFormulaLine(s.chain.comparison)}`;
-      const cur = (s.notes.conclusion || '').trimEnd();
-      s.notes.conclusion = (cur ? cur + '\n' : '') + '〔' + text + '〕';
-      save();
-      const f = $('[data-field="conclusion"]');
-      if (f) { f.value = s.notes.conclusion; f.focus(); }
-      note('引用已加入个人结论，可继续补充自己的论证。');
-      return;
-    }
-
-    const trace = e.target.closest('[data-trace]');
-    if (trace) {
-      closePopovers();
-      const v = (s.submission || s).evidence[Number(trace.dataset.trace)];
-      if (!v) return;
-      activeTable = v.table; selectedCell = { ...v };
-      if (s.step !== 2) go(2); else render();
-      document.getElementById(`${v.table}-${v.row}-${v.year}-${v.metric}`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      return;
-    }
-
-    const cell = e.target.closest('[data-cell]');
-    if (cell && !s.submission) {
-      const [id, ri, year, metric] = cell.dataset.cell.split('|');
-      selectedCell = { table: id, row: Number(ri), year: Number(year), metric, value: table(id).rows[ri].values[year][metric] };
-      document.querySelectorAll('.cell.chosen').forEach(el => el.classList.remove('chosen'));
-      cell.classList.add('chosen');
-      const info = $('#cellInfo');
-      if (info) { info.textContent = '已选中 · ' + citation(selectedCell, true) + '（单位、范围与出处自动保存）'; info.classList.add('is-selected'); }
-      return;
-    }
-
-    const shelf = e.target.closest('[data-table]');
-    if (shelf) { activeTable = shelf.dataset.table; render(); return; }
-
-    const tab = e.target.closest('[data-tab]');
-    if (tab) { endTab = tab.dataset.tab; render(); return; }
-
-    const del = e.target.closest('[data-delete-chart]');
-    if (del && !s.submission) {
-      const idx = Number(del.dataset.deleteChart);
-      const removed = s.charts.splice(idx, 1)[0];
-      if (removed && selectedChartId === removed.id) selectedChartId = null;
-      save(); render(); return;
-    }
-
-    const open = e.target.closest('[data-chart-open]');
-    if (open) { openChart(open.dataset.chartOpen); return; }
-
-    const action = e.target.closest('[data-action]')?.dataset.action;
-    if (!action) return;
-    if (action === 'closeDialog') return closeChartDialog();
-    if (action === 'export') { closePopovers(); return exportHtml(); }
-    if (action === 'exportJson') { closePopovers(); return download('鉴往知来-呈卷快照.json', JSON.stringify(s.submission, null, 2), 'application/json'); }
-    if (action === 'nextChapter') return host.nextChapter();
-    if (action === 'newPreview') return host.newPreview();
-    if (action === 'review' && s.submission) return go(7);
-    if (action === 'mission') { mission = true; render(); return; }
-    if (action === 'downloadAttachment' && s.attachment) { closePopovers(); return download(s.attachment.name, Uint8Array.from(atob(s.attachment.contentBase64), c => c.charCodeAt(0)), s.attachment.type); }
-    if (/^back[2345]$/.test(action)) return go(Number(action.at(-1)));
-    if (s.submission && /^to[2-6]$/.test(action)) return go(Number(action.at(-1)));
-    if (s.submission && !['zoomIn', 'zoomOut'].includes(action)) return;
-    if (action === 'claim') { s.claimed = Date.now(); advance(1); }
-    if (action === 'light' && !s.started) { s.started = Date.now(); resumeTimer(); log('点炉入定 · 300秒无AI'); if (save()) render(); }
-    if (action === 'seal') {
-      if (remaining() > 0) return note('香尚未尽。');
-      if (!requireFields(s.initial, ['claim', 'reason', 'need'])) return;
-      checkpoint();
-      s.initialSeal = { at: Date.now(), durationMs: 300000, answers: structuredClone(s.initial) };
-      log('初判封存');
-      advance(2);
-    }
-    if (action === 'to2') advance(2);
-    if (action === 'zoomIn' || action === 'zoomOut') { zoom = Math.min(1.5, Math.max(.85, zoom + (action === 'zoomIn' ? .1 : -.1))); render(); }
-    if (action === 'excerpt') {
-      if (!selectedCell) return note('先点选原表中的一个数值单元格。');
-      const n = $('#excerptNote').value.trim();
-      if (!n) { $('#excerptNote')?.focus(); return note('请填写取证用途与口径备注。'); }
-      s.evidence.push({ ...selectedCell, note: n, packageVersion: pack.version, scope: table(selectedCell.table).scope, source: table(selectedCell.table).source, at: Date.now() });
-      log('摘录：' + citation(selectedCell));
-      if (save()) { stamp(); render(); note(`已存入个人证据簿（当前 ${s.evidence.length} 项）。`); }
-    }
-    if (action.startsWith('removeEvidence-')) { s.evidence.splice(Number(action.split('-')[1]), 1); save(); render(); }
-    if (action === 'to3' && s.evidence.length >= 2) {
-      if (!s.charts.length && !s.chartConfig?.relation) {
-        const v = s.evidence[0];
-        chart = { ...chart, table: v.table, category: table(v.table).rows[v.row]?.category || '*', metric: v.metric, year: '*' };
-        chartBoundFrom = citation(v, true);
-      }
-      advance(3);
-    }
-    if (action === 'newChart') { selectedChartId = null; chart = { ...chart, title: '' }; s.notes.chartObservation = ''; chartBoundFrom = ''; save(); render(); }
-    if (action === 'saveChart') saveChart();
-    if (action === 'to4' && s.charts.length >= 2) {
-      if (!s.chain) {
-        const a = s.charts[0].config;
-        const b = s.charts.find(c => c.config.table !== a.table)?.config;
-        const bTableId = b?.table || tables().find(t => t.id !== a.table).id;
-        compare = {
-          ...compare,
-          a: a.table,
-          b: bTableId,
-          category: a.category === '*' ? table(a.table).rows[0].category : a.category,
-          bCategory: b && b.category !== '*' ? b.category : table(bTableId).rows[0].category,
-          metric: a.metric,
-          year: String(table(a.table).years.at(-1))
-        };
-      }
-      advance(4);
-    }
-    if (action === 'saveChain') saveChain();
-    if (action === 'to5' && saveChain()) advance(5);
-    if (action === 'carryFurther' && s.step === 5 && s.chain?.further) {
-      const cur = (s.notes.suggestion || '').trimEnd();
-      s.notes.suggestion = (cur ? cur + '\n' : '') + '〔联卷待核查〕' + s.chain.further;
-      save(); render(); note('已带入联卷待核查事项，可继续补充建议。');
-    }
-    if (action === 'to6' && requireFields(s.notes, ['decision', 'decisionReason', 'conclusion', 'suggestion'])) advance(6);
-    if (action === 'generateAttachment') makeAttachment(new File([reportText()], '鉴往知来-个人报告.txt', { type: 'text/plain;charset=utf-8' }));
-    if (action === 'submit') submit();
-  });
-
-  function pause(value) {
-    document.body.classList.toggle('low', parent.state?.settings?.inkMotion === false || matchMedia('(prefers-reduced-motion: reduce)').matches);
-    if (paused === !!value) return;
-    checkpoint(); paused = !!value; document.documentElement.classList.toggle('pack-paused', paused); resumeTimer();
-    if (!s.submission) save();
-  }
-
-  window.JianwangStage = {
-    go,
-    pause,
-    syncAi: renderMonkey,
-    conflict: () => { stale = true; $('#saveStatus').textContent = '其他标签已有更新 · 请刷新'; },
-    applyAi: messages => { s.aiChat = messages; return save(); }
-  };
-
-  addEventListener('pagehide', () => { checkpoint(); if (!s.submission) save(); });
-  setInterval(() => {
-    if (s.step !== 1 || !s.started || s.initialSeal || paused) return;
-    const t = remaining();
-    if ($('#timer')) $('#timer').textContent = fmt(t);
-    const b = $('[data-action="seal"]');
-    if (b) { b.disabled = t > 0; b.textContent = t > 0 ? '香尽可封签 · ' + fmt(t) : '封存原始初判 · 开卷核数 →'; }
-    if ($('#timerLabel')) $('#timerLabel').textContent = t ? '禁字诀 · AI 暂退' : '香尽待封签 · 禁字仍封';
-  }, 250);
-
-  // Reuse the precise three original hand-painted ember coordinates from Guanlan FX.
-  const canvas = $('#fxCanvas'), ctx = canvas.getContext('2d');
-  let animation;
-  function drawEmbers(now) {
-    animation = requestAnimationFrame(drawEmbers);
-    if (paused || s.step !== 1 || document.body.classList.contains('low')) return;
-    const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio, 2);
-    if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    ctx.clearRect(0, 0, w, h);
-    const r = $('#scene').getBoundingClientRect();
-    if (s.started && remaining() === 0) return;
-    [[.21083, .52763], [.21980, .52657], [.23056, .53082]].forEach(([u, v], i) => {
-      const x = r.x + r.width * u, y = r.y + r.height * v, glow = ctx.createRadialGradient(x, y, 0, x, y, 4);
-      glow.addColorStop(0, `rgba(255,196,118,${.45 + Math.sin(now * .0042 + i * 2.15) * .12})`);
-      glow.addColorStop(1, 'rgba(218,52,18,0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(x - 4, y - 4, 8, 8);
-    });
-  }
-
-  checkpoint(); resumeTimer(); render(); animation = requestAnimationFrame(drawEmbers);
+ });
+ window.JianwangStage={go,pause:value=>{paused=!!value;document.body.classList.toggle('low',paused||parent.state?.settings?.inkMotion===false);},syncAi:renderMonkey,conflict:()=>{stale=true;$('#saveStatus').textContent='其他标签已有更新 · 请刷新';},applyAi:messages=>{if(!s.initialSeal||locked())return false;s.aiChat=messages;return save();}};
+ addEventListener('pagehide',()=>{if(!locked())save();});
+ if(!locked())save();render();
 })();

@@ -1,0 +1,430 @@
+{"at": 1797188614.482283, "phase": "identity", "action": "button", "label": "集中核验21图（首次＋两次重试）"}
+{"at": 1797188615.746876, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188616.670152, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188617.607938, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188618.535121, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188619.45385, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188620.37066, "phase": "identity", "action": "fill", "label": "自写依据说明（留档，不按关键词判分）"}
+{"at": 1797188621.549819, "phase": "identity", "action": "screenshot", "label": "six-02-identity-1500"}
+{"at": 1797188623.167275, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188624.163774, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188625.184864, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188626.302232, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188627.282832, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188628.201771, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188629.7389948, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188630.705269, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188631.6374679, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188632.579346, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188633.493571, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188634.428077, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188635.9739819, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188636.892395, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188637.817392, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188638.7622678, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188639.6770601, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188640.613575, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188642.1491609, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188643.093792, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188644.019101, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188644.9376261, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188645.8475552, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188646.7535949, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188648.275151, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188649.217563, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188650.126961, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188651.050227, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188651.986402, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188652.927535, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188654.476887, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188655.412972, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188656.330896, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188657.242869, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188658.1574268, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188659.093628, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188660.608039, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188661.5622568, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188662.506651, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188663.433227, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188664.369198, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188665.297854, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188666.81543, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188667.739512, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188668.6658828, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188669.640348, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188670.579041, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188671.499382, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188673.003702, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188673.925758, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188674.853943, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188675.765534, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188676.6775339, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188677.5989609, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188679.149271, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188680.086385, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188681.012022, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188681.932847, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188682.864867, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188683.8018188, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188685.3121018, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188686.271209, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188687.213517, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188688.1693969, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188689.178472, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188690.1512709, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188691.765517, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188692.7303948, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188693.682148, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188694.6229959, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188695.56054, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188696.5213661, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188698.3609622, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188699.311157, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188700.2733881, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188701.259198, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188702.263498, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188703.1994932, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188704.784055, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188705.704159, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188706.7423449, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188707.694624, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188708.604108, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188709.5400121, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188711.049417, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188712.009608, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188712.9249768, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188713.938176, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188715.1194549, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188716.0988102, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188717.632033, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188718.611994, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188719.5699892, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188720.507754, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188721.428905, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188722.342054, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188723.8877099, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188724.8921459, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188725.969049, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188727.017715, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188728.054809, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188729.0141041, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188730.544106, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188731.510995, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188732.427996, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188733.3498292, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188734.305034, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188735.261776, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188736.7965262, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188737.743037, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188738.673086, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188739.608845, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188740.551906, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188741.505993, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188743.046605, "phase": "identity", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797188743.986028, "phase": "identity", "action": "select", "label": "统计口径"}
+{"at": 1797188744.924416, "phase": "identity", "action": "select", "label": "总体范围"}
+{"at": 1797188745.854719, "phase": "identity", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797188746.779681, "phase": "identity", "action": "select", "label": "记录类型"}
+{"at": 1797188747.715301, "phase": "identity", "action": "select", "label": "原表依据位置"}
+{"at": 1797188749.258472, "phase": "identity", "action": "button", "label": "已填写 · 回到集中核验"}
+{"at": 1797188750.7723022, "phase": "identity", "action": "button", "label": "集中核验21图（首次＋两次重试）"}
+{"at": 1797188752.136672, "phase": "identity", "action": "screenshot", "label": "six-02-all-qualified"}
+{"at": 1797188753.674164, "phase": "identity", "action": "button", "label": "记录留档 · 进入四项辨读 →"}
+{"at": 1797188789.37058, "phase": "read", "action": "button", "label": "Excel双图与人工核对"}
+{"at": 1797188791.299956, "phase": "read", "action": "button", "label": "返回独立辨数"}
+{"at": 1797188792.306056, "phase": "read", "action": "fill", "label": "事故起数 · side"}
+{"at": 1797188793.291756, "phase": "read", "action": "fill", "label": "死亡人数 · side"}
+{"at": 1797188794.230535, "phase": "read", "action": "fill", "label": "受伤人数 · side"}
+{"at": 1797188795.173866, "phase": "read", "action": "fill", "label": "直接财产损失 · side"}
+{"at": 1797188796.118419, "phase": "read", "action": "fill", "label": "事故起数 · fall"}
+{"at": 1797188797.050472, "phase": "read", "action": "fill", "label": "死亡人数 · fall"}
+{"at": 1797188797.98879, "phase": "read", "action": "fill", "label": "受伤人数 · fall"}
+{"at": 1797188798.916092, "phase": "read", "action": "fill", "label": "直接财产损失 · fall"}
+{"at": 1797188799.8786812, "phase": "read", "action": "fill", "label": "事故起数 · speed"}
+{"at": 1797188800.809831, "phase": "read", "action": "fill", "label": "死亡人数 · speed"}
+{"at": 1797188801.7529652, "phase": "read", "action": "fill", "label": "受伤人数 · speed"}
+{"at": 1797188802.6788192, "phase": "read", "action": "fill", "label": "直接财产损失 · speed"}
+{"at": 1797188803.624643, "phase": "read", "action": "select", "label": "事故起数读数单位"}
+{"at": 1797188804.574309, "phase": "read", "action": "select", "label": "死亡人数读数单位"}
+{"at": 1797188805.526616, "phase": "read", "action": "select", "label": "受伤人数读数单位"}
+{"at": 1797188806.505038, "phase": "read", "action": "select", "label": "直接财产损失读数单位"}
+{"at": 1797188807.555289, "phase": "read", "action": "screenshot", "label": "six-03-independent-readings"}
+{"at": 1797188809.048692, "phase": "read", "action": "button", "label": "提交本题独立读数 · 开放制图辅助"}
+{"at": 1797188809.983707, "phase": "read", "action": "fill", "label": "数值 · 侧面碰撞事故占比"}
+{"at": 1797188810.931963, "phase": "read", "action": "select", "label": "单位 · 侧面碰撞事故占比"}
+{"at": 1797188811.9484642, "phase": "read", "action": "select", "label": "分母 · 侧面碰撞事故占比"}
+{"at": 1797188812.904223, "phase": "read", "action": "fill", "label": "数值 · 侧面碰撞死亡占比"}
+{"at": 1797188813.8783429, "phase": "read", "action": "select", "label": "单位 · 侧面碰撞死亡占比"}
+{"at": 1797188814.833324, "phase": "read", "action": "select", "label": "分母 · 侧面碰撞死亡占比"}
+{"at": 1797188815.781003, "phase": "read", "action": "fill", "label": "数值 · 坠车事故占比"}
+{"at": 1797188816.745486, "phase": "read", "action": "select", "label": "单位 · 坠车事故占比"}
+{"at": 1797188817.685559, "phase": "read", "action": "select", "label": "分母 · 坠车事故占比"}
+{"at": 1797188818.624817, "phase": "read", "action": "fill", "label": "数值 · 坠车单起死亡人数"}
+{"at": 1797188819.568026, "phase": "read", "action": "select", "label": "单位 · 坠车单起死亡人数"}
+{"at": 1797188820.507199, "phase": "read", "action": "select", "label": "分母 · 坠车单起死亡人数"}
+{"at": 1797188821.4492722, "phase": "read", "action": "fill", "label": "数值 · 超速事故占比（0.0314换算）"}
+{"at": 1797188822.400058, "phase": "read", "action": "select", "label": "单位 · 超速事故占比（0.0314换算）"}
+{"at": 1797188823.36098, "phase": "read", "action": "select", "label": "分母 · 超速事故占比（0.0314换算）"}
+{"at": 1797188824.293299, "phase": "read", "action": "fill", "label": "数值 · 超速死亡占比（0.0569换算）"}
+{"at": 1797188825.246803, "phase": "read", "action": "select", "label": "单位 · 超速死亡占比（0.0569换算）"}
+{"at": 1797188826.2023501, "phase": "read", "action": "select", "label": "分母 · 超速死亡占比（0.0569换算）"}
+{"at": 1797188827.972578, "phase": "read", "action": "screenshot", "label": "six-03-derived"}
+{"at": 1797188829.515551, "phase": "read", "action": "button", "label": "Excel双图与人工核对"}
+{"at": 1797189048.288699, "phase": "charts", "action": "button", "label": "作品1"}
+{"at": 1797189049.272852, "phase": "charts", "action": "select", "label": "图表原表来源"}
+{"at": 1797189050.274614, "phase": "charts", "action": "fill", "label": "学生图题"}
+{"at": 1797189051.365349, "phase": "charts", "action": "fill", "label": "比较目的（自己填写）"}
+{"at": 1797189053.006597, "phase": "charts", "action": "button", "label": "下载本人读数 CSV"}
+{"at": 1797189054.128055, "phase": "charts", "action": "upload-csv", "label": "/Users/pm/orca/workspaces/daoan-tianmingren/ch5-jianwang-playable/docs/design/evidence/ch5/six-chart-03-data.csv"}
+{"at": 1797189055.937066, "phase": "charts", "action": "button", "label": "下载程序制图草图 SVG"}
+{"at": 1797189057.23711, "phase": "charts", "action": "upload-artifact", "label": "/Users/pm/orca/workspaces/daoan-tianmingren/ch5-jianwang-playable/docs/design/evidence/ch5/six-chart-03-qa-local-work.svg"}
+{"at": 1797189058.9199328, "phase": "charts", "action": "check", "label": "数据范围与Excel范围一致"}
+{"at": 1797189061.207982, "phase": "charts", "action": "check", "label": "标题与比较目的对应"}
+{"at": 1797189063.2199628, "phase": "charts", "action": "check", "label": "坐标及不同量纲分图"}
+{"at": 1797189065.2612422, "phase": "charts", "action": "check", "label": "图例与对象对应"}
+{"at": 1797189067.264828, "phase": "charts", "action": "check", "label": "单位与分母清楚"}
+{"at": 1797189068.2815402, "phase": "charts", "action": "check", "label": "至少两点回到原表逐格核对"}
+{"at": 1797189069.269734, "phase": "charts", "action": "select", "label": "核对点1"}
+{"at": 1797189070.263584, "phase": "charts", "action": "fill", "label": "核对点1人工读值"}
+{"at": 1797189071.297178, "phase": "charts", "action": "select", "label": "核对点2"}
+{"at": 1797189072.278358, "phase": "charts", "action": "fill", "label": "核对点2人工读值"}
+{"at": 1797189074.368756, "phase": "charts", "action": "screenshot", "label": "six-03-work-03"}
+{"at": 1797189076.048154, "phase": "charts", "action": "button", "label": "作品2"}
+{"at": 1797189077.093968, "phase": "charts", "action": "select", "label": "图表原表来源"}
+{"at": 1797189078.165403, "phase": "charts", "action": "fill", "label": "学生图题"}
+{"at": 1797189079.149728, "phase": "charts", "action": "fill", "label": "比较目的（自己填写）"}
+{"at": 1797189080.755917, "phase": "charts", "action": "button", "label": "下载本人读数 CSV"}
+{"at": 1797189081.7620249, "phase": "charts", "action": "upload-csv", "label": "/Users/pm/orca/workspaces/daoan-tianmingren/ch5-jianwang-playable/docs/design/evidence/ch5/six-chart-01-data.csv"}
+{"at": 1797189083.447798, "phase": "charts", "action": "button", "label": "下载程序制图草图 SVG"}
+{"at": 1797189084.464834, "phase": "charts", "action": "upload-artifact", "label": "/Users/pm/orca/workspaces/daoan-tianmingren/ch5-jianwang-playable/docs/design/evidence/ch5/six-chart-01-qa-local-work.svg"}
+{"at": 1797189086.2697542, "phase": "charts", "action": "check", "label": "数据范围与Excel范围一致"}
+{"at": 1797189088.2959979, "phase": "charts", "action": "check", "label": "标题与比较目的对应"}
+{"at": 1797189089.3510249, "phase": "charts", "action": "check", "label": "坐标及不同量纲分图"}
+{"at": 1797189091.3698292, "phase": "charts", "action": "check", "label": "图例与对象对应"}
+{"at": 1797189093.383174, "phase": "charts", "action": "check", "label": "单位与分母清楚"}
+{"at": 1797189095.4095302, "phase": "charts", "action": "check", "label": "至少两点回到原表逐格核对"}
+{"at": 1797189096.4009118, "phase": "charts", "action": "select", "label": "核对点1"}
+{"at": 1797189097.381821, "phase": "charts", "action": "fill", "label": "核对点1人工读值"}
+{"at": 1797189098.3597288, "phase": "charts", "action": "select", "label": "核对点2"}
+{"at": 1797189099.370427, "phase": "charts", "action": "fill", "label": "核对点2人工读值"}
+{"at": 1797189101.323381, "phase": "charts", "action": "screenshot", "label": "six-03-work-01"}
+{"at": 1797189102.987631, "phase": "charts", "action": "button", "label": "集中核验辨读与双图"}
+{"at": 1797189105.270967, "phase": "charts", "action": "screenshot", "label": "six-03-two-qualified"}
+{"at": 1797189106.928067, "phase": "charts", "action": "button", "label": "作品入卷 · 进入串联 →"}
+{"at": 1797189127.5801978, "phase": "chain", "action": "select", "label": "引用图表1"}
+{"at": 1797189128.882205, "phase": "chain", "action": "select", "label": "原表图号1"}
+{"at": 1797189131.0405078, "phase": "chain", "action": "select", "label": "对象行1"}
+{"at": 1797189132.121579, "phase": "chain", "action": "select", "label": "指标1"}
+{"at": 1797189133.1869519, "phase": "chain", "action": "fill", "label": "引用数值1"}
+{"at": 1797189134.392556, "phase": "chain", "action": "select", "label": "引用单位1"}
+{"at": 1797189135.486721, "phase": "chain", "action": "select", "label": "引用分母1"}
+{"at": 1797189136.571431, "phase": "chain", "action": "select", "label": "引用年份1"}
+{"at": 1797189137.615556, "phase": "chain", "action": "select", "label": "引用版本1"}
+{"at": 1797189138.70332, "phase": "chain", "action": "select", "label": "引用图表2"}
+{"at": 1797189139.792321, "phase": "chain", "action": "select", "label": "原表图号2"}
+{"at": 1797189140.8558888, "phase": "chain", "action": "select", "label": "对象行2"}
+{"at": 1797189141.92781, "phase": "chain", "action": "select", "label": "指标2"}
+{"at": 1797189142.9920409, "phase": "chain", "action": "fill", "label": "引用数值2"}
+{"at": 1797189144.035841, "phase": "chain", "action": "select", "label": "引用单位2"}
+{"at": 1797189145.080668, "phase": "chain", "action": "select", "label": "引用分母2"}
+{"at": 1797189146.189644, "phase": "chain", "action": "select", "label": "引用年份2"}
+{"at": 1797189147.2595258, "phase": "chain", "action": "select", "label": "引用版本2"}
+{"at": 1797189148.3547919, "phase": "chain", "action": "select", "label": "比较方式"}
+{"at": 1797189149.4434502, "phase": "chain", "action": "fill", "label": "现象"}
+{"at": 1797189150.4962518, "phase": "chain", "action": "fill", "label": "证据（图号、数值等）"}
+{"at": 1797189151.634455, "phase": "chain", "action": "fill", "label": "课堂知识与可能机理（学生原文）"}
+{"at": 1797189152.825635, "phase": "chain", "action": "fill", "label": "待验证数据与检验步骤"}
+{"at": 1797189154.935414, "phase": "chain", "action": "screenshot", "label": "six-04-chain"}
+{"at": 1797189157.091732, "phase": "chain", "action": "button", "label": "表13 · 独立小样本"}
+{"at": 1797189158.353665, "phase": "chain", "action": "fill", "label": "2024基数 · 事故起数"}
+{"at": 1797189159.7139158, "phase": "chain", "action": "select", "label": "2024单位 · 事故起数"}
+{"at": 1797189160.697251, "phase": "chain", "action": "fill", "label": "2024基数 · 死亡人数"}
+{"at": 1797189161.682393, "phase": "chain", "action": "select", "label": "2024单位 · 死亡人数"}
+{"at": 1797189162.647598, "phase": "chain", "action": "fill", "label": "2024基数 · 受伤人数"}
+{"at": 1797189163.6589792, "phase": "chain", "action": "select", "label": "2024单位 · 受伤人数"}
+{"at": 1797189164.668282, "phase": "chain", "action": "fill", "label": "2024基数 · 直接财产损失"}
+{"at": 1797189165.65018, "phase": "chain", "action": "select", "label": "2024单位 · 直接财产损失"}
+{"at": 1797189166.64768, "phase": "chain", "action": "fill", "label": "反算公式与计算过程"}
+{"at": 1797189167.61568, "phase": "chain", "action": "select", "label": "变化方向"}
+{"at": 1797189168.6030421, "phase": "chain", "action": "fill", "label": "背离原因解释（学生提出）"}
+{"at": 1797189169.5533938, "phase": "chain", "action": "fill", "label": "还需什么数据验证解释"}
+{"at": 1797189171.197988, "phase": "chain", "action": "button", "label": "集中核验跨表链与表13"}
+{"at": 1797189173.192022, "phase": "chain", "action": "button", "label": "跨表四段证据链"}
+{"at": 1797189174.2165492, "phase": "chain", "action": "fill", "label": "引用数值1"}
+{"at": 1797189175.87262, "phase": "chain", "action": "button", "label": "集中核验跨表链与表13"}
+{"at": 1797189178.281922, "phase": "chain", "action": "screenshot", "label": "six-04-qualified-chain"}
+{"at": 1797189179.85037, "phase": "chain", "action": "button", "label": "串联留档 · 进入定案 →"}
+{"at": 1797189195.008877, "phase": "decision", "action": "fill", "label": "主要发现"}
+{"at": 1797189195.988513, "phase": "decision", "action": "fill", "label": "课堂知识"}
+{"at": 1797189196.960466, "phase": "decision", "action": "fill", "label": "可能机理"}
+{"at": 1797189197.897265, "phase": "decision", "action": "fill", "label": "适用范围、局限或待验证项"}
+{"at": 1797189198.890831, "phase": "decision", "action": "fill", "label": "针对问题"}
+{"at": 1797189199.886882, "phase": "decision", "action": "fill", "label": "改善措施"}
+{"at": 1797189200.841546, "phase": "decision", "action": "fill", "label": "作用对象"}
+{"at": 1797189201.812171, "phase": "decision", "action": "fill", "label": "验证办法"}
+{"at": 1797189204.147234, "phase": "decision", "action": "check", "label": "chart-1 / 形态分类四项指标分图"}
+{"at": 1797189205.1702552, "phase": "decision", "action": "check", "label": "chart-2 / 超速原因四项指标分图"}
+{"at": 1797189206.746943, "phase": "decision", "action": "button", "label": "程序核验并保存定案稿"}
+{"at": 1797189209.297606, "phase": "decision", "action": "screenshot", "label": "six-05-decision"}
+{"at": 1797189211.140202, "phase": "decision", "action": "button", "label": "定案稿已存 · 对照初判 →"}
+{"at": 1797189212.7855518, "phase": "final", "action": "button", "label": "正式呈卷并封存 →"}
+{"at": 1797189214.131305, "phase": "final", "action": "select", "label": "与初判相比"}
+{"at": 1797189215.113697, "phase": "final", "action": "fill", "label": "相合或相左之处"}
+{"at": 1797189216.080755, "phase": "final", "action": "fill", "label": "变化或保留的依据"}
+{"at": 1797189217.043668, "phase": "final", "action": "select", "label": "关联关键合格证据"}
+{"at": 1797189218.0333629, "phase": "final", "action": "fill", "label": "尚未解决的问题"}
+{"at": 1797189219.029483, "phase": "final", "action": "fill", "label": "自评与继续查证的问题"}
+{"at": 1797189220.573789, "phase": "final", "action": "check", "label": "已核对成果清单，确认按本人原文原图呈卷"}
+{"at": 1797189222.314222, "phase": "final", "action": "screenshot", "label": "six-06-reflection"}
+{"at": 1797189223.890125, "phase": "final", "action": "button", "label": "检查完整性"}
+{"at": 1797189225.553374, "phase": "final", "action": "button", "label": "正式呈卷并封存 →"}
+{"at": 1797189228.233013, "phase": "final", "action": "screenshot", "label": "six-07-sealed"}
+{"at": 1797189255.714669, "phase": "review", "action": "select", "label": "只读切换已有图表"}
+{"at": 1797189258.069634, "phase": "review", "action": "screenshot", "label": "six-07-second-chart"}
+{"at": 1797189259.598465, "phase": "review", "action": "button", "label": "程序口径与计算参考"}
+{"at": 1797189261.989868, "phase": "review", "action": "screenshot", "label": "six-07-reference"}
+{"at": 1797189263.555497, "phase": "review", "action": "button", "label": "首次／最终作答"}
+{"at": 1797189265.87794, "phase": "review", "action": "screenshot", "label": "six-07-attempts"}
+{"at": 1797189267.4085052, "phase": "review", "action": "button", "label": "个人原稿"}
+{"at": 1797189271.2156868, "phase": "review", "action": "button", "label": "导出个人调查卷 HTML"}
+{"at": 1797189272.8326669, "phase": "review", "action": "button", "label": "导出完整快照 JSON"}
+{"at": 1797189294.3033652, "phase": "exhaustion", "action": "button", "label": "展开勘数委托书 →"}
+{"at": 1797189296.000891, "phase": "exhaustion", "action": "button", "label": "领命 · 独立落笔 →"}
+{"at": 1797189297.149336, "phase": "exhaustion", "action": "fill", "label": "预判主因"}
+{"at": 1797189297.6933792, "phase": "exhaustion", "action": "fill", "label": "目前依据"}
+{"at": 1797189298.896035, "phase": "exhaustion", "action": "button", "label": "核对原文并封存 →"}
+{"at": 1797189300.482612, "phase": "exhaustion", "action": "button", "label": "确认封存原文 · 开卷验图 →"}
+{"at": 1797189302.421555, "phase": "exhaustion", "action": "button", "label": "集中核验21图（首次＋两次重试）"}
+{"at": 1797189303.7664351, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189304.351101, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189304.9577332, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189305.5656052, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189306.1735911, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189306.751713, "phase": "exhaustion", "action": "fill", "label": "自写依据说明（留档，不按关键词判分）"}
+{"at": 1797189309.644764, "phase": "exhaustion", "action": "screenshot", "label": "six-02-identity-1500"}
+{"at": 1797189310.791635, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189311.842432, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189312.454912, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189313.027915, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189313.6844249, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189314.3873641, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189315.66713, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189316.796169, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189317.3829389, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189317.956331, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189318.549581, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189319.159596, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189320.3604548, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189321.346724, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189321.94929, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189322.54779, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189323.153192, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189323.7283561, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189324.955235, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189326.005159, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189326.605742, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189327.191263, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189327.783388, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189328.36743, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189329.603425, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189330.6514208, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189331.242796, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189331.840128, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189332.5364108, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189333.50933, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189334.745909, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189336.023096, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189336.7261372, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189337.316299, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189337.902575, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189338.496414, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189339.786937, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189340.861116, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189341.4329228, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189342.044965, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189342.632732, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189343.230567, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189344.4542542, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189345.449168, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189346.0596092, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189346.64546, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189347.2297978, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189347.845362, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189349.064021, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189350.036172, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189350.595974, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189351.173058, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189351.755722, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189352.3643541, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189353.575187, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189354.559005, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189355.133904, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189355.691257, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189356.598712, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189357.3141692, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189358.5703418, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189359.652894, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189360.252749, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189360.82782, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189361.445467, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189362.024417, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189363.203114, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189364.182428, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189364.766222, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189365.364097, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189365.954897, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189366.55269, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189367.756057, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189368.7748559, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189369.364125, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189369.943968, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189370.630796, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189371.254564, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189372.463155, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189373.488363, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189374.201094, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189374.809427, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189375.401869, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189376.025268, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189377.246968, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189378.269891, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189378.841898, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189379.439774, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189380.0358038, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189380.722195, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189381.997665, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189383.049193, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189383.712956, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189384.313558, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189384.950476, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189385.593407, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189387.037327, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189388.154229, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189388.783649, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189389.393614, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189390.0628538, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189390.6581771, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189391.851645, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189392.890283, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189393.4893508, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189394.094659, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189394.681698, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189395.262249, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189396.440058, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189397.454217, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189398.04087, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189398.6370199, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189399.25037, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189399.85986, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189401.0742478, "phase": "exhaustion", "action": "button", "label": "保留草稿 · 下一图 →"}
+{"at": 1797189402.096849, "phase": "exhaustion", "action": "select", "label": "统计口径"}
+{"at": 1797189402.6903622, "phase": "exhaustion", "action": "select", "label": "总体范围"}
+{"at": 1797189403.279326, "phase": "exhaustion", "action": "select", "label": "待审记录有无问题"}
+{"at": 1797189403.875871, "phase": "exhaustion", "action": "select", "label": "记录类型"}
+{"at": 1797189404.484606, "phase": "exhaustion", "action": "select", "label": "原表依据位置"}
+{"at": 1797189405.678281, "phase": "exhaustion", "action": "button", "label": "已填写 · 回到集中核验"}
+{"at": 1797189407.350688, "phase": "exhaustion", "action": "button", "label": "集中核验21图（首次＋两次重试）"}
+{"at": 1797189409.277893, "phase": "exhaustion", "action": "button", "label": "集中核验21图（首次＋两次重试）"}
+{"at": 1797189410.9239821, "phase": "exhaustion", "action": "button", "label": "集中核验21图（首次＋两次重试）"}
+{"at": 1797189413.285565, "phase": "exhaustion", "action": "button", "label": "记录留档 · 进入四项辨读 →"}
+{"at": 1797189415.9905841, "phase": "exhaustion", "action": "screenshot", "label": "six-exhausted-blocked"}

@@ -1,47 +1,25 @@
-/* Replace this versioned package when the original tables arrive. Never infer joint records from marginals. */
-(function (g) {
-  const years = [2022, 2023, 2024];
-  const metric = { accidents: { label: '事故起数', unit: '起' }, deaths: { label: '死亡人数', unit: '人' }, injuries: { label: '受伤人数', unit: '人' } };
-  function table(id, title, dimension, rows, note) {
-    return { id, title, dimension, years, metrics: Object.keys(metric), unit: metric, grain: '年度 × ' + dimension,
-      scope: '虚构教学区域·全部已登记事故', source: '课程组内部构造，demo-1.0；非外部统计来源',
-      note: note + ' 各类别互斥；同表类别可加总；各表是同一总量的边际汇总，不含个案或联合分布。', rows };
-  }
-  const row = (category, accidents, deaths, injuries) => ({ category, values: Object.fromEntries(years.map((y, i) => [y, { accidents: accidents[i], deaths: deaths[i], injuries: injuries[i] }])) });
-  const tables = [
-    table('D01', '年度事故总览', '区域合计', [row('全部事故', [100, 120, 108], [10, 12, 9], [80, 96, 81])], '事故为登记起数，伤亡为人数；无人口、里程或交通量暴露量。'),
-    table('D02', '天气分类汇总', '天气', [row('晴', [60, 66, 54], [6, 6, 4], [46, 50, 39]), row('雨', [40, 48, 48], [4, 5, 4], [34, 40, 38]), row('雪', [0, 6, 6], [0, 1, 1], [0, 6, 4])], '天气按事故登记主天气分类；2022年雪类事故确为0，不能用作同比分母。'),
-    table('D03', '道路分类汇总', '道路', [row('城市道路', [70, 78, 68], [6, 7, 5], [55, 60, 50]), row('公路', [30, 42, 40], [4, 5, 4], [25, 36, 31])], '按事故发生道路分类，未提供道路长度或车流量。'),
-    table('D04', '车辆类型汇总', '主责车辆类型', [row('小客车', [72, 82, 72], [6, 7, 5], [55, 61, 55]), row('货车', [28, 38, 36], [4, 5, 4], [25, null, 26])], '以主责车辆单一分类计数，多车事故只计一次；2023年货车受伤人数原单元缺失，以“—”呈现，不能当0。')
-  ];
-  function validate(p) {
-    if (!p || !p.version || !Array.isArray(p.tables) || !p.tables.length) throw Error('数据包须含版本和原表');
-    const ids = new Set();
-    p.tables.forEach(t => {
-      if (!t.id || ids.has(t.id) || !t.title || !t.source || !t.note || !t.grain || !t.scope || !t.dimension || !t.years?.length || !t.rows?.length || !t.metrics?.length) throw Error('原表元信息不完整或表号重复');
-      ids.add(t.id);
-      t.metrics.forEach(m => { if (!p.metrics[m]?.unit || !p.metrics[m]?.label) throw Error('指标单位缺失'); });
-      t.rows.forEach(r => t.years.forEach(y => t.metrics.forEach(m => { const v = r.values?.[y]?.[m]; if (v !== null && (!Number.isFinite(v) || v < 0)) throw Error('单元格须为非负数或null'); })));
-    });
-    return p;
-  }
-  let pack = validate({ schemaVersion: 1, version: 'demo-1.0', status: 'DEMO', label: '演示数据·非真实事故统计', years, metrics: metric, tables });
-  function series(config) {
-    const t = pack.tables.find(t => t.id === config.table);
-    const selected = config.category === '*' ? t.rows : t.rows.filter(r => r.category === config.category);
-    const ys = config.year === '*' ? t.years : [Number(config.year)];
-    const values = [];
-    ys.forEach(y => {
-      const total = t.rows.reduce((s, r) => r.values[y][config.metric] === null || s === null ? null : s + r.values[y][config.metric], 0);
-      selected.forEach(r => { const raw = r.values[y][config.metric]; values.push({ year: y, category: r.category, label: `${y} ${r.category}`, raw, value: config.measure === 'share' ? (raw === null || !total ? null : raw / total * 100) : raw }); });
-    });
-    return { table: t, values, unit: config.measure === 'share' ? '%' : pack.metrics[config.metric].unit };
-  }
-  function yoy(previous, current) {
-    if (previous === null || current === null) return { value: null, text: '缺失值，不能计算同比' };
-    if (previous === 0) return { value: null, text: '上期为0，同比百分比不定义' };
-    const value = (current - previous) / previous * 100;
-    return { value, text: value.toFixed(2) + '%' };
-  }
-  g.JianwangData = { pack, validate, series, yoy, usePackage(next) { pack = validate(structuredClone(next)); this.pack = pack; return pack; } };
-})(window);
+/* Chapter five: teaching substitutes, never annual-report data. */
+(() => {
+ const label='教学示例·待替换',version='six-stage-2026-12-14';
+ const metrics={accidents:{label:'事故起数',unit:'起'},deaths:{label:'死亡人数',unit:'人'},injuries:{label:'受伤人数',unit:'人'},loss:{label:'直接财产损失',unit:'万元'}};
+ const total={accidents:100000,deaths:10000,injuries:150000,loss:100000};
+ const titles=['事故主要原因','机动车事故主要原因','事故形态','多车形态细分','单车形态细分','季度分布','星期分布','小时分布','各省统计','道路类型','行政等级','地形','四项指标同比','路面类型','照明能见度','交通控制方式','肇事交通方式','机动车使用性质','驾驶人驾龄','肇事人年龄性别','伤亡人员交通方式'];
+ const row=(id,name,v)=>({id,name,values:Object.fromEntries(Object.keys(metrics).map((m,i)=>[m,v[i]]))});
+ const tables=titles.map((title,i)=>{
+  const n=i+1,id=String(n).padStart(2,'0'),subset=[2,4,5,18,19,20,21].includes(n),flash=[6,8,9,15].includes(n);
+  const rows=n===1?[row('speed','超速原因',[3140,569,5000,3000]),row('other','其他原因',[96860,9431,145000,97000])]:n===3?[row('side','侧面碰撞',[41680,3004,60000,20000]),row('fall','坠车',[410,394,600,800]),row('other','其他形态',[57910,6602,89400,79200])]:n===13?[row('current','2025年',[105,24,110,80])]:[row('sample',subset?'该分类示例子集':'该分类示例项',[22000,2200,33000,22000]),row('remainder','其余对象',[subset?58000:78000,subset?5800:7800,subset?87000:117000,subset?58000:78000])];
+  const kind=n===13?'无误':['无误','百分数换算','统计口径混用','子集冒充总体'][(n-1)%4];
+  return {id,title,rows,meta:{source:'第五关替代原表 图'+id+'（内部教学构造）',year:2025,region:'虚构教学区域',coverage:flash?'快报':'全项',scope:subset?'子集':'总量',population:n===13?'table13-small':'road-large',parentPopulation:n===13?'表13独立小样本':'全部道路事故',object:subset?'全部道路事故中的指定分类对象':'全部道路事故',denominator:n===13?{accidents:null,deaths:null,injuries:null,loss:null}:total,version,comparability:n===13?'独立小样本':flash?'快报样本':'同年全项边际分布',grain:'边际汇总，无个案配对记录',units:metrics},audit:{kind,basis:kind==='百分数换算'?'C':kind==='统计口径混用'?'D':kind==='子集冒充总体'?'B':'A',problem:kind!=='无误',text:kind==='百分数换算'?'待审批注：构成比0.22应记为0.22%。':kind==='统计口径混用'?'待审批注：同年快报90起，全项100起，因此同比增长约11.1%。':kind==='子集冒充总体'?'待审批注：机动车事故80起，所以全部道路事故就是80起。':'待审批注：本表为'+(flash?'快报':'全项')+'、'+(subset?'子集':'总量')+'，事故起数单位为起。'}};
+ });
+ const readingRows=[{table:'03',row:'side'},{table:'03',row:'fall'},{table:'01',row:'speed'}];
+ const derived=[
+ {id:'sideAcc',label:'侧面碰撞事故占比',value:41.68,unit:'%',denominator:'100000起'},
+ {id:'sideDeath',label:'侧面碰撞死亡占比',value:30.04,unit:'%',denominator:'10000人'},
+ {id:'fallAcc',label:'坠车事故占比',value:.41,unit:'%',denominator:'100000起'},
+ {id:'fallRate',label:'坠车单起死亡人数',value:.96,unit:'人/起',denominator:'410起'},
+ {id:'speedAcc',label:'超速事故占比（0.0314换算）',value:3.14,unit:'%',denominator:'100000起'},
+ {id:'speedDeath',label:'超速死亡占比（0.0569换算）',value:5.69,unit:'%',denominator:'10000人'}];
+ const yoy=Object.keys(metrics).map((metric,i)=>({metric,current:[105,24,110,80][i],rate:[5,20,10,-20][i],base:[100,20,100,100][i]}));
+ const table=id=>window.JianwangData.tables.find(t=>t.id===id),cell=(id,r,m)=>table(id)?.rows.find(v=>v.id===r)?.values[m];
+ window.JianwangData={label,version,metrics,total,tables,table,cell,readingRows,derived,yoy};
+})();

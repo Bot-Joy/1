@@ -1,3 +1,5 @@
+> 历史验收：本页仅记录2026-12-13旧版，不适用于本轮六环节。当前结果见 [2026-12-14六环节验收](QA-six-stage-2026-12-14.md)。
+
 # 卷五第一版实际验收
 
 2026-12-13，独立工作区 `/Users/pm/orca/workspaces/daoan-tianmingren/ch5-jianwang-playable`，分支 `mai773769770-tech/ch5-jianwang-playable`。[全新卷五试玩入口](http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=5&trial=preview-1797163812681)已停留在未领命序幕，既有验收卷保留。[首次先教师演示登录](http://127.0.0.1:8905/platform-v2/teacher-login.html)，点击内置任课教师凭证后登录，再打开试玩入口；也可从书院新增卷五链接进入常规预览。服务终端已设keep-open；8899/8903未操作，教师和学生草稿键隔离。

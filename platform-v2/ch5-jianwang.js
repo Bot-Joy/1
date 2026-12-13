@@ -9,7 +9,7 @@
     const trial = new URLSearchParams(location.search).get('trial')?.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
     const identity = preview() ? 'preview:' + auth()?.teacherSession?.account + (trial ? ':trial:' + trial : '') : auth()?.studentSession?.account;
     if (!identity) throw Error('Course session required');
-    return 'daoan.jianwang.platform.v1:' + encodeURIComponent(identity);
+    return 'daoan.jianwang.platform.v2:' + encodeURIComponent(identity);
   }
   function read(stage = false) {
     try { const raw = localStorage.getItem(key()); if (stage) { lastStored = raw; conflict = false; } return JSON.parse(raw) || {}; } catch (_) { return {}; }
@@ -18,6 +18,7 @@
     try {
       if (conflict || localStorage.getItem(key()) !== lastStored) { conflict = true; return false; }
       const old = read();
+      if (old.submission && JSON.stringify(saved) !== JSON.stringify(old)) return false;
       // A persisted seal/submission cannot be replaced by an older or edited draft.
       if (old.submission && JSON.stringify(saved.submission) !== JSON.stringify(old.submission)) return false;
       if (old.initialSeal && JSON.stringify(saved.initialSeal) !== JSON.stringify(old.initialSeal)) return false;
@@ -25,7 +26,7 @@
       syncProgress(saved); notify(); return true;
     } catch (_) { return false; }
   }
-  function isLocked() { const s = read(); return !!s.claimed && !s.initialSeal; }
+  function isLocked() { const s = read(); return (s.schemaVersion === 2 || !!s.claimed) && !s.initialSeal; }
   function syncLock() {
     if (!g.state) return;
     const one = g.DaoanCh1?.getState();
@@ -43,7 +44,7 @@
     const done = !!s.submission;
     const available = preview() || g.D.chapters.find(c => c.id === 4).status === 'completed' || !!s.claimed;
     Object.assign(ch, { status: done ? 'completed' : available ? 'in_progress' : 'locked', access: available ? '已解锁' : '未解锁', statusLabel: done ? '已呈卷 · 成绩待评' : available ? '数据侦探可玩' : '待卷四呈卷',
-      lockReason: '卷四个人完整成果提交后启程；教师可独立备课预览。', gameStatus: '个人数据调查 · 演示数据', personalTask: '留下独立初判，核验2022—2024年四份演示原表，亲手制图并形成个人数据调查卷。', noQualRequired: true, requiredMeditations: 1, doneMeditations: s.initialSeal ? 1 : 0, noAiPassed: !!s.initialSeal, qualPassed: false, rootLit: done, shrineBlossom: done,
+      lockReason: '卷四个人完整成果提交后启程；教师可独立备课预览。', gameStatus: '六环节调查 · 教学示例·待替换', personalTask: '独立预判、21图身份辨错、四项辨读与Excel、跨表及表13、定案建议、对照呈卷。', noQualRequired: true, requiredMeditations: 1, doneMeditations: s.initialSeal ? 1 : 0, noAiPassed: !!s.initialSeal, qualPassed: false, rootLit: done, shrineBlossom: done,
       score: { self: null, selfSubmitted: done, selfLocked: done, dualTeacherLead: null, dualTeacherIndustry: null, dualTeacher: null, ai: null, total: null, state: '成绩待评', rubricPending: true } });
     if (done) Object.assign(next, { status: 'unlocked', access: '已解锁', statusLabel: '已解锁 · 未开始', lockReason: '' });
     syncLock();
@@ -57,21 +58,23 @@
   function renderProject() {
     document.body.classList.add('has-jianwang-stage');
     const url = new URL(location.href); url.searchParams.set('chapter', '5'); history.replaceState(null, '', url);
-    if (!frame) { frame = document.createElement('iframe'); frame.id = 'jianwangStage'; frame.title = '卷五 · 数据侦探'; frame.src = 'ch5-jianwang/index.html?v=2'; frame.addEventListener('load', () => { const p = g.DaoanChapterPack.getState(); pause(!p.active || p.curtainOpen || !!p.activeTool); }); }
+    if (!frame) { frame = document.createElement('iframe'); frame.id = 'jianwangStage'; frame.title = '卷五 · 数据侦探'; frame.src = 'ch5-jianwang/index.html?v=3'; frame.addEventListener('load', () => { const p = g.DaoanChapterPack.getState(); pause(!p.active || p.curtainOpen || !!p.activeTool); }); }
     const body = document.getElementById('projBody'); if (frame.parentElement !== body) body.replaceChildren(frame);
     syncProgress(); g.DaoanChapterPack.setActive(true); g.DaoanChapterPack.setGateLock(false); pause(false);
     if (latest) g.DaoanChapterPack.update(latest);
   }
-  function aiState() { const s = read(); return { unlocked: !!s.initialSeal && !g.state?.noAiActive, messages: s.aiChat || [], label: 'DeepSeek 接口待接入 · 当前为离线方法演示', reason: '落笔初判须足时300秒并封存；跨页法器与老猴子同步封禁。' }; }
+  function aiState() { const s = read(); return { unlocked: !!s.initialSeal && !s.submission && !g.state?.noAiActive, messages: s.aiChat || [], label: '本地预设追问 · 未连接真实AI / DeepSeek', reason: s.submission ? '案卷已封存，追问留痕只读。' : '独立预判中 · 老猴子暂不介入；初判封存后开放。' }; }
   function notify() { for (const fn of subscribers) fn(aiState()); frame?.contentWindow?.JianwangStage?.syncAi?.(aiState()); }
   function sendMessage(q) {
     if (!aiState().unlocked) return { ok: false, error: aiState().reason };
     if (!String(q).trim()) return { ok: false, error: '请填写问题。' };
-    const reply = /代写|答案|高危|选哪|结论|对不对/.test(q)
-      ? '这份调查由你独立判断。我可以说明指标和计算方法；不代选类别、不判原答、不代写结论。请把观察、证据出处与待核查事项分别记下。'
-      : /同比/.test(q) ? '同比 =（本期数－上期数）÷上期数×100%。先核对对象、范围、单位和年份。上期为0时百分比不定义；任一期缺失时保留缺失。'
-      : '先核对表号、版本、年份、单位、统计范围与分类规则。事故起数和伤亡人数应分别表达；构成比的分母须写清。没有暴露量不能计算个体风险；两个边际汇总不能生成联合分布，相关也不能直接证明原因。';
-    const s = read(), messages = [...(s.aiChat || []), { role: 'user', text: String(q).trim(), at: Date.now() }, { role: 'assistant', text: reply, at: Date.now(), gateway: 'offline-method-demo' }];
+    const reply = /建议|结论|代写|答案|评分|放行/.test(q)
+      ? '道安天命人，此言凭哪幅图、哪一格数？此策所指何人何事，施行后又查何种变化？'
+      : /同比|基数/.test(q) ? '道安天命人，基期与现期可曾分清？增减之号、单位与零基数，你准备如何查验？'
+      : /制图|图表/.test(q) ? '道安天命人，本题独立读数可已提交？欲比较何物，横纵轴与单位又将如何安置？'
+      : /因果|相关|重合/.test(q) ? '道安天命人，要知道两表个案是否重合，还需什么记录？现有证据支持到哪一步？'
+      : '道安天命人，图有来处，数有边界；其年份、范围、单位与分母，你准备从何处查验？';
+    const s = read(), messages = [...(s.aiChat || []), { role: 'user', text: String(q).trim(), at: Date.now() }, { role: 'assistant', text: reply, at: Date.now(), gateway: 'local-preset-question' }];
     if (frame?.isConnected && frame.contentWindow?.JianwangStage) return { ok: frame.contentWindow.JianwangStage.applyAi(messages), reply };
     s.aiChat = messages; return { ok: persist(s), reply };
   }
@@ -85,7 +88,7 @@
   function safeTools(id, host) {
     if (id === 'faqi') return mountChat(host);
     if (!['cailiao', 'zhuangbei', 'yingshentu'].includes(id)) return false;
-    host.innerHTML = `<article style="max-width:800px;margin:36px auto;line-height:1.9;color:#eee0c5"><h2>${id === 'cailiao' ? '暮馆演示数据包' : id === 'zhuangbei' ? '勘数尺 · 统计边界' : '个人调查留痕'}</h2><p>演示数据·非真实事故统计 · demo-1.0。四份原表为内部构造，不是待提供的21张正式原表。</p><p>事故起数、伤亡人数、构成比和暴露风险分别记录。零值不是缺失；没有暴露量不算个体风险，两个边际表不能拼联合结论。</p><p>回到本关「开卷核数」可检索、阅读与追溯单元格。${read().submission ? '已呈卷快照保留原答，评分待正式量表。' : '呈卷后统一开放原答与参考；过程仅检查完整性。'}</p></article>`;
+    host.innerHTML = `<article style="max-width:800px;margin:36px auto;line-height:1.9;color:#eee0c5"><h2>${id === 'cailiao' ? '二十一图教学数据包' : id === 'zhuangbei' ? '勘数尺 · 统计边界' : '个人调查留痕'}</h2><p>教学示例·待替换 · six-stage-2026-12-14。21份替代表为内部教学构造，待正式原表替换。</p><p>事故起数、死亡人数、受伤人数、直接财产损失各有单位；派生比例与人/起另列。图01与03为同年全项大样本；表13为独立小样本，不得混算。边际表不能自动证明个案关联或因果。</p><p>回到本关可逐图核验、导入Excel绘图数据与作品，并直接引用合格证据。${read().submission ? '已呈卷，原稿与程序参考可只读对照。' : '程序执行确定性核验与资格控制；完整计算参考呈卷后开放。'}</p><p>过程积分不替代课程正式评价；本地预设追问未连接真实AI，锁定与保存仅在本浏览器执行。</p></article>`;
     return true;
   }
   g.DaoanCh5 = { storageKey: key, isPreview: preview, owner: () => preview() ? auth().teacherSession : auth().studentSession, getState: read, loadForStage: () => read(true), persist, receive, syncProgress, syncLock, renderProject, pause, safeTools, getHeader: () => latest, goStep: id => frame?.contentWindow?.JianwangStage?.go(Number(id)),

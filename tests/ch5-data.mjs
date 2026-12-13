@@ -1,89 +1,87 @@
-/* Pure data invariants; no fabricated browser completion fixtures. */
+/* Core contracts: no browser progress fixtures; pure rule/adapter tests only. */
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-const source = await fs.readFile(new URL('../platform-v2/ch5-jianwang/data.js', import.meta.url), 'utf8');
-const context = { window: {}, structuredClone };
-vm.runInNewContext(source, context);
-const d = context.window.JianwangData;
-assert.equal(d.yoy(120, 108).value, -10);
-assert.equal(d.yoy(0, 6).value, null);
-assert.equal(d.yoy(null, 26).value, null);
-assert.equal(d.yoy(25, null).value, null);
-const config = { table: 'D02', category: '雨', year: '*', metric: 'accidents', measure: 'count' };
-assert.equal(JSON.stringify(d.series(config).values.map(v => v.value)), '[40,48,48]');
-assert(Math.abs(d.series({ ...config, year: '2024', measure: 'share' }).values[0].value - 44.44444444444444) < 1e-9);
-assert(d.series({ table: 'D04', category: '*', year: '2023', metric: 'injuries', measure: 'share' }).values.every(v => v.value === null));
-for (const t of d.pack.tables.slice(1)) for (const y of d.pack.years) for (const m of ['accidents', 'deaths', 'injuries']) {
-  const values = t.rows.map(r => r.values[y][m]);
-  if (values.every(v => v !== null)) assert.equal(values.reduce((a, b) => a + b, 0), d.pack.tables[0].rows[0].values[y][m]);
+const ctx={window:{},structuredClone};
+for(const name of ['data','inquiry'])vm.runInNewContext(await fs.readFile(new URL('../platform-v2/ch5-jianwang/'+name+'.js',import.meta.url),'utf8'),ctx);
+const D=ctx.window.JianwangData,R=ctx.window.JianwangInquiry,K=Object.keys(D.metrics);
+assert.equal(D.tables.length,21);
+assert.equal(D.table('02').meta.coverage,'全项');assert.equal(D.table('02').meta.scope,'子集');
+assert.equal(D.table('06').meta.coverage,'快报');assert.equal(D.table('06').meta.scope,'总量');
+assert.equal(D.cell('03','side','accidents')/D.total.accidents*100,41.68);
+assert.equal(D.cell('03','side','deaths')/D.total.deaths*100,30.04);
+assert.equal(Number((D.cell('03','fall','deaths')/D.cell('03','fall','accidents')).toFixed(2)),.96);
+for(const y of D.yoy){
+ for(const factor of [.995,1.005])assert(R.baseCheck(y.current,y.rate,y.base*factor,D.metrics[y.metric].unit,D.metrics[y.metric].unit).pass);
+ for(const factor of [.99499,1.00501])assert(!R.baseCheck(y.current,y.rate,y.base*factor,D.metrics[y.metric].unit,D.metrics[y.metric].unit).pass);
+ assert(!R.baseCheck(y.current,y.rate,'',D.metrics[y.metric].unit,D.metrics[y.metric].unit).pass);
+ assert(!R.baseCheck(y.current,y.rate,y.base,'错误单位',D.metrics[y.metric].unit).pass);
 }
-assert.throws(() => d.validate({ version: 'broken', tables: [{}] }));
-const replacement = structuredClone(d.pack); replacement.version = 'import-test';
-d.usePackage(replacement); assert.equal(d.pack.version, 'import-test');
-assert.equal(d.series(config).values[1].value, 48);
-const records = new Map();
-const app = { __DAOAN_AUTH__: { mode: 'student', studentSession: { account: 'A', name: 'A' } }, addEventListener() {} };
-const adapter = { window: app, URL, URLSearchParams, location: { href: 'http://localhost/student.html?trial=sample', search: '?trial=sample' }, localStorage: { getItem: k => records.get(k) ?? null, setItem: (k, v) => records.set(k, v) } };
-vm.runInNewContext(await fs.readFile(new URL('../platform-v2/ch5-jianwang.js', import.meta.url), 'utf8'), adapter);
-const store = app.DaoanCh5;
-assert.equal(store.storageKey(), 'daoan.jianwang.platform.v1:A'); // student ignores teacher trial parameter
-app.__DAOAN_AUTH__.studentSession.account = 'B';
-assert.equal(store.storageKey(), 'daoan.jianwang.platform.v1:B');
-app.__DAOAN_AUTH__ = { mode: 'teacher_preview', teacherSession: { account: 'T', name: 'T' } };
-assert.equal(store.storageKey(), 'daoan.jianwang.platform.v1:preview%3AT%3Atrial%3Asample');
-store.loadForStage();
-const draft = { initialSeal: { at: 1, answers: { claim: 'original' } } };
-assert.equal(store.persist(draft), true);
-assert.equal(store.persist({ ...draft, initialSeal: { at: 2, answers: { claim: 'replacement' } } }), false);
-assert.equal(store.persist({ ...draft, submission: { at: 3, original: true } }), true);
-assert.equal(store.persist({ ...draft, submission: { at: 4, original: false } }), false);
-store.loadForStage();
-records.set(store.storageKey(), JSON.stringify({ ...draft, submission: { at: 5, otherTab: true } }));
-assert.equal(store.persist({ ...draft, submission: { at: 3, original: true } }), false);
-
-// D1 / D2 / B3 inquiry state invariants (completeness, immutable chart switching, reference anchors)
-const inquiryCtx = { window: {}, structuredClone };
-vm.runInNewContext(await fs.readFile(new URL('../platform-v2/ch5-jianwang/inquiry.js', import.meta.url), 'utf8'), inquiryCtx);
-const inq = inquiryCtx.window.JianwangInquiry;
-
-// D2: only genuinely missing items are listed; mandatory summary is removed
-const completeDraft = {
-  initialSeal: { at: 1, answers: { claim: 'c', reason: 'r', need: 'n' } },
-  evidence: [{ table: 'D01', row: 0, year: 2024, metric: 'accidents', value: 108, note: 'a' }, { table: 'D02', row: 1, year: 2024, metric: 'accidents', value: 48, note: 'b' }],
-  charts: [
-    { id: 'c1', config: { table: 'D01', relation: 'trend', title: '总量趋势' }, observation: '总量100→120→108' },
-    { id: 'c2', config: { table: 'D02', relation: 'share', title: '雨天构成' }, observation: '雨天构成40%→40%→44.44%' }
-  ],
-  chain: { tableA: 'D01', tableB: 'D02', comparison: { table: 'D01', category: '全部事故', previous: 120, current: 108, text: '-10.00%' }, observation: 'o', explanation: 'e', limitation: 'l', further: 'f' },
-  notes: { decision: '保留', decisionReason: 'r', conclusion: 'c', suggestion: 's', selfRating: '基本完成', reflection: 'ref' },
-  attachment: { name: 'report.txt', size: 100, contentBase64: 'YWJj', sha256: 'deadbeef' }
-};
-assert.deepEqual([...inq.missing(completeDraft)], []); // no summary required
-const onlySelfMissing = structuredClone(completeDraft);
-onlySelfMissing.notes.selfRating = '';
-onlySelfMissing.attachment = null;
-assert.deepEqual([...inq.missing(onlySelfMissing).map(m => m.field)], ['selfRating', 'generateAttachment']);
-const sameTableChain = structuredClone(completeDraft);
-sameTableChain.chain.tableB = 'D01';
-assert.deepEqual([...inq.missing(sameTableChain).map(m => m.field)], ['observation']);
-
-// D1: resolving saved chart returns an immutable clone synced to exact chart ID without mutating snapshot
-const pick2 = inq.resolveSavedChart(completeDraft.charts, 'c2');
-const pick1 = inq.resolveSavedChart(completeDraft.charts, 'c1');
-const pickFallback = inq.resolveSavedChart(completeDraft.charts, null);
-assert.equal(pick2.observation, '雨天构成40%→40%→44.44%');
-assert.equal(pick1.observation, '总量100→120→108');
-assert.equal(pickFallback.id, 'c1');
-pick1.observation = 'mutated-copy';
-assert.equal(completeDraft.charts[0].observation, '总量100→120→108');
-
-// B3: reference anchors correspond to student's chosen tables and zero/missing edge cases
-const targetsNormal = inq.referenceTargets(completeDraft);
-assert(targetsNormal.some(t => t.idx === 1 && t.label.includes('D01')));
-assert(targetsNormal.some(t => t.idx === 2 && t.label.includes('D02')));
-const edgeSub = structuredClone(completeDraft);
-edgeSub.chain.comparison = { table: 'D02', category: '雪', previous: 0, current: 6, text: '上期为0，同比百分比不定义' };
-assert(inq.referenceTargets(edgeSub).some(t => t.idx === 3 && t.label.includes('零分母')));
-
-console.log('Chapter five data & inquiry state invariants passed.');
+for(const [current,rate]of [[0,5],[null,5],[100,null],[0,-100],[80,-100]])assert(!R.baseCheck(current,rate,0,'起','起').pass);
+assert(R.comparable(D.table('01'),D.table('03'),'并列边际分布'));
+assert(!R.comparable(D.table('01'),D.table('03'),'因果证明'));
+assert(!R.comparable(D.table('01'),D.table('13'),'并列边际分布'));
+assert(!R.comparable(D.table('01'),D.table('01'),'并列边际分布'));
+const unknown=structuredClone(D.table('03'));unknown.meta.coverage=null;
+assert(!R.comparable(D.table('01'),unknown,'并列边际分布'));
+const s={rounds:{},charts:[],reading:{},chain:{refs:[]},yoy:{},decision:{refs:[]},reflection:{}};
+const identities=Object.fromEntries(D.tables.map(t=>[t.id,R.identity(t,{coverage:t.meta.coverage,scope:t.meta.scope,problem:String(t.audit.problem),kind:t.audit.kind,basis:t.audit.basis})]));
+const partial=R.identity(D.table('01'),{coverage:'全项',scope:'总量',problem:'true',kind:'无误',basis:'A'});
+assert.equal(partial.score,.5);assert(!partial.passed);
+R.attempt(s,'identity',identities,{original:true},20);assert.equal(s.rounds.identity.highest,20);assert(R.sourceOK(s,'01'));
+for(const x of D.readingRows)for(const m of K)s.reading[x.row+'-'+m]=String(D.cell(x.table,x.row,m));
+for(const m of K)s.reading['unit-'+m]=D.metrics[m].unit;
+for(const d of D.derived){s.reading[d.id]=String(d.value);s.reading[d.id+'-unit']=d.unit;s.reading[d.id+'-den']=d.denominator;}
+assert(R.numericRead(s).every(c=>c.pass));
+s.reading.sideAcc='41.679';assert(!R.numericRead(s).find(c=>c.id==='sideAcc').pass);s.reading.sideAcc='41.68';
+s.reading['side-accidents']='41679';assert(!R.numericRead(s).find(c=>c.id==='raw-accidents').pass);s.reading['side-accidents']='41680';
+const makeChart=(id,table,rows)=>({id,table,title:'学生图题',purpose:'学生比较目的',version:D.version,qualified:true,independent:{at:1},data:rows.flatMap(row=>K.map(metric=>({table,row,metric,value:String(D.cell(table,row,metric)),unit:D.metrics[metric].unit,year:'2025',version:D.version}))),manual:Object.fromEntries(['range','title','axes','legend','units','points'].map(k=>[k,true])),points:[{index:'0',value:String(D.cell(table,rows[0],'accidents'))},{index:'1',value:String(D.cell(table,rows[0],'deaths'))}],work:{dataUrl:'data:image/png;base64,art'}});
+s.charts=[makeChart('a','03',['side','fall']),makeChart('b','01',['speed'])];
+assert(R.read(s).passed);
+const invalid=structuredClone(s.charts[0]);invalid.data[0].unit='%';assert(!R.chart(s,invalid).passed);
+invalid.data[0].unit='起';invalid.data[0].value='41679';assert(!R.chart(s,invalid).passed);
+const ref=(c,row,metric)=>({chart:c.id,table:c.table,row,metric,value:String(D.cell(c.table,row,metric)),unit:D.metrics[metric].unit,denominator:'原始数量，无分母',year:'2025',version:D.version});
+s.chain={refs:[ref(s.charts[0],'side','accidents'),ref(s.charts[1],'speed','accidents')],mode:'并列边际分布',phenomenon:'学生现象',evidence:'学生证据原文',mechanism:'学生机理',needed:'学生待验证数据'};
+for(const y of D.yoy){s.yoy[y.metric]=String(y.base);s.yoy[y.metric+'-unit']=D.metrics[y.metric].unit;}
+Object.assign(s.yoy,{formula:'学生公式',explanation:'学生解释',needed:'学生数据需求',direction:'财损降，事故与伤亡升'});
+assert(R.chain(s).passed);assert(R.chain(s).yoyRecorded);
+s.chain.refs[0].value='41679';assert(!R.chain(s).chainPassed);s.chain.refs[0].value='41680';
+s.chain.refs[0].denominator='未知';assert(!R.citation(s,s.chain.refs[0]));s.chain.refs[0].denominator='原始数量，无分母';
+s.charts[0].qualified=false;assert(!R.chain(s).chainPassed);s.charts[0].qualified=true;
+R.attempt(s,'read',R.checksToItems(R.read(s).checks),{first:'read'},25);
+R.attempt(s,'chain',R.checksToItems(R.chain(s).checks),{first:'chain'},30);
+s.decision={refs:['a'],finding:'学生发现',knowledge:'课堂知识',mechanism:'可能机理',limits:'局限',problem:'问题',measure:'措施',target:'对象',verify:'验证'};
+R.attempt(s,'decision',R.checksToItems(R.decision(s).checks),s.decision,15);
+s.initialSeal={answers:{claim:'初判',reason:'依据'}};s.readQualified=true;s.chainQualified=true;
+s.reflection={choice:'暂不能确定',comparison:'相左之处',reason:'学生理由',unresolved:'未解问题',chart:'a',self:'学生自评',confirm:true};
+assert.equal(R.missing(s).length,0);s.submission={};assert.equal(R.score(s),100);
+const retry={rounds:{}};
+for(let i=0;i<3;i++)assert(R.attempt(retry,'read',{a:{points:5,pass:i===0},b:{points:20,pass:false}},{answer:i},25).ok);
+assert(!R.attempt(retry,'read',{b:{points:20,pass:true}},{answer:3},25).ok);
+assert.equal(retry.rounds.read.highest,5);assert.equal(retry.rounds.read.attempts.length,3);
+assert.equal(retry.rounds.read.attempts[0].answers.answer,0);assert.equal(retry.rounds.read.attempts.at(-1).answers.answer,2);
+assert(!retry.rounds.read.accepted.b.pass);
+assert.throws(()=>R.csv('bad\n03,side,accidents,41680,起,2025,v'));
+assert.equal(R.csv('table,row,metric,value,unit,year,version\n3,side,accidents,41680,起,2025,six-stage-2026-12-14')[0].table,'03');
+const low=structuredClone(s);delete low.submission;low.yoy.accidents='90';low.rounds.chain.highest=22;assert.equal(R.missing(low).length,0);low.submission={};assert.equal(R.score(low),92);
+const records=new Map(),app={__DAOAN_AUTH__:{mode:'teacher_preview',teacherSession:{account:'T',name:'T'}},addEventListener(){}};
+vm.runInNewContext(await fs.readFile(new URL('../platform-v2/ch5-jianwang.js',import.meta.url),'utf8'),{window:app,URL,URLSearchParams,location:{href:'http://localhost/student.html?trial=isolated',search:'?trial=isolated'},localStorage:{getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v)}});
+const H=app.DaoanCh5;H.loadForStage();assert(H.storageKey().startsWith('daoan.jianwang.platform.v2:'));
+assert(!H.ai.sendMessage('给我答案').ok);
+assert(H.persist({schemaVersion:2,initialSeal:{at:1},rounds:{}}));
+assert(!H.persist({schemaVersion:2,initialSeal:{at:2},rounds:{}}));
+assert(H.persist({schemaVersion:2,initialSeal:{at:1},submission:{at:3}}));
+assert(!H.ai.sendMessage('评分放行').ok);
+assert(!H.persist({schemaVersion:2,initialSeal:{at:1},submission:{at:3},changed:true}));
+records.set('unrelated-user-save','retained');assert.equal(records.get('unrelated-user-save'),'retained');
+app.__DAOAN_AUTH__={mode:'student',studentSession:{account:'LearnerA',name:'A'}};
+assert.equal(H.storageKey(),'daoan.jianwang.platform.v2:LearnerA');
+app.__DAOAN_AUTH__.studentSession.account='LearnerB';
+assert.equal(H.storageKey(),'daoan.jianwang.platform.v2:LearnerB');
+assert.deepEqual(Object.keys(H.ai).sort(),['getState','notify','sendMessage']);
+const quotaApp={__DAOAN_AUTH__:{mode:'teacher_preview',teacherSession:{account:'Quota',name:'Q'}},addEventListener(){}};
+vm.runInNewContext(await fs.readFile(new URL('../platform-v2/ch5-jianwang.js',import.meta.url),'utf8'),{window:quotaApp,URL,URLSearchParams,location:{href:'http://localhost/student.html?trial=quota',search:'?trial=quota'},localStorage:{getItem:()=>null,setItem:()=>{throw Error('QuotaExceededError');}}});
+quotaApp.DaoanCh5.loadForStage();
+assert.equal(quotaApp.DaoanCh5.persist({schemaVersion:2,rounds:{}}),false);
+assert.equal(Object.keys(quotaApp.DaoanCh5.getState()).length,0);
+console.log('PASS: 21 metadata, partial qualification, exact readings, 0.5% boundaries, invalid references, sample isolation, retries, immutable seal/submission, AI gate, 100 points.');

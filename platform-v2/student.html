@@ -3157,7 +3157,7 @@
     .mural-page { padding: 88px 20px 48px; }
   }
 </style>
-<link rel="stylesheet" href="chapter-pack.css?v=2" />
+<link rel="stylesheet" href="chapter-pack.css?v=3" />
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;">
@@ -3343,8 +3343,8 @@
 <script src="data.js?v=6"></script>
 <script src="sfx.js?v=3.0-guanlan"></script>
 <script src="ch1-wuzhou.js?v=8"></script>
-<script src="ch3-zhixing.js?v=1"></script>
-<script src="chapter-pack.js?v=2"></script>
+<script src="ch3-zhixing.js?v=3"></script>
+<script src="chapter-pack.js?v=3"></script>
 <script>
 const D = window.DAOAN_DATA;
 const SFX = window.DaoanSFX;
@@ -3528,7 +3528,7 @@ function renderHome() {
     </div>
     <div class="hero-foot-meta">${sel.id===1
       ? `截止 <span class="tabular">${sel.deadline}</span> · 个人独立成图 · 打坐（禁字诀）300 秒无 AI · 成绩待评`
-      : sel.id === 3 ? `截止 <span class="tabular">${sel.deadline}</span> · 初答${sel.quizRecorded?'已封存':'待记录'} · 独思${sel.noAiPassed?'已封签':'待静思'} · 教学演示`
+      : sel.id === 3 ? `截止 <span class="tabular">${sel.deadline}</span> · 门槛资质${sel.qualPassed?'已通 · 法器启封':(sel.quizRecorded?'未达门槛 · 独立作答':'待核验')} · 五幕照妖辨伪 · 教学演示`
       : `截止 <span class="tabular">${sel.deadline}</span> · 资质${sel.qualPassed?'已通':'待测'} · 打坐（禁字诀）${(sel.requiredMeditations || 0) === 0 ? '本卷配 0 点' : (sel.noAiPassed?'已完成':'待静思')}`}</div>`;
 
   const r = D.student.resources;
@@ -4826,7 +4826,7 @@ function getStudentFaqiTool() {
   return D.tools.find(x => x.id === 'deepseek') || D.tools[0];
 }
 function renderFaqi() {
-  if (state.activeChapterId === 3 && !window.DaoanCh3.getState().submission) { const body = document.getElementById('faqiBody'); body.replaceChildren(); window.DaoanCh3.safeTools('faqi', body); return; }
+  if (state.activeChapterId === 3 && window.DaoanCh3) { const body = document.getElementById('faqiBody'); body.replaceChildren(); window.DaoanCh3.safeTools('faqi', body); return; }
   const ch = getChapter(state.activeChapterId);
   const t = getStudentFaqiTool();
   const sealedByNoAi = !!(state.noAiActive && t.restrictedInNoAi);
@@ -5348,13 +5348,23 @@ function syncChapterPack() {
   const inChapter = state.view === 'project';
   chapterPack.setActive(inChapter);
   chapterPack.setNoAiLock(!!state.noAiActive);
-  if (!inChapter) return;
+  if (!inChapter) {
+    chapterPack.setGateLock(false);
+    return;
+  }
   if (state.activeChapterId === 1) {
+    chapterPack.setGateLock(false);
     const header = window.DaoanCh1.getHeader();
     if (header) chapterPack.update(header);
     return;
   }
-  if (state.activeChapterId === 3) { const header = window.DaoanCh3.getHeader(); if (header) chapterPack.update(header); return; }
+  if (state.activeChapterId === 3) {
+    window.DaoanCh3.syncGateLock?.();
+    const header = window.DaoanCh3.getHeader();
+    if (header) chapterPack.update(header);
+    return;
+  }
+  chapterPack.setGateLock(false);
   const ch = getChapter(state.activeChapterId);
   const buttons = Array.from(document.querySelectorAll('#projSubtabs [data-sub]'));
   chapterPack.update({
@@ -5373,7 +5383,10 @@ chapterPack = window.DaoanChapterPack.mount({
   onDemo: () => { if (state.activeChapterId === 1) window.DaoanCh1.openTools(); },
   onTool(id, host) {
     if (id === 'map') return renderPackMap(host);
-    if (state.activeChapterId === 3 && window.DaoanCh3.safeTools(id, host)) return;
+    if (state.activeChapterId === 3) {
+      const handled = window.DaoanCh3.safeTools(id, host);
+      if (handled) return typeof handled === 'function' ? handled : undefined;
+    }
     if (id === 'xiuyang') { state.xiuyangTab = 'roots'; state.selectedRootId = state.activeChapterId; }
     if (id === 'gongji') { id = 'xiuyang'; state.xiuyangTab = 'eval'; state.evalChapterId = state.activeChapterId; }
     const body = document.getElementById(id + 'Body');

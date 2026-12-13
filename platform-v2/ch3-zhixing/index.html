@@ -1,8 +1,36 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>智行合一 · 照妖辨伪</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../ritual-scroll.css"><link rel="stylesheet" href="style.css?v=4"></head>
-<body><div class="backdrop" aria-hidden="true"></div><main tabindex="-1"></main><footer><span id="edition"></span><span class="foot-actions"><span id="saveStatus" role="status" aria-live="polite"></span><button id="exportDraft" type="button">导出卷宗</button></span></footer><div id="notice" role="status" aria-live="polite"></div>
-<script>
-if (window.frameElement?.id !== 'zhixingStage' || !parent.__DAOAN_AUTH__ || !parent.DaoanCh3) location.replace('../student.html');
-else for (const file of ['../ritual-scroll', 'content', 'play']) { const script = document.createElement('script'); script.async = false; script.src = file + '.js?v=4'; document.body.append(script); }
-</script></body></html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>智行合一 · 照妖辨伪</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../ritual-scroll.css">
+  <link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <main tabindex="-1"></main>
+  <aside id="monkeyDock" class="monkey-dock" aria-label="老猴子思辨助手"></aside>
+  <footer>
+    <span id="edition"></span>
+    <span class="foot-actions">
+      <span id="saveStatus" role="status" aria-live="polite"></span>
+      <button id="exportDraft" type="button">导出卷宗</button>
+    </span>
+  </footer>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <script>
+    if (window.frameElement?.id !== 'zhixingStage' || !parent.__DAOAN_AUTH__ || !parent.DaoanCh3) {
+      location.replace('../student.html');
+    } else {
+      for (const file of ['../ritual-scroll', 'content', 'play']) {
+        const script = document.createElement('script');
+        script.async = false;
+        script.src = file + '.js?v=6';
+        document.body.append(script);
+      }
+    }
+  </script>
+</body>
+</html>

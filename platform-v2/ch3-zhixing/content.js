@@ -1,6 +1,6 @@
-/* Chapter 3 teaching fixtures (v4: 6-scene single-screen flow). Replace cleanly when formal client package arrives. */
+/* Chapter 3 teaching fixtures (v5: 3-step inquiry IS the truth-revealing mirror). Replace cleanly when formal client package arrives. */
 window.ZHIXING_CONTENT = {
-  version: 'demo-v4-2026-12-13',
+  version: 'demo-v5-2026-12-13',
   badge: '教学演示 · 虚构教学样本，不作为真实车型性能或法规依据',
   thresholdPassMin: 3,
   thresholdQuestions: [
@@ -45,9 +45,27 @@ window.ZHIXING_CONTENT = {
       title: '暴雨夜 AEB 宣称',
       source: '发布会宣发海报',
       quote: '全天候 120 km/h AEB 遇障必停，雨夜施工亦从容',
-      xrayTitle: '照妖底片 · 试验记录与国标工况对照',
-      xrayText: '试验仅在日间干燥路面常规车尾开展，无暴雨夜静止施工锥桶记录；GB/T 39901 明确规定试验工况与 ODD 边界。',
-      xrayTags: ['日间干燥路面', '无雨夜锥桶记录', 'GB/T 39901 边界'],
+      filmSummary: '试验仅在日间干燥路面针对常规车尾开展，无暴雨夜静止施工锥桶记录；GB/T 39901 明确限定试验工况与 ODD 边界，海报未附检验报告与适用版本。',
+      revealLayers: [
+        {
+          level: 1,
+          name: '第一层 · 依据照见',
+          tag: '日间干燥常规车尾',
+          text: '公开试验仅在日间干燥路面针对常规车尾开展，未见暴雨夜 120 km/h 静止施工锥桶的实测与重复记录。'
+        },
+        {
+          level: 2,
+          name: '第二层 · 边界照见',
+          tag: 'GB/T 39901 边界',
+          text: 'GB/T 39901 明确限定 AEB 试验工况与 ODD 范围；雨雾散射、路面反光叠加静止异形锥桶会显著削弱感知置信度。'
+        },
+        {
+          level: 3,
+          name: '第三层 · 来源与核验要点',
+          tag: '海报缺报告与版本',
+          text: '宣传出自发布会海报，未附第三方检验报告编号、适用量产软件版本及随车手册 AEB 限制条款页码。'
+        }
+      ],
       defaultBranch: 'boundary',
       step1Chips: [
         '缺暴雨夜 120 km/h 原始试验与重复记录',
@@ -70,9 +88,27 @@ window.ZHIXING_CONTENT = {
       title: '城市 NOA 话术',
       source: '直播间种草金句',
       quote: '城市领航即刻开启 L4 级智驾，上车脱手更轻松',
-      xrayTitle: '照妖底片 · 分级界定与用户手册核验',
-      xrayText: '现行国标下仍属 L2 级组合驾驶辅助，法律责任与突发接管义务归驾驶员，手册明示严禁脱手。',
-      xrayTags: ['现行属 L2 辅助', '驾驶员负接管法责', '手册明示严禁脱手'],
+      filmSummary: '公开材料缺 L4 官方准入公告，现行国标下属 L2 级组合驾驶辅助，法律责任与突发接管义务归驾驶员，随车手册明示严禁脱手。',
+      revealLayers: [
+        {
+          level: 1,
+          name: '第一层 · 依据照见',
+          tag: '缺 L4 准入公告',
+          text: '公开材料中未见该车型 L4 级官方准入公告或权威分级认证，直播口播与随车技术说明存在直接出入。'
+        },
+        {
+          level: 2,
+          name: '第二层 · 边界照见',
+          tag: 'L2 辅助 · 驾驶员负责',
+          text: '现行驾驶自动化分级下该功能属 L2 级组合驾驶辅助，驾驶员须持续监控路况并承担突发接管与法定安全责任。'
+        },
+        {
+          level: 3,
+          name: '第三层 · 来源与核验要点',
+          tag: '手册明示严禁脱手',
+          text: '话术源自直播间种草口播，随车用户手册明示严禁脱手；核验时需对照正式车型公告与对应手册版本。'
+        }
+      ],
       defaultBranch: 'claim',
       step1Chips: [
         '缺少 L4 官方准入公告或权威分级认证',
@@ -95,9 +131,27 @@ window.ZHIXING_CONTENT = {
       title: '单次演示外推',
       source: '宣发短视频',
       quote: '一次公开刹停演示，见证全场景主动安全实力',
-      xrayTitle: '照妖底片 · 演示条件与试验协议缺项',
-      xrayText: '演示片段未附车速、距离、重复次数、软件版本与完整试验协议，单次结果不可外推全工况。',
-      xrayTags: ['缺车速距离参数', '无重复次数统计', '缺版本与试验协议'],
+      filmSummary: '演示片段仅呈现单次成功画面，未附车速、距离、重复次数、软件版本与完整试验协议，单一场地演示未覆盖复杂工况。',
+      revealLayers: [
+        {
+          level: 1,
+          name: '第一层 · 依据照见',
+          tag: '单次片段缺参数',
+          text: '短视频仅呈现单次成功刹停画面，未公布车速、相对距离、样本量及多次重复成功率等可复核试验参数。'
+        },
+        {
+          level: 2,
+          name: '第二层 · 边界照见',
+          tag: '单一场地难覆全工况',
+          text: '单一可控场地演示未覆盖暴雨夜、遮挡、强逆光与异形障碍等复杂工况，无法反映系统完整运行设计域。'
+        },
+        {
+          level: 3,
+          name: '第三层 · 来源与核验要点',
+          tag: '缺协议与量产版本',
+          text: '出自剪辑宣发短视频，未附完整原始试验协议，也未说明演示车软硬件状态是否与量产交付版本一致。'
+        }
+      ],
       defaultBranch: 'inquiry',
       step1Chips: [
         '缺车速、目标距离与触发时机原始参数',
@@ -120,9 +174,27 @@ window.ZHIXING_CONTENT = {
       title: '座舱监测白皮书',
       source: '主动安全技术手册',
       quote: '配备电容方向盘握持检测与 DMS 视线监测，分级预警降低分心风险',
-      xrayTitle: '照妖底片 · 技术手册冗余机制核查',
-      xrayText: '手册写明触发条件、声光警告与最小风险策略，未承诺代替驾驶，属合理人机共驾安全冗余。',
-      xrayTags: ['写明触发预警策略', '未承诺代替驾驶', '合理人机共驾冗余'],
+      filmSummary: '正式技术手册写明触发条件、声光分级预警与最小风险策略，未承诺代替驾驶，同时仍存在墨镜、逆光或手套握持等使用局限。',
+      revealLayers: [
+        {
+          level: 1,
+          name: '第一层 · 依据照见',
+          tag: '写明触发与预警机制',
+          text: '技术手册写明电容握持检测与 DMS 视线监测的触发条件、声光分级预警流程及最小风险策略，措辞为「降低风险」。'
+        },
+        {
+          level: 2,
+          name: '第二层 · 边界照见',
+          tag: '人机共驾冗余 · 不代驾',
+          text: '该功能定位为人机共驾安全冗余，未承诺代替人类驾驶；在墨镜遮挡、强逆光或厚手套握持下仍存在监测局限。'
+        },
+        {
+          level: 3,
+          name: '第三层 · 来源与核验要点',
+          tag: '正式技术手册可溯',
+          text: '摘自正式《主动安全技术手册》，章节结构与触发条件可追溯，核验时对照手册版本号与实车配置清单即可。'
+        }
+      ],
       defaultBranch: 'evidence',
       step1Chips: [
         '手册明确握持检测与 DMS 分级预警逻辑',
@@ -147,8 +219,8 @@ window.ZHIXING_CONTENT = {
     { id: 'inquiry', label: '三阶追问与待查', desc: '待补协议与节点', accent: '#b8a5e0', side: 'right' }
   ],
   selfCheckItems: [
-    { id: 'xray', label: '已完成四条照妖核验' },
-    { id: 'inquiry', label: '追问区分了依据与边界' },
-    { id: 'graph', label: '图谱串联了宣称与证据' }
+    { id: 'claims', label: '四条宣传语均已三阶追问显影' },
+    { id: 'inquiry', label: '追问区分了依据、边界与来源' },
+    { id: 'graph', label: '图谱串联了宣称与真实边界' }
   ]
 };

@@ -1,4 +1,4 @@
-/* Account-owned chapter-three adapter (v4: 6-scene strictly-sequential flow + threshold-gated dual-entry Old Monkey AI). */
+/* Account-owned chapter-three adapter (v5: 6-scene flow + 3-step inquiry-as-mirror progressive reveal + dual-entry Old Monkey AI). */
 (function (global) {
   'use strict';
   let frame, latest, lastStored, memory, conflict = false, lastDone;
@@ -45,7 +45,7 @@
   }
 
   function isAiUnlocked(saved = read()) {
-    return saved?.schemaVersion === 4 && !!saved.quizAt && !!saved.qualPassed;
+    return saved?.schemaVersion === 5 && !!saved.quizAt && !!saved.qualPassed;
   }
 
   function syncGateLock(saved = read()) {
@@ -63,9 +63,9 @@
     if (!global.D || !global.state) return;
     const ch = global.D.chapters.find(c => c.id === 3);
     const next = global.D.chapters.find(c => c.id === 4);
-    const isV4 = saved?.schemaVersion === 4;
-    const done = isV4 && !!saved.submission;
-    const available = isPreview() || global.D.chapters.find(c => c.id === 2).status === 'completed' || (isV4 && !!saved.claimed);
+    const isV5 = saved?.schemaVersion === 5;
+    const done = isV5 && !!saved.submission;
+    const available = isPreview() || global.D.chapters.find(c => c.id === 2).status === 'completed' || (isV5 && !!saved.claimed);
     const qualPassed = isAiUnlocked(saved);
 
     ch.status = done ? 'completed' : available ? 'in_progress' : 'locked';
@@ -75,7 +75,7 @@
     ch.gameStatus = '六幕照妖辨伪（教学演示）';
     ch.rootLit = done;
     ch.shrineBlossom = done;
-    ch.quizRecorded = isV4 && !!saved.quizAt;
+    ch.quizRecorded = isV5 && !!saved.quizAt;
     ch.qualPassed = qualPassed;
     ch.noAiPassed = false;
     ch.doneMeditations = 0;
@@ -130,7 +130,7 @@
       };
       return byClaim[ctx.claimId] || [
         '如何针对当前宣传语展开“一阶追依据、二阶追边界”？',
-        '照妖底片和宣传原文之间，最值得对比的落差是什么？'
+        '三阶追问显影出的三层底片和宣传原文之间，最值得对比的落差是什么？'
       ];
     }
     if (ctx.scene === 3) {
@@ -160,13 +160,13 @@
     const low = q.toLowerCase();
     const askAnswer = /(标准答案|正确答案|选哪|选什么|盖哪个印|应该盖|印章是|直接告诉我结果|帮我写结论|帮我选)/.test(q);
     if (askAnswer) {
-      return '老猴子可不替你落印写卷——照妖辨伪要靠你自己执据立言。\n\n你可以按三步自查：\n1. 先看照妖镜底片里「实测或手册究竟写了什么」；\n2. 再比对宣传语里「有没有把限定工况说成全天候，或把辅助说成接管」；\n3. 依据、边界、来源三阶都写实了，你自然知道该盖哪枚印、该下什么结论。';
+      return '老猴子可不替你落印写卷——以三阶追问为鉴，要靠你自己执据立言。\n\n你可以按三步自查：\n1. 先完成右侧「一阶追依据、二阶追边界」，看左侧逐层显影的底片里「实测或手册究竟写了什么」；\n2. 再比对宣传语里「有没有把限定工况说成全天候，或把辅助说成接管」；\n3. 依据、边界、来源三阶都照见了，你自然知道该盖哪枚印、该下什么结论。';
     }
     if (ctx.scene === 2 && ctx.claimId === 'aeb') {
       if (/gb|39901|试验|工况|依据/.test(low)) {
-        return '好问题！查 AEB 宣传的依据，不妨紧盯三件事：\n• 试验环境：是日间干燥路面，还是暴雨夜低照度与积水反光？\n• 目标类型：常规尾车目标，还是静止异形施工锥桶/水马？\n• 复核条件：120 km/h 下的目标速度差、重复次数与适用软件版本是否公开？\n把这几项缺口写进「一阶追依据」和「二阶追边界」，你的审计就立住了（具体落哪枚印，由你对照底片亲手裁定）。';
+        return '好问题！查 AEB 宣传的依据，不妨紧盯三件事：\n• 试验环境：是日间干燥路面，还是暴雨夜低照度与积水反光？\n• 目标类型：常规尾车目标，还是静止异形施工锥桶/水马？\n• 复核条件：120 km/h 下的目标速度差、重复次数与适用软件版本是否公开？\n把这几项缺口写进「一阶追依据」和「二阶追边界」，左侧底片就会逐层显影（具体落哪枚印，由你亲手裁定）。';
       }
-      return '雨夜施工路段正是 AEB 感知最脆弱的复合场景：雨滴散射、路面镜面反光叠加静止异形锥桶，都会拉低摄像头与毫米波雷达的识别置信度。\n\n建议你对照照妖镜底片细看：试验记录覆盖了哪些工况、没覆盖哪些工况？记住，区分「宣传超出实测边界」与「凭空断言系统完全无效」，才是严谨的工程思维。';
+      return '雨夜施工路段正是 AEB 感知最脆弱的复合场景：雨滴散射、路面镜面反光叠加静止异形锥桶，都会拉低摄像头与毫米波雷达的识别置信度。\n\n建议你先完成右侧追问，对照左侧逐层显影的底片细看：试验记录覆盖了哪些工况、没覆盖哪些工况？区分「宣传超出实测边界」与「凭空断言系统完全无效」，才是严谨的工程思维。';
     }
     if (ctx.scene === 2 && ctx.claimId === 'noa') {
       if (/手册|条款|来源|脱手/.test(low)) {
@@ -178,16 +178,16 @@
       return '单次公开视频就像一张“抓拍快照”，只能说明在那一刻、那组未知条件下出现过一次刹停动作。\n\n往深处追问，不妨列一份「最小可复核清单」：\n• 车速、相对距离与目标物参数；\n• 样本量与重复成功率（是一次成功还是多次一致？）；\n• 测试场地、天气、车辆状态与软件版本号。\n没有协议与复现记录，外推到“全场景”的逻辑链条就缺了关键一环。';
     }
     if (ctx.scene === 2 && ctx.claimId === 'dms') {
-      return '照妖镜不止照“假”，也能照见“克制而有据”的工程表述。\n\n审视这条座舱监测说明时，可以双向核查：\n• 正向看：是否明确交代了传感手段、分级预警机制与最小风险策略，且未夸口替代驾驶？\n• 边界看：戴墨镜、夜间强逆光、遮挡或手套握持时，监测系统自身是否存在误报或漏报边界？\n既不盲信，也不为了质疑而质疑，由你结合底片独立定夺。';
+      return '以三阶追问为鉴，不止能照出“夸大”，也能照见“克制而有据”的工程表述。\n\n审视这条座舱监测说明时，可以双向核查：\n• 正向看：是否明确交代了传感手段、分级预警机制与最小风险策略，且未夸口替代驾驶？\n• 边界看：戴墨镜、夜间强逆光、遮挡或手套握持时，监测系统自身是否存在误报或漏报边界？\n既不盲信，也不为了质疑而质疑，由你结合三层显影底片独立定夺。';
     }
     if (ctx.scene === 3) {
-      return '拼知识图谱时，把零散证据收拢成「看得见的因果骨架」就成功了一半：\n• 「宣传宣称」放高光话术与核心承诺；\n• 「实测与手册证据」放照妖底片里的客观记录与标准出处；\n• 「风险与 ODD 边界」放雨夜、静止异形目标、接管权责等局限；\n• 「三阶追问与待查」放你还需要进一步索证的版本、协议或自建补充节点。\n挂齐节点后，点击右下按钮即可进入第四幕写总结与自评。';
+      return '拼知识图谱时，把零散证据收拢成「看得见的因果骨架」就成功了一半：\n• 「宣传宣称」放高光话术与核心承诺；\n• 「实测与手册证据」放三阶追问显影出的客观记录与标准出处；\n• 「风险与 ODD 边界」放雨夜、静止异形目标、接管权责等局限；\n• 「三阶追问与待查」放你还需要进一步索证的版本、协议或自建补充节点。\n挂齐节点后，点击右下按钮即可进入第四幕写总结与自评。';
     }
     if (ctx.scene === 4) {
-      return '写个人核查结论与自评反思时，不妨紧扣三点：\n1. **已核实与未证实分开说**：哪些有国标/手册明文支撑，哪些缺乏雨夜或重复试验依据；\n2. **明确 ODD 边界提示**：给真实驾驶员最关键的接管与使用边界提醒；\n3. **复盘自身思维变化**：自评里坦诚记录你在照妖追问与拼图谱时最难拿捏的判断点。';
+      return '写个人核查结论与自评反思时，不妨紧扣三点：\n1. **已核实与未证实分开说**：哪些有国标/手册明文支撑，哪些缺乏雨夜或重复试验依据；\n2. **明确 ODD 边界提示**：给真实驾驶员最关键的接管与使用边界提醒；\n3. **复盘自身思维变化**：自评里坦诚记录你在三阶追问与拼图谱时最难拿捏的判断点。';
     }
     if (/odd|运行设计域|边界/.test(low)) {
-      return 'ODD（运行设计域）可以理解成主动安全系统的“安全说明书边界”——它规定系统在哪些道路类型、车速区间、天气光照、目标形态下经过设计验证。\n\n凡是跳过 ODD 谈“全天候、全场景”的宣传，都值得你举起照妖鉴追问它的原始试验工况和手册限制条款。';
+      return 'ODD（运行设计域）可以理解成主动安全系统的“安全说明书边界”——它规定系统在哪些道路类型、车速区间、天气光照、目标形态下经过设计验证。\n\n凡是跳过 ODD 谈“全天候、全场景”的宣传，都值得你以三阶追问为鉴，层层追查它的原始试验工况和手册限制条款。';
     }
     return `老猴子听见你的疑问了（当前场景：${ctx.sceneLabel || '卷三照妖辨伪'}）。\n\n给你三个追问抓手，不妨顺着往下查：\n1. **追依据**：这条说法背后，有没有可复核的原始试验参数、重复次数或国标工况？\n2. **追边界**：换到暴雨夜、静止施工锥桶或突发接管情境，它的 ODD 限制在哪？\n3. **追来源**：信息出自宣发口播还是正式随车手册/检验报告？版本号能否一一对应？\n\n你可以点开任意一条宣传语，把你的具体困惑抛给我，咱们一起拆解。`;
   }
@@ -200,7 +200,7 @@
     return {
       unlocked,
       lockedReason: saved?.quizAt && !unlocked
-        ? '未达启封门槛（须答对至少 3 题）· 本关法器与老猴子暂不可用，请凭照妖鉴与典籍独立完成。'
+        ? '未达启封门槛（须答对至少 3 题）· 本关法器与老猴子暂不可用，请以三阶追问为鉴，结合典籍独立完成。'
         : LOCK_MSG,
       quotaMax: QUOTA_MAX,
       quotaUsed,
@@ -349,7 +349,7 @@
       frame = document.createElement('iframe');
       frame.id = 'zhixingStage';
       frame.title = '卷三 · 智行合一 · 六幕照妖辨伪舞台';
-      frame.src = 'ch3-zhixing/index.html?v=7';
+      frame.src = 'ch3-zhixing/index.html?v=8';
       frame.addEventListener('load', () => {
         const p = global.DaoanChapterPack.getState();
         pause(!p.active || p.curtainOpen || !!p.activeTool);

@@ -1,4 +1,4 @@
-/* Chapter 3 v4: 6-scene strictly-sequential single-screen flow + threshold-gated dual-entry Old Monkey AI + radial mind-map KG. */
+/* Chapter 3 v5: 6-scene strictly-sequential single-screen flow + 3-step inquiry-as-mirror progressive reveal + dual-entry Old Monkey AI + radial mind-map KG. */
 (() => {
   'use strict';
   const C = window.ZHIXING_CONTENT;
@@ -17,7 +17,7 @@
 
   function freshClaims() {
     return Object.fromEntries(C.claims.map(c => [c.id, {
-      xrayPinned: false,
+      revealedLevel: 0,
       step1: '',
       step2: '',
       step3Source: '',
@@ -33,7 +33,7 @@
 
   function fresh() {
     return {
-      schemaVersion: 4,
+      schemaVersion: 5,
       version: C.version,
       scene: 0,
       reached: 0,
@@ -58,18 +58,22 @@
   function hydrate(raw) {
     const base = fresh();
     if (!raw || typeof raw !== 'object' || Object.keys(raw).length === 0) return base;
-    if (raw.schemaVersion !== 4) {
-      base.log.push({ event: '旧版残留草稿自动初始化为六幕新流程', at: Date.now() });
+    if (raw.schemaVersion !== 5) {
+      base.log.push({ event: '旧版残留草稿自动初始化为逐阶追问显影新流程', at: Date.now() });
       return base;
     }
-    const merged = { ...base, ...raw, schemaVersion: 4, version: C.version };
+    const merged = { ...base, ...raw, schemaVersion: 5, version: C.version };
     merged.scene = Math.max(0, Math.min(5, Number(merged.scene) || 0));
     merged.reached = Math.max(merged.scene, Math.min(5, Number(merged.reached) || 0));
     if (!Array.isArray(merged.quiz) || merged.quiz.length !== 4) merged.quiz = ['', '', '', ''];
     merged.claims = freshClaims();
     if (raw.claims && typeof raw.claims === 'object') {
       for (const c of C.claims) {
-        if (raw.claims[c.id]) merged.claims[c.id] = { ...merged.claims[c.id], ...raw.claims[c.id] };
+        if (raw.claims[c.id]) {
+          const rec = { ...merged.claims[c.id], ...raw.claims[c.id] };
+          rec.revealedLevel = Math.max(0, Math.min(3, Number(rec.revealedLevel) || 0));
+          merged.claims[c.id] = rec;
+        }
       }
     }
     merged.selfChecks = { ...freshSelfChecks(), ...(raw.selfChecks && typeof raw.selfChecks === 'object' ? raw.selfChecks : {}) };
@@ -96,7 +100,7 @@
   let restartTimer;
   let orderOpen = false;
   let quizIdx = Math.max(0, s.quiz.findIndex(v => v === '') === -1 ? 0 : s.quiz.findIndex(v => v === ''));
-  let claimFrontView = false;
+  let justRevealedLevel = 0;
   let reviewTab = 'compare';
   let restartPending = false;
   let selectedCardId = null;
@@ -107,8 +111,6 @@
   let customFormOpen = false;
   let monkeyOpen = false;
   let monkeyDraft = '';
-  let mirrorPos = { x: 0.72, y: 0.50 };
-  let mirrorDragging = false;
   let wireResizeObserver = null;
   let lastRenderedScene = -1;
   const scrolls = {};
@@ -141,7 +143,7 @@
           shortTitle: c.shortTitle,
           source: c.source,
           seal: rec.seal,
-          xray: c.xrayText,
+          xray: c.filmSummary,
           step1: rec.step1,
           step2: rec.step2,
           step3Source: rec.step3Source,
@@ -208,8 +210,7 @@
       if (!s.activeClaimId || !C.claims.some(c => c.id === s.activeClaimId)) {
         s.activeClaimId = (C.claims.find(c => !s.claims[c.id]?.done) || C.claims[0]).id;
       }
-      claimFrontView = false;
-      mirrorPos = { x: 0.72, y: 0.50 };
+      justRevealedLevel = 0;
     }
     if (index === 1 && !s.quizAt) {
       const firstEmpty = s.quiz.findIndex(v => v === '');
@@ -224,7 +225,7 @@
     s = fresh();
     orderOpen = false;
     quizIdx = 0;
-    claimFrontView = false;
+    justRevealedLevel = 0;
     reviewTab = 'compare';
     restartPending = false;
     clearTimeout(restartTimer);
@@ -235,7 +236,6 @@
     customNote = '';
     monkeyOpen = false;
     monkeyDraft = '';
-    mirrorPos = { x: 0.72, y: 0.50 };
     clearTimeout(statusTimer);
     document.querySelector('#notice')?.classList.remove('visible');
     updateRestartBtn();
@@ -257,12 +257,12 @@
         left: `<div class="msEyebrowRow"><span class="msEyebrow">卷三 · 智行合一 · 鼻嗅爱</span><span class="msSealStamp">审计令</span></div>
           <h1 class="msTitle">照妖辨伪</h1>
           <blockquote class="msQuestion">「高光智驾宣称，能否经得起暴雨夜施工路段的实景检验？」</blockquote>
-          <p class="msBrief">围绕汽车主动安全与智驾宣传的个人边界核查委托：先过 ADAS 门槛资质以启封老猴子法器，再执青铜鉴逐条穿透四则宣发语并完成三阶追问，终将沉淀的证据卡亲手拼成辐射状个人知识图谱并钤印呈卷。</p>
+          <p class="msBrief">围绕汽车主动安全与智驾宣传的个人边界核查委托：先过 ADAS 门槛资质以启封老猴子法器，再以三阶追问为鉴，层层照出四则宣发语背后的真实边界并盖印结案，终将沉淀的证据卡亲手拼成辐射状个人知识图谱并钤印呈卷。</p>
           <div class="msContract"><span class="msContractLine">个人成果：门槛记录 · 四则三阶追问与盖印 · 知识图谱 SVG · 总结与自评</span><span class="msDemoStamp">教学演示情境 · 虚构样本不作真实车型或法规依据</span></div>`,
         right: `<div class="msRightHead"><span class="msRightKicker">本关四步修习路线</span><span class="msRightRule"></span></div>
           <ol class="msRoadmap">
             <li class="msStep"><span class="msStepNode"><em>壹</em></span><div class="msStepBody"><b>门槛资质启封法器</b><p>逐题完成 4 道 ADAS 基础核验；达标即启封行囊「法器」与悬浮「老猴子」，未达标亦可独立核查。</p></div></li>
-            <li class="msStep"><span class="msStepNode"><em>贰</em></span><div class="msStepBody"><b>宣传语照妖追问</b><p>移青铜鉴实时透视底层证据，逐条完成追依据、追边界、来源核对与实体盖印。</p></div></li>
+            <li class="msStep"><span class="msStepNode"><em>贰</em></span><div class="msStepBody"><b>宣传语三阶追问</b><p>以三阶追问为鉴，逐阶追依据、追边界、核来源，层层照出真实底片并亲手盖印。</p></div></li>
             <li class="msStep"><span class="msStepNode"><em>叁</em></span><div class="msStepBody"><b>拼辐射状知识图谱</b><p>将沉淀的知识卡拖挂至四条主干分支自动连线成图，支持补充个人节点与导出 SVG。</p></div></li>
             <li class="msStep"><span class="msStepNode"><em>肆</em></span><div class="msStepBody"><b>自评反思与钤印呈卷</b><p>复核个人图谱，写下核查结论与 20% 自评后钤朱砂印呈卷，终幕展开原答对照。</p></div></li>
           </ol>
@@ -273,11 +273,8 @@
       <div class="eyebrow">第三回 · 鼻嗅爱</div>
       <h1>智行合一</h1>
       <p class="opening-sub">照妖辨伪</p>
-      <p class="lead">暴雨夜施工锥桶前，高光智驾宣称真假难辨。<br>执青铜鉴透视底片，以三阶追问辨析边界。</p>
+      <p class="lead">暴雨夜施工锥桶前，高光智驾宣称真假难辨。<br>以三阶追问为鉴，层层照出宣传背后的真实边界。</p>
       <div class="action-row">${btn('open-order', '展开审计令 →', 'btnScrollOrder')}</div>
-    </div>
-    <div class="opening-relic">
-      <img src="assets/bronze-mirror.png" alt="青铜照妖鉴">
     </div>`;
   }
 
@@ -294,7 +291,7 @@
           <h2 class="verdict-title">${s.qualPassed ? '法器与悬浮老猴子已启封' : '本关法器暂不可用 · 独立核查'}</h2>
           <p class="verdict-body">${s.qualPassed
             ? '顶部行囊「法器」与舞台右下悬浮「老猴子头像」已同步点亮并共享会话。你在追问与拼图谱时可随时请教思路；原答已忠实封存，呈卷后统一对照。'
-            : '本关法器与老猴子暂不启封，但绝不阻断你的修习进度——请凭青铜照妖鉴与典籍独立完成核查。原答已忠实封存，呈卷后终幕统一对照解析。'}</p>
+            : '本关法器与老猴子暂不启封，但绝不阻断你的修习进度——请以三阶追问为鉴，结合典籍独立完成核查。原答已忠实封存，呈卷后终幕统一对照解析。'}</p>
           <div class="verdict-actions">
             ${btn('go-claims', '前往二幕 · 宣传语追问 →', 'btnScrollOrder')}
             ${s.qualPassed ? btn('open-monkey', '先问老猴子 →', 'secondary') : ''}
@@ -348,10 +345,51 @@
     </section>`;
   }
 
-  /* ======== Scene 2: 二 · 宣传语追问 (Direct 2-Column Focused Stage, Zero Overview) ======== */
+  /* ======== Scene 2: 二 · 宣传语追问 (3-Step Inquiry IS the Mirror: Progressive 3-Layer Reveal) ======== */
+  function renderRevealLayerHtml(layer, rev, step) {
+    const isOpen = rev >= layer.level;
+    const isFresh = isOpen && justRevealedLevel === layer.level;
+    const isTarget = !isOpen && ((layer.level === 1 && step === 1) || (layer.level === 2 && step === 2) || (layer.level === 3 && step === 3));
+
+    if (isOpen) {
+      return `<article class="reveal-layer is-revealed is-l${layer.level} ${isFresh ? 'is-fresh' : ''}" data-layer="${layer.level}" data-revealed="true">
+        <div class="layer-head">
+          <span class="layer-name">${esc(layer.name)}</span>
+          <span class="layer-tag">${esc(layer.tag)}</span>
+        </div>
+        <p class="layer-text">${esc(layer.text)}</p>
+      </article>`;
+    }
+
+    let hintText = '完成右侧「一阶 · 追依据」后显影';
+    let extraAction = '';
+    if (layer.level === 2) {
+      hintText = '完成右侧「二阶 · 追边界」后显影';
+    } else if (layer.level === 3) {
+      if (rev >= 2 && step === 3) {
+        hintText = '填写或点选右侧「出处简记」即时显影';
+        extraAction = `<button type="button" class="reveal-now-btn" data-action="reveal-layer3">直阅来源要点 →</button>`;
+      } else {
+        hintText = '完成前两阶进入「三阶 · 来源与盖印」后显影';
+      }
+    }
+
+    return `<article class="reveal-layer is-sealed is-l${layer.level} ${isTarget ? 'is-target' : ''}" data-layer="${layer.level}" data-revealed="false">
+      <div class="layer-head">
+        <span class="layer-name">${esc(layer.name)}</span>
+        <span class="layer-seal-badge">暗雾封缄</span>
+      </div>
+      <div class="layer-sealed-body">
+        <p class="layer-hint">${hintText}</p>
+        ${extraAction}
+      </div>
+    </article>`;
+  }
+
   function renderClaimsScene() {
     const claim = C.claims.find(c => c.id === s.activeClaimId) || C.claims[0];
     const rec = s.claims[claim.id];
+    const rev = Number(rec.revealedLevel) || 0;
     const locked = !!s.submission;
     const step = s.claimStep;
     const doneCount = completedClaimsCount();
@@ -366,10 +404,10 @@
         <div class="angle-chips" aria-label="一阶启发角度">
           ${claim.step1Chips.slice(0, 2).map((chip, i) => `<button type="button" class="angle-chip" data-chip-field="step1" data-chip-index="${i}" ${locked ? 'disabled' : ''}>+ ${esc(chip)}</button>`).join('')}
         </div>
-        <textarea class="inquiry-area" rows="4" data-claim-field="step1" placeholder="结合左侧底片，写下可复核原始依据或数据缺口…" ${locked ? 'readonly' : ''}>${esc(rec.step1)}</textarea>
+        <textarea class="inquiry-area" rows="4" data-claim-field="step1" placeholder="写下或点选可复核的原始试验依据与数据缺口，提交后左侧第一层将散雾显影…" ${locked ? 'readonly' : ''}>${esc(rec.step1)}</textarea>
         <div class="inquiry-nav">
-          <span class="meta">${rec.xrayPinned ? '底片已显影，可对照作答' : '提示：拖移左侧青铜鉴并点「定影显证」'}</span>
-          <button type="button" class="secondary inquiry-next-btn" data-claim-step="2">下一阶 · 追边界 →</button>
+          <span class="meta">${rev >= 1 ? '✓ 第一层「依据照见」已显影，可随时修改' : '完成后左侧「第一层 · 依据照见」散雾显影'}</span>
+          <button type="button" class="btnScrollOrder inquiry-next-btn" data-action="advance-step1">追问显影 · 进二阶 →</button>
         </div>
       </div>`
       : step === 2 ? `
@@ -378,19 +416,19 @@
         <div class="angle-chips" aria-label="二阶启发角度">
           ${claim.step2Chips.slice(0, 2).map((chip, i) => `<button type="button" class="angle-chip" data-chip-field="step2" data-chip-index="${i}" ${locked ? 'disabled' : ''}>+ ${esc(chip)}</button>`).join('')}
         </div>
-        <textarea class="inquiry-area" rows="4" data-claim-field="step2" placeholder="写清工况局限、传感器弱点或人机权责边界…" ${locked ? 'readonly' : ''}>${esc(rec.step2)}</textarea>
+        <textarea class="inquiry-area" rows="4" data-claim-field="step2" placeholder="写清工况局限、传感器弱点或人机权责边界，提交后左侧第二层将散雾显影…" ${locked ? 'readonly' : ''}>${esc(rec.step2)}</textarea>
         <div class="inquiry-nav">
           <button type="button" class="secondary" data-claim-step="1">← 上一阶</button>
-          <button type="button" class="secondary inquiry-next-btn" data-claim-step="3">下一阶 · 来源与盖印 →</button>
+          <button type="button" class="btnScrollOrder inquiry-next-btn" data-action="advance-step2">追问显影 · 进三阶 →</button>
         </div>
       </div>`
       : `
       <div class="inquiry-panel">
-        <p class="inquiry-prompt"><strong>三阶 · 来源与盖印：</strong>简记核对出处（选填），并亲手盖下你的辨伪印章。</p>
+        <p class="inquiry-prompt"><strong>三阶 · 来源与盖印：</strong>简记核对出处（选填，填选即显影第三层），对照左侧底片亲手盖印。</p>
         <div class="angle-chips" aria-label="三阶出处参考">
           ${claim.step3Chips.slice(0, 2).map((chip, i) => `<button type="button" class="angle-chip" data-chip-field="step3Source" data-chip-index="${i}" ${locked ? 'disabled' : ''}>+ ${esc(chip)}</button>`).join('')}
         </div>
-        <input type="text" class="inquiry-source-input" data-claim-field="step3Source" value="${esc(rec.step3Source)}" placeholder="选填：拟核对的手册版本、报告编号或试验协议…" ${locked ? 'readonly' : ''}>
+        <input type="text" class="inquiry-source-input" data-claim-field="step3Source" value="${esc(rec.step3Source)}" placeholder="选填：拟核对的手册版本、报告编号或试验协议（填写即显影第三层）…" ${locked ? 'readonly' : ''}>
         <div class="seal-picker-block">
           <div class="seal-grid" role="group" aria-label="辨伪实体印章">
             ${C.seals.map(sealName => `
@@ -404,8 +442,6 @@
           ${!locked ? btn('finish-claim', finishLabel, 'btnScrollOrder') : btn('go-graph', '查看知识图谱 →', 'btnScrollOrder')}
         </div>
       </div>`;
-
-    const showingFilm = rec.xrayPinned && !claimFrontView;
 
     return `
       <div class="wb-topbar">
@@ -427,45 +463,31 @@
       </div>
 
       <div class="wb-grid">
-        <section class="xray-column" aria-label="青铜照妖鉴透视展牌">
-          <div class="xray-stage ${showingFilm ? 'is-pinned' : ''} ${rec.xrayPinned && claimFrontView ? 'is-front-view' : ''}" id="xrayStage" data-claim-id="${claim.id}">
-            <div class="xray-surface">
-              <div class="xray-surface-meta">
+        <section class="reveal-column" aria-label="宣传语与三层照妖显影牌">
+          <div class="reveal-board" id="revealBoard" data-claim-id="${claim.id}" data-revealed-level="${rev}">
+            <div class="claim-hero-box">
+              <div class="claim-hero-meta">
                 <span class="claim-source">${esc(claim.source)}</span>
-                <span class="xray-tag-hint">${rec.xrayPinned ? '已显影' : '拖镜照影'}</span>
+                <span class="reveal-progress-pill ${rev >= 3 ? 'is-complete' : rev > 0 ? 'is-partial' : ''}" id="revealProgressPill">${rev >= 3 ? '三层底片已照见 ✓' : `已显影 ${rev}/3 层`}</span>
               </div>
               <h3>${esc(claim.title)}</h3>
-              <blockquote class="xray-quote">「${esc(claim.quote)}」</blockquote>
+              <blockquote class="claim-quote">「${esc(claim.quote)}」</blockquote>
             </div>
-            <div class="xray-reveal" id="xrayReveal" aria-hidden="${!showingFilm}">
-              <div class="xray-reveal-inner">
-                <div class="xray-reveal-eyebrow">${esc(claim.xrayTitle)}</div>
-                <p class="xray-reveal-text">${esc(claim.xrayText)}</p>
-                <div class="xray-reveal-tags">${claim.xrayTags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
-              </div>
+            <div class="reveal-divider"><span>以三阶追问为鉴 · 逐层显影真实底片</span></div>
+            <div class="reveal-layers" id="revealLayers" aria-label="三层显影底片">
+              ${claim.revealLayers.map(layer => renderRevealLayerHtml(layer, rev, step)).join('')}
             </div>
-            <div class="bronze-mirror-actor ${rec.xrayPinned ? 'is-parked' : ''}" id="mirrorActor" role="slider" tabindex="0" aria-label="拖动青铜照妖鉴透视底层证据" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(mirrorPos.x * 100)}">
-              <img src="assets/bronze-mirror.png" alt="青铜照妖鉴" draggable="false">
-            </div>
-            <div class="mirror-lens-ring ${rec.xrayPinned ? 'is-hidden' : ''}" id="mirrorLensRing" aria-hidden="true"></div>
-          </div>
-
-          <div class="xray-controls">
-            ${!rec.xrayPinned
-              ? `<button type="button" class="secondary" data-action="sweep-mirror">移镜照影</button>
-                 <button type="button" class="primary compact-primary" data-action="pin-xray">定影显证</button>`
-              : `<span class="xray-pinned-badge">✓ 底片已显影</span>
-                 <button type="button" class="secondary" data-action="toggle-front">${claimFrontView ? '切回看底片' : '翻回看宣传语'}</button>`}
           </div>
         </section>
 
         <section class="inquiry-column case-paper" aria-label="三阶追问宣纸卡">
           <div class="inquiry-head">
             <h3>${esc(claim.title)}${rec.done ? ` <span class="done-seal-chip">${esc(rec.seal)}</span>` : ''}</h3>
+            <span class="inquiry-kicker">追问即照妖 · 逐阶显影</span>
           </div>
           <div class="step-tabs" role="tablist" aria-label="三阶追问步骤">
-            <button type="button" role="tab" class="tab" data-claim-step="1" aria-selected="${step === 1}">一阶 · 追依据 ${rec.step1.trim() ? '✓' : ''}</button>
-            <button type="button" role="tab" class="tab" data-claim-step="2" aria-selected="${step === 2}">二阶 · 追边界 ${rec.step2.trim() ? '✓' : ''}</button>
+            <button type="button" role="tab" class="tab" data-claim-step="1" aria-selected="${step === 1}">一阶 · 追依据 ${rev >= 1 ? '✓' : ''}</button>
+            <button type="button" role="tab" class="tab" data-claim-step="2" aria-selected="${step === 2}">二阶 · 追边界 ${rev >= 2 ? '✓' : ''}</button>
             <button type="button" role="tab" class="tab" data-claim-step="3" aria-selected="${step === 3}">三阶 · 来源与盖印 ${rec.seal ? '✓' : ''}</button>
           </div>
           ${stepBody}
@@ -473,52 +495,28 @@
       </div>`;
   }
 
-  /* ======== Real-time Mirror Clip-Path Geometry Sync ======== */
-  function updateMirrorLens() {
-    const stage = main.querySelector('#xrayStage');
-    const actor = main.querySelector('#mirrorActor');
-    const reveal = main.querySelector('#xrayReveal');
-    const ring = main.querySelector('#mirrorLensRing');
-    if (!stage || !actor || !reveal || !ring) return;
-    const claim = C.claims.find(c => c.id === stage.dataset.claimId);
-    const pinned = !!s.claims[claim?.id]?.xrayPinned;
-
-    const sw = stage.clientWidth;
-    const sh = stage.clientHeight;
-    if (!sw || !sh) return;
-
-    const mirrorW = Math.min(238, Math.max(146, sw * 0.37));
-    const mirrorH = mirrorW * (1312 / 1199);
-    const offsetX = mirrorW * 0.432;
-    const offsetY = mirrorH * 0.320;
-    const glassR = mirrorW * 0.206;
-
-    const gx = Math.max(glassR * 0.5, Math.min(sw - glassR * 0.5, mirrorPos.x * sw));
-    const gy = Math.max(glassR * 0.5, Math.min(sh - glassR * 0.5, mirrorPos.y * sh));
-
-    actor.style.width = mirrorW + 'px';
-    actor.style.height = mirrorH + 'px';
-
-    if (pinned) {
-      actor.style.left = (sw - mirrorW * 0.46) + 'px';
-      actor.style.top = (sh - mirrorH * 0.42) + 'px';
-      const clip = claimFrontView ? 'circle(0px at 50% 50%)' : 'circle(150% at 50% 50%)';
-      reveal.style.clipPath = clip;
-      reveal.style.webkitClipPath = clip;
-      ring.classList.add('is-hidden');
-    } else {
-      actor.style.left = (gx - offsetX) + 'px';
-      actor.style.top = (gy - offsetY) + 'px';
-      const clip = `circle(${Math.round(glassR)}px at ${Math.round(gx)}px ${Math.round(gy)}px)`;
-      reveal.style.clipPath = clip;
-      reveal.style.webkitClipPath = clip;
-      ring.classList.remove('is-hidden');
-      ring.style.width = (glassR * 2) + 'px';
-      ring.style.height = (glassR * 2) + 'px';
-      ring.style.left = (gx - glassR) + 'px';
-      ring.style.top = (gy - glassR) + 'px';
+  function syncLayer3InPlace() {
+    const claim = C.claims.find(c => c.id === s.activeClaimId);
+    if (!claim) return;
+    const rec = s.claims[claim.id];
+    const board = main.querySelector('#revealBoard');
+    const layersWrap = main.querySelector('#revealLayers');
+    const pill = main.querySelector('#revealProgressPill');
+    if (!board || !layersWrap) return;
+    board.dataset.revealedLevel = String(rec.revealedLevel);
+    if (pill) {
+      pill.textContent = rec.revealedLevel >= 3 ? '三层底片已照见 ✓' : `已显影 ${rec.revealedLevel}/3 层`;
+      pill.classList.toggle('is-complete', rec.revealedLevel >= 3);
+      pill.classList.toggle('is-partial', rec.revealedLevel > 0 && rec.revealedLevel < 3);
     }
-    actor.setAttribute('aria-valuenow', String(Math.round(mirrorPos.x * 100)));
+    const layer3 = claim.revealLayers.find(l => l.level === 3);
+    const oldEl = layersWrap.querySelector('[data-layer="3"]');
+    if (layer3 && oldEl) {
+      justRevealedLevel = 3;
+      const tpl = document.createElement('template');
+      tpl.innerHTML = renderRevealLayerHtml(layer3, rec.revealedLevel, s.claimStep);
+      oldEl.replaceWith(tpl.content.firstElementChild);
+    }
   }
 
   /* ======== Radial Mind-Map SVG Generator (3-Tier Horizontal Radial Layout) ======== */
@@ -529,7 +527,7 @@
         id: 'card-' + c.id,
         title: c.title,
         badge: rec.seal || '已结案',
-        sub: (rec.step1 || rec.step2 || c.xrayText || '').slice(0, 22)
+        sub: (rec.step1 || rec.step2 || c.filmSummary || '').slice(0, 22)
       };
     });
     const byBranch = Object.fromEntries(C.graphBranches.map(b => [b.id, []]));
@@ -648,7 +646,7 @@
     const conclText = String(data.conclusion || '').trim();
     const footerBlock = preview ? '' : `<g>
       <rect x="44" y="${svgH - 82}" width="${svgW - 88}" height="52" rx="10" fill="#0b1d20" stroke="#c9a25e" stroke-opacity="0.45"/>
-      <text x="64" y="${svgH - 51}" fill="#efe6d2" font-size="14.5">个人核查结论：${esc((conclText || '已完成四条宣传语照妖追问与个人图谱整理').slice(0, 74))}</text>
+      <text x="64" y="${svgH - 51}" fill="#efe6d2" font-size="14.5">个人核查结论：${esc((conclText || '已完成四条宣传语三阶追问与个人图谱整理').slice(0, 74))}</text>
     </g>`;
 
     const headerBlock = preview
@@ -928,7 +926,7 @@
             <div class="desk-block-head">
               <h3>1 · 个人核查结论</h3>
             </div>
-            <textarea class="desk-area" rows="4" data-field="conclusion" placeholder="综合四条宣传语的照妖底片、ODD 边界局限与待查协议，写下你的审计结论…" ${locked ? 'readonly' : ''}>${esc(s.conclusion)}</textarea>
+            <textarea class="desk-area" rows="4" data-field="conclusion" placeholder="综合四条宣传语的三层显影底片、ODD 边界局限与待查协议，写下你的审计结论…" ${locked ? 'readonly' : ''}>${esc(s.conclusion)}</textarea>
           </div>
 
           <div class="desk-block">
@@ -943,7 +941,7 @@
                   <span>${esc(item.label)}</span>
                 </label>`).join('')}
             </div>
-            <textarea class="desk-area is-reflect" rows="3" data-field="reflection" placeholder="复盘你在照妖追问、边界辨析与图谱梳理中的收获与仍待补强之处…" ${locked ? 'readonly' : ''}>${esc(s.reflection)}</textarea>
+            <textarea class="desk-area is-reflect" rows="3" data-field="reflection" placeholder="复盘你以三阶追问为鉴、辨析边界与梳理图谱中的收获与仍待补强之处…" ${locked ? 'readonly' : ''}>${esc(s.reflection)}</textarea>
           </div>
 
           <div class="desk-submit-block">
@@ -989,9 +987,9 @@
 <strong>二阶追边界：</strong>${esc(rec.step2 || '—')}${rec.step3Source ? `\n<strong>三阶出处记：</strong>${esc(rec.step3Source)}` : ''}</div>
         </div>
         <div>
-          <h3>照妖底片与参考解析</h3>
+          <h3>三层显影底片与参考解析</h3>
           <p><strong>参考印章：</strong>${esc(c.refSeal)}</p>
-          <p><strong>照妖底片：</strong>${esc(c.xrayText)}</p>
+          <p><strong>三层底片：</strong>${esc(c.filmSummary)}</p>
           <p>${esc(c.refAnalysis)}</p>
         </div>
       </section>`;
@@ -1133,9 +1131,6 @@
 
     document.querySelector('#edition').textContent = C.badge;
 
-    if (s.scene === 2 && s.activeClaimId) {
-      requestAnimationFrame(updateMirrorLens);
-    }
     if (s.scene === 3) {
       requestAnimationFrame(() => {
         drawGraphWires();
@@ -1231,27 +1226,51 @@
 
     if (action === 'go-claims') return go(2, true);
 
-    if (action === 'sweep-mirror') {
+    if (action === 'advance-step1') {
       if (!s.activeClaimId) return;
-      mirrorPos = mirrorPos.x > 0.52 ? { x: 0.36, y: 0.48 } : { x: 0.62, y: 0.52 };
-      updateMirrorLens();
-      return;
-    }
-
-    if (action === 'pin-xray') {
-      if (!s.activeClaimId) return;
-      const rec = s.claims[s.activeClaimId];
-      rec.xrayPinned = true;
-      claimFrontView = false;
+      const claim = C.claims.find(c => c.id === s.activeClaimId);
+      const rec = s.claims[claim.id];
+      if (!rec.step1.trim()) {
+        return notify('请先写下或点选「一阶 · 追依据」的追问要点，再追问显影。');
+      }
+      const newlyRevealed = rec.revealedLevel < 1;
+      rec.revealedLevel = Math.max(rec.revealedLevel, 1);
+      justRevealedLevel = newlyRevealed ? 1 : 0;
+      s.claimStep = 2;
       sound('playConfirm');
-      save(`照妖定影显证：${C.claims.find(c => c.id === s.activeClaimId)?.title || ''}`);
+      save(newlyRevealed ? `一阶追问显影（依据照见）：${claim.title}` : undefined);
       render();
       return;
     }
 
-    if (action === 'toggle-front') {
+    if (action === 'advance-step2') {
       if (!s.activeClaimId) return;
-      claimFrontView = !claimFrontView;
+      const claim = C.claims.find(c => c.id === s.activeClaimId);
+      const rec = s.claims[claim.id];
+      if (!rec.step2.trim()) {
+        return notify('请先写下或点选「二阶 · 追边界」的追问要点，再追问显影。');
+      }
+      const newlyRevealed = rec.revealedLevel < 2;
+      rec.revealedLevel = Math.max(rec.revealedLevel, 2);
+      justRevealedLevel = newlyRevealed ? 2 : 0;
+      s.claimStep = 3;
+      sound('playConfirm');
+      save(newlyRevealed ? `二阶追问显影（边界照见）：${claim.title}` : undefined);
+      render();
+      return;
+    }
+
+    if (action === 'reveal-layer3') {
+      if (!s.activeClaimId) return;
+      const claim = C.claims.find(c => c.id === s.activeClaimId);
+      const rec = s.claims[claim.id];
+      if (rec.revealedLevel < 2) {
+        return notify('请先完成前两阶追问，再显影第三层来源要点。');
+      }
+      rec.revealedLevel = 3;
+      justRevealedLevel = 3;
+      sound('playConfirm');
+      save(`三阶来源核验显影：${claim.title}`);
       render();
       return;
     }
@@ -1260,19 +1279,19 @@
       if (!s.activeClaimId || s.submission) return;
       const claim = C.claims.find(c => c.id === s.activeClaimId);
       const rec = s.claims[claim.id];
-      if (!rec.xrayPinned) return notify('请先移青铜鉴透视并点击「定影显证」，再盖印结案。');
-      if (!rec.step1.trim()) { s.claimStep = 1; render(); return notify('请完成「一阶 · 追依据」的简短记录。'); }
-      if (!rec.step2.trim()) { s.claimStep = 2; render(); return notify('请完成「二阶 · 追边界」的简短记录。'); }
+      if (!rec.step1.trim()) { s.claimStep = 1; justRevealedLevel = 0; render(); return notify('请完成「一阶 · 追依据」并点击「追问显影 · 进二阶 →」。'); }
+      if (!rec.step2.trim()) { s.claimStep = 2; justRevealedLevel = 0; render(); return notify('请完成「二阶 · 追边界」并点击「追问显影 · 进三阶 →」。'); }
       if (!rec.seal) return notify('请亲手盖下一枚辨伪印章。');
+      rec.revealedLevel = 3;
       rec.done = true;
       rec.doneAt = Date.now();
+      justRevealedLevel = 0;
       sound('playSeal');
       const nextUndone = C.claims.find(c => !s.claims[c.id].done);
       if (nextUndone) {
+        const nextRec = s.claims[nextUndone.id];
         s.activeClaimId = nextUndone.id;
-        s.claimStep = 1;
-        claimFrontView = false;
-        mirrorPos = { x: 0.72, y: 0.50 };
+        s.claimStep = nextRec.revealedLevel >= 2 ? 3 : nextRec.revealedLevel === 1 ? 2 : 1;
         save(`宣传语结案盖印：${claim.title}`);
         render();
         notify(`「${claim.shortTitle}」已结案沉淀知识卡，已切至「${nextUndone.shortTitle}」。`);
@@ -1420,10 +1439,11 @@
     if (b.dataset.action) return handle(b.dataset.action);
 
     if (b.dataset.openClaim) {
-      s.activeClaimId = b.dataset.openClaim;
-      s.claimStep = 1;
-      claimFrontView = false;
-      mirrorPos = { x: 0.72, y: 0.50 };
+      const nextId = b.dataset.openClaim;
+      const nextRec = s.claims[nextId];
+      s.activeClaimId = nextId;
+      s.claimStep = nextRec.revealedLevel >= 2 ? 3 : nextRec.revealedLevel === 1 ? 2 : 1;
+      justRevealedLevel = 0;
       sound();
       save();
       render();
@@ -1431,7 +1451,18 @@
     }
 
     if (b.dataset.claimStep) {
-      s.claimStep = Number(b.dataset.claimStep);
+      const targetStep = Number(b.dataset.claimStep);
+      const rec = s.claims[s.activeClaimId];
+      if (targetStep === 2 && rec.revealedLevel < 1) {
+        if (rec.step1.trim()) return handle('advance-step1');
+        return notify('请先完成「一阶 · 追依据」并点击「追问显影 · 进二阶 →」。');
+      }
+      if (targetStep === 3 && rec.revealedLevel < 2) {
+        if (rec.revealedLevel >= 1 && rec.step2.trim()) return handle('advance-step2');
+        return notify('请先完成「二阶 · 追边界」并点击「追问显影 · 进三阶 →」。');
+      }
+      s.claimStep = targetStep;
+      justRevealedLevel = 0;
       sound();
       save();
       render();
@@ -1444,9 +1475,22 @@
       const chipArr = fieldKey === 'step1' ? claim.step1Chips : fieldKey === 'step2' ? claim.step2Chips : claim.step3Chips;
       const snippet = chipArr[Number(b.dataset.chipIndex)];
       if (snippet) {
-        const cur = s.claims[claim.id][fieldKey] || '';
-        if (!cur.includes(snippet)) {
-          s.claims[claim.id][fieldKey] = cur.trim() ? `${cur.trim()}；${snippet}` : snippet;
+        const rec = s.claims[claim.id];
+        const cur = rec[fieldKey] || '';
+        const changed = !cur.includes(snippet);
+        if (changed) {
+          rec[fieldKey] = cur.trim() ? `${cur.trim()}；${snippet}` : snippet;
+        }
+        if (fieldKey === 'step3Source' && rec.revealedLevel >= 2 && rec.revealedLevel < 3) {
+          rec.revealedLevel = 3;
+          justRevealedLevel = 3;
+          sound('playConfirm');
+          save(`三阶来源核验显影：${claim.title}`);
+          render();
+          return;
+        }
+        if (changed) {
+          justRevealedLevel = 0;
           sound();
           save();
           render();
@@ -1456,7 +1500,11 @@
     }
 
     if (b.dataset.pickSeal && s.activeClaimId && !s.submission) {
-      s.claims[s.activeClaimId].seal = b.dataset.pickSeal;
+      const rec = s.claims[s.activeClaimId];
+      const newlyL3 = rec.revealedLevel === 2;
+      rec.seal = b.dataset.pickSeal;
+      if (newlyL3) rec.revealedLevel = 3;
+      justRevealedLevel = newlyL3 ? 3 : 0;
       sound('playSeal');
       save();
       render();
@@ -1489,7 +1537,15 @@
       return;
     }
     if (el.dataset.claimField && s.activeClaimId) {
-      s.claims[s.activeClaimId][el.dataset.claimField] = el.value;
+      const rec = s.claims[s.activeClaimId];
+      rec[el.dataset.claimField] = el.value;
+      if (el.dataset.claimField === 'step3Source' && el.value.trim() && rec.revealedLevel === 2) {
+        rec.revealedLevel = 3;
+        sound('playConfirm');
+        syncLayer3InPlace();
+        save(`三阶来源核验显影：${C.claims.find(c => c.id === s.activeClaimId)?.title || ''}`);
+        return;
+      }
       save();
       return;
     }
@@ -1502,66 +1558,6 @@
     if (el.dataset.field) {
       s[el.dataset.field] = el.value;
       save();
-    }
-  });
-
-  /* ======== Real-Time Pointer Drag for Bronze Mirror X-Ray ======== */
-  function moveMirrorToPointer(e, stage) {
-    const rect = stage.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    mirrorPos = {
-      x: Math.max(0.08, Math.min(0.92, (e.clientX - rect.left) / rect.width)),
-      y: Math.max(0.14, Math.min(0.86, (e.clientY - rect.top) / rect.height))
-    };
-    updateMirrorLens();
-  }
-
-  main.addEventListener('pointerdown', e => {
-    if (paused) return;
-    const stage = e.target.closest('#xrayStage');
-    if (!stage) return;
-    const actor = e.target.closest('#mirrorActor');
-    const isTouch = e.pointerType === 'touch';
-    if (!actor && !isTouch) return;
-    if (s.activeClaimId && s.claims[s.activeClaimId]?.xrayPinned) {
-      s.claims[s.activeClaimId].xrayPinned = false;
-      claimFrontView = false;
-      stage.classList.remove('is-pinned', 'is-front-view');
-      main.querySelector('#mirrorActor')?.classList.remove('is-parked');
-    }
-    mirrorDragging = true;
-    (actor || stage).setPointerCapture?.(e.pointerId);
-    stage.classList.add('is-scanning');
-    moveMirrorToPointer(e, stage);
-  });
-
-  main.addEventListener('pointermove', e => {
-    if (!mirrorDragging) return;
-    const stage = main.querySelector('#xrayStage');
-    if (!stage) return;
-    moveMirrorToPointer(e, stage);
-  });
-
-  function stopMirrorDrag() {
-    if (!mirrorDragging) return;
-    mirrorDragging = false;
-    main.querySelector('#xrayStage')?.classList.remove('is-scanning');
-  }
-  main.addEventListener('pointerup', stopMirrorDrag);
-  main.addEventListener('pointercancel', stopMirrorDrag);
-
-  main.addEventListener('keydown', e => {
-    if (paused) return;
-    const actor = e.target.closest('#mirrorActor');
-    if (actor && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
-      e.preventDefault();
-      const dx = e.key === 'ArrowLeft' ? -0.08 : e.key === 'ArrowRight' ? 0.08 : 0;
-      const dy = e.key === 'ArrowUp' ? -0.08 : e.key === 'ArrowDown' ? 0.08 : 0;
-      mirrorPos = {
-        x: Math.max(0.1, Math.min(0.9, mirrorPos.x + dx)),
-        y: Math.max(0.16, Math.min(0.84, mirrorPos.y + dy))
-      };
-      updateMirrorLens();
     }
   });
 
@@ -1671,7 +1667,6 @@
   });
 
   window.addEventListener('resize', () => {
-    if (s.scene === 2 && s.activeClaimId) updateMirrorLens();
     if (s.scene === 3) drawGraphWires();
   });
 

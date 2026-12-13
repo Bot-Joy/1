@@ -41,4 +41,49 @@ assert.equal(store.persist({ ...draft, submission: { at: 4, original: false } })
 store.loadForStage();
 records.set(store.storageKey(), JSON.stringify({ ...draft, submission: { at: 5, otherTab: true } }));
 assert.equal(store.persist({ ...draft, submission: { at: 3, original: true } }), false);
-console.log('Chapter five data invariants passed.');
+
+// D1 / D2 / B3 inquiry state invariants (completeness, immutable chart switching, reference anchors)
+const inquiryCtx = { window: {}, structuredClone };
+vm.runInNewContext(await fs.readFile(new URL('../platform-v2/ch5-jianwang/inquiry.js', import.meta.url), 'utf8'), inquiryCtx);
+const inq = inquiryCtx.window.JianwangInquiry;
+
+// D2: only genuinely missing items are listed; mandatory summary is removed
+const completeDraft = {
+  initialSeal: { at: 1, answers: { claim: 'c', reason: 'r', need: 'n' } },
+  evidence: [{ table: 'D01', row: 0, year: 2024, metric: 'accidents', value: 108, note: 'a' }, { table: 'D02', row: 1, year: 2024, metric: 'accidents', value: 48, note: 'b' }],
+  charts: [
+    { id: 'c1', config: { table: 'D01', relation: 'trend', title: '总量趋势' }, observation: '总量100→120→108' },
+    { id: 'c2', config: { table: 'D02', relation: 'share', title: '雨天构成' }, observation: '雨天构成40%→40%→44.44%' }
+  ],
+  chain: { tableA: 'D01', tableB: 'D02', comparison: { table: 'D01', category: '全部事故', previous: 120, current: 108, text: '-10.00%' }, observation: 'o', explanation: 'e', limitation: 'l', further: 'f' },
+  notes: { decision: '保留', decisionReason: 'r', conclusion: 'c', suggestion: 's', selfRating: '基本完成', reflection: 'ref' },
+  attachment: { name: 'report.txt', size: 100, contentBase64: 'YWJj', sha256: 'deadbeef' }
+};
+assert.deepEqual([...inq.missing(completeDraft)], []); // no summary required
+const onlySelfMissing = structuredClone(completeDraft);
+onlySelfMissing.notes.selfRating = '';
+onlySelfMissing.attachment = null;
+assert.deepEqual([...inq.missing(onlySelfMissing).map(m => m.field)], ['selfRating', 'generateAttachment']);
+const sameTableChain = structuredClone(completeDraft);
+sameTableChain.chain.tableB = 'D01';
+assert.deepEqual([...inq.missing(sameTableChain).map(m => m.field)], ['observation']);
+
+// D1: resolving saved chart returns an immutable clone synced to exact chart ID without mutating snapshot
+const pick2 = inq.resolveSavedChart(completeDraft.charts, 'c2');
+const pick1 = inq.resolveSavedChart(completeDraft.charts, 'c1');
+const pickFallback = inq.resolveSavedChart(completeDraft.charts, null);
+assert.equal(pick2.observation, '雨天构成40%→40%→44.44%');
+assert.equal(pick1.observation, '总量100→120→108');
+assert.equal(pickFallback.id, 'c1');
+pick1.observation = 'mutated-copy';
+assert.equal(completeDraft.charts[0].observation, '总量100→120→108');
+
+// B3: reference anchors correspond to student's chosen tables and zero/missing edge cases
+const targetsNormal = inq.referenceTargets(completeDraft);
+assert(targetsNormal.some(t => t.idx === 1 && t.label.includes('D01')));
+assert(targetsNormal.some(t => t.idx === 2 && t.label.includes('D02')));
+const edgeSub = structuredClone(completeDraft);
+edgeSub.chain.comparison = { table: 'D02', category: '雪', previous: 0, current: 6, text: '上期为0，同比百分比不定义' };
+assert(inq.referenceTargets(edgeSub).some(t => t.idx === 3 && t.label.includes('零分母')));
+
+console.log('Chapter five data & inquiry state invariants passed.');

@@ -57,7 +57,7 @@
   function renderProject() {
     document.body.classList.add('has-jianwang-stage');
     const url = new URL(location.href); url.searchParams.set('chapter', '5'); history.replaceState(null, '', url);
-    if (!frame) { frame = document.createElement('iframe'); frame.id = 'jianwangStage'; frame.title = '卷五 · 数据侦探'; frame.src = 'ch5-jianwang/index.html?v=1'; frame.addEventListener('load', () => { const p = g.DaoanChapterPack.getState(); pause(!p.active || p.curtainOpen || !!p.activeTool); }); }
+    if (!frame) { frame = document.createElement('iframe'); frame.id = 'jianwangStage'; frame.title = '卷五 · 数据侦探'; frame.src = 'ch5-jianwang/index.html?v=2'; frame.addEventListener('load', () => { const p = g.DaoanChapterPack.getState(); pause(!p.active || p.curtainOpen || !!p.activeTool); }); }
     const body = document.getElementById('projBody'); if (frame.parentElement !== body) body.replaceChildren(frame);
     syncProgress(); g.DaoanChapterPack.setActive(true); g.DaoanChapterPack.setGateLock(false); pause(false);
     if (latest) g.DaoanChapterPack.update(latest);

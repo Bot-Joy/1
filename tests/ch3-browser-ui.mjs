@@ -45,7 +45,7 @@ export async function driver(page, {width, height, artifactDir}) {
         if(getComputedStyle(curtain).opacity!==(pack.curtainOpen?'1':'0'))return false;
       }
       const frame=document.querySelector('#zhixingStage');if(!frame||frame.inert||!frame.getClientRects().length)return true;
-      const stage=frame.contentDocument?.querySelector('main');return !stage||getComputedStyle(stage).opacity==='1';
+      const stage=frame.contentDocument?.querySelector('main');return !stage||(getComputedStyle(stage).opacity==='1'&&!stage.getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect.getTiming().iterations!==Infinity));
     })()`);
     const capture=await page.cdp('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await fs.mkdir(artifactDir,{recursive:true});await fs.writeFile(artifactDir+'/'+name+'.png',Buffer.from(capture.data,'base64'));
   };

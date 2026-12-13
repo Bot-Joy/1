@@ -125,6 +125,10 @@
       faqi.setAttribute('aria-disabled', String(locked)); find('.dcp-seal-strip').hidden = !locked;
       find('.dcp-noai-tag').hidden = !locked;
       if (locked && activeTool === 'faqi') { closeTool(); notice('打坐静思中 · AI 暂退'); }
+      if (!locked) {
+        const el = find('.dcp-notice');
+        if (el && el.textContent.includes('AI 暂退')) { clearTimeout(noticeTimer); el.classList.remove('is-visible'); }
+      }
     }
     function update(next = {}) {
       Object.assign(config, next);

@@ -1,76 +1,86 @@
-# 卷三可玩实现与统一规范验收
+# 卷三《智行合一·照妖辨伪》实机重做与统一规范验收报告
 
-2026-12-13。已在独立分支 `mai773769770-tech/ch3-game-and-design-specs` 完成统一规范落盘、课程第三章《智行合一·照妖辨伪》的七幕个人可玩闭环，并以明确标识的虚构教学包完成真实 Chromium 验收。基线为 `9a1c596`；未修改其他工作区，未推送、未发布、未打开 PR。
+2026-12-13。在独立分支 `mai773769770-tech/ch3-game-and-design-specs`（基线 `9a1c596`）已完成卷三《智行合一·照妖辨伪》按定稿卷一（`platform-v2/ch1-guanlan/`）实机标准的七幕重做、6 项雨夜施工情境专属美术新制、共享实体任务书模块抽取、卷一回归验证及四视口真实 Chromium 验收。未修改其他工作区，未执行 `git push`、未合并 `main`、未发布。
 
-> **材料截图复核更正**：旧 `ch3-1500-mirror.png` 是关闭浮层退场中的空壳帧，不能作为材料可读证据。原因是验收截图只等打开转场、漏等关闭转场；已修正驱动并替换稳定镜台图，未修改生产组件。1500/1305/340 三份原文、独立滚动、典籍库索引与关闭/刷新/首页重入的真实复核见 [材料专项报告](docs/design/materials-review.md)。
+## 可玩预览入口
 
-## 本地预览
+本地预览服务运行在 **8903** 端口（原有 **8899** 主线服务保持未动）：
 
-独立服务使用 **8903**，已放在“卷三预览 · 8903”的保留终端中；原有 **8899** 主线服务保持运行。
+1. 教师独立登录：[http://127.0.0.1:8903/platform-v2/teacher-login.html](http://127.0.0.1:8903/platform-v2/teacher-login.html)（演示账号 `T202601 / shuyuan2026`）。
+2. 卷三隔离预览直达：[http://127.0.0.1:8903/platform-v2/student.html?preview=teacher&chapter=3](http://127.0.0.1:8903/platform-v2/student.html?preview=teacher&chapter=3)（无需重玩卷一、卷二；独立 `preview:` 存档，不写入学生进度；终幕连续两次点击「另开预览卷」可仅重置当前教师的卷三预览）。
+3. 卷一回归与六境入口：[http://127.0.0.1:8903/platform-v2/student.html?preview=teacher](http://127.0.0.1:8903/platform-v2/student.html?preview=teacher)。
+4. 正常学生登录：[http://127.0.0.1:8903/platform-v2/student-login.html](http://127.0.0.1:8903/platform-v2/student-login.html)（保留顺序解锁规则）。
 
-1. 打开 [教师独立登录](http://127.0.0.1:8903/platform-v2/teacher-login.html)，用仓库已有演示教师 `T202601 / shuyuan2026` 登录。
-2. 点击书院左栏“预览卷三 · 照妖辨伪”，或打开 [第三章隔离预览](http://127.0.0.1:8903/platform-v2/student.html?preview=teacher&chapter=3)。不需要重玩前两章。
-3. 完成后可在终幕连续两次确认“另开预览卷”，只重置该教师的卷三预览。
+服务停止后可在本分支根目录运行 `python3 -m http.server 8903 --bind 127.0.0.1` 重启。
 
-[正常学生入口](http://127.0.0.1:8903/platform-v2/student-login.html) 保留顺序解锁；仓库已有学生演示口令见 README。服务停止后可在本分支根目录执行 `python3 -m http.server 8903 --bind 127.0.0.1` 重新启动。
+## 规范边界与文档索引
 
-## 文档与教学来源
+- 统一入口：[docs/design/README.md](docs/design/README.md)
+- 统一制作规范：[docs/design/chapter-guide.md](docs/design/chapter-guide.md) — 已明确写入「**通用模块复用**（单顶栏/行囊、玄石音、双木轴任务书、存档桥接契约） vs **章节专属美术新制**（雨夜实景、透明可交互器物、专属题目与导图）」的边界规则。
+- 卷一代码取证基准：[docs/design/chapter-one-baseline.md](docs/design/chapter-one-baseline.md)
+- 卷三分幕策划与资产台账：[docs/design/chapter-three.md](docs/design/chapter-three.md)
+- 材料与浮层关闭转场专项复核：[docs/design/materials-review.md](docs/design/materials-review.md)
 
-统一入口是 [设计与章节制作索引](docs/design/README.md)，README、视觉总纲和架构总纲均已链接并标明实施状态。新增 [统一制作规范](docs/design/chapter-guide.md)、[卷一代码取证基准](docs/design/chapter-one-baseline.md)、[第三章七幕策划](docs/design/chapter-three.md)，区分主人已定、代码已实现、已定待实现、待确认；旧技术总纲继续保持废止标识。
+## 逐幕新图与复用模块清单
 
-教学主题与成果要求取自 `ARCHITECTURE_V2.md` §3.3/3.4/5.1、`platform-v2/data.js` 的第三章、`teacher.html` 教学包配置，以及旧 `prototype-ia.html/stages.js` 的照妖镜概念。确认第三章为“汽车主动安全技术前沿”，根器“鼻嗅爱”，后继卷四“把脉通衢”。仓库没有客户 V1.0 原件、真实发布会/手册/ODD 实测包、正式前测题库和评分量表，总纲也明确标为待补。
-
-本次 `content.js` 提供有版本号的虚构宣传卷、试验卷和手册卷，持续标注“教学演示，非车型性能或法规依据”。没有编造试验数字、法规条号、真实事故机理、联网回复或评分。新舞台与其行囊不会引用旧数据层未经核验的拟制标准摘句；原有其他章节的通用原型内容仍需后续逐章核验。
-
-## 实现与文件
-
-七幕：雨夜受命 → ADAS 初答 → 青铜照妖鉴阅卷取证及三句宣传判断 → 主动落禁字诀独立静思 → 依据/边界/来源三签追问 → 个人思维导图、结论、自评与正式呈卷 → 原答参考对照、个人成果、修习留痕和卷四导航。
-
-| 文件 | 改动 |
-| --- | --- |
-| `platform-v2/ch3-zhixing.js` | 按账号/教师预览隔离的存档、平台桥接、进度与根器回写、下一章、第三章上下文安全材料与工具 |
-| `platform-v2/ch3-zhixing/index.html/content.js/play.js/style.css` | 进入时加载的七幕舞台、虚构教学包、实际器物操作、导图生成和 SVG/JSON 导出、不可变提交与延迟参考 |
-| `platform-v2/student.html` | 第三章真实入口、单顶栏与行囊回调、封禁恢复、顺序状态及卷二既有成果入口的持久化解锁桥接 |
-| `platform-v2/chapter-pack.css` | 卷一/卷三共用舞台尺寸，所有复用章节窄屏顶栏统一 60px，保持单顶栏 |
-| `platform-v2/teacher.html/data.js` | 教师直接隔离预览链接、第三章实际可玩状态映射 |
-| `README.md / DESIGN_AND_FRAMEWORK.md / ARCHITECTURE_V2.md / docs/design/*.md` | 权威索引、实施状态、规范和分幕策划 |
-| `tests/ch3-browser-ui.mjs`、`tests/README.md` | 可重放的真实鼠标/键盘验收驱动与使用边界 |
-
-复用基线中的定制青铜鉴、AEB 白描卷、鼻根图腾和卷一场景/头像，无新增外部图片，无新增大美术下载。第三章舞台资源进入 iframe 才加载，首页只额外加载轻量 adapter。卷一七幕目录与其游戏代码保持原样。
-
-过程初答、宣传判断、独思和追问逐步封存。正式呈卷生成包含个人 SVG 导图、材料版本、原答、引用、结论和自评的快照；结束后原答与自评锁定。长结论自动撑开阅读，实测 1104 字恢复后编辑区高度 1396px，内容未被截断。页脚始终可导出当前卷宗，保存失败明确提示；多标签冲突拒绝旧页覆盖。
-
-## 实际浏览器验收
-
-使用同一真实 Chromium（Chrome 158）task space，以 CDP 设置并读取真实 `innerWidth/innerHeight`。定位后通过 `Input.dispatchMouseEvent` 与 `Input.insertText` 点击和输入，没有注入完成状态；高层浏览器封装会恢复原生视口，因此改用同一浏览器的 CDP 输入与截图。首次驱动对关闭转场的等待存在遗漏，相关镜台图现已替换；打开与关闭的稳定等待及复核证据详见上述材料专项报告。
-
-| 视口 | 实际覆盖 | 结果/证据 |
+| 幕 | 卷三新制专属美术（`platform-v2/ch3-zhixing/assets/`） | 复用通用模块 |
 | --- | --- | --- |
-| 1920×1080 | 七幕首通、三卷摘证、三条判断、实际材料浮层、禁字法器阻断、三追问、千字成果、呈卷、原答参考、首页重入、卷四 | 通过；[结果 JSON](docs/design/evidence/desktop-1920.json)、[首屏](docs/design/evidence/ch3-1920-opening.png)、[呈卷后对照](docs/design/evidence/ch3-1920-review.png) |
-| 1500×863 | 同上完整主要流程 | 通过；[结果 JSON](docs/design/evidence/desktop-1500.json)、[镜台](docs/design/evidence/ch3-1500-mirror.png)、[个人成果](docs/design/evidence/ch3-1500-work.png) |
-| 1305×863 | 同上完整主要流程，另验静思中回首页、刷新与重入封禁 | 通过；[结果 JSON](docs/design/evidence/desktop-1305.json)、[跨首页封缄](docs/design/evidence/ch3-1305-home-seal.png)、[禁字行囊](docs/design/evidence/ch3-1305-sealed.png) |
-| 340×863 | 首屏、镜台材料长卷、实际工具浮层、导图呈卷页、章末与导图缩放；另验卷四共用顶栏及设置 | 抽验通过；[首屏](docs/design/evidence/ch3-340-opening.png)、[实际材料浮层](docs/design/evidence/ch3-340-pack.png)、[个人导图](docs/design/evidence/ch3-340-work.png)、[设置](docs/design/evidence/shared-340-settings.png) |
+| 序·雨夜受命（开场 + 审计令） | `rain-road.png`、`bronze-mirror.png` | `platform-v2/ritual-scroll.js/css`（卷一抽取的实体双木轴任务书）、`chapter-pack.js/css`、`sfx.js` |
+| 一·问道初答 | `rain-desk.png`、`evidence-scroll.png` | `chapter-pack.js/css`、`sfx.js`、宣纸分签语法 |
+| 二·照妖取证 | `rain-desk.png`、`bronze-mirror.png`（真拖拽/触控）、`evidence-scroll.png` | `chapter-pack.js/css`（行囊/典籍库冻结）、`sfx.js`、卷一原卷显文与摘录契约 |
+| 三·禁字静思 | `rain-quiet.png`、`cinnabar-seal.png` | `chapter-pack.js/css`（跨刷新禁字封禁与出定清提示）、`sfx.js` |
+| 四·三签叩问 | `rain-desk.png`、`evidence-scroll.png` | `chapter-pack.js/css`、`sfx.js`、宣纸问签语法 |
+| 五·织卷呈卷 | `rain-desk.png`、`cinnabar-seal.png` | `chapter-pack.js/css`、`sfx.js`、左右宣纸案卷+朱砂印呈卷语法 |
+| 终·辨伪归真 | `rain-desk.png`（衬底）；复用基线 `platform-v2/assets/root_03_nose.png`（深玉鎏金徽章） | `ritual-scroll.css`（`.msCanvas` 宣纸长卷）、`chapter-pack.js/css`、`sfx.js` |
 
-三种桌面均刻意选择错误前测 `['1','0','0']` 和“证据支持”判断，仍可自然走到正式呈卷；作答期间没有正确数量、判对错提示或参考对照。正式呈卷后明确验证参考开放，并逐字段比较初答、宣传理由与独立静思原文；自评和评价缺项保留待评，卷四正常开放与导航。终幕三折签分离回顾，JSON 中最终 `referenceShown:false` 是当时激活“个人成果”折签，`referenceReleased:true` 已记录参考开放验证。
+### 专属资产来源（2026-12-13）
 
-正常学生用仓库试跑账号完成卷一真实器物操作（采用现有“快速试玩”跳过 300 秒等待，永久保留试玩标记）、首块拼图与呈卷，经卷二既有通用成果入口提交后顺序解锁卷三，再完整完成卷三并进入卷四。见 [学生流程结果](docs/design/evidence/student-flow.json) 与 [卷一回归呈卷](docs/design/evidence/ch1-1500-regression-submitted.png)。这验证了现有入口与顺序桥接，不表示卷二已制作成新的完整沉浸章节。
+6 项卷三专属美术均于 2026-12-13 通过 GPT 生图接口按卷一暗漆金墨风格新制，无画面文字、无对错暗示、仓库无密钥：
 
-另外实际验证：
+- 背景 3 张（`1672×941` RGB PNG）：`rain-road.png`（雨夜施工路段与雨亭案台）、`rain-desk.png`（雕花漆案与雨夜施工窗景）、`rain-quiet.png`（收镜香炉与雨夜独思窗景）。
+- 独立透明器物 3 件（RGBA 真透明 PNG，经人工逐张与浅/深底叠图核验，无白边/黑底/矩形拼贴痕）：`bronze-mirror.png`（`1199×1312`，青铜照妖鉴）、`evidence-scroll.png`（`1536×1024`，朱绳证据卷轴）、`cinnabar-seal.png`（`1312×1199`，朱砂瑞兽印）。
 
-- 镜台刷新后保留三份证据和原答；回首页再次进入恢复已呈卷回顾。
-- 材料浮层 `activeTool` 确实打开，iframe 进入 inert/暂停状态；合卷后草稿与内部滚动位置一致。
-- 独思中法器有朱砂封条和“AI 暂退”提示；回首页和刷新仍封禁，封签后解除本节点锁。
-- 教师三席使用各自 `preview:` 存档；教师预览、重开预览前后学生卷三快照保持一致，正常学生初始卷三仍锁定。
-- 实际点击下载 [个人导图 SVG](docs/design/evidence/C07-student-diagram.svg)，文件与提交快照完全一致，XML 解析有效。
-- 无登录会话的独立 localhost origin 直访第三章，被转到学生登录；教师工作台直访被转到教师登录。
-- 卷一主入口、七幕与共享音效开关正常；设置浮层单一视听 Tab 可用；窄屏卷四共用顶栏实测 60px，无双顶栏。
-- 验收页面未见横向溢出、断图；最终桌面全流程未记录应用脚本异常或本地资源 4xx/5xx。音效遵守界面开关，验收后恢复开启。
-- 新脚本及宿主 inline scripts 语法解析通过，`git diff --check` 通过；生产代码与文档未写入本机用户名绝对路径或密钥。
+## 核心代码改动
 
-## 待补与验证边界
+| 文件 | 改动说明 |
+| --- | --- |
+| `platform-v2/ritual-scroll.js`、`platform-v2/ritual-scroll.css` | 从卷一原样抽取共享实体双木轴任务书模块，卷一与卷三共用同一木轴、纸面、路线图与展开动效 |
+| `platform-v2/ch1-guanlan/index.html`、`play.js`、`scene.css` | 接入共享 `ritual-scroll.js/css`，保持卷一七幕视觉、响应规则与存档逻辑完全一致 |
+| `platform-v2/chapter-pack.js` | 解除禁字诀（`setNoAiLock(false)`）时同步清除残留的「打坐静思中 · AI 暂退」底部提示，避免带入下一幕 |
+| `platform-v2/ch3-zhixing/index.html`、`content.js`、`play.js`、`style.css` | 接入 6 项雨夜专属美术与共享任务书；重做七幕层级与宣纸/漆案材质；实现青铜鉴真实指针拖拽、原卷命中判定、340 窄屏触控与点击/键盘替代；右侧镜台桌面吸顶防滚动裁切；终幕「鼻嗅爱」深玉徽章高对比呈现；去除面向学生的 `C07` 内部编号与项目交付话术 |
+| `platform-v2/ch3-zhixing.js`、`platform-v2/data.js` | 保持既有账号/预览存档桥接与卷四解锁不变，清理学生可见文案中的内部样本编号 |
+| `tests/rain-rework-ui.mjs`、`tests/rain-prop-input.mjs`、`tests/ch1-visual-baseline.mjs`、`tests/ch3-browser-ui.mjs` | 四视口实机首通验收、青铜鉴真拖拽与 340 触控实测、卷一视觉基线与零存档污染核验驱动 |
 
-正式车企资料、完整 ODD 实测、正式 ADAS 题库、经核验的标准原文、客户评分量表仍待客户提供。第三章正式静思时长未定，本版为无倒计时独立思考，不套用卷一 300 秒，也不宣称已经完成服务端计时核验。
+## 卷一 vs 新卷三同视口（1500×863）对照与七幕实机截图
 
-当前仍是静态本机原型：没有真实后端鉴权、跨设备同步、文件上传服务、DeepSeek 联网、自动 AI 评分或真实双师批阅回流；AI 统一显示未接入，避免权限状态侧漏前测判定。生成的个人导图 SVG 是本次可提交的完整思维导图成果，是否另收外部附件待正式教学包确认。
+全部新截图位于 `docs/design/evidence/rain-rework/`，已逐张人工复核：
 
-340px 是指定页面抽验，并非所有交互的完整窄屏首通；未做真实课堂并发、跨设备、其他浏览器或服务端测试。存储失败与多标签旧页覆盖防护已实现，尚未进行额度耗尽故障注入及系统性并发测试。卷二及卷四至卷六仍使用现有通用原型内容；未把它们声称为本次新完成的可玩章。
+### 卷一与新卷三同视口（1500×863）关键对照
+
+| 环节 | 卷一基准（`ch1-guanlan`） | 新卷三实机（`ch3-zhixing`） |
+| --- | --- | --- |
+| 实体任务书 | [ch1-1500-00-real-mission.png](docs/design/evidence/rain-rework/ch1-1500-00-real-mission.png)（真实打开） | [1500-00-mission-order.png](docs/design/evidence/rain-rework/1500-00-mission-order.png)（真实点击展开） |
+| 原卷取证与器物交互 | [ch1-1500-fixture-proof.png](docs/design/evidence/rain-rework/ch1-1500-fixture-proof.png)（内存视觉夹具） | [1500-02-mirror.png](docs/design/evidence/rain-rework/1500-02-mirror.png) / [1500-mirror-carried.png](docs/design/evidence/rain-rework/1500-mirror-carried.png) / [1500-mirror-drop-revealed.png](docs/design/evidence/rain-rework/1500-mirror-drop-revealed.png)（真实拖拽） |
+| 禁字静思 | [ch1-1500-fixture-sit.png](docs/design/evidence/rain-rework/ch1-1500-fixture-sit.png)（内存视觉夹具） | [1500-03-quiet-before.png](docs/design/evidence/rain-rework/1500-03-quiet-before.png) / [1500-03-independent-sealed.png](docs/design/evidence/rain-rework/1500-03-independent-sealed.png) |
+| 呈卷钤印 | [ch1-1500-fixture-report.png](docs/design/evidence/rain-rework/ch1-1500-fixture-report.png)（内存视觉夹具） | [1500-05-weave-report.png](docs/design/evidence/rain-rework/1500-05-weave-report.png) |
+| 终幕回顾长卷 | [ch1-1500-fixture-end.png](docs/design/evidence/rain-rework/ch1-1500-fixture-end.png)（内存视觉夹具） | [1500-06-review-scroll.png](docs/design/evidence/rain-rework/1500-06-review-scroll.png) / [1500-sealed-personal-work.png](docs/design/evidence/rain-rework/1500-sealed-personal-work.png) |
+
+### 卷三七幕完整实机截图（主视口 `1500×863` 及多视口抽证）
+
+- 序·雨夜受命：[1500-00-rain-opening.png](docs/design/evidence/rain-rework/1500-00-rain-opening.png) · [1500-00-mission-order.png](docs/design/evidence/rain-rework/1500-00-mission-order.png) · [340-00-rain-opening.png](docs/design/evidence/rain-rework/340-00-rain-opening.png) · [340-00-mission-order.png](docs/design/evidence/rain-rework/340-00-mission-order.png)
+- 一·问道初答：[1500-01-case-answer.png](docs/design/evidence/rain-rework/1500-01-case-answer.png) · [340-01-case-answer.png](docs/design/evidence/rain-rework/340-01-case-answer.png)
+- 二·照妖取证：[1500-02-mirror.png](docs/design/evidence/rain-rework/1500-02-mirror.png) · [1500-mirror-carried.png](docs/design/evidence/rain-rework/1500-mirror-carried.png) · [1500-mirror-drop-revealed.png](docs/design/evidence/rain-rework/1500-mirror-drop-revealed.png) · [1500-material-promo.png](docs/design/evidence/rain-rework/1500-material-promo.png) · [1500-material-test.png](docs/design/evidence/rain-rework/1500-material-test.png) · [1500-material-manual.png](docs/design/evidence/rain-rework/1500-material-manual.png) · [1500-pack-open.png](docs/design/evidence/rain-rework/1500-pack-open.png) · [340-02-mirror.png](docs/design/evidence/rain-rework/340-02-mirror.png) · [340-mirror-touch-revealed.png](docs/design/evidence/rain-rework/340-mirror-touch-revealed.png)
+- 三·禁字静思：[1500-03-quiet-before.png](docs/design/evidence/rain-rework/1500-03-quiet-before.png) · [1500-no-ai-seal.png](docs/design/evidence/rain-rework/1500-no-ai-seal.png) · [1500-03-independent-sealed.png](docs/design/evidence/rain-rework/1500-03-independent-sealed.png) · [340-03-quiet-before.png](docs/design/evidence/rain-rework/340-03-quiet-before.png)
+- 四·三签叩问：[1500-04-question-slips.png](docs/design/evidence/rain-rework/1500-04-question-slips.png) · [340-04-question-slips.png](docs/design/evidence/rain-rework/340-04-question-slips.png)
+- 五·织卷呈卷：[1500-05-weave-report.png](docs/design/evidence/rain-rework/1500-05-weave-report.png) · [1920-05-weave-report.png](docs/design/evidence/rain-rework/1920-05-weave-report.png) · [1305-05-weave-report.png](docs/design/evidence/rain-rework/1305-05-weave-report.png) · [1500-map-preview.png](docs/design/evidence/rain-rework/1500-map-preview.png) · [340-05-weave-report.png](docs/design/evidence/rain-rework/340-05-weave-report.png)
+- 终·辨伪归真：[1500-06-review-scroll.png](docs/design/evidence/rain-rework/1500-06-review-scroll.png) · [1500-sealed-personal-work.png](docs/design/evidence/rain-rework/1500-sealed-personal-work.png) · [340-06-review-scroll.png](docs/design/evidence/rain-rework/340-06-review-scroll.png) · 实测导出导图 [personal-map.svg](docs/design/evidence/rain-rework/personal-map.svg)
+
+同批次另留存 `1920-00..06*.png` 与 `1305-00..06*.png` 完整七幕截图及结果 JSON（[flow-result.json](docs/design/evidence/rain-rework/flow-result.json)、[prop-input-result.json](docs/design/evidence/rain-rework/prop-input-result.json)、[ch1-visual-scope.json](docs/design/evidence/rain-rework/ch1-visual-scope.json)）。
+
+## 实际验证范围与边界（如实区分，不夸大）
+
+1. **卷三主流程真实首通（`1500×863`）**：在真实 Chromium（ego-browser）通过 CDP 真实鼠标点击、键盘输入完成从序幕到终幕的全程首通（未注入完成状态）：刻意选择不支持的初答 `['1','0','0']` 与「证据支持」判断仍可正常推进；呈卷前全程 `referenceShown: false`；验证了镜台刷新恢复、随身行囊典籍库打开与 iframe `inert` 原位冻结、禁字诀跨刷新法器封禁与出定清除提示、长结论（30 行重复段落）自动撑高无截断、真实点击下载 [personal-map.svg](docs/design/evidence/rain-rework/personal-map.svg)（无 `C07` 编号）、正式呈卷锁定原答并开放参考对照、返回首页重入恢复终幕以及解锁并跳转卷四。
+2. **青铜鉴真实拖拽与 340px 触控实测**：通过 `tests/rain-prop-input.mjs` 实测指针从 `.mirror-object` 拖放至 `.evidence-reader` 命中照见 `宣传卷`（[1500-mirror-carried.png](docs/design/evidence/rain-rework/1500-mirror-carried.png)、[1500-mirror-drop-revealed.png](docs/design/evidence/rain-rework/1500-mirror-drop-revealed.png)），并切换 `340×863` 开启触控模拟实测轻触青铜鉴照见 `试验卷`（[340-mirror-touch-revealed.png](docs/design/evidence/rain-rework/340-mirror-touch-revealed.png)）。
+3. **四视口排版与无断图审计（`1500 / 1920 / 1305 / 340`）**：`flow-result.json` 记录了 9 个关键状态 × 4 视口 = 36 次自动化排版审计，全部 `overflow: false`、`stageOverflow: false`、`broken: []`；其中 `1920 / 1305 / 340` 属于随主流程切换视口后的排版/裁切/可读性与截图核验（另含 `340` 镜面真实触控），并非在 `1920 / 1305 / 340` 各独立重跑一遍全流程输入。
+4. **卷一（五洲观澜）回归验证**：在 `http://127.0.0.1:8903/platform-v2/student.html?preview=teacher` 真实打开卷一，确认共享 `DaoanRitual.mission` 双木轴任务书渲染完整（`1500` 与 `340` 均无横溢/断图）、随身行囊展开与材料浮层冻结/关闭正常、玄石音开关正常；其余 6 幕对照图（`ch1-1500-fixture-*.png`）通过拦截内存 `persist` 的隔离视觉夹具生成用于同视口构图核验，全过程 `localStorage` 前后字节级完全一致（`CH1_STORAGE_UNCHANGED: true`），未破坏任何既有存档。
+5. **既有待补与原型边界**：正式车企宣传/手册/ODD 实测包、ADAS 正式题库、经核验标准原文、正式评分量表、服务端鉴权、跨设备同步、真实 DeepSeek 联网及双师批阅后端仍按总纲保持待配置/待实现状态，未伪造真实分数或上线能力；卷二及卷四至卷六仍为既有通用原型内容。

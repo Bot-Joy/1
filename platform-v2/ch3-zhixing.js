@@ -37,8 +37,8 @@
   function nextChapter(){if(read().submission){syncProgress();global.openProject(4);}}
   function safeTools(id,container){
     if(!['faqi','cailiao','zhuangbei','yingshentu'].includes(id))return false;
-    const titles={faqi:'DeepSeek · 当前演示为离线探究',cailiao:'C07 · 个人教学材料',zhuangbei:'核验尺 · 来源与版本',yingshentu:'雨夜照妖 · 案卷索引'};
-    const text={faqi:'本章未接入联网 AI。前测初答与静思均由你独立完成；角色问签只提供预置资料索引，不代写结论。',cailiao:'三份虚构材料：宣传卷、试验卷、手册卷。请合卷回到照妖镜台阅读原文与摘录，材料版本 C07-demo-2026-12-13。真实车企宣传、手册与 ODD 实测包待客户补齐。',zhuangbei:'先记录材料名称、版本、页码或时间码与获取日期。本章没有接入经核验的标准原文，不提供拟制条文或官方阈值。',yingshentu:'本案是暴雨夜静止锥桶情境的教学练习，不对应真实事故。保留个人判断和待查事项，正式呈卷后统一展开参考对照。'};
+    const titles={faqi:'DeepSeek · 当前演示为离线探究',cailiao:'雨夜案卷 · 个人教学材料',zhuangbei:'核验尺 · 来源与版本',yingshentu:'雨夜照妖 · 案卷索引'};
+    const text={faqi:'本章未接入联网 AI。前测初答与静思均由你独立完成；角色问签只提供预置资料索引，不代写结论。',cailiao:'三份虚构材料：宣传卷、试验卷、手册卷。请合卷回到照妖镜台阅读原文与摘录，材料版本 demo-2026-12-13。三卷均为虚构教学样本。',zhuangbei:'先记录材料名称、版本、页码或时间码与获取日期。本章没有接入经核验的标准原文，不提供拟制条文或官方阈值。',yingshentu:'本案是暴雨夜静止锥桶情境的教学练习，不对应真实事故。保留个人判断和待查事项，正式呈卷后统一展开参考对照。'};
     const article=document.createElement('article');article.style.cssText='max-width:700px;margin:50px auto;line-height:2;font-size:18px;';
     const h=document.createElement('h2');h.textContent=titles[id];const p=document.createElement('p');p.textContent=text[id];article.append(h,p);container.append(article);return true;
   }

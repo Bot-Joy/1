@@ -1,5 +1,7 @@
 # 第五关六环节验收 · 2026-12-14
 
+> 交付前图表目视返修：旧版回顾中标题与最高柱数值重叠，已统一修复草图、回顾、放大与HTML导出；原封存文件不变。[最新返修验收与1500/1305截图](chart-layout-fix-2026-12-14.md)。
+
 本轮按[主人确认整合稿](approved-design-2026-12-14.md)实施，原稿已完整归档并用cmp确认一致。开始时工作区干净，保留既有提交c3bcfa1、a20e59b、a7a80ce；未切main、未另开工作区、未清空localStorage。分支仍为mai773769770-tech/ch5-jianwang-playable。
 
 [新鲜第五关试玩](http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=5&trial=sixstage-play-20261214)已实际打开，停留未领命序幕；[截图](../evidence/ch5/six-fresh-entry-1500.png)。已有教师会话即可使用，否则先走原有[教师登录](http://127.0.0.1:8905/platform-v2/teacher-login.html)，没有修改登录逻辑。8905原服务进程90607及“卷五预览8905”终端继续可用，未新开重复服务，未推送、合并或发布。
@@ -43,7 +45,7 @@
 - [表13只读1305](../evidence/ch5/six-final-yoy-1305.png)
 - [学生定案1305](../evidence/ch5/six-final-decision-1305.png)
 - [反思1305](../evidence/ch5/six-final-reflection-1305.png)
-- [呈卷回顾1500](../evidence/ch5/six-final-review-1500.png)
+- [呈卷回顾1500（间距修正版）](../evidence/ch5/layout-fix-review-03-1500.png)
 - [程序参考](../evidence/ch5/six-07-reference.png)
 
 卷一任务书、单顶栏、行囊展开/收起、六工具与音效入口可见可用，[卷一截图](../evidence/ch5/six-regression-ch1.png)。卷三入口加载原有舞台；卷二/四/六在现有教师预览主图中仍显示原有先修/锁定状态，实际点卡未绕过门槛，不宣称这些关卡全流程通过。直接用chapter=2/4/6查询会落入旧默认卷三路由，属于现有平台行为，本次未改；原始只读结果保留于[其他入口记录](six-stage-other-chapters.json)。

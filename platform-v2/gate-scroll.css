@@ -1,0 +1,1239 @@
+/* ==========================================================================
+ * 道安天命人 · 通用资质门槛试炼长卷（黑神话古卷启法 · 宣纸双木轴体系）
+ * 共享样式：供卷一《五洲观澜》、卷三《智行合一》及后续卷二/四/五/六统一复用。
+ * 遵循 DESIGN_AND_FRAMEWORK.md：
+ *   - 零圆形红点
+ *   - 方案 D 克制选中态（松烟浓墨藏朱锋 / 宣纸朱批高亮）
+ *   - 原生重字重宋体标题（700, font-synthesis: none）
+ *   - 1305×863 / 1500×863 桌面视口一屏完整展示、零滚动、零裁切
+ *   - 390×844 移动端自适应化为精巧顶底细木轴宣纸长卷、零横向溢出
+ * ========================================================================== */
+
+/* 暗漆案台环境压暗：托举温润宣纸试炼卷轴，强化古卷浮于暗漆之上的仪式对比 */
+body.gate #scene:after {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(6, 14, 18, 0.28) 0%, rgba(4, 10, 14, 0.58) 64%, rgba(2, 6, 10, 0.84) 100%),
+    linear-gradient(to bottom, rgba(4, 10, 14, 0.52) 0%, transparent 18%, transparent 80%, rgba(2, 8, 12, 0.78) 100%) !important;
+}
+body.scene-gate .backdrop::after {
+  background:
+    radial-gradient(ellipse 84% 72% at 50% 44%, rgba(10, 14, 16, 0.44), rgba(6, 7, 8, 0.86) 78%),
+    linear-gradient(180deg, rgba(6, 8, 10, 0.56) 0%, rgba(8, 8, 7, 0.78) 100%) !important;
+}
+
+body.gate main,
+body.scene-gate main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100svh - 36px);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 12px clamp(16px, 2.8vw, 38px) 44px;
+  box-sizing: border-box;
+}
+
+/* 消除基础样式中 button:hover 的统一提亮滤镜，改用精准的宣纸/松烟交互态 */
+.gsStage button:not(:disabled):hover {
+  filter: none;
+}
+
+/* ---------- 卷轴物理容器 ---------- */
+main > section.gsStage,
+.gsStage {
+  position: relative;
+  z-index: 6;
+  width: min(1040px, 94vw);
+  margin: 0 auto;
+  animation: none;
+}
+
+.gsScroll {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  filter:
+    drop-shadow(0 28px 56px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 6px 18px rgba(0, 0, 0, 0.46));
+}
+
+/* 展开轻动效（仅初入时触发，低动效自动停用） */
+.gsScroll.isUnfurling .gsCanvas {
+  animation: gsPaperUnfurl 0.58s cubic-bezier(0.2, 0.82, 0.28, 1) both;
+}
+.gsScroll.isUnfurling .gsInner {
+  animation: gsContentReveal 0.38s ease-out 0.16s both;
+}
+.gsScroll.isUnfurling .gsRoller.left {
+  animation: gsRollerLeft 0.58s cubic-bezier(0.2, 0.82, 0.28, 1) both;
+}
+.gsScroll.isUnfurling .gsRoller.right {
+  animation: gsRollerRight 0.58s cubic-bezier(0.2, 0.82, 0.28, 1) both;
+}
+@keyframes gsPaperUnfurl {
+  0% { clip-path: inset(0 38% 0 38%); }
+  100% { clip-path: inset(0 0% 0 0%); }
+}
+@keyframes gsRollerLeft {
+  0% { transform: translateX(min(340px, 30vw)); }
+  100% { transform: translateX(0); }
+}
+@keyframes gsRollerRight {
+  0% { transform: translateX(calc(-1 * min(340px, 30vw))); }
+  100% { transform: translateX(0); }
+}
+@keyframes gsContentReveal {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- 左右双雕花黑檀 / 花梨木卷轴 + 鎏金古铜轴头 ---------- */
+.gsRoller {
+  position: relative;
+  width: 28px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: -11px 0;
+  z-index: 4;
+}
+.gsRollerShaft {
+  position: relative;
+  flex: 1;
+  width: 24px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    #140804 0%,
+    #3f200e 17%,
+    #865226 40%,
+    #cb9858 53%,
+    #633716 74%,
+    #251107 91%,
+    #0e0603 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 166, 0.36),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.7),
+    0 0 14px rgba(0, 0, 0, 0.55);
+}
+.gsRollerShaft::before,
+.gsRollerShaft::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  height: 7px;
+  background: linear-gradient(90deg, #4b2d10, #ecc778 48%, #5f3b16);
+  border-block: 1px solid #261206;
+}
+.gsRollerShaft::before { top: 10px; }
+.gsRollerShaft::after { bottom: 10px; }
+
+.gsRollerCap {
+  width: 20px;
+  height: 12px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, #341d0b, #b38443 44%, #eed295 58%, #543013);
+  border: 1px solid rgba(34, 18, 6, 0.85);
+  box-shadow: inset 0 1px 2px rgba(255, 244, 208, 0.42);
+}
+.gsRollerCap.top { border-radius: 5px 5px 2px 2px; margin-bottom: -1px; }
+.gsRollerCap.bot { border-radius: 2px 2px 5px 5px; margin-top: -1px; }
+
+/* ---------- 温润做旧宣纸卷面 + 绫边装裱 + 朱丝栏 ---------- */
+.gsCanvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: #f1e3c1;
+  border-top: 5px solid #63401d;
+  border-bottom: 5px solid #63401d;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(56, 31, 11, 0.28) 0%,
+      rgba(56, 31, 11, 0.06) 3.4%,
+      transparent 8.5%,
+      transparent 91.5%,
+      rgba(56, 31, 11, 0.06) 96.6%,
+      rgba(56, 31, 11, 0.28) 100%
+    ),
+    radial-gradient(
+      ellipse at 50% 38%,
+      rgba(255, 250, 234, 0.68) 0%,
+      rgba(244, 229, 194, 0.22) 58%,
+      rgba(192, 156, 98, 0.26) 100%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(128, 90, 44, 0.024) 0px,
+      rgba(128, 90, 44, 0.024) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(128, 90, 44, 0.018) 0px,
+      rgba(128, 90, 44, 0.018) 1px,
+      transparent 1px,
+      transparent 7px
+    ),
+    linear-gradient(126deg, #e0cba0 0%, #f2e5c5 22%, #f6ebd0 52%, #ecd9b1 78%, #d9bf8d 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(238, 204, 134, 0.58),
+    inset 0 -2px 0 rgba(238, 204, 134, 0.48),
+    inset 0 12px 22px rgba(102, 62, 22, 0.12),
+    inset 0 -12px 22px rgba(102, 62, 22, 0.14);
+}
+
+.gsFrameSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 卷内主内容层：疏朗有度，覆盖旧版暗底 .gateCard / .gate-card */
+.gsInner,
+.gsInner.gateCard,
+.gsInner.gate-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 28px 42px 26px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #1c1610;
+}
+
+/* ---------- 卷首区：朱砂方印 + 眉标/大标题 + 五枚连线玉墨题签 ---------- */
+.gsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid rgba(154, 88, 44, 0.34);
+  position: relative;
+}
+.gsHead::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(164, 52, 34, 0.32), rgba(154, 102, 46, 0.18) 65%, transparent);
+}
+
+.gsHeadLeft {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+/* 朱砂方印章（启法 / 验） */
+.gsTitleSeal {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #a6281b;
+  background: rgba(166, 40, 27, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(166, 40, 27, 0.28);
+  color: #a22417;
+  font-family: var(--display-zh, "Songti SC", serif);
+  font-weight: 700;
+  font-synthesis: none;
+  font-size: 13.5px;
+  line-height: 1.08;
+  letter-spacing: 0.06em;
+  text-align: center;
+  padding: 2px;
+  transform: rotate(-3deg);
+  mix-blend-mode: multiply;
+  user-select: none;
+}
+
+.gsTitleGroup {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gsEyebrow {
+  font-family: var(--display-zh, "Songti SC", serif);
+  font-weight: 600;
+  font-size: 12.5px;
+  line-height: 1.35;
+  letter-spacing: 0.18em;
+  color: #7c4d20;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gsHeading,
+.gsHeading.gateHeading,
+.gsHeading.gate-heading {
+  margin: 0;
+  font-family: var(--display-zh, "Songti SC", serif);
+  font-weight: 700;
+  font-synthesis: none;
+  font-size: clamp(20px, 1.9vw, 25px);
+  line-height: 1.28;
+  letter-spacing: 0.09em;
+  color: #1c130b !important;
+  text-shadow: 0 1px 0 rgba(255, 249, 232, 0.72);
+}
+
+/* 五枚连线玉/墨题签节点（壹 贰 叁 肆 伍 · 零圆红点 · 方案 D 克制选中态） */
+.gsSteps {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.gsSteps::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(126, 86, 40, 0.34), rgba(126, 86, 40, 0.52) 50%, rgba(126, 86, 40, 0.34));
+  pointer-events: none;
+  z-index: 0;
+}
+
+.gsStepNode {
+  position: relative;
+  z-index: 1;
+  min-width: 58px;
+  padding: 5px 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: rgba(246, 236, 211, 0.94);
+  border: 1px solid rgba(132, 92, 44, 0.42);
+  color: #51371d;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+}
+.gsStepNode:hover {
+  background: rgba(255, 249, 235, 0.98);
+  border-color: rgba(164, 52, 34, 0.56);
+  color: #24150a;
+  transform: translateY(-1px);
+}
+
+.gsStepNum {
+  font-family: var(--display-zh, "Songti SC", serif);
+  font-weight: 700;
+  font-synthesis: none;
+  font-size: 14.5px;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+}
+.gsStepMark {
+  font-family: var(--sans, sans-serif);
+  font-weight: 600;
+  font-size: 10.5px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: #7c5b36;
+  white-space: nowrap;
+}
+
+/* 已作答：清雅墨玉记 */
+.gsStepNode.isAnswered,
+.gsStepNode.is-answered {
+  background: rgba(235, 237, 224, 0.95);
+  border-color: rgba(45, 92, 78, 0.52);
+  color: #1f4539;
+}
+.gsStepNode.isAnswered .gsStepMark,
+.gsStepNode.is-answered .gsStepMark {
+  color: #285c4c;
+}
+
+/* 待重审：温和朱批框线（严格零圆红点） */
+.gsStepNode.isNeedsReview,
+.gsStepNode.is-wrong {
+  background: rgba(250, 234, 224, 0.96);
+  border: 1.5px solid rgba(168, 46, 30, 0.66);
+  color: #8f2215;
+}
+.gsStepNode.isNeedsReview .gsStepMark,
+.gsStepNode.is-wrong .gsStepMark {
+  color: #9e2719;
+}
+
+/* 当前选中：方案 D 松烟浓墨晕染 + 底部克制朱砂底线 + 鎏金题字 */
+.gsStepNode.isCurrent,
+.gsStepNode.is-current {
+  background: linear-gradient(168deg, rgba(22, 34, 35, 0.96), rgba(11, 18, 20, 0.98));
+  border-color: rgba(196, 158, 92, 0.78);
+  border-bottom: 2.5px solid #bf3b27;
+  color: #f6e1b2;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 178, 0.16),
+    0 5px 14px rgba(34, 20, 8, 0.28);
+}
+.gsStepNode.isCurrent .gsStepMark,
+.gsStepNode.is-current .gsStepMark {
+  color: #e6c684;
+}
+.gsStepNode.isCurrent.isNeedsReview .gsStepMark,
+.gsStepNode.is-current.is-wrong .gsStepMark {
+  color: #f4b79c;
+}
+
+/* ---------- 古籍朱批笺注区（未过重审提示 / 补考归位提示） ---------- */
+.gsAnnotation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 7px 13px;
+  background: rgba(168, 44, 28, 0.068);
+  border: 1px solid rgba(168, 44, 28, 0.24);
+  border-left: 3px solid #a82c1d;
+  color: #6b1d14;
+}
+.gsAnnotation.isRetest {
+  background: rgba(45, 92, 78, 0.075);
+  border-color: rgba(45, 92, 78, 0.28);
+  border-left-color: #2d5c4e;
+  color: #1e463a;
+}
+
+.gsAnnotationText {
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  line-height: 1.48;
+  color: inherit;
+  flex: 1 1 360px;
+}
+.gsAnnotationText strong {
+  color: #8f1f13;
+  font-weight: 700;
+}
+.gsAnnotation.isRetest .gsAnnotationText strong {
+  color: #163a2f;
+}
+
+.gsRetryChips {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gsRetryChip {
+  padding: 2px 10px;
+  font-family: var(--sans, sans-serif);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #8c2317;
+  background: rgba(255, 248, 236, 0.78);
+  border: 1px solid rgba(168, 44, 28, 0.44);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.gsRetryChip:hover,
+.gsRetryChip.isActive,
+.gsRetryChip.is-active {
+  background: #9c271a;
+  border-color: #821d12;
+  color: #fff4df;
+}
+
+/* ---------- 题干与朱批方向提示（直接落于宣纸，绝不套黑方框） ---------- */
+.gsQuestionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.gsStem,
+.gsStem.gateStem,
+.gsStem.gate-stem {
+  margin: 2px 0 0;
+  font-family: var(--display-zh, "Songti SC", serif) !important;
+  font-weight: 700 !important;
+  font-synthesis: none;
+  font-size: clamp(17px, 1.42vw, 18.5px) !important;
+  line-height: 1.6 !important;
+  letter-spacing: 0.025em;
+  color: #1c1610 !important;
+}
+.gsStemNum {
+  display: inline-block;
+  color: #962a1c;
+  font-family: Georgia, var(--display-zh), serif;
+  margin-right: 6px;
+}
+
+/* 单题温和方向提示：古籍朱批笺注风格 */
+.gsHint,
+.gsHint.gateHintBox,
+.gsHint.gate-hint-box {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 6px 12px;
+  background: rgba(176, 52, 34, 0.058) !important;
+  border: 0 !important;
+  border-left: 2.5px solid #b03422 !important;
+  font-family: var(--sans, sans-serif);
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: #5e2217 !important;
+}
+.gsHintTag {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border: 1px solid rgba(168, 44, 28, 0.45);
+  background: rgba(168, 44, 28, 0.1);
+  color: #952417;
+  font-family: var(--display-zh, "Songti SC", serif);
+  font-weight: 700;
+  font-size: 11.5px;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 四个宣纸轻质横笺条（A / B / C / D） ---------- */
+.gsOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.gsOption,
+.gsOption.gateOption,
+.gsOption.gate-option {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 14px;
+  text-align: left;
+  background: rgba(255, 250, 238, 0.48) !important;
+  border: 1px solid rgba(132, 92, 44, 0.3) !important;
+  border-left: 2.5px solid rgba(132, 92, 44, 0.42) !important;
+  color: #1e160e !important;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+}
+
+.gsOption:hover,
+.gsOption.gateOption:hover,
+.gsOption.gate-option:hover {
+  background: rgba(255, 252, 243, 0.84) !important;
+  border-color: rgba(146, 94, 40, 0.56) !important;
+  border-left-color: #b03624 !important;
+  box-shadow: 0 2px 9px rgba(84, 52, 18, 0.1);
+  transform: translateX(2px);
+}
+
+/* 选中态：清晰深墨朱边宣纸高亮 + 右侧精致「已择」墨印 */
+.gsOption.isPicked,
+.gsOption.is-picked,
+.gsOption.gateOption.isPicked,
+.gsOption.gate-option.is-picked {
+  background: linear-gradient(
+    94deg,
+    rgba(255, 250, 237, 0.96) 0%,
+    rgba(248, 236, 208, 0.94) 68%,
+    rgba(241, 224, 188, 0.9) 100%
+  ) !important;
+  border-color: rgba(158, 46, 30, 0.58) !important;
+  border-left: 3.5px solid #a82c1d !important;
+  color: #160f08 !important;
+  box-shadow:
+    inset 4px 0 14px rgba(168, 44, 29, 0.08),
+    0 4px 12px rgba(72, 42, 14, 0.13) !important;
+}
+
+/* 左侧方正古铜/朱墨印章字母标 */
+.gsOptKey {
+  width: 27px;
+  height: 27px;
+  margin-top: 1px;
+  display: grid;
+  place-items: center;
+  font-family: Georgia, var(--display-zh), serif;
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1;
+  color: #5e3b18;
+  background: rgba(242, 227, 194, 0.85);
+  border: 1px solid rgba(132, 88, 38, 0.52);
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 230, 0.5);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.gsOption:hover .gsOptKey {
+  border-color: rgba(168, 44, 28, 0.62);
+  color: #8f2618;
+}
+
+.gsOption.isPicked .gsOptKey,
+.gsOption.is-picked .gsOptKey {
+  background: #a0281b;
+  border-color: #7c1c12;
+  color: #fff4dd;
+  box-shadow: inset 0 0 0 1px rgba(246, 212, 144, 0.42);
+}
+
+.gsOptText {
+  font-family: var(--sans, sans-serif);
+  font-weight: 500;
+  font-size: 14.5px;
+  line-height: 1.56;
+  color: #1d150e;
+  padding-top: 2px;
+}
+.gsOption.isPicked .gsOptText,
+.gsOption.is-picked .gsOptText {
+  font-weight: 600;
+  color: #140e07;
+}
+
+.gsOptPickedSeal {
+  align-self: center;
+  padding: 1px 6px;
+  border: 1.3px solid #a82c1d;
+  color: #9d2517;
+  background: rgba(168, 44, 29, 0.06);
+  font-family: var(--display-zh, "Songti SC", serif);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.25;
+  letter-spacing: 0.12em;
+  transform: rotate(-2.5deg);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+  white-space: nowrap;
+}
+.gsOption.isPicked .gsOptPickedSeal,
+.gsOption.is-picked .gsOptPickedSeal {
+  opacity: 1;
+}
+
+/* ---------- 卷尾区：极简上下题切换 + 书法进度 + 落印主操作 ---------- */
+.gsFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(132, 88, 38, 0.36);
+}
+
+.gsFootRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.gsProgressNote {
+  font-family: var(--display-zh, "Songti SC", serif);
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  color: #51381d;
+  font-variant-numeric: tabular-nums;
+}
+.gsProgressNote .gsProgressSub {
+  font-family: var(--sans, sans-serif);
+  font-weight: 400;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  color: #6e5130;
+  margin-left: 8px;
+}
+
+/* 宣纸细墨边雅致次按钮 */
+.gsSecondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 15px;
+  font-family: var(--sans, sans-serif);
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  color: #2b1a0c !important;
+  background: rgba(255, 249, 236, 0.62) !important;
+  border: 1px solid rgba(114, 76, 34, 0.5) !important;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.gsSecondaryBtn:hover:not(:disabled) {
+  background: rgba(255, 252, 244, 0.94) !important;
+  border-color: #8c2a1b !important;
+  color: #160d06 !important;
+  box-shadow: 0 3px 10px rgba(72, 42, 14, 0.12);
+}
+.gsSecondaryBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* 黑漆烫金朱边古印主钮（与序·任务书 btnScrollOrder 一脉相承 · 方案 D） */
+.gsPrimaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 8px 20px 8px 15px;
+  font-family: var(--display-zh, "Songti SC", serif);
+  font-weight: 700;
+  font-synthesis: none;
+  font-size: 14.5px;
+  line-height: 1.25;
+  letter-spacing: 0.12em;
+  color: #f6e2b7 !important;
+  background: linear-gradient(106deg, rgba(16, 30, 33, 0.96) 0%, rgba(9, 19, 23, 0.95) 56%, rgba(21, 34, 35, 0.93) 100%) !important;
+  border: 1px solid rgba(198, 160, 94, 0.68) !important;
+  border-left: 3px solid #ba3c28 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(252, 226, 170, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.52),
+    inset 5px 0 14px rgba(186, 60, 40, 0.24),
+    0 8px 18px rgba(42, 24, 10, 0.26),
+    0 2px 5px rgba(42, 24, 10, 0.18);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+}
+.gsPrimaryBtn .gsBtnSeal {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(236, 198, 128, 0.72);
+  background: rgba(166, 44, 28, 0.78);
+  color: #ffedc4;
+  font-family: var(--display-zh, "Songti SC", serif);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1;
+  transform: rotate(-3deg);
+  flex-shrink: 0;
+}
+.gsPrimaryBtn .gsBtnArrow {
+  color: #e8c47e;
+  font-size: 14px;
+  transition: transform 0.18s ease;
+}
+.gsPrimaryBtn:hover:not(:disabled) {
+  color: #fff5d8 !important;
+  border-color: rgba(238, 200, 124, 0.88) !important;
+  border-left-color: #d84931 !important;
+  background: linear-gradient(106deg, rgba(22, 40, 44, 0.98) 0%, rgba(12, 25, 30, 0.97) 56%, rgba(26, 42, 44, 0.95) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 184, 0.26),
+    inset 6px 0 20px rgba(216, 73, 49, 0.32),
+    0 10px 22px rgba(42, 24, 10, 0.34);
+}
+.gsPrimaryBtn:hover:not(:disabled) .gsBtnArrow {
+  transform: translateX(3px);
+}
+.gsPrimaryBtn:disabled,
+.gsPrimaryBtn.dormant,
+.gsPrimaryBtn.is-dormant {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* ---------- 首次未过 / 补考双路径操作区（一屏零滚动全显） ---------- */
+.gsDualBar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px 9px;
+  background: rgba(144, 104, 52, 0.085);
+  border: 1px solid rgba(138, 94, 42, 0.32);
+  border-left: 3px solid #8c5a24;
+}
+.gsDualButtons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.gsDualButtons .gsPrimaryBtn {
+  flex: 1 1 250px;
+}
+.gsDualButtons .gsBypassBtn {
+  flex: 1 1 250px;
+  min-height: 40px;
+  padding: 8px 16px;
+}
+.gsDualNote {
+  margin: 0;
+  font-family: var(--sans, sans-serif);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #5c4022;
+}
+
+/* ---------- 通关解锁态：老猴子圆镜金晕 + 朱砂大印章「准予启法」 ---------- */
+.gsPassStamp {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border: 2.5px solid #a8281a;
+  box-shadow: inset 0 0 0 1.5px rgba(168, 40, 26, 0.36);
+  background: rgba(168, 40, 26, 0.085);
+  color: #9f2114;
+  font-family: var(--display-zh, "Songti SC", serif);
+  font-weight: 700;
+  font-synthesis: none;
+  font-size: 16px;
+  line-height: 1.15;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  transform: rotate(-7deg);
+  mix-blend-mode: multiply;
+  user-select: none;
+  animation: gsStampDrop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes gsStampDrop {
+  0% { opacity: 0; transform: rotate(-11deg) scale(1.24); }
+  100% { opacity: 1; transform: rotate(-7deg) scale(1); }
+}
+
+.gsUnlockHero {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  padding: 16px 20px;
+  background: rgba(255, 250, 237, 0.56);
+  border: 1px solid rgba(138, 96, 44, 0.34);
+  border-left: 3px solid #2d5c4e;
+}
+.gsMonkeyMirror {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  padding: 4px;
+  background: radial-gradient(circle at 35% 30%, #f7dc9b 0%, #c8974a 52%, #6d471d 100%);
+  box-shadow:
+    0 0 0 2px rgba(246, 232, 198, 0.9),
+    0 0 0 3.5px rgba(162, 118, 52, 0.56),
+    0 0 24px rgba(206, 158, 72, 0.45),
+    0 6px 14px rgba(52, 30, 10, 0.24);
+}
+.gsMonkeyMirror img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.gsUnlockCopy {
+  min-width: 0;
+}
+.gsUnlockLead {
+  margin: 0 0 6px;
+  font-family: var(--display-zh, "Songti SC", serif);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.62;
+  color: #1f140b;
+}
+.gsUnlockSub {
+  margin: 0;
+  font-family: var(--sans, sans-serif);
+  font-size: 13.5px;
+  line-height: 1.64;
+  color: #4d351d;
+}
+
+.gsPassActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.gsReviewToggle {
+  margin-left: auto;
+  padding: 6px 10px;
+  font-family: var(--sans, sans-serif);
+  font-weight: 600;
+  font-size: 13px;
+  color: #7c4a1d !important;
+  border-bottom: 1px dashed rgba(124, 74, 29, 0.48);
+  cursor: pointer;
+}
+.gsReviewToggle:hover {
+  color: #a1291b !important;
+  border-bottom-color: #a1291b;
+}
+
+.gsReviewList {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 12px 14px;
+  background: rgba(255, 250, 238, 0.68);
+  border: 1px solid rgba(138, 94, 42, 0.34);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(138, 94, 42, 0.45) transparent;
+}
+.gsReviewItem {
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(138, 94, 42, 0.28);
+}
+.gsReviewItem:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.gsReviewTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.gsReviewTop b {
+  font-family: var(--display-zh, "Songti SC", serif);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.48;
+  color: #20140a;
+}
+.gsReviewAns {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  background: rgba(45, 92, 78, 0.12);
+  border: 1px solid rgba(45, 92, 78, 0.42);
+  font-family: var(--sans, sans-serif);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #1f5343;
+}
+.gsReviewExp {
+  margin: 4px 0 0;
+  font-family: var(--sans, sans-serif);
+  font-size: 13px;
+  line-height: 1.62;
+  color: #4a341e;
+}
+
+/* ---------- 紧凑桌面高度微调（确保 1305×863 / 1500×863 一屏零滚动） ---------- */
+@media (max-height: 820px) and (min-width: 761px) {
+  body.gate main,
+  body.scene-gate main {
+    padding: 8px clamp(14px, 2.4vw, 32px) 40px;
+  }
+  .gsInner,
+  .gsInner.gateCard,
+  .gsInner.gate-card {
+    gap: 9px;
+    padding: 25px 38px 23px;
+  }
+  .gsHead {
+    padding-bottom: 9px;
+  }
+  .gsQuestionBody {
+    gap: 7px;
+  }
+  .gsOption,
+  .gsOption.gateOption,
+  .gsOption.gate-option {
+    padding: 8px 13px;
+  }
+  .gsFoot {
+    padding-top: 8px;
+  }
+  .gsDualBar {
+    padding: 8px 13px;
+    gap: 5px;
+  }
+}
+
+/* ---------- 移动端自适应（390×844）：左右木轴优雅转为顶底精巧细木轴 ---------- */
+@media (max-width: 760px) {
+  body.gate main,
+  body.scene-gate main {
+    align-items: flex-start;
+    padding: 12px 10px 88px;
+  }
+  .gsStage {
+    width: 100%;
+  }
+  .gsScroll {
+    flex-direction: column;
+    filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.62));
+  }
+  /* 顶底精巧横木细轴 */
+  .gsRoller {
+    width: auto;
+    height: 15px;
+    flex-direction: row;
+    margin: 0 -2px;
+  }
+  .gsRoller.left { margin-bottom: -1px; }
+  .gsRoller.right { margin-top: -1px; }
+  .gsRollerShaft {
+    height: 13px;
+    width: auto;
+    flex: 1;
+    border-radius: 2px;
+    background: linear-gradient(
+      180deg,
+      #1a0b05 0%,
+      #593116 24%,
+      #ba8849 48%,
+      #603515 76%,
+      #170904 100%
+    );
+  }
+  .gsRollerShaft::before,
+  .gsRollerShaft::after {
+    top: -1px;
+    bottom: -1px;
+    height: auto;
+    width: 6px;
+    border-block: 0;
+    border-inline: 1px solid #261206;
+    background: linear-gradient(180deg, #4b2d10, #ecc778 48%, #5f3b16);
+  }
+  .gsRollerShaft::before { left: 10px; right: auto; }
+  .gsRollerShaft::after { right: 10px; left: auto; }
+  .gsRollerCap {
+    width: 11px;
+    height: 15px;
+    background: linear-gradient(180deg, #341d0b, #b38443 44%, #eed295 58%, #543013);
+  }
+  .gsRollerCap.top { border-radius: 4px 2px 2px 4px; margin: 0 -1px 0 0; }
+  .gsRollerCap.bot { border-radius: 2px 4px 4px 2px; margin: 0 0 0 -1px; }
+
+  .gsCanvas {
+    border-top: 0;
+    border-bottom: 0;
+    border-left: 3px solid #63401d;
+    border-right: 3px solid #63401d;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(56, 31, 11, 0.2) 0%,
+        transparent 4%,
+        transparent 96%,
+        rgba(56, 31, 11, 0.2) 100%
+      ),
+      radial-gradient(
+        ellipse at 50% 35%,
+        rgba(255, 250, 234, 0.65) 0%,
+        rgba(244, 229, 194, 0.2) 62%,
+        rgba(192, 156, 98, 0.24) 100%
+      ),
+      linear-gradient(165deg, #e5d2a9 0%, #f4e7c9 30%, #f5ead0 68%, #dfc798 100%);
+  }
+
+  .gsFrameSvg {
+    display: none;
+  }
+  .gsCanvas::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(154, 74, 42, 0.48);
+    outline: 1px solid rgba(158, 108, 48, 0.28);
+    outline-offset: -4px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .gsInner,
+  .gsInner.gateCard,
+  .gsInner.gate-card {
+    padding: 20px 18px 19px;
+    gap: 10px;
+  }
+
+  .gsHead {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+  .gsHeadLeft {
+    gap: 10px;
+  }
+  .gsTitleSeal {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+  }
+  .gsEyebrow {
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    white-space: normal;
+  }
+  .gsHeading,
+  .gsHeading.gateHeading,
+  .gsHeading.gate-heading {
+    font-size: 18.5px;
+    letter-spacing: 0.05em;
+  }
+
+  .gsSteps {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .gsStepNode {
+    min-width: 0;
+    padding: 5px 2px;
+  }
+  .gsStepNum { font-size: 13.5px; }
+  .gsStepMark { font-size: 10px; }
+
+  .gsStem,
+  .gsStem.gateStem,
+  .gsStem.gate-stem {
+    font-size: 16px !important;
+    line-height: 1.55 !important;
+  }
+  .gsOption,
+  .gsOption.gateOption,
+  .gsOption.gate-option {
+    grid-template-columns: 26px minmax(0, 1fr);
+    padding: 9px 11px;
+    gap: 9px;
+  }
+  .gsOptKey {
+    width: 25px;
+    height: 25px;
+    font-size: 13px;
+  }
+  .gsOptText {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .gsOptPickedSeal {
+    display: none;
+  }
+
+  .gsFoot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .gsProgressNote {
+    text-align: center;
+    font-size: 13px;
+  }
+  .gsProgressNote .gsProgressSub {
+    display: block;
+    margin: 2px 0 0;
+  }
+  .gsFootRight {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .gsFootRight > button {
+    flex: 1 1 auto;
+  }
+
+  .gsDualButtons {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .gsDualButtons .gsPrimaryBtn,
+  .gsDualButtons .gsBypassBtn {
+    flex: none;
+    width: 100%;
+  }
+
+  .gsUnlockHero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    padding: 14px;
+    gap: 12px;
+  }
+  .gsPassStamp {
+    align-self: flex-start;
+    font-size: 14px;
+    padding: 4px 11px;
+  }
+  .gsPassActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .gsPassActions > button {
+    width: 100%;
+  }
+  .gsReviewToggle {
+    margin-left: 0;
+    text-align: center;
+  }
+}
+
+/* ---------- 低动效模式兼容 ---------- */
+body.low .gsScroll.isUnfurling .gsCanvas,
+body.low .gsScroll.isUnfurling .gsInner,
+body.low .gsScroll.isUnfurling .gsRoller,
+body.low .gsPassStamp,
+body.reduced-ink-motion .gsScroll.isUnfurling .gsCanvas,
+body.reduced-ink-motion .gsScroll.isUnfurling .gsInner,
+body.reduced-ink-motion .gsScroll.isUnfurling .gsRoller,
+body.reduced-ink-motion .gsPassStamp {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gsScroll.isUnfurling .gsCanvas,
+  .gsScroll.isUnfurling .gsInner,
+  .gsScroll.isUnfurling .gsRoller,
+  .gsPassStamp {
+    animation: none !important;
+  }
+}

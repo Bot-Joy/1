@@ -1,0 +1,2172 @@
+[
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter(k=>/^daoan\\.jianwang\\.platform\\.v[12]:/.test(k)).map(k=>[k,localStorage.getItem(k)])))"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.storageKey())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "focus",
+      "--element",
+      "@e389"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Enter"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- image",
+          "- Iframe \"卷五 · 数据侦探\" [ref=e333]",
+          "  - generic",
+          "    - main",
+          "      - StaticText \"教师独立样例 · 不计入学生存档\"",
+          "      - button \"1 案前预判\" [ref=e452]",
+          "      - button \"2 验图绘卷\" [ref=e453]",
+          "      - button \"3 线索串联\" [ref=e454]",
+          "      - button \"4 残卷拨雾\" [ref=e455]",
+          "      - button \"5 定案复盘\" [ref=e456]",
+          "      - button \"结局预览\" [ref=e457]",
+          "      - button \"重置演示\" [ref=e458]",
+          "      - button \"退出演示\" [ref=e459]",
+          "      - sectionheader",
+          "        - paragraph",
+          "          - StaticText \"卷五 · 鉴往知来　/　打坐点 · 无AI空间\"",
+          "        - heading \"案前预判\" [level=1, ref=e460]",
+          "        - generic",
+          "          - StaticText \"影神图鉴点亮进度 \"",
+          "          - StaticText \"（0/21）\"",
+          "          - StaticText \"预判封存后开卷\"",
+          "          - generic",
+          "      - generic",
+          "        - generic",
+          "          - strong",
+          "            - StaticText \"05:00\"",
+          "          - StaticText \"静思余时\"",
+          "        - StaticText \"「道安天命人，且凭所知下判：最常发生，与后果最重，可是同一回事？」\"",
+          "        - paragraph",
+          "          - StaticText \"先留下自己的判断。封存后才可查数据，终局再拆。\"",
+          "      - generic",
+          "        - paragraph",
+          "          - StaticText \"开局预判卡\"",
+          "        - group \"我判断的角度\"",
+          "          - Legend",
+          "            - StaticText \"我判断的角度\"",
+          "          - LabelText",
+          "            - radio \"事故频数\" [checked=true, ref=e468]",
+          "            - StaticText \"事故频数\"",
+          "          - LabelText",
+          "            - radio \"致死风险（死亡/起）\" [checked=false, ref=e469]",
+          "            - StaticText \"致死风险（死亡/起）\"",
+          "        - group \"我认为主要原因是（可多选）\"",
+          "          - Legend",
+          "            - StaticText \"我认为主要原因是（可多选）\"",
+          "          - checkbox \"超速\" [checked=false, ref=e462]",
+          "          - checkbox \"分心驾驶\" [checked=false, ref=e463]",
+          "          - checkbox \"疲劳驾驶\" [checked=false, ref=e464]",
+          "          - checkbox \"未按规定让行\" [checked=false, ref=e465]",
+          "          - checkbox \"其他主因\" [checked=false, ref=e466]",
+          "        - LabelText",
+          "          - StaticText \"简述判断依据\"",
+          "          - textbox \"简述判断依据\" [ref=e467]",
+          "        - paragraph",
+          "          - StaticText \"可随时编辑，完成即可提前交卷。\"",
+          "        - button \"朱砂封存 · 开卷验图 →\" [ref=e461]",
+          "- generic",
+          "  - banner",
+          "    - button \"← 首页\" [ref=e334]",
+          "    - navigation \"章节进度玉珠\" [ref=e335]",
+          "      - button \"案前预判\" [ref=e447]",
+          "        - StaticText \"案前预判\"",
+          "      - button \"验图绘卷\" [disabled, ref=e448]",
+          "        - StaticText \"验图绘卷\"",
+          "      - button \"线索串联\" [disabled, ref=e449]",
+          "        - StaticText \"线索串联\"",
+          "      - button \"残卷拨雾\" [disabled, ref=e450]",
+          "        - StaticText \"残卷拨雾\"",
+          "      - button \"定案复盘\" [disabled, ref=e451]",
+          "        - StaticText \"定案复盘\"",
+          "    - button \"行囊\" [expanded=false, ref=e336]",
+          "      - StaticText \"行囊\"",
+          "    - button \"切换玄石音\" [ref=e337]",
+          "      - StaticText \"玄石音\"",
+          "    - StaticText \"案前预判\"",
+          "  - status"
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1500",
+      "--height",
+      "863"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1305",
+      "--height",
+      "863"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "897",
+      "--height",
+      "771"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "390",
+      "--height",
+      "844",
+      "--mobile"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "focus",
+      "--element",
+      "@e453"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "            - StaticText \"04:51\""
+        ],
+        "removedLines": 1,
+        "full": false,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Enter"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- image",
+          "- Iframe \"卷五 · 数据侦探\" [ref=e333]",
+          "  - generic",
+          "    - main",
+          "      - StaticText \"教师独立样例 · 不计入学生存档\"",
+          "      - button \"1 案前预判\" [ref=e475]",
+          "      - button \"2 验图绘卷\" [ref=e476]",
+          "      - button \"3 线索串联\" [ref=e477]",
+          "      - button \"4 残卷拨雾\" [ref=e478]",
+          "      - button \"5 定案复盘\" [ref=e479]",
+          "      - button \"结局预览\" [ref=e480]",
+          "      - button \"重置演示\" [ref=e481]",
+          "      - button \"退出演示\" [ref=e482]",
+          "      - sectionheader",
+          "        - paragraph",
+          "          - StaticText \"卷五 · 鉴往知来　/　二十一幅影神图\"",
+          "        - heading \"验图绘卷\" [level=1, ref=e506]",
+          "        - paragraph",
+          "          - StaticText \"验表头，辨批注，再由你决定入链或存疑。\"",
+          "        - generic",
+          "          - StaticText \"影神图鉴点亮进度 \"",
+          "          - StaticText \"（0/21）\"",
+          "          - StaticText \"已验 0 · 存疑 0 · 未验 21\"",
+          "          - generic",
+          "      - navigation \"图鉴维度\" [ref=e483]",
+          "        - button \"总览\" [ref=e507]",
+          "        - button \"人因\" [ref=e508]",
+          "        - button \"车态\" [ref=e509]",
+          "        - button \"路境\" [ref=e510]",
+          "        - button \"同比\" [ref=e511]",
+          "      - button \"01 事故主要原因 蒙尘 · 未验\" [ref=e484]",
+          "        - StaticText \"01\"",
+          "        - heading \"事故主要原因\" [level=2, ref=e512]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"02 机动车事故主要原因 蒙尘 · 未验\" [ref=e485]",
+          "        - StaticText \"02\"",
+          "        - heading \"机动车事故主要原因\" [level=2, ref=e513]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"03 事故形态 蒙尘 · 未验\" [ref=e486]",
+          "        - StaticText \"03\"",
+          "        - heading \"事故形态\" [level=2, ref=e514]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"04 多车形态细分 蒙尘 · 未验\" [ref=e487]",
+          "        - StaticText \"04\"",
+          "        - heading \"多车形态细分\" [level=2, ref=e515]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"05 单车形态细分 蒙尘 · 未验\" [ref=e488]",
+          "        - StaticText \"05\"",
+          "        - heading \"单车形态细分\" [level=2, ref=e516]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"06 季度分布 蒙尘 · 未验\" [ref=e489]",
+          "        - StaticText \"06\"",
+          "        - heading \"季度分布\" [level=2, ref=e517]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"07 星期分布 蒙尘 · 未验\" [ref=e490]",
+          "        - StaticText \"07\"",
+          "        - heading \"星期分布\" [level=2, ref=e518]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"08 小时分布 蒙尘 · 未验\" [ref=e491]",
+          "        - StaticText \"08\"",
+          "        - heading \"小时分布\" [level=2, ref=e519]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"09 各省统计 蒙尘 · 未验\" [ref=e492]",
+          "        - StaticText \"09\"",
+          "        - heading \"各省统计\" [level=2, ref=e520]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"10 道路类型 蒙尘 · 未验\" [ref=e493]",
+          "        - StaticText \"10\"",
+          "        - heading \"道路类型\" [level=2, ref=e521]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"11 行政等级 蒙尘 · 未验\" [ref=e494]",
+          "        - StaticText \"11\"",
+          "        - heading \"行政等级\" [level=2, ref=e522]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"12 地形 蒙尘 · 未验\" [ref=e495]",
+          "        - StaticText \"12\"",
+          "        - heading \"地形\" [level=2, ref=e523]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"13 表13四项指标同比 蒙尘 · 未验\" [ref=e496]",
+          "        - StaticText \"13\"",
+          "        - heading \"表13四项指标同比\" [level=2, ref=e524]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"14 路面类型 蒙尘 · 未验\" [ref=e497]",
+          "        - StaticText \"14\"",
+          "        - heading \"路面类型\" [level=2, ref=e525]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"15 照明能见度 蒙尘 · 未验\" [ref=e498]",
+          "        - StaticText \"15\"",
+          "        - heading \"照明能见度\" [level=2, ref=e526]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"16 交通控制方式 蒙尘 · 未验\" [ref=e499]",
+          "        - StaticText \"16\"",
+          "        - heading \"交通控制方式\" [level=2, ref=e527]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"17 肇事交通方式 蒙尘 · 未验\" [ref=e500]",
+          "        - StaticText \"17\"",
+          "        - heading \"肇事交通方式\" [level=2, ref=e528]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"18 机动车使用性质 蒙尘 · 未验\" [ref=e501]",
+          "        - StaticText \"18\"",
+          "        - heading \"机动车使用性质\" [level=2, ref=e529]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"19 驾驶人驾龄 蒙尘 · 未验\" [ref=e502]",
+          "        - StaticText \"19\"",
+          "        - heading \"驾驶人驾龄\" [level=2, ref=e530]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"20 肇事人年龄性别 蒙尘 · 未验\" [ref=e503]",
+          "        - StaticText \"20\"",
+          "        - heading \"肇事人年龄性别\" [level=2, ref=e531]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - button \"21 伤亡人员交通方式 蒙尘 · 未验\" [ref=e504]",
+          "        - StaticText \"21\"",
+          "        - heading \"伤亡人员交通方式\" [level=2, ref=e532]",
+          "        - StaticText \"蒙尘 · 未验\"",
+          "      - paragraph",
+          "        - StaticText \"21幅逐一检验即可推进；存疑可随时复核。非必要存疑不拦通关。\"",
+          "      - button \"携证据 · 前往线索白板 →\" [ref=e505]",
+          "- generic",
+          "  - banner",
+          "    - button \"← 首页\" [ref=e334]",
+          "    - navigation \"章节进度玉珠\" [ref=e335]",
+          "      - button \"案前预判\" [disabled, ref=e470]",
+          "        - StaticText \"案前预判\"",
+          "      - button \"验图绘卷\" [ref=e471]",
+          "        - StaticText \"验图绘卷\"",
+          "      - button \"线索串联\" [disabled, ref=e472]",
+          "        - StaticText \"线索串联\"",
+          "      - button \"残卷拨雾\" [disabled, ref=e473]",
+          "        - StaticText \"残卷拨雾\"",
+          "      - button \"定案复盘\" [disabled, ref=e474]",
+          "        - StaticText \"定案复盘\"",
+          "    - button \"行囊\" [expanded=false, ref=e336]",
+          "      - StaticText \"行囊\"",
+          "    - button \"切换玄石音\" [ref=e337]",
+          "      - StaticText \"玄石音\"",
+          "    - StaticText \"验图绘卷\"",
+          "  - status"
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1500",
+      "--height",
+      "863"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1305",
+      "--height",
+      "863"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "897",
+      "--height",
+      "771"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "390",
+      "--height",
+      "844",
+      "--mobile"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "focus",
+      "--element",
+      "@e477"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Enter"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- image",
+          "- Iframe \"卷五 · 数据侦探\" [ref=e333]",
+          "  - generic",
+          "    - main",
+          "      - StaticText \"教师独立样例 · 不计入学生存档\"",
+          "      - button \"1 案前预判\" [ref=e538]",
+          "      - button \"2 验图绘卷\" [ref=e539]",
+          "      - button \"3 线索串联\" [ref=e540]",
+          "      - button \"4 残卷拨雾\" [ref=e541]",
+          "      - button \"5 定案复盘\" [ref=e542]",
+          "      - button \"结局预览\" [ref=e543]",
+          "      - button \"重置演示\" [ref=e544]",
+          "      - button \"退出演示\" [ref=e545]",
+          "      - sectionheader",
+          "        - paragraph",
+          "          - StaticText \"卷五 · 鉴往知来　/　相关性闯关\"",
+          "        - heading \"线索串联\" [level=1, ref=e549]",
+          "        - paragraph",
+          "          - StaticText \"按住一张证据卡，牵线至另一维度；也可依次点两端，Enter或空格选取。\"",
+          "        - generic",
+          "          - StaticText \"影神图鉴点亮进度 \"",
+          "          - StaticText \"（21/21）\"",
+          "          - StaticText \"已验 21 · 存疑 0 · 未验 0\"",
+          "          - generic",
+          "      - button \"撤销最后一条\" [ref=e546]",
+          "      - button \"取消选取\" [ref=e547]",
+          "      - status",
+          "        - StaticText \"牵线前先验两端来源与口径\"",
+          "      - generic",
+          "        - button \"原表 01 事故主要原因 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e551]",
+          "          - StaticText \"原表 01\"",
+          "          - heading \"事故主要原因\" [level=3, ref=e572]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 总量\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 02 机动车事故主要原因 2025 · 全项 · 子集 按住拖出证据线 / 点选两端\" [ref=e552]",
+          "          - StaticText \"原表 02\"",
+          "          - heading \"机动车事故主要原因\" [level=3, ref=e573]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 子集\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 03 事故形态 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e553]",
+          "          - StaticText \"原表 03\"",
+          "          - heading \"事故形态\" [level=3, ref=e574]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 总量\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 04 多车形态细分 2025 · 全项 · 子集 按住拖出证据线 / 点选两端\" [ref=e554]",
+          "          - StaticText \"原表 04\"",
+          "          - heading \"多车形态细分\" [level=3, ref=e575]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 子集\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 05 单车形态细分 2025 · 全项 · 子集 按住拖出证据线 / 点选两端\" [ref=e555]",
+          "          - StaticText \"原表 05\"",
+          "          - heading \"单车形态细分\" [level=3, ref=e576]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 子集\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 06 季度分布 2025 · 快报 · 总量 按住拖出证据线 / 点选两端\" [ref=e556]",
+          "          - StaticText \"原表 06\"",
+          "          - heading \"季度分布\" [level=3, ref=e577]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 快报 · 总量\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 07 星期分布 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e557]",
+          "          - StaticText \"原表 07\"",
+          "          - heading \"星期分布\" [level=3, ref=e578]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 总量\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 08 小时分布 2025 · 快报 · 总量 按住拖出证据线 / 点选两端\" [ref=e558]",
+          "          - StaticText \"原表 08\"",
+          "          - heading \"小时分布\" [level=3, ref=e579]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 快报 · 总量\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 09 各省统计 2025 · 快报 · 总量 按住拖出证据线 / 点选两端\" [ref=e559]",
+          "          - StaticText \"原表 09\"",
+          "          - heading \"各省统计\" [level=3, ref=e580]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 快报 · 总量\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 10 道路类型 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e560]",
+          "          - StaticText \"原表 10\"",
+          "          - heading \"道路类型\" [level=3, ref=e581]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 总量\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 11 行政等级 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e561]",
+          "          - StaticText \"原表 11\"",
+          "          - heading \"行政等级\" [level=3, ref=e582]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 总量\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 12 地形 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e562]",
+          "          - StaticText \"原表 12\"",
+          "          - heading \"地形\" [level=3, ref=e583]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 总量\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 14 路面类型 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e563]",
+          "          - StaticText \"原表 14\"",
+          "          - heading \"路面类型\" [level=3, ref=e584]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 总量\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 15 照明能见度 2025 · 快报 · 总量 按住拖出证据线 / 点选两端\" [ref=e564]",
+          "          - StaticText \"原表 15\"",
+          "          - heading \"照明能见度\" [level=3, ref=e585]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 快报 · 总量\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 16 交通控制方式 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e565]",
+          "          - StaticText \"原表 16\"",
+          "          - heading \"交通控制方式\" [level=3, ref=e586]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 总量\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 17 肇事交通方式 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e566]",
+          "          - StaticText \"原表 17\"",
+          "          - heading \"肇事交通方式\" [level=3, ref=e587]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 总量\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 18 机动车使用性质 2025 · 全项 · 子集 按住拖出证据线 / 点选两端\" [ref=e567]",
+          "          - StaticText \"原表 18\"",
+          "          - heading \"机动车使用性质\" [level=3, ref=e588]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 子集\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 19 驾驶人驾龄 2025 · 全项 · 子集 按住拖出证据线 / 点选两端\" [ref=e568]",
+          "          - StaticText \"原表 19\"",
+          "          - heading \"驾驶人驾龄\" [level=3, ref=e589]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 子集\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 20 肇事人年龄性别 2025 · 全项 · 子集 按住拖出证据线 / 点选两端\" [ref=e569]",
+          "          - StaticText \"原表 20\"",
+          "          - heading \"肇事人年龄性别\" [level=3, ref=e590]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 子集\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\"",
+          "        - button \"原表 21 伤亡人员交通方式 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e570]",
+          "          - StaticText \"原表 21\"",
+          "          - heading \"伤亡人员交通方式\" [level=3, ref=e591]",
+          "          - paragraph",
+          "            - StaticText \"2025 · 全项 · 总量\"",
+          "          - StaticText \"按住拖出证据线 / 点选两端\""
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": true
+      }
+    }
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1500",
+      "--height",
+      "863"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1305",
+      "--height",
+      "863"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "897",
+      "--height",
+      "771"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "390",
+      "--height",
+      "844",
+      "--mobile"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "focus",
+      "--element",
+      "@e541"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Enter"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- image",
+          "- Iframe \"卷五 · 数据侦探\" [ref=e333]",
+          "  - generic",
+          "    - main",
+          "      - StaticText \"教师独立样例 · 不计入学生存档\"",
+          "      - button \"1 案前预判\" [ref=e598]",
+          "      - button \"2 验图绘卷\" [ref=e599]",
+          "      - button \"3 线索串联\" [ref=e600]",
+          "      - button \"4 残卷拨雾\" [ref=e601]",
+          "      - button \"5 定案复盘\" [ref=e602]",
+          "      - button \"结局预览\" [ref=e603]",
+          "      - button \"重置演示\" [ref=e604]",
+          "      - button \"退出演示\" [ref=e605]",
+          "      - sectionheader",
+          "        - paragraph",
+          "          - StaticText \"卷五 · 鉴往知来　/　表13同比关\"",
+          "        - heading \"残卷拨雾\" [level=1, ref=e606]",
+          "        - paragraph",
+          "          - StaticText \"残卷只留现期与增减，基期藏于墨雾。先算，再说自己的发现。\"",
+          "        - generic",
+          "          - StaticText \"影神图鉴点亮进度 \"",
+          "          - StaticText \"（21/21）\"",
+          "          - StaticText \"已验 21 · 存疑 0 · 未验 0\"",
+          "          - generic",
+          "      - generic",
+          "        - generic",
+          "          - StaticText \"↔ 横向滑动，查看四项指标与操作\"",
+          "          - table \"表13独立小样本 · 教学示例·待替换\"",
+          "            - caption",
+          "              - StaticText \"表13独立小样本 · 教学示例·待替换\"",
+          "            - rowgroup",
+          "              - row",
+          "                - columnheader \"指标与单位\" [ref=e627]",
+          "                - columnheader \"2025现期\" [ref=e628]",
+          "                - columnheader \"同比增减\" [ref=e629]",
+          "                - columnheader \"2024基数 · 待反算\" [ref=e630]",
+          "                - columnheader \"验算\" [ref=e631]",
+          "            - row",
+          "              - rowheader \"事故起数 （起）\" [ref=e607]",
+          "                - StaticText \"事故起数\"",
+          "                - StaticText \"（起）\"",
+          "              - cell \"105\" [ref=e608]",
+          "              - cell \"+5%\" [ref=e609]",
+          "              - cell \"2024事故起数\" [ref=e610]",
+          "                - textbox \"2024事故起数\" [ref=e632]",
+          "              - cell \"验算\" [ref=e611]",
+          "                - button \"验算\" [ref=e633] hint=\"in:事故起数 （起） 105 +5%\"",
+          "            - row",
+          "              - rowheader \"死亡人数 （人）\" [ref=e612]",
+          "                - StaticText \"死亡人数\"",
+          "                - StaticText \"（人）\"",
+          "              - cell \"24\" [ref=e613]",
+          "              - cell \"+20%\" [ref=e614]",
+          "              - cell \"2024死亡人数\" [ref=e615]",
+          "                - textbox \"2024死亡人数\" [ref=e634]",
+          "              - cell \"验算\" [ref=e616]",
+          "                - button \"验算\" [ref=e635] hint=\"in:死亡人数 （人） 24 +20%\"",
+          "            - row",
+          "              - rowheader \"受伤人数 （人）\" [ref=e617]",
+          "                - StaticText \"受伤人数\"",
+          "                - StaticText \"（人）\"",
+          "              - cell \"110\" [ref=e618]",
+          "              - cell \"+10%\" [ref=e619]",
+          "              - cell \"2024受伤人数\" [ref=e620]",
+          "                - textbox \"2024受伤人数\" [ref=e636]",
+          "              - cell \"验算\" [ref=e621]",
+          "                - button \"验算\" [ref=e637] hint=\"in:受伤人数 （人） 110 +10%\"",
+          "            - row",
+          "              - rowheader \"直接财产损失 （万元）\" [ref=e622]",
+          "                - StaticText \"直接财产损失\"",
+          "                - StaticText \"（万元）\"",
+          "              - cell \"80\" [ref=e623]",
+          "              - cell \"-20%\" [ref=e624]",
+          "              - cell \"2024直接财产损失\" [ref=e625]",
+          "                - textbox \"2024直接财产损失\" [ref=e638]",
+          "              - cell \"验算\" [ref=e626]",
+          "                - button \"验算\" [ref=e639] hint=\"in:直接财产损失 （万元） 80 -20%\"",
+          "        - group",
+          "          - DisclosureTriangle \"展开勘数算盘 · 迷你计算器\" [expanded=false]",
+          "            - StaticText \"展开勘数算盘 · 迷你计算器\"",
+          "      - paragraph",
+          "        - StaticText \"每项按相对误差 ±0.5%验算；可一直修正。四项正确后才展开趋势。\"",
+          "- generic",
+          "  - banner",
+          "    - button \"← 首页\" [ref=e334]",
+          "    - navigation \"章节进度玉珠\" [ref=e335]",
+          "      - button \"案前预判\" [disabled, ref=e593]",
+          "        - StaticText \"案前预判\"",
+          "      - button \"验图绘卷\" [ref=e594]",
+          "        - StaticText \"验图绘卷\"",
+          "      - button \"线索串联\" [ref=e595]",
+          "        - StaticText \"线索串联\"",
+          "      - button \"残卷拨雾\" [ref=e596]",
+          "        - StaticText \"残卷拨雾\"",
+          "      - button \"定案复盘\" [disabled, ref=e597]",
+          "        - StaticText \"定案复盘\"",
+          "    - button \"行囊\" [expanded=false, ref=e336]",
+          "      - StaticText \"行囊\"",
+          "    - button \"切换玄石音\" [ref=e337]",
+          "      - StaticText \"玄石音\"",
+          "    - StaticText \"残卷拨雾\"",
+          "  - status"
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1500",
+      "--height",
+      "863"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1305",
+      "--height",
+      "863"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "897",
+      "--height",
+      "771"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "390",
+      "--height",
+      "844",
+      "--mobile"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "focus",
+      "--element",
+      "@e602"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Enter"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- image",
+          "- Iframe \"卷五 · 数据侦探\" [ref=e333]",
+          "  - generic",
+          "    - main",
+          "      - StaticText \"教师独立样例 · 不计入学生存档\"",
+          "      - button \"1 案前预判\" [ref=e645]",
+          "      - button \"2 验图绘卷\" [ref=e646]",
+          "      - button \"3 线索串联\" [ref=e647]",
+          "      - button \"4 残卷拨雾\" [ref=e648]",
+          "      - button \"5 定案复盘\" [ref=e649]",
+          "      - button \"结局预览\" [ref=e650]",
+          "      - button \"重置演示\" [ref=e651]",
+          "      - button \"退出演示\" [ref=e652]",
+          "      - sectionheader",
+          "        - paragraph",
+          "          - StaticText \"卷五 · 鉴往知来　/　撕封条 · 规律建议\"",
+          "        - heading \"定案复盘\" [level=1, ref=e653]",
+          "        - generic",
+          "          - StaticText \"影神图鉴点亮进度 \"",
+          "          - StaticText \"（21/21）\"",
+          "          - StaticText \"已验 21 · 存疑 0 · 未验 0\"",
+          "          - generic",
+          "      - generic",
+          "        - paragraph",
+          "          - StaticText \"开局预判卡\"",
+          "        - StaticText \"开局原话 · 终局方启\"",
+          "        - button \"点击或横向滑动 · 撕开封条\" [ref=e654]",
+          "- generic",
+          "  - banner",
+          "    - button \"← 首页\" [ref=e334]",
+          "    - navigation \"章节进度玉珠\" [ref=e335]",
+          "      - button \"案前预判\" [disabled, ref=e640]",
+          "        - StaticText \"案前预判\"",
+          "      - button \"验图绘卷\" [ref=e641]",
+          "        - StaticText \"验图绘卷\"",
+          "      - button \"线索串联\" [ref=e642]",
+          "        - StaticText \"线索串联\"",
+          "      - button \"残卷拨雾\" [ref=e643]",
+          "        - StaticText \"残卷拨雾\"",
+          "      - button \"定案复盘\" [ref=e644]",
+          "        - StaticText \"定案复盘\"",
+          "    - button \"行囊\" [expanded=false, ref=e336]",
+          "      - StaticText \"行囊\"",
+          "    - button \"切换玄石音\" [ref=e337]",
+          "      - StaticText \"玄石音\"",
+          "    - StaticText \"定案复盘\"",
+          "  - status"
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1500",
+      "--height",
+      "863"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1305",
+      "--height",
+      "863"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "897",
+      "--height",
+      "771"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "390",
+      "--height",
+      "844",
+      "--mobile"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "focus",
+      "--element",
+      "@e650"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Enter"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- image",
+          "- Iframe \"卷五 · 数据侦探\" [ref=e333]",
+          "  - generic",
+          "    - main",
+          "      - StaticText \"教师独立样例 · 不计入学生存档\"",
+          "      - button \"1 案前预判\" [ref=e660]",
+          "      - button \"2 验图绘卷\" [ref=e661]",
+          "      - button \"3 线索串联\" [ref=e662]",
+          "      - button \"4 残卷拨雾\" [ref=e663]",
+          "      - button \"5 定案复盘\" [ref=e664]",
+          "      - button \"结局预览\" [ref=e665]",
+          "      - button \"重置演示\" [ref=e666]",
+          "      - button \"退出演示\" [ref=e667]",
+          "      - sectionheader",
+          "        - paragraph",
+          "          - StaticText \"卷五 · 鉴往知来　/　只读回顾\"",
+          "        - heading \"鉴往知来，规律已现\" [level=1, ref=e668]",
+          "        - paragraph",
+          "          - StaticText \"原话与证据已留卷。\"",
+          "        - generic",
+          "          - StaticText \"影神图鉴点亮进度 \"",
+          "          - StaticText \"（21/21）\"",
+          "          - StaticText \"已验 21 · 存疑 0 · 未验 0\"",
+          "          - generic",
+          "      - generic",
+          "        - heading \"开局预判\" [level=2, ref=e669]",
+          "        - paragraph",
+          "          - StaticText \"事故频数 · 分心驾驶\"",
+          "        - blockquote",
+          "          - StaticText \"教师演示样例：我猜分心驾驶较常见，想以全项事故起数核对。\"",
+          "      - generic",
+          "        - heading \"我的证据与推理\" [level=2, ref=e670]",
+          "        - paragraph",
+          "          - StaticText \"图03坠车10起致14死，为1.4人/起；图10普通公路350起致55死，为0.157人/起。均为2025全项，但无交叉记录，不能断言坠车发生在普通公路。\"",
+          "        - blockquote",
+          "          - StaticText \"教师演示样例：坠车单起后果较重；不同边际表不能证明坠车位于普通公路，仍需个案交叉记录。\"",
+          "      - generic",
+          "        - heading \"残卷解读\" [level=2, ref=e671]",
+          "        - paragraph",
+          "          - StaticText \"教师演示样例：财损下降与死伤上升并存，仍需伤害严重度与价格口径等资料解释。\"",
+          "        - figure",
+          "          - Figcaption",
+          "            - StaticText \"双年均值＝100 · 各指标独立归一的趋势（非原单位同轴）\"",
+          "          - SvgRoot \"四指标双年归一趋势\"",
+          "            - StaticText \"100\"",
+          "            - StaticText \"2024\"",
+          "            - StaticText \"2025\"",
+          "            - StaticText \"1\"",
+          "            - StaticText \"2\"",
+          "            - StaticText \"3\"",
+          "            - StaticText \"4\"",
+          "          - paragraph",
+          "            - StaticText \"1 事故起数　2 死亡人数　3 受伤人数　4 直接财产损失\"",
+          "          - StaticText \"每条线用自身2024与2025两年均值为100；中点相交源于归一方法，不是事故发生交叉。仅表示方向与相对幅度。\"",
+          "          - group",
+          "            - DisclosureTriangle \"查原值与尺度\" [expanded=false]",
+          "              - StaticText \"查原值与尺度\"",
+          "      - generic",
+          "        - heading \"规律与改善建议\" [level=2, ref=e672]",
+          "        - paragraph",
+          "          - StaticText \"教师演示样例：原猜测需按事故频数与后果严重度分别复核，现有证据不能直接证明成因。\"",
+          "        - paragraph",
+          "          - StaticText \"教师演示样例：对高后果路段先核查防护设施，记录整改前后同期暴露量与伤亡，再评估。\"",
+          "      - generic",
+          "        - heading \"卷内已绘图\" [level=2, ref=e673]",
+          "        - figure",
+          "          - Figcaption",
+          "            - StaticText \"图03 · 事故形态 · 死亡人数（人）\"",
+          "          - image \"图03事故形态死亡人数数值\"",
+          "            - StaticText \"22\"",
+          "            - StaticText \"正面相撞\"",
+          "            - StaticText \"30\"",
+          "            - StaticText \"侧面碰撞\"",
+          "            - StaticText \"8\"",
+          "            - StaticText \"追尾\"",
+          "            - StaticText \"14\"",
+          "            - StaticText \"坠车\"",
+          "            - StaticText \"10\"",
+          "            - StaticText \"撞固定物\"",
+          "            - StaticText \"9\"",
+          "            - StaticText \"翻车\"",
+          "            - StaticText \"7\"",
+          "            - StaticText \"其他形态\"",
+          "          - StaticText \"教学示例·待替换 · 2025 · 全项 · 总量 · 来源原卷03\"",
+          "      - generic",
+          "        - heading \"图鉴留痕\" [level=2, ref=e674]",
+          "        - button \"01 事故主要原因 · 入链\" [ref=e675]",
+          "        - button \"02 机动车事故主要原因 · 入链\" [ref=e676]",
+          "        - button \"03 事故形态 · 入链\" [ref=e677]",
+          "        - button \"04 多车形态细分 · 入链\" [ref=e678]",
+          "        - button \"05 单车形态细分 · 入链\" [ref=e679]",
+          "        - button \"06 季度分布 · 入链\" [ref=e680]",
+          "        - button \"07 星期分布 · 入链\" [ref=e681]",
+          "        - button \"08 小时分布 · 入链\" [ref=e682]",
+          "        - button \"09 各省统计 · 入链\" [ref=e683]",
+          "        - button \"10 道路类型 · 入链\" [ref=e684]",
+          "        - button \"11 行政等级 · 入链\" [ref=e685]",
+          "        - button \"12 地形 · 入链\" [ref=e686]",
+          "        - button \"13 表13四项指标同比 · 入链\" [ref=e687]",
+          "        - button \"14 路面类型 · 入链\" [ref=e688]",
+          "        - button \"15 照明能见度 · 入链\" [ref=e689]",
+          "        - button \"16 交通控制方式 · 入链\" [ref=e690]",
+          "        - button \"17 肇事交通方式 · 入链\" [ref=e691]",
+          "        - button \"18 机动车使用性质 · 入链\" [ref=e692]",
+          "        - button \"19 驾驶人驾龄 · 入链\" [ref=e693]",
+          "        - button \"20 肇事人年龄性别 · 入链\" [ref=e694]",
+          "        - button \"21 伤亡人员交通方式 · 入链\" [ref=e695]",
+          "      - paragraph",
+          "        - StaticText \"教学示例·待替换 · 本地绘图，未连接真实AI · 本浏览器存档 · 课程评价待评\"",
+          "- generic",
+          "  - banner",
+          "    - button \"← 首页\" [ref=e334]",
+          "    - navigation \"章节进度玉珠\" [ref=e335]",
+          "      - button \"案前预判\" [disabled, ref=e655]",
+          "        - StaticText \"案前预判\"",
+          "      - button \"验图绘卷\" [disabled, ref=e656]",
+          "        - StaticText \"验图绘卷\"",
+          "      - button \"线索串联\" [disabled, ref=e657]",
+          "        - StaticText \"线索串联\"",
+          "      - button \"残卷拨雾\" [disabled, ref=e658]",
+          "        - StaticText \"残卷拨雾\"",
+          "      - button \"定案复盘\" [disabled, ref=e659]",
+          "        - StaticText \"定案复盘\"",
+          "    - button \"行囊\" [expanded=false, ref=e336]",
+          "      - StaticText \"行囊\"",
+          "    - button \"切换玄石音\" [ref=e337]",
+          "      - StaticText \"玄石音\"",
+          "    - StaticText \"只读回顾\"",
+          "  - status"
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1500",
+      "--height",
+      "863"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1305",
+      "--height",
+      "863"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "897",
+      "--height",
+      "771"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "390",
+      "--height",
+      "844",
+      "--mobile"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"iframe\"),d=f.contentDocument,w=f.contentWindow;return {width:innerWidth,height:innerHeight,step:DaoanCh5.getState().step,hostOverflow:document.documentElement.scrollWidth>innerWidth,stageOverflow:d.documentElement.scrollWidth>w.innerWidth,broken:[...d.images].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src),points:/积分|倒扣|重试次数|score|highest/.test(d.querySelector(\"main\").innerText),readOnly:!!DaoanCh5.getState().submission,mainHeight:d.querySelector(\"main\").offsetHeight}})())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "focus",
+      "--element",
+      "@e663"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Enter"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- image",
+          "- Iframe \"卷五 · 数据侦探\" [ref=e333]",
+          "  - generic",
+          "    - main",
+          "      - StaticText \"教师独立样例 · 不计入学生存档\"",
+          "      - button \"1 案前预判\" [ref=e701]",
+          "      - button \"2 验图绘卷\" [ref=e702]",
+          "      - button \"3 线索串联\" [ref=e703]",
+          "      - button \"4 残卷拨雾\" [ref=e704]",
+          "      - button \"5 定案复盘\" [ref=e705]",
+          "      - button \"结局预览\" [ref=e706]",
+          "      - button \"重置演示\" [ref=e707]",
+          "      - button \"退出演示\" [ref=e708]",
+          "      - sectionheader",
+          "        - paragraph",
+          "          - StaticText \"卷五 · 鉴往知来　/　表13同比关\"",
+          "        - heading \"残卷拨雾\" [level=1, ref=e709]",
+          "        - paragraph",
+          "          - StaticText \"残卷只留现期与增减，基期藏于墨雾。先算，再说自己的发现。\"",
+          "        - generic",
+          "          - StaticText \"影神图鉴点亮进度 \"",
+          "          - StaticText \"（21/21）\"",
+          "          - StaticText \"已验 21 · 存疑 0 · 未验 0\"",
+          "          - generic",
+          "      - generic",
+          "        - generic",
+          "          - StaticText \"↔ 横向滑动，查看四项指标与操作\"",
+          "          - table \"表13独立小样本 · 教学示例·待替换\"",
+          "            - caption",
+          "              - StaticText \"表13独立小样本 · 教学示例·待替换\"",
+          "            - rowgroup",
+          "              - row",
+          "                - columnheader \"指标与单位\" [ref=e730]",
+          "                - columnheader \"2025现期\" [ref=e731]",
+          "                - columnheader \"同比增减\" [ref=e732]",
+          "                - columnheader \"2024基数 · 待反算\" [ref=e733]",
+          "                - columnheader \"验算\" [ref=e734]",
+          "            - row",
+          "              - rowheader \"事故起数 （起）\" [ref=e710]",
+          "                - StaticText \"事故起数\"",
+          "                - StaticText \"（起）\"",
+          "              - cell \"105\" [ref=e711]",
+          "              - cell \"+5%\" [ref=e712]",
+          "              - cell \"2024事故起数\" [ref=e713]",
+          "                - textbox \"2024事故起数\" [ref=e735]",
+          "              - cell \"验算\" [ref=e714]",
+          "                - button \"验算\" [ref=e736] hint=\"in:事故起数 （起） 105 +5%\"",
+          "            - row",
+          "              - rowheader \"死亡人数 （人）\" [ref=e715]",
+          "                - StaticText \"死亡人数\"",
+          "                - StaticText \"（人）\"",
+          "              - cell \"24\" [ref=e716]",
+          "              - cell \"+20%\" [ref=e717]",
+          "              - cell \"2024死亡人数\" [ref=e718]",
+          "                - textbox \"2024死亡人数\" [ref=e737]",
+          "              - cell \"验算\" [ref=e719]",
+          "                - button \"验算\" [ref=e738] hint=\"in:死亡人数 （人） 24 +20%\"",
+          "            - row",
+          "              - rowheader \"受伤人数 （人）\" [ref=e720]",
+          "                - StaticText \"受伤人数\"",
+          "                - StaticText \"（人）\"",
+          "              - cell \"110\" [ref=e721]",
+          "              - cell \"+10%\" [ref=e722]",
+          "              - cell \"2024受伤人数\" [ref=e723]",
+          "                - textbox \"2024受伤人数\" [ref=e739]",
+          "              - cell \"验算\" [ref=e724]",
+          "                - button \"验算\" [ref=e740] hint=\"in:受伤人数 （人） 110 +10%\"",
+          "            - row",
+          "              - rowheader \"直接财产损失 （万元）\" [ref=e725]",
+          "                - StaticText \"直接财产损失\"",
+          "                - StaticText \"（万元）\"",
+          "              - cell \"80\" [ref=e726]",
+          "              - cell \"-20%\" [ref=e727]",
+          "              - cell \"2024直接财产损失\" [ref=e728]",
+          "                - textbox \"2024直接财产损失\" [ref=e741]",
+          "              - cell \"验算\" [ref=e729]",
+          "                - button \"验算\" [ref=e742] hint=\"in:直接财产损失 （万元） 80 -20%\"",
+          "        - group",
+          "          - DisclosureTriangle \"展开勘数算盘 · 迷你计算器\" [expanded=false]",
+          "            - StaticText \"展开勘数算盘 · 迷你计算器\"",
+          "      - paragraph",
+          "        - StaticText \"每项按相对误差 ±0.5%验算；可一直修正。四项正确后才展开趋势。\"",
+          "- generic",
+          "  - banner",
+          "    - button \"← 首页\" [ref=e334]",
+          "    - navigation \"章节进度玉珠\" [ref=e335]",
+          "      - button \"案前预判\" [disabled, ref=e696]",
+          "        - StaticText \"案前预判\"",
+          "      - button \"验图绘卷\" [ref=e697]",
+          "        - StaticText \"验图绘卷\"",
+          "      - button \"线索串联\" [ref=e698]",
+          "        - StaticText \"线索串联\"",
+          "      - button \"残卷拨雾\" [ref=e699]",
+          "        - StaticText \"残卷拨雾\"",
+          "      - button \"定案复盘\" [disabled, ref=e700]",
+          "        - StaticText \"定案复盘\"",
+          "    - button \"行囊\" [expanded=false, ref=e336]",
+          "      - StaticText \"行囊\"",
+          "    - button \"切换玄石音\" [ref=e337]",
+          "      - StaticText \"玄石音\"",
+          "    - StaticText \"残卷拨雾\"",
+          "  - status"
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "fill",
+      "--element",
+      "@e735",
+      "--value",
+      "999"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "              - cell \"999\" [ref=e713]",
+          "                - textbox \"2024事故起数\" [ref=e735]: 999",
+          "                  - StaticText \"999\""
+        ],
+        "removedLines": 2,
+        "full": false,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "focus",
+      "--element",
+      "@e707"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Enter"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- image",
+          "- Iframe \"卷五 · 数据侦探\" [ref=e333]",
+          "  - generic",
+          "    - main",
+          "      - StaticText \"教师独立样例 · 不计入学生存档\"",
+          "      - button \"1 案前预判\" [ref=e748]",
+          "      - button \"2 验图绘卷\" [ref=e749]",
+          "      - button \"3 线索串联\" [ref=e750]",
+          "      - button \"4 残卷拨雾\" [ref=e751]",
+          "      - button \"5 定案复盘\" [ref=e752]",
+          "      - button \"结局预览\" [ref=e753]",
+          "      - button \"重置演示\" [ref=e754]",
+          "      - button \"退出演示\" [ref=e755]",
+          "      - sectionheader",
+          "        - paragraph",
+          "          - StaticText \"卷五 · 鉴往知来　/　表13同比关\"",
+          "        - heading \"残卷拨雾\" [level=1, ref=e756]",
+          "        - paragraph",
+          "          - StaticText \"残卷只留现期与增减，基期藏于墨雾。先算，再说自己的发现。\"",
+          "        - generic",
+          "          - StaticText \"影神图鉴点亮进度 \"",
+          "          - StaticText \"（21/21）\"",
+          "          - StaticText \"已验 21 · 存疑 0 · 未验 0\"",
+          "          - generic",
+          "      - generic",
+          "        - generic",
+          "          - StaticText \"↔ 横向滑动，查看四项指标与操作\"",
+          "          - table \"表13独立小样本 · 教学示例·待替换\"",
+          "            - caption",
+          "              - StaticText \"表13独立小样本 · 教学示例·待替换\"",
+          "            - rowgroup",
+          "              - row",
+          "                - columnheader \"指标与单位\" [ref=e777]",
+          "                - columnheader \"2025现期\" [ref=e778]",
+          "                - columnheader \"同比增减\" [ref=e779]",
+          "                - columnheader \"2024基数 · 待反算\" [ref=e780]",
+          "                - columnheader \"验算\" [ref=e781]",
+          "            - row",
+          "              - rowheader \"事故起数 （起）\" [ref=e757]",
+          "                - StaticText \"事故起数\"",
+          "                - StaticText \"（起）\"",
+          "              - cell \"105\" [ref=e758]",
+          "              - cell \"+5%\" [ref=e759]",
+          "              - cell \"2024事故起数\" [ref=e760]",
+          "                - textbox \"2024事故起数\" [ref=e782]",
+          "              - cell \"验算\" [ref=e761]",
+          "                - button \"验算\" [ref=e783] hint=\"in:事故起数 （起） 105 +5%\"",
+          "            - row",
+          "              - rowheader \"死亡人数 （人）\" [ref=e762]",
+          "                - StaticText \"死亡人数\"",
+          "                - StaticText \"（人）\"",
+          "              - cell \"24\" [ref=e763]",
+          "              - cell \"+20%\" [ref=e764]",
+          "              - cell \"2024死亡人数\" [ref=e765]",
+          "                - textbox \"2024死亡人数\" [ref=e784]",
+          "              - cell \"验算\" [ref=e766]",
+          "                - button \"验算\" [ref=e785] hint=\"in:死亡人数 （人） 24 +20%\"",
+          "            - row",
+          "              - rowheader \"受伤人数 （人）\" [ref=e767]",
+          "                - StaticText \"受伤人数\"",
+          "                - StaticText \"（人）\"",
+          "              - cell \"110\" [ref=e768]",
+          "              - cell \"+10%\" [ref=e769]",
+          "              - cell \"2024受伤人数\" [ref=e770]",
+          "                - textbox \"2024受伤人数\" [ref=e786]",
+          "              - cell \"验算\" [ref=e771]",
+          "                - button \"验算\" [ref=e787] hint=\"in:受伤人数 （人） 110 +10%\"",
+          "            - row",
+          "              - rowheader \"直接财产损失 （万元）\" [ref=e772]",
+          "                - StaticText \"直接财产损失\"",
+          "                - StaticText \"（万元）\"",
+          "              - cell \"80\" [ref=e773]",
+          "              - cell \"-20%\" [ref=e774]",
+          "              - cell \"2024直接财产损失\" [ref=e775]",
+          "                - textbox \"2024直接财产损失\" [ref=e788]",
+          "              - cell \"验算\" [ref=e776]",
+          "                - button \"验算\" [ref=e789] hint=\"in:直接财产损失 （万元） 80 -20%\"",
+          "        - group",
+          "          - DisclosureTriangle \"展开勘数算盘 · 迷你计算器\" [expanded=false]",
+          "            - StaticText \"展开勘数算盘 · 迷你计算器\"",
+          "      - paragraph",
+          "        - StaticText \"每项按相对误差 ±0.5%验算；可一直修正。四项正确后才展开趋势。\"",
+          "- generic",
+          "  - banner",
+          "    - button \"← 首页\" [ref=e334]",
+          "    - navigation \"章节进度玉珠\" [ref=e335]",
+          "      - button \"案前预判\" [disabled, ref=e743]",
+          "        - StaticText \"案前预判\"",
+          "      - button \"验图绘卷\" [ref=e744]",
+          "        - StaticText \"验图绘卷\"",
+          "      - button \"线索串联\" [ref=e745]",
+          "        - StaticText \"线索串联\"",
+          "      - button \"残卷拨雾\" [ref=e746]",
+          "        - StaticText \"残卷拨雾\"",
+          "      - button \"定案复盘\" [disabled, ref=e747]",
+          "        - StaticText \"定案复盘\"",
+          "    - button \"行囊\" [expanded=false, ref=e336]",
+          "      - StaticText \"行囊\"",
+          "    - button \"切换玄石音\" [ref=e337]",
+          "      - StaticText \"玄石音\"",
+          "    - StaticText \"残卷拨雾\"",
+          "  - status"
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.storageKey())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(localStorage.getItem(DaoanCh5.storageKey()))"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "page": "562502c2-a04d-415f-8367-73340ec4dc7e",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.storageKey())"
+    ],
+    "page": "562502c2-a04d-415f-8367-73340ec4dc7e",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(localStorage.getItem(\"daoan.jianwang.teacher-demo.v2:T202601:8adc9662-900c-40f3-8a9d-ced027d4eb64\"))"
+    ],
+    "page": "562502c2-a04d-415f-8367-73340ec4dc7e",
+    "effects": {}
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "focus",
+      "--element",
+      "@e755"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Enter"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- image",
+          "- Iframe \"卷五 · 数据侦探\" [ref=e333]",
+          "  - generic",
+          "    - main",
+          "      - button \"教师一键演示\" [ref=e795]",
+          "      - sectionheader",
+          "        - paragraph",
+          "          - StaticText \"卷五 · 鉴往知来　/　打坐点 · 无AI空间\"",
+          "        - heading \"案前预判\" [level=1, ref=e796]",
+          "        - generic",
+          "          - StaticText \"影神图鉴点亮进度 \"",
+          "          - StaticText \"（0/21）\"",
+          "          - StaticText \"预判封存后开卷\"",
+          "          - generic",
+          "      - generic",
+          "        - generic",
+          "          - strong",
+          "            - StaticText \"05:00\"",
+          "          - StaticText \"静思余时\"",
+          "        - StaticText \"「道安天命人，且凭所知下判：最常发生，与后果最重，可是同一回事？」\"",
+          "        - paragraph",
+          "          - StaticText \"先留下自己的判断。封存后才可查数据，终局再拆。\"",
+          "      - generic",
+          "        - paragraph",
+          "          - StaticText \"开局预判卡\"",
+          "        - group \"我判断的角度\"",
+          "          - Legend",
+          "            - StaticText \"我判断的角度\"",
+          "          - LabelText",
+          "            - radio \"事故频数\" [checked=true, ref=e804]",
+          "            - StaticText \"事故频数\"",
+          "          - LabelText",
+          "            - radio \"致死风险（死亡/起）\" [checked=false, ref=e805]",
+          "            - StaticText \"致死风险（死亡/起）\"",
+          "        - group \"我认为主要原因是（可多选）\"",
+          "          - Legend",
+          "            - StaticText \"我认为主要原因是（可多选）\"",
+          "          - checkbox \"超速\" [checked=false, ref=e798]",
+          "          - checkbox \"分心驾驶\" [checked=false, ref=e799]",
+          "          - checkbox \"疲劳驾驶\" [checked=false, ref=e800]",
+          "          - checkbox \"未按规定让行\" [checked=false, ref=e801]",
+          "          - checkbox \"其他主因\" [checked=false, ref=e802]",
+          "        - LabelText",
+          "          - StaticText \"简述判断依据\"",
+          "          - textbox \"简述判断依据\" [ref=e803]",
+          "        - paragraph",
+          "          - StaticText \"可随时编辑，完成即可提前交卷。\"",
+          "        - button \"朱砂封存 · 开卷验图 →\" [ref=e797]",
+          "- generic",
+          "  - banner",
+          "    - button \"← 首页\" [ref=e334]",
+          "    - navigation \"章节进度玉珠\" [ref=e335]",
+          "      - button \"案前预判\" [ref=e790]",
+          "        - StaticText \"案前预判\"",
+          "      - button \"验图绘卷\" [disabled, ref=e791]",
+          "        - StaticText \"验图绘卷\"",
+          "      - button \"线索串联\" [disabled, ref=e792]",
+          "        - StaticText \"线索串联\"",
+          "      - button \"残卷拨雾\" [disabled, ref=e793]",
+          "        - StaticText \"残卷拨雾\"",
+          "      - button \"定案复盘\" [disabled, ref=e794]",
+          "        - StaticText \"定案复盘\"",
+          "    - button \"行囊\" [expanded=false, ref=e336]",
+          "      - StaticText \"行囊\"",
+          "    - button \"切换玄石音\" [ref=e337]",
+          "      - StaticText \"玄石音\"",
+          "    - StaticText \"案前预判\"",
+          "  - status"
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": false
+      },
+      "url": "http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=5&trial=five-drag-evidence&v=7",
+      "title": "道安天命人 · 交通安全审计师成长计划"
+    }
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.isDemo())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.storageKey())"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter(k=>/^daoan\\.jianwang\\.platform\\.v[12]:/.test(k)).map(k=>[k,localStorage.getItem(k)])))"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "d7059023-ea68-48d5-b338-56635c6cda88",
+    "effects": {}
+  }
+]

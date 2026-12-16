@@ -1,0 +1,11 @@
+{
+  "id": "9148fe4d-ccc6-44c4-ab4e-37bcb492ab8b",
+  "ok": true,
+  "result": {
+    "result": "{\"revision\":117,\"step\":2,\"attempts\":3,\"qualified\":19}",
+    "origin": "http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=5&trial=sixstage-exhaust-20261214"
+  },
+  "_meta": {
+    "runtimeId": "baee9dc6-2a74-4fac-8657-414847a1eff5"
+  }
+}

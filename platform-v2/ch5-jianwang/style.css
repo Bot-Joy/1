@@ -600,3 +600,20 @@ footer { position:fixed; height:40px; inset:auto 0 0; z-index:30; display:flex; 
 @media(max-width:650px){main{padding:18px 5% 120px}.identity-grid,.two-col,.form-grid,.derived-grid{grid-template-columns:1fr}.identity-grid .cabinet{max-height:170px}.verify{grid-column:1}.identity-grid .source{max-height:none}.quiet{width:100%!important;padding:15px!important}.chapter>header h2{font-size:27px}.monkey-fab{right:9px;bottom:55px}footer{padding:0 12px;gap:10px;font-size:10px}#saveStatus{max-width:40%;overflow:hidden}.opening h1{font-size:60px}.action-row .primary{width:100%}}
 
 .chart-work-grid + .row, .row { justify-content:flex-start; gap:12px; }
+
+/* Teacher-only controls stay in document flow, above the current teaching task. */
+main { flex-direction:column; }
+main>.chapter { width:100%; }
+.teacher-entry,.teacher-demo { width:100%; border-block:1px solid var(--gold-line); background:rgba(4,15,19,.94); padding:14px 18px; margin-bottom:22px; font-family:var(--sans); }
+.teacher-entry { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.teacher-entry p,.teacher-demo p { font-size:13px; line-height:1.7; margin:6px 0 10px; }
+.teacher-demo>strong { color:var(--gold); font-size:17px; }
+.teacher-demo nav,.demo-actions { display:flex; flex-wrap:wrap; gap:8px 14px; }
+.teacher-demo nav button { padding:8px 10px; font:14px/1.5 var(--sans); }
+.demo-actions { margin-top:12px; align-items:center; }
+.demo-actions .primary,.teacher-entry .primary { min-height:42px; padding:8px 20px; font-size:15px; }
+.teacher-demo details { margin:8px 0 0; }
+body[data-step="1"] main { align-items:stretch; justify-content:flex-start; }
+body[data-step="1"] .quiet { width:min(760px,100%); margin:0 auto; padding-bottom:28px; }
+.seal-preview { scroll-margin-bottom:80px; }
+@media(max-width:980px){.teacher-demo nav{gap:6px}.teacher-demo nav button{font-size:13px;padding:7px 9px}.teacher-entry{align-items:flex-start}.teacher-entry .primary{white-space:nowrap}.teacher-demo{padding:12px}}

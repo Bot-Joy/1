@@ -1,0 +1,47 @@
+[
+  {
+    "url": "http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=5&trial=canvas-v9-fresh&v=9",
+    "status": 200,
+    "bytes": 234744
+  },
+  {
+    "url": "http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=5&trial=canvas-v9-demo&demo=panel&v=9",
+    "status": 200,
+    "bytes": 234744
+  },
+  {
+    "url": "http://127.0.0.1:8905/platform-v2/ch5-jianwang/index.html?v=9&build=20261215-final",
+    "status": 200,
+    "bytes": 1601
+  },
+  {
+    "url": "http://127.0.0.1:8905/platform-v2/ch5-jianwang/five-core.js?v=9&build=20261215-final",
+    "status": 200,
+    "bytes": 9557
+  },
+  {
+    "url": "http://127.0.0.1:8905/platform-v2/ch5-jianwang/five-views.js?v=9&build=20261215-final",
+    "status": 200,
+    "bytes": 13185
+  },
+  {
+    "url": "http://127.0.0.1:8905/platform-v2/ch5-jianwang/five-workspace.js?v=9&build=20261215-final",
+    "status": 200,
+    "bytes": 19434
+  },
+  {
+    "url": "http://127.0.0.1:8905/platform-v2/ch5-jianwang/five-play.js?v=9&build=20261215-final",
+    "status": 200,
+    "bytes": 19850
+  },
+  {
+    "url": "http://127.0.0.1:8905/platform-v2/ch5-jianwang/five.css?v=9&build=20261215-final",
+    "status": 200,
+    "bytes": 56961
+  },
+  {
+    "url": "http://127.0.0.1:8905/platform-v2/ch5-jianwang/five-data.js?v=9&build=20261215-final",
+    "status": 200,
+    "bytes": 10441
+  }
+]

@@ -1,0 +1,31 @@
+ M docs/design/chapter-five/README.md
+ M platform-v2/ch5-jianwang.js
+ M platform-v2/ch5-jianwang/index.html
+ M platform-v2/ch5-jianwang/inquiry.js
+ M platform-v2/ch5-jianwang/play.js
+ M platform-v2/ch5-jianwang/style.css
+ M platform-v2/student.html
+ M tests/ch5-data.mjs
+ M tests/ch5-six-stage-ui.py
+?? docs/design/chapter-five/demo-no-points-2026-12-14/
+?? docs/design/chapter-five/five-step-2026-12-14/
+?? docs/design/chapter-five/unified-revision-2026-12-14.md
+?? docs/design/chapter-five/ux-audit-2026-12-14/
+?? platform-v2/ch5-jianwang/assets/atlas-totem.svg
+?? platform-v2/ch5-jianwang/demo.js
+?? platform-v2/ch5-jianwang/five-core.js
+?? platform-v2/ch5-jianwang/five-data.js
+?? platform-v2/ch5-jianwang/five-demo.js
+?? platform-v2/ch5-jianwang/five-play.js
+?? platform-v2/ch5-jianwang/five.css
+?? tests/ch5-demo-compat-ui.py
+?? tests/ch5-demo-ui.py
+?? tests/ch5-demo.mjs
+?? tests/ch5-five-all-doubt-ui.py
+?? tests/ch5-five-demo-ui.py
+?? tests/ch5-five-drag-evidence.py
+?? tests/ch5-five-extra-ui.py
+?? tests/ch5-five-host.mjs
+?? tests/ch5-five-layout-ui.py
+?? tests/ch5-five-step-ui.py
+?? tests/ch5-five-step.mjs

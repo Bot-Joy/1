@@ -1,0 +1,20 @@
+"""Final build regression: card keyboard/body clicks, line click, mobile resize/fill, final filtering."""
+import runpy,sys,time,hashlib
+from pathlib import Path
+M=runpy.run_path(str(Path(__file__).with_name('ch5-canvas-browser.py')));B=M['Browser'](sys.argv[1],'final-build');old=B.old_storage();results={}
+def key(x):B.key(x,prefix=True)
+def add(k):key('朱砂 原卷 '+k+' ·')
+def pair(a,b):key('选中原卷 '+a+' ·');key('选中原卷 '+b+' ·')
+B.viewport();key('3 线索串联');B.wait_step(3);key('频数与后果，是否同向？');add('01');add('03');key('一键整理')
+a=B.ref('原卷 01 ·','article',True);b=B.ref('原卷 03 ·','article',True);x=B.state()['caseBoards']['collision']['cards'][0]['x'];B.call('focus','--element',a);B.call('keypress','--key','ArrowRight');assert B.state()['caseBoards']['collision']['cards'][0]['x']>x;B.call('keypress','--key','Enter');B.call('focus','--element',b);B.call('keypress','--key','Enter');assert len(B.state()['links'])==1
+# Click an unobscured quarter of a wire to remove it.
+p=B.dom('(()=>{let e=d.querySelector(".wire-hit"),q=e.getPointAtLength(e.getTotalLength()*.28),r=d.querySelector("#board").getBoundingClientRect(),f=parent.document.querySelector("#jianwangStage").getBoundingClientRect();return {x:q.x+r.x+f.x,y:q.y+r.y+f.y}})()');B.mouse('click',p);assert len(B.state()['links'])==0
+# Click the card handle/body itself, rather than the explicit title control.
+B.mouse('click',B.point('[data-card="01"] .card-handle span'));B.mouse('click',B.point('[data-card="03"] .card-handle span'));assert len(B.state()['links'])==1
+key('勘数算盘');p=B.point('.counting-handle strong');q={'x':p['x']-180,'y':min(730,p['y']+450)};B.mouse('down',p);B.mouse('move',q);B.mouse('up',q);assert B.dom('d.querySelector("#countingPanel").getBoundingClientRect().bottom<=d.defaultView.innerHeight-7')
+B.viewport(390,844);time.sleep(.2);B.snap();assert B.dom('d.querySelector("#countingPanel").classList.contains("drawer")');B.shot('26-final-mobile-keypad-and-resize');key('收起勘数算盘');key('一键整理');B.call('focus','--element',B.ref('从原卷 01 ·',prefix=True));B.shot('27-final-mobile-canvas-visible');assert not B.audit()['stageOverflow'];B.viewport(1305,863);results['keyboardBodyClickWireClickResize']=True
+# Preserve one invalid branch and another eligible branch through real final submission.
+add('10');add('14');pair('10','14');key('查案情原卷');key('玄墨 · 存疑');assert B.dom('d.querySelectorAll(".isolated-card").length')==1;key('复核完毕 · 返回原处');key('死亡构成，从道路再看一层');add('10');add('14');pair('10','14');B.fill('本案独立推论','本人比较两份路境边际资料，先核对相同年份和死亡分母，不直接断言个案重合。');key('前往残卷拨雾 →');B.wait_step(4)
+B.viewport(390,844);key('带入105到算盘');B.fill('计算器算式','105÷1.05');B.call('keypress','--key','Enter');key('填入当前选中格');assert not B.dom('!!d.querySelector("#countingPanel")');assert B.state()['yoy']['accidents']['value']=='100';B.verify('accidents');B.shot('28-final-mobile-fill-closes-drawer');B.viewport(1305,863);key('勘数算盘');B.fill('计算器算式','24÷1.2');B.call('keypress','--key','Enter');key('填入当前选中格');assert B.state()['yoy']['deaths']['value']=='20';key('收起勘数算盘');B.verify('deaths')
+for metric,label,value in [('injuries','受伤人数','100'),('loss','直接财产损失','100')]:B.fill('2024'+label,value);B.verify(metric)
+time.sleep(1.6);B.shot('29-final-trend-1305');B.fill('我对背离趋势与机理的解读','四项归一趋势方向不同，需要严重度和价格等资料解释。');key('携残卷 · 前往定案复盘 →');B.wait_step(5);key('撕开封条');time.sleep(.6);B.fill('我的规律与预判复盘','起初猜测与不同维度数字应分开复核，目前失效证据不能用于定案。');B.fill('我的具体改善建议','核对高后果路段设施与同口径同期暴露量，再比较整改前后变化。');key('定案封存 · 鉴往知来 →');out=B.state()['submission'];assert out;assert not any('03' in [l['a'],l['b']] for l in out['links']);assert not any(c['key']=='03' for c in out['caseBoards']['collision']['cards']);assert '03' not in out['charts'];assert any('03' in [l['a'],l['b']] for l in B.state()['links']);assert len(out['isolated']['links'])==1;B.shot('30-final-submission-filters-withdrawn-source');assert old==B.old_storage();results.update({'final':B.state(),'oldKeysCount':len(old),'oldKeysUnchanged':{k:hashlib.sha256(v.encode()).hexdigest() for k,v in old.items()},'console':B.call('console')});B.save_result(results);print('PASS final build keyboard/body click/wire click/resize/mobile fill and actual filtered submission.',flush=True)

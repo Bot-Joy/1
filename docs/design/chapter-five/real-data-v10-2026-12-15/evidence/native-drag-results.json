@@ -1,0 +1,31 @@
+{
+  "draggedOntoBoard": true,
+  "moved": true,
+  "anchorDrag": true,
+  "cards": [
+    {
+      "key": "chart:12",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "key": "05",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "key": "04",
+      "x": 0.3911253430924062,
+      "y": 0.18444743377483444
+    }
+  ],
+  "links": [
+    {
+      "a": "chart:12",
+      "b": "05",
+      "key": "05~chart:12:collision",
+      "clue": "collision",
+      "freeform": true
+    }
+  ]
+}

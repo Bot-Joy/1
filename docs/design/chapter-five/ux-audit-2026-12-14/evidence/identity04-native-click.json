@@ -1,0 +1,14 @@
+{
+  "id": "f56d57fa-154e-41e0-a5d5-dfaebcef40e1",
+  "ok": true,
+  "result": {
+    "clicked": "@e76",
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  "_meta": {
+    "runtimeId": "baee9dc6-2a74-4fac-8657-414847a1eff5"
+  }
+}

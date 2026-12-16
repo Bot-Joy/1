@@ -1,0 +1,16 @@
+ M docs/design/chapter-five/README.md
+ M platform-v2/ch5-jianwang.js
+ M platform-v2/ch5-jianwang/index.html
+ M platform-v2/ch5-jianwang/inquiry.js
+ M platform-v2/ch5-jianwang/play.js
+ M platform-v2/ch5-jianwang/style.css
+ M platform-v2/student.html
+ M tests/ch5-data.mjs
+ M tests/ch5-six-stage-ui.py
+?? docs/design/chapter-five/demo-no-points-2026-12-14/
+?? docs/design/chapter-five/unified-revision-2026-12-14.md
+?? docs/design/chapter-five/ux-audit-2026-12-14/
+?? platform-v2/ch5-jianwang/demo.js
+?? tests/ch5-demo-compat-ui.py
+?? tests/ch5-demo-ui.py
+?? tests/ch5-demo.mjs

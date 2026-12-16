@@ -1,0 +1,18 @@
+{
+  "before": {
+    "mode": "student",
+    "demo": false,
+    "key": "daoan.jianwang.platform.v2:2026090101",
+    "saves": {},
+    "status": "locked"
+  },
+  "after": {
+    "mode": "student",
+    "demo": false,
+    "key": "daoan.jianwang.platform.v2:2026090101",
+    "saves": {},
+    "status": "locked",
+    "entry": false,
+    "frame": false
+  }
+}

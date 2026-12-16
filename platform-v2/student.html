@@ -227,6 +227,28 @@
   .nav-tab.active::before {
     opacity: 1;
   }
+  .nav-tab.is-noai-sealed::before { opacity: 0 !important; }
+  .nav-seal-strip {
+    position: absolute;
+    inset: 2px 8px;
+    border: 1px dashed rgba(186, 62, 48, 0.62);
+    background: linear-gradient(135deg, rgba(168, 50, 38, 0.24), rgba(18, 9, 8, 0.52));
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 3px;
+    pointer-events: none;
+    font-size: 11px;
+    line-height: 1;
+    color: #e68c7d;
+    letter-spacing: 0;
+  }
+  .nav-seal-strip[hidden] { display: none !important; }
+  .nav-tab.is-gate-locked .nav-seal-strip {
+    border-color: rgba(201, 162, 94, 0.56);
+    background: linear-gradient(135deg, rgba(84, 62, 32, 0.34), rgba(18, 14, 10, 0.62));
+    color: #e8cf94;
+  }
   .nav-sep { width: 1px; height: 13px; background: rgba(207,169,104,0.22); }
 
   .top-right { display: flex; align-items: center; gap: 16px; font-family: var(--sans); font-size: 11.5px; }
@@ -3157,7 +3179,7 @@
     .mural-page { padding: 88px 20px 48px; }
   }
 </style>
-<link rel="stylesheet" href="chapter-pack.css?v=3" />
+<link rel="stylesheet" href="chapter-pack.css?v=14&build=20261216-v14-gate-sit" />
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;">
@@ -3178,7 +3200,7 @@
   <nav class="nav-six" aria-label="六大固定模块">
     <button class="nav-tab" data-tab="xiuyang" onclick="openView('xiuyang')">修养</button>
     <span class="nav-sep"></span>
-    <button class="nav-tab" data-tab="faqi" onclick="openView('faqi')">法器</button>
+    <button class="nav-tab" data-tab="faqi" onclick="openView('faqi')">法器<span class="nav-seal-strip" hidden aria-hidden="true">禁</span></button>
     <span class="nav-sep"></span>
     <button class="nav-tab" data-tab="zhuangbei" onclick="openView('zhuangbei')">装备</button>
     <span class="nav-sep"></span>
@@ -3344,8 +3366,8 @@
 <script src="sfx.js?v=3.0-guanlan"></script>
 <script src="ch1-wuzhou.js?v=8"></script>
 <script src="ch3-zhixing.js?v=5"></script>
-<script src="ch5-jianwang.js?v=1"></script>
-<script src="chapter-pack.js?v=3"></script>
+<script src="ch5-jianwang.js?v=14&build=20261216-v14-gate-sit"></script>
+<script src="chapter-pack.js?v=14&build=20261216-v14-gate-sit"></script>
 <script>
 const D = window.DAOAN_DATA;
 const SFX = window.DaoanSFX;
@@ -3450,6 +3472,27 @@ function toast(title, desc) {
 
 function updateChrome() {
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === state.view));
+  const faqiNav = document.querySelector('.nav-tab[data-tab="faqi"]');
+  if (faqiNav) {
+    const sealed = !!state.noAiActive;
+    const activeGateLocked = !sealed && (
+      (state.activeChapterId === 5 && !!window.DaoanCh5?.isGateLocked?.()) ||
+      (state.activeChapterId === 3 && !!window.DaoanCh3?.isGateLocked?.())
+    );
+    faqiNav.classList.toggle('is-noai-sealed', sealed);
+    faqiNav.classList.toggle('is-gate-locked', activeGateLocked);
+    faqiNav.setAttribute('aria-disabled', String(sealed));
+    faqiNav.title = sealed
+      ? '打坐（禁字诀）无 AI 环节进行中 · 老猴子法器已封缄'
+      : activeGateLocked
+        ? '资质未启 · 需先通过本卷入关 5 题资质门槛方可唤醒老猴子法器'
+        : '老猴子法器问答';
+    const strip = faqiNav.querySelector('.nav-seal-strip');
+    if (strip) {
+      strip.hidden = !(sealed || activeGateLocked);
+      strip.textContent = sealed ? '禁' : '锁';
+    }
+  }
   const ribbon = document.getElementById('noaiRibbon');
   if (ribbon) ribbon.classList.toggle('show', state.noAiActive);
   document.body.classList.toggle('has-noai-ribbon', state.noAiActive);
@@ -3564,6 +3607,9 @@ function openProject(id, sub='brief') {
     state.projTab = stdTabs.includes(mappedSub) ? mappedSub : 'brief';
   }
   openView('project', { silent: true });
+  if (id === 5 && sub && sub !== 'brief' && window.DaoanCh5) {
+    window.DaoanCh5.goStep(sub);
+  }
 }
 function switchProjTab(sub) {
   if (state.activeChapterId === 5 && window.DaoanCh5) { window.DaoanCh5.goStep(sub); return; }
@@ -5376,9 +5422,9 @@ function syncChapterPack() {
     return;
   }
   if (state.activeChapterId === 5) {
-    chapterPack.setGateLock(false);
+    window.DaoanCh5.syncGateLock?.();
     const header = window.DaoanCh5.getHeader();
-    chapterPack.update(header || { title: '卷五 · 鉴往知来', steps: [], currentStep: '0', sceneLabel: '序 · 暮馆受命' });
+    chapterPack.update(header || { title: '卷五 · 鉴往知来', steps: [], currentStep: '0', sceneLabel: '序 · 资质门槛' });
     return;
   }
   chapterPack.setGateLock(false);

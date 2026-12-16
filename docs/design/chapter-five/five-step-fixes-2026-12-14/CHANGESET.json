@@ -1,0 +1,133 @@
+{
+  "commit": false,
+  "push": false,
+  "publish": false,
+  "files": [
+    {
+      "path": "platform-v2/ch5-jianwang.js",
+      "sha256": "c689ffeefe43c471aab0a547d6c92fdabeb68dcadd1c3c2313e07762cb00f37c"
+    },
+    {
+      "path": "platform-v2/student.html",
+      "sha256": "e0312ab2803333d137c2b378c4c46b36176f68fc6761822a9ad791561d61582c"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/index.html",
+      "sha256": "11d33a736077022c63f0a5d35839420d6f6da0e2b6676aeeb51bbc475814944d"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/five-data.js",
+      "sha256": "209e8fb0b69754aade5626a3e52232ac4d2613ec7f3260f627f0fc5c0bf795a5"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/five-demo.js",
+      "sha256": "061e130bea8e17dbfa2c242315f248768f9826739b412c5099322af13635962a"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/five-play.js",
+      "sha256": "9ac52f9558acb63b9682d2c899b1116a59b38bb1591af3a8f63b2cab973e07fc"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/five-views.js",
+      "sha256": "128abbf5990c844dbbd2b37bc8c87d13b7b8fa9073a6554b8aba42606764f6be"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/five-core.js",
+      "sha256": "2666da570e78b14512399b41f5382d3d5d9e78572b8f4276445b809dde953c0f"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/five.css",
+      "sha256": "01c0448e1b7152cc17ec57a3d43697ae7849893221d90393969523dc4df73ee4"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/assets/prediction-seal.svg",
+      "sha256": "fc5c09b1e283f37947b255ceabdb1647a444bf41e80af378f762641f45a1996e"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/first-version/five-data.js",
+      "sha256": "dbe6dbb28823a647e80ea070a9b95fd87b1ca3c927bc35f2313a71863af68d0a"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/first-version/five-demo.js",
+      "sha256": "962caf12b36be6cfdab24a5e4974590b8e2ad4350676b132d24d9978cd95b979"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/first-version/five-play.js",
+      "sha256": "e6e39ba2bd2ffa1cf1b0719e6bc8f03481f9f1be1130e413f9db4e51f4a28ba0"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/first-version/five-core.js",
+      "sha256": "f8fcf32f370606cebad806e12e476548d1c7c975392d975119890d228ab90dd9"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/first-version/five.css",
+      "sha256": "250998e8e5329969623a805ce1bd7ddf3852ad9950f083787fa35f1fb98d39b9"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/first-version/freeze.js",
+      "sha256": "23d522874e7643f469ce7247dba0a56be858fc8666ea9b46036b8ff1be8b4b66"
+    },
+    {
+      "path": "tests/ch5-repair-browser.py",
+      "sha256": "25bd1d71e2e543e1b4e1fa0a27a4eebdda7451d66a063fe41994e7870199143c"
+    },
+    {
+      "path": "tests/ch5-repair-all-doubt-ui.py",
+      "sha256": "4dcadbec245b50c02999d6d1165ad83b911d3d678a6958e6103ef11b089f135b"
+    },
+    {
+      "path": "tests/ch5-repair-ordinary-ui.py",
+      "sha256": "d1f5fbe510049a089c2beaa0158b678752668f349757bdcf2379b59518592bdb"
+    },
+    {
+      "path": "tests/ch5-repair-visual-ui.py",
+      "sha256": "2e8eb76a08b4df12a97f1a124795831ef112c5782ba294a97beedd9153ba5828"
+    },
+    {
+      "path": "tests/ch5-repair-teacher-ui.py",
+      "sha256": "9fbfc194e7a79a9d6633dabc5b32ed99453f214f5ead174807096c30fd4f2c7b"
+    },
+    {
+      "path": "tests/ch5-five-repair.mjs",
+      "sha256": "a2ae543fd53af1f36f18055e0ba7121f78e88d412c16e8bb011f79181577c005"
+    },
+    {
+      "path": "tests/ch5-five-host.mjs",
+      "sha256": "7bf030f08ffad0cb9e096426ba5ad35d87e5af16ebe5577cd2c0735a86b15a38"
+    },
+    {
+      "path": "tests/ch5-five-step.mjs",
+      "sha256": "06f694c5ef5159436c59cef054a9d586e27d9a8a3ead468fb8bbbd2cd6ed0589"
+    },
+    {
+      "path": "tests/ch5-data.mjs",
+      "sha256": "6d3c5f14da04a7438f2401b79be8ece6f49650edddd2a7fb166c7d4395f3e3e8"
+    },
+    {
+      "path": "tests/ch5-demo.mjs",
+      "sha256": "1c9e64733c287403aa376e100c475a6eaeb1099ed3a70d465e42b5abf0a07fad"
+    },
+    {
+      "path": "docs/design/chapter-five/README.md",
+      "sha256": "a99f253a0d546113b56b6a9c571b11c1d96b724c667e735adaf18cd8b135c33d"
+    }
+  ],
+  "oldEvidencePreserved": "docs/design/chapter-five/five-step-2026-12-14",
+  "newStorage": "platform.v4 / teacher-demo.v3",
+  "oldArchive": "archive=3; read-only platform.v3",
+  "limits": [
+    "AI unavailable HTTP404",
+    "official tables missing",
+    "no physical touch-device test",
+    "visual driver incomplete after capture timeout"
+  ],
+  "verification": {
+    "newRuleGroups": 13,
+    "ordinaryPassed": true,
+    "teacherRollbackPassed": true,
+    "allDoubtPassed": true,
+    "edgeWirePassed": true,
+    "oldKeysProtected": 35,
+    "visualFullDriverPassed": false
+  }
+}

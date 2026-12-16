@@ -1,0 +1,17 @@
+[
+  {
+    "test": "tests/ch5-real-v10-review-fixes.mjs",
+    "exitCode": 0,
+    "stdout": "PASS: upper summary has period/original header/totals only; descending 2025 labels and strictly ordered leader endpoints eliminate crossings; true bases unchanged.\n"
+  },
+  {
+    "test": "tests/ch5-real-v10.mjs",
+    "exitCode": 0,
+    "stdout": "PASS: 21 precise totals and asset hashes, sealed table13 payload, two-part identities, upload gate, per-case boards, isolation/recovery, four real baselines, valid submission, six teacher routes, v10/v5 isolation.\n"
+  },
+  {
+    "test": "tests/ch5-five-host.mjs",
+    "exitCode": 0,
+    "stdout": "PASS host: v5 isolation, v3/v2 archives reject writes, teacher sample v3 restores archive, student denial and existing ch1 lock preserved.\n"
+  }
+]

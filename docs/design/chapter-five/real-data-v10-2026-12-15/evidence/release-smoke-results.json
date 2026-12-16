@@ -1,0 +1,55 @@
+{
+  "longTables": {
+    "14": {
+      "nonzeroRowsWithTotal": 23,
+      "allRowsWithTotal": 65
+    },
+    "15": {
+      "nonzeroRowsWithTotal": 24,
+      "allRowsWithTotal": 65
+    }
+  },
+  "mobile": {
+    "width": 390,
+    "overflow": false,
+    "trigger": {
+      "x": 308.234375,
+      "y": 17.5,
+      "width": 65.765625,
+      "height": 36,
+      "right": 374,
+      "bottom": 53.5
+    },
+    "overlaps": [],
+    "cards": []
+  },
+  "download": [],
+  "console": {
+    "a353e7a1-09ae-44d4-ad5b-e891d160a8f0": {
+      "entries": [],
+      "truncated": false
+    },
+    "9d8fc2a9-7085-4fd2-aec8-2458a808269b": {
+      "entries": [],
+      "truncated": false
+    },
+    "ed601ae6-8aff-432a-bb47-26dc1c22d1ff": {
+      "entries": [],
+      "truncated": false
+    },
+    "bd0aef53-6932-4520-9c6b-32d93ece067b": {
+      "entries": [],
+      "truncated": false
+    }
+  },
+  "entries": [
+    {
+      "url": "http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=5&v=10",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=5&demo=panel&v=10",
+      "status": 200
+    }
+  ]
+}

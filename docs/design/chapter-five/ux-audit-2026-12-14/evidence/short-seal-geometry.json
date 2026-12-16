@@ -1,0 +1,4 @@
+{
+  "result": "{\"frame\":{\"x\":0,\"y\":60,\"width\":897,\"height\":730,\"top\":60,\"right\":897,\"bottom\":790,\"left\":0},\"frameWin\":[897,730],\"scroll\":0,\"body\":867,\"button\":{\"x\":137.53125,\"y\":654.21875,\"width\":264.234375,\"height\":44,\"top\":654.21875,\"right\":401.765625,\"bottom\":698.21875,\"left\":137.53125},\"hit\":\"<button type=\\\"button\\\" data-action=\\\"seal\\\" class=\\\"primary\\\">确认封存原文 · 开卷验图 →</button>\"}",
+  "origin": "http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=5&trial=ux-audit-short-20261214"
+}

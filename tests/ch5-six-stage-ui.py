@@ -77,7 +77,7 @@ if PHASE in ['identity','exhaustion']:
   button('记录留档 · 进入四项辨读 →');assert state()['step']==2
   shot('six-exhausted-blocked')
  else:
-  assert a['rounds']['identity']['highest']==20
+  assert all(v['passed'] for v in a['rounds']['identity']['accepted'].values())
   assert all(x['passed'] for x in a['rounds']['identity']['accepted'].values())
   shot('six-02-all-qualified');button('记录留档 · 进入四项辨读 →')
 elif PHASE=='read':
@@ -113,7 +113,7 @@ elif PHASE=='charts':
   select('核对点1','0');fill('核对点1人工读值',point0);select('核对点2','1');fill('核对点2人工读值',point1)
   shot('six-03-work-'+table)
  button('集中核验辨读与双图')
- a=state();assert a['readQualified'];assert a['rounds']['read']['highest']==25;assert all(c['qualified'] for c in a['charts'])
+ a=state();assert a['readQualified'];assert all(v['pass'] for v in a['rounds']['read']['accepted'].values());assert all(c['qualified'] for c in a['charts'])
  shot('six-03-two-qualified')
  button('作品入卷 · 进入串联 →')
 elif PHASE=='chain':
@@ -132,13 +132,13 @@ elif PHASE=='chain':
  button('集中核验跨表链与表13')
  a=state();assert not a.get('chainQualified');assert a['rounds']['chain']['accepted']['base-accidents']['pass']
  button('跨表四段证据链');fill('引用数值1',41680);button('集中核验跨表链与表13')
- assert state()['chainQualified'];assert state()['rounds']['chain']['highest']==30
+ assert state()['chainQualified'];assert all(v['pass'] for v in state()['rounds']['chain']['accepted'].values())
  shot('six-04-qualified-chain');button('串联留档 · 进入定案 →')
 elif PHASE=='decision':
  for label,value in [('主要发现','形态分布中的侧面碰撞数量较多；原因分布的超速数量不能直接等同于某一形态。'),('课堂知识','事故频数、严重度与暴露风险必须区分；边际分布不能还原联合分布。'),('可能机理','交通冲突方式和速度可能共同影响伤亡，但本卷仅提出待验证假设。'),('适用范围、局限或待验证项','仅限2025虚构教学区域全项样本，不外推真实年度；无个案配对与暴露量。'),('针对问题','核实交叉口侧向冲突与速度因素。'),('改善措施','在试点交叉口优化冲突点渠化，并记录速度与冲突观测。'),('作用对象','试点交叉口道路使用者与管理者。'),('验证办法','实施前后记录同口径交通量、冲突率及事故形态，设对照点验证。')]:fill(label,value)
  a=state()
  for c in a['charts']:check(c['id']+' / '+c['title'])
- button('程序核验并保存定案稿');assert state()['rounds']['decision']['highest']==15
+ button('程序核验并保存定案稿');assert all(v['pass'] for v in state()['rounds']['decision']['accepted'].values())
  shot('six-05-decision');button('定案稿已存 · 对照初判 →')
 elif PHASE=='final':
  button('正式呈卷并封存 →');assert not state().get('submission')
@@ -150,10 +150,10 @@ elif PHASE=='final':
  fill('自评与继续查证的问题','已完成全部核验、双图与跨表链；对因果仍保持谨慎，继续查证个案配对资料。')
  check('已核对成果清单，确认按本人原文原图呈卷')
  shot('six-06-reflection');button('检查完整性');button('正式呈卷并封存 →')
- a=state();assert a['submission']['score']==100;assert a['step']==7
+ a=state();assert 'score' not in a['submission'];assert a['step']==7
  assert a['submission']['snapshot']['initialSeal']['answers']['claim']=='我预判超速可能是事故的重要原因，尚待核查。'
  shot('six-07-sealed')
- print('sealed score',a['submission']['score'],flush=True)
+ print('sealed task records without score',flush=True)
 elif PHASE=='review':
  before=read('JSON.stringify(DaoanCh5.getState().submission)')
  select('只读切换已有图表','1');shot('six-07-second-chart')

@@ -1,0 +1,298 @@
+/* Host-owned, account-isolated chapter five adapter (v14: unified gate scroll + ch1-aligned meditation). */
+(function (g) {
+  const BUILD = 'v=14&build=20261216-v14-gate-sit';
+  let frame, latest, lastStored, conflict = false, demoId = '', demoStep = 1, demoEntryChecked = false, demoReturnLegacy = false, demoReturnArchive = false, pendingStep = null, prevGatePassed = null, prevNoAi = null;
+  const subscribers = new Set();
+  const auth = () => g.__DAOAN_AUTH__;
+  const preview = () => auth()?.mode === 'teacher_preview';
+  const isDemo = () => preview() && !!demoId;
+  const legacy = () => new URLSearchParams(location.search).get('legacy') === '1';
+  const firstArchive = () => new URLSearchParams(location.search).get('archive') === '3';
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const aliases = { gate: 0, qual: 0, '0': 0, meditate: 1, sit: 1, brief: 1, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5 };
+
+  function key() {
+    if (isDemo()) return 'daoan.jianwang.teacher-demo.v3:' + encodeURIComponent(auth().teacherSession.account) + ':' + demoId;
+    const trial = new URLSearchParams(location.search).get('trial')?.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
+    const identity = preview() ? 'preview:' + auth()?.teacherSession?.account + (trial ? ':trial:' + trial : '') : auth()?.studentSession?.account;
+    if (!identity) throw Error('Course session required');
+    return (legacy() ? 'daoan.jianwang.platform.v2:' : firstArchive() ? 'daoan.jianwang.platform.v3:' : 'daoan.jianwang.platform.v5:') + encodeURIComponent(identity);
+  }
+  function read(stage = false) {
+    try { const raw = localStorage.getItem(key()); if (stage) { lastStored = raw; conflict = false; } return JSON.parse(raw) || {}; } catch (_) { return {}; }
+  }
+  function isGatePassed(s = read()) {
+    if (!s || typeof s !== 'object') return false;
+    if (s.gatePassed === true || s.gate?.passed === true) return true;
+    if (s.gateBypassed === true || s.gate?.bypassed === true) return false;
+    if (s.gatePassed === false || (s.gate && typeof s.gate === 'object')) return false;
+    // Legacy v13 and older archive compatibility: never kick back or lock existing progress
+    if (s.submission || s.initialSeal || Number(s.step) >= 2 || (s.audits && Object.keys(s.audits).length > 0)) return true;
+    return false;
+  }
+  function isGateBypassed(s = read()) {
+    if (!s || typeof s !== 'object' || isGatePassed(s)) return false;
+    return !!(s.gateBypassed === true || s.gate?.bypassed === true);
+  }
+  function isGateLocked(s = read()) {
+    return !isGatePassed(s);
+  }
+  function persist(saved) {
+    // Legacy keys are an archive, including unfinished drafts. New work uses v5.
+    if ((legacy() || firstArchive()) && !isDemo()) return false;
+    try {
+      if (conflict || localStorage.getItem(key()) !== lastStored) { conflict = true; return false; }
+      const old = read();
+      if (old.submission && JSON.stringify(saved) !== JSON.stringify(old)) return false;
+      // A persisted seal/submission cannot be replaced by an older or edited draft.
+      if (old.submission && JSON.stringify(saved.submission) !== JSON.stringify(old.submission)) return false;
+      if (old.initialSeal && JSON.stringify(saved.initialSeal) !== JSON.stringify(old.initialSeal)) return false;
+      const raw = JSON.stringify(saved); localStorage.setItem(key(), raw); lastStored = raw;
+      syncProgress(saved); notify(); return true;
+    } catch (_) { return false; }
+  }
+  function isLocked(s = read()) {
+    return (s.schemaVersion === 2 || s.schemaVersion === 3 || s.schemaVersion === 4 || s.schemaVersion === 5 || !!s.claimed) && s.step !== 0 && !s.initialSeal;
+  }
+  function openGateRetest() {
+    if (g.state?.noAiActive) {
+      g.DaoanSFX?.playSeal?.();
+      g.toast?.('打坐（禁字诀）无 AI 环节 · 封禁中', '请先完成当前案前静思并朱砂封存。');
+      return false;
+    }
+    if (g.DaoanChapterPack) {
+      g.DaoanChapterPack.closeTool({ focus: false, audible: false });
+      g.DaoanChapterPack.setCurtain(false, false, false);
+    }
+    if (g.state?.view === 'project' && g.state?.activeChapterId === 5) {
+      if (frame?.contentWindow?.JianwangStage?.openGateForRetest) {
+        return frame.contentWindow.JianwangStage.openGateForRetest();
+      }
+      goStep(0);
+      return true;
+    }
+    pendingStep = 'retest';
+    g.openProject?.(5, 'gate');
+    return true;
+  }
+  function syncGateLock(s = read()) {
+    if (!g.DaoanChapterPack) return;
+    if (g.state?.view !== 'project' || g.state?.activeChapterId !== 5) return;
+    if (legacy() || firstArchive()) { g.DaoanChapterPack.setGateLock(false); return; }
+    const locked = isGateLocked(s);
+    const bypassed = isGateBypassed(s);
+    g.DaoanChapterPack.setGateLock(locked, {
+      message: bypassed
+        ? '尚未通过卷五 5 题资质门槛，老猴子法器仍处于铜锁状态；不靠 AI 也可继续探案，随时可补考解锁（已有预判、盖章、绘卷与连线进度完整保留）。'
+        : '资质未启 · 请通过卷五入关 5 题资质门槛解锁老猴子法器；首次未过亦可选择暂不解锁 AI 直接入关。',
+      tag: bypassed ? 'AI 铜锁中 · 可随时补考' : '资质未启 · 需过 5 题门槛',
+      actionLabel: '去补考资质门槛（解锁老猴子）',
+      onAction: () => openGateRetest()
+    });
+  }
+  function syncLock(s = read()) {
+    if (!g.state) return;
+    const one = g.DaoanCh1?.getState();
+    const lock1 = !!one?.started && !one.sealed;
+    const lock5 = isLocked(s);
+    g.state.noAiActive = lock1 || lock5 || (g.state.noAiActive && !['ch1_meditate', 'ch5_meditate'].includes(g.state.noAiMode));
+    if (lock5) g.state.noAiMode = 'ch5_meditate';
+    else if (lock1) g.state.noAiMode = 'ch1_meditate';
+    else if (['ch1_meditate', 'ch5_meditate'].includes(g.state.noAiMode)) { g.state.noAiActive = false; g.state.noAiMode = 'jinzifa'; }
+    g.DaoanChapterPack?.setNoAiLock(g.state.noAiActive);
+    syncGateLock(s);
+  }
+  function syncProgress(s = read()) {
+    const gateOk = isGatePassed(s);
+    if (isDemo()) { syncLock(s); return; }
+    if (!g.D || !g.state) return;
+    const ch = g.D.chapters.find(c => c.id === 5), next = g.D.chapters.find(c => c.id === 6);
+    const done = !!s.submission;
+    const available = preview() || g.D.chapters.find(c => c.id === 4).status === 'completed' || !!s.claimed;
+    Object.assign(ch, {
+      status: done ? 'completed' : available ? 'in_progress' : 'locked',
+      access: available ? '已解锁' : '未解锁',
+      statusLabel: done ? '已呈卷 · 成绩待评' : available ? '数据侦探可玩' : '待卷四呈卷',
+      lockReason: '卷四个人完整成果提交后启程；教师可独立备课预览。',
+      gameStatus: '五步探案 · 真实交警报表',
+      personalTask: '资质门槛、案前预判、21图验印与绘卷、线索串联、表13拨雾、定案复盘。',
+      noQualRequired: false,
+      requiredMeditations: 1,
+      doneMeditations: s.initialSeal ? 1 : 0,
+      noAiPassed: !!s.initialSeal,
+      qualPassed: gateOk,
+      rootLit: done,
+      shrineBlossom: done,
+      score: { self: null, selfSubmitted: done, selfLocked: done, dualTeacherLead: null, dualTeacherIndustry: null, dualTeacher: null, ai: null, total: null, state: '成绩待评', rubricPending: true }
+    });
+    if (done) Object.assign(next, { status: 'unlocked', access: '已解锁', statusLabel: '已解锁 · 未开始', lockReason: '' });
+    syncLock(s);
+    const curNoAi = !!g.state.noAiActive;
+    if (prevGatePassed !== gateOk || prevNoAi !== curNoAi) {
+      prevGatePassed = gateOk;
+      prevNoAi = curNoAi;
+      g.updateChrome?.();
+      if (g.state.view === 'faqi') g.renderFaqi?.();
+    }
+  }
+  function receive(info) {
+    latest = { title: '卷五 · 鉴往知来', currentStep: String(info.step), sceneLabel: info.label, steps: info.steps };
+    syncProgress();
+    if (g.state.view === 'project' && g.state.activeChapterId === 5) {
+      g.DaoanChapterPack.update(latest);
+      syncGateLock();
+    }
+  }
+  function pause(value) { if (frame?.isConnected) { frame.inert = !!value; frame.contentWindow?.JianwangStage?.pause(value); } }
+  function renderProject() {
+    if (!demoEntryChecked) {
+      demoEntryChecked = true;
+      if (preview() && new URLSearchParams(location.search).get('demo') === 'panel') {
+        demoReturnLegacy = legacy();
+        demoReturnArchive = firstArchive();
+        if (demoReturnLegacy || demoReturnArchive) { const freshUrl = new URL(location.href); freshUrl.searchParams.delete('legacy'); freshUrl.searchParams.delete('archive'); history.replaceState(null, '', freshUrl); }
+        demoId = crypto.randomUUID();
+      }
+    }
+    document.body.classList.add('has-jianwang-stage');
+    const url = new URL(location.href); url.searchParams.set('chapter', '5'); history.replaceState(null, '', url);
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.id = 'jianwangStage';
+      frame.title = '卷五 · 数据侦探';
+      frame.src = 'ch5-jianwang/index.html?' + BUILD;
+      frame.addEventListener('load', () => {
+        const p = g.DaoanChapterPack.getState();
+        pause(!p.active || p.curtainOpen || !!p.activeTool);
+        if (pendingStep !== null) {
+          const target = pendingStep;
+          pendingStep = null;
+          if (target === 'retest') frame.contentWindow?.JianwangStage?.openGateForRetest?.();
+          else frame.contentWindow?.JianwangStage?.go?.(target);
+        }
+      });
+    }
+    const body = document.getElementById('projBody'); if (frame.parentElement !== body) body.replaceChildren(frame);
+    syncProgress(); g.DaoanChapterPack.setActive(true); syncGateLock(); pause(false);
+    if (latest) g.DaoanChapterPack.update(latest);
+    if (pendingStep !== null && frame?.contentWindow?.JianwangStage) {
+      const target = pendingStep;
+      pendingStep = null;
+      if (target === 'retest') frame.contentWindow.JianwangStage.openGateForRetest?.();
+      else frame.contentWindow.JianwangStage.go?.(target);
+    }
+  }
+  function reloadDemo() {
+    latest = null; lastStored = undefined; conflict = false;
+    if (frame) frame.src = 'ch5-jianwang/index.html?' + BUILD + '&view=' + Date.now();
+    syncProgress(); notify();
+  }
+  function startDemo() {
+    if (!preview()) return false;
+    demoReturnLegacy = legacy();
+    demoReturnArchive = firstArchive();
+    demoId = crypto.randomUUID(); demoStep = 1;
+    const url = new URL(location.href); url.searchParams.delete('legacy'); url.searchParams.delete('archive'); url.searchParams.set('demo', 'panel'); history.replaceState(null, '', url);
+    reloadDemo(); return true;
+  }
+  function selectDemo(step) {
+    if (!isDemo() || !Number.isInteger(step) || step < 0 || step > (legacy() ? 7 : 6)) return false;
+    try { localStorage.removeItem(key()); } catch (_) { return false; }
+    demoStep = step; reloadDemo(); return true;
+  }
+  function exitDemo() {
+    if (!isDemo()) return false;
+    demoId = '';
+    const url = new URL(location.href); url.searchParams.delete('demo'); if (demoReturnLegacy) url.searchParams.set('legacy', '1'); if (demoReturnArchive) url.searchParams.set('archive', '3'); demoReturnLegacy = false; demoReturnArchive = false; history.replaceState(null, '', url);
+    reloadDemo(); return true;
+  }
+  function goStep(id) {
+    const raw = String(id);
+    const target = Object.hasOwn(aliases, raw) ? aliases[raw] : Number(id);
+    if (!Number.isInteger(target)) return;
+    if (frame?.contentWindow?.JianwangStage) {
+      if (target === 0 && !isGatePassed()) frame.contentWindow.JianwangStage.openGateForRetest?.();
+      else frame.contentWindow.JianwangStage.go(target);
+    } else {
+      pendingStep = target === 0 ? 'retest' : target;
+    }
+  }
+  function aiState() {
+    const s = read();
+    const medLocked = isLocked(s) || !!g.state?.noAiActive;
+    const gateOk = isGatePassed(s);
+    const gateLocked = !medLocked && !gateOk;
+    return {
+      unlocked: gateOk && !!s.initialSeal && !s.submission && !medLocked,
+      gateLocked,
+      medLocked,
+      gateBypassed: isGateBypassed(s),
+      messages: s.aiChat || [],
+      label: '本地预设追问 · 未连接真实AI / DeepSeek',
+      reason: s.submission
+        ? '案卷已封存，追问留痕只读。'
+        : medLocked
+          ? '打坐（禁字诀）独立预判中 · 老猴子暂退；朱砂封存初判后开放。'
+          : gateLocked
+            ? '尚未通过卷五 5 题资质门槛，老猴子法器处于铜锁状态；补考全对即刻解锁，当前卷五进度完整保留。'
+            : ''
+    };
+  }
+  function notify() { for (const fn of subscribers) fn(aiState()); frame?.contentWindow?.JianwangStage?.syncAi?.(aiState()); }
+  function sendMessage(q) {
+    if (!aiState().unlocked) return { ok: false, error: aiState().reason };
+    if (!String(q).trim()) return { ok: false, error: '请填写问题。' };
+    const reply = /建议|结论|代写|答案|评分|放行/.test(q)
+      ? '道安天命人，此言凭哪幅图、哪一格数？此策所指何人何事，施行后又查何种变化？'
+      : /同比|基数/.test(q) ? '道安天命人，基期与现期可曾分清？增减之号、单位与零基数，你准备如何查验？'
+      : /制图|图表/.test(q) ? '道安天命人，此卷可已验明身份入链？欲比较何物，横纵轴与单位又将如何安置？可回原卷下载真表，请Excel教官教操作，在本地成图后上传。'
+      : /因果|相关|重合/.test(q) ? '道安天命人，要知道两表个案是否重合，还需什么记录？现有证据支持到哪一步？'
+      : '道安天命人，图有来处，数有边界；其年份、范围、单位与分母，你准备从何处查验？';
+    const s = read(), messages = [...(s.aiChat || []), { role: 'user', text: String(q).trim(), at: Date.now() }, { role: 'assistant', text: reply, at: Date.now(), gateway: 'local-preset-question' }];
+    if (frame?.isConnected && frame.contentWindow?.JianwangStage) return { ok: frame.contentWindow.JianwangStage.applyAi(messages), reply };
+    s.aiChat = messages; return { ok: persist(s), reply };
+  }
+  function mountChat(container) {
+    function render(st = aiState()) {
+      if (st.medLocked) {
+        container.innerHTML = `<section class="dcp-monkey-locked" aria-label="老猴子法器打坐封缄">
+          <h3>打坐 · 禁字诀封缄</h3>
+          <p>${esc(st.reason)}</p>
+          <p><button type="button" class="dcp-notice-action" data-ch5-return-med>回到案前预判（打坐） →</button></p>
+        </section>`;
+        container.querySelector('[data-ch5-return-med]')?.addEventListener('click', () => g.openProject?.(5, 'meditate'));
+        return;
+      }
+      if (st.gateLocked) {
+        container.innerHTML = `<section class="dcp-monkey-locked" aria-label="老猴子法器铜锁待开">
+          <h3>资质未启 · 老猴子铜锁中</h3>
+          <p>尚未通过「卷五 · 鉴往知来」5 题资质门槛，老猴子法器保持铜锁锁定态。不靠 AI 亦可顺畅完成卷五全部五步；随时补考 5 题全对即可即时解锁三端与 Excel 区老猴子，已有预判、盖章、上传图、画布连线与表 13 计算进度 100% 保留。</p>
+          <p><button type="button" id="faqiCh5RetestBtn" class="dcp-notice-action" data-ch5-retest>去补考资质门槛（解锁老猴子）</button></p>
+        </section>`;
+        container.querySelector('[data-ch5-retest]')?.addEventListener('click', () => openGateRetest());
+        return;
+      }
+      container.innerHTML = `<section class="dcp-monkey-shell"><header class="dcp-monkey-head"><img class="dcp-monkey-avatar" src="ch1-guanlan/assets/old-monkey-avatar.jpg" alt="老猴子"><div><h3>老猴子 · 方法问答</h3><p>${esc(st.label)}</p></div></header>${!st.unlocked ? `<p>${esc(st.reason)}</p>` : `<div class="dcp-monkey-log">${st.messages.map(m => `<p class="dcp-monkey-msg ${m.role === 'user' ? 'is-user' : 'is-assistant'}">${esc(m.role === 'user' ? '天命人：' : '老猴子：')}${esc(m.text)}</p>`).join('') || '<p>可问口径、单位、读表与计算方法；原答与参考在呈卷后对照。</p>'}</div><form class="dcp-monkey-form"><textarea aria-label="向老猴子发问" rows="2" maxlength="2000"></textarea><button class="dcp-monkey-send">发问</button></form>`}</section>`;
+      container.querySelector('form')?.addEventListener('submit', e => { e.preventDefault(); const r = sendMessage(container.querySelector('textarea').value); if (!r.ok) g.toast('尚未记录', r.error || '存档失败，请刷新后重试'); });
+    }
+    render(); subscribers.add(render); return () => subscribers.delete(render);
+  }
+  function safeTools(id, host) {
+    if (id === 'faqi') return mountChat(host);
+    if (!['cailiao', 'zhuangbei', 'yingshentu'].includes(id)) return false;
+    const locked = !read().initialSeal;
+    host.innerHTML = `<article style="max-width:800px;margin:36px auto;line-height:1.9;color:#eee0c5"><h2>${id === 'cailiao' ? '二十一份真实交警报表' : id === 'zhuangbei' ? '勘数尺 · 统计边界' : '个人调查留痕'}</h2>${locked ? '<p>开局预判尚未封存，所有数据材料暂封。请合卷返回案前预判；可提前提交原答。</p>' : '<p>真实交警报表 · 五步探案。原始.xls完整接入，统计期2025年1月至12月。</p><p>事故起数、死亡人数、受伤人数、直接财产损失各有单位。回到本关正中古卷可逐图验印、下载真表并在本地Excel作图、上传后串联。表13跨年残卷在第四步反算后解锁。</p><p>老猴子只问方法；Excel教官为离线规则，待接真实后端。边际表不证明个案关联或因果。</p>'}</article>`;
+    return true;
+  }
+  g.DaoanCh5 = {
+    storageKey: key, isPreview: preview, owner: () => preview() ? auth().teacherSession : auth().studentSession,
+    getState: read, loadForStage: () => read(true), persist, receive, syncProgress, syncLock, syncGateLock,
+    isGatePassed, isGateBypassed, isGateLocked, openGateRetest,
+    renderProject, pause, safeTools, getHeader: () => latest, goStep,
+    isDemo, demo: { start: startDemo, select: selectDemo, reset: () => selectDemo(demoStep), exit: exitDemo, step: () => demoStep },
+    newPreview: () => { if (!preview()) return; const url = new URL(location.href); url.searchParams.set('chapter', '5'); url.searchParams.set('trial', 'preview-' + Date.now()); location.assign(url); },
+    nextChapter: () => { if (!isDemo() && read().submission) { syncProgress(); const url = new URL(location.href); url.searchParams.set('chapter', '6'); history.replaceState(null, '', url); g.openProject(6); } },
+    ai: { getState: aiState, sendMessage, notify }
+  };
+  g.addEventListener('storage', e => { if (!auth() || e.key !== key() || e.newValue === lastStored) return; conflict = true; syncProgress(); notify(); g.updateChrome?.(); frame?.contentWindow?.JianwangStage?.conflict?.(); });
+})(window);

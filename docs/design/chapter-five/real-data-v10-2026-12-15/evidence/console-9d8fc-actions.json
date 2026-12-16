@@ -1,0 +1,19 @@
+[
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797330571.100443,
+    "effects": {}
+  },
+  {
+    "args": [
+      "console",
+      "--limit",
+      "100"
+    ],
+    "at": 1797330571.407354,
+    "effects": {}
+  }
+]

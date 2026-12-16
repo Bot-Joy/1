@@ -3434,7 +3434,7 @@
     .mural-page { padding: 88px 20px 48px; }
   }
 </style>
-<link rel="stylesheet" href="chapter-pack.css?v=6" />
+<link rel="stylesheet" href="chapter-pack.css?v=14&build=20261216-v14-gate-sit" />
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;">
@@ -3477,7 +3477,7 @@
   <span class="seal-h">打坐 · 禁字诀</span>
   <span>打坐（禁字诀）无 AI 环节进行中 · DeepSeek 法器已跨页封禁</span>
   <span class="tabular" style="color:var(--gold-bright);font-weight:700;">静思封缄</span>
-  <button class="brush-ink-btn" style="padding:2px 14px;font-size:13px;" onclick="openProject(state.noAiMode==='ch1_meditate' ? 1 : state.activeChapterId,'meditate')">回到打坐静思</button>
+  <button class="brush-ink-btn" style="padding:2px 14px;font-size:13px;" onclick="openProject(state.noAiMode==='ch5_meditate' ? 5 : state.noAiMode==='ch1_meditate' ? 1 : state.activeChapterId,'meditate')">回到打坐静思</button>
 </div>
 
 <!-- ========== 1. 默认主页（全幅定制水墨青绿六庙长卷） ========== -->
@@ -3627,7 +3627,8 @@
 <script src="monkey-agent.js?v=5"></script>
 <script src="ch1-wuzhou.js?v=19"></script>
 <script src="ch3-zhixing.js?v=12"></script>
-<script src="chapter-pack.js?v=5"></script>
+<script src="ch5-jianwang.js?v=14&build=20261216-v14-gate-sit"></script>
+<script src="chapter-pack.js?v=14&build=20261216-v14-gate-sit"></script>
 <script>
 const D = window.DAOAN_DATA;
 const SFX = window.DaoanSFX;
@@ -3735,9 +3736,14 @@ function updateChrome() {
   const faqiNav = document.querySelector('.nav-tab[data-tab="faqi"]');
   if (faqiNav) {
     const sealed = !!state.noAiActive;
-    const gateChId = window.DaoanMonkeyAgent?.getGateChapterId?.() || (state.activeChapterId === 3 ? 3 : 1);
+    const gateChId = state.view === 'project'
+      ? state.activeChapterId
+      : (state.activeChapterId === 5 ? 5 : (window.DaoanMonkeyAgent?.getGateChapterId?.() || (state.activeChapterId === 3 ? 3 : 1)));
     const activeGateLocked = !sealed && (
-      gateChId === 3 ? !!window.DaoanCh3?.isGateLocked?.() : !!window.DaoanCh1?.isGateLocked?.()
+      gateChId === 5 ? !!window.DaoanCh5?.isGateLocked?.()
+      : gateChId === 3 ? !!window.DaoanCh3?.isGateLocked?.()
+      : gateChId === 1 ? !!window.DaoanCh1?.isGateLocked?.()
+      : false
     );
     faqiNav.classList.toggle('is-noai-sealed', sealed);
     faqiNav.classList.toggle('is-gate-locked', activeGateLocked);
@@ -3745,9 +3751,11 @@ function updateChrome() {
     faqiNav.title = sealed
       ? '打坐（禁字诀）无 AI 环节进行中 · 老猴子法器已封缄'
       : activeGateLocked
-        ? (gateChId === 3
-          ? '资质未启 · 需先通过卷三 5 题 ADAS 资质门槛方可唤醒老猴子法器'
-          : '资质未启 · 需先通过卷一入关 5 题资质门槛方可唤醒老猴子法器')
+        ? (gateChId === 5
+          ? '资质未启 · 需先通过卷五入关 5 题资质门槛方可唤醒老猴子法器'
+          : gateChId === 3
+            ? '资质未启 · 需先通过卷三 5 题 ADAS 资质门槛方可唤醒老猴子法器'
+            : '资质未启 · 需先通过卷一入关 5 题资质门槛方可唤醒老猴子法器')
         : '老猴子 · DeepSeek 对话工作台';
     const strip = faqiNav.querySelector('.nav-seal-strip');
     if (strip) {
@@ -3797,6 +3805,7 @@ function openView(name, opts) {
   state.view = name;
   document.body.classList.toggle('has-guanlan-stage', name === 'project' && state.activeChapterId === 1);
   document.body.classList.toggle('has-zhixing-stage', name === 'project' && state.activeChapterId === 3);
+  document.body.classList.toggle('has-jianwang-stage', name === 'project' && state.activeChapterId === 5);
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'view-' + name));
   window.scrollTo({ top: 0, behavior: 'instant' });
   updateChrome();
@@ -3842,6 +3851,7 @@ function renderHome() {
     <div class="hero-foot-meta">${sel.id===1
       ? `截止 <span class="tabular">${sel.deadline}</span> · 个人独立成图 · 打坐（禁字诀）300 秒无 AI · 成绩待评`
       : sel.id === 3 ? `截止 <span class="tabular">${sel.deadline}</span> · 门槛资质${sel.qualPassed?'已通 · 老猴子已启':(sel.gateBypassed?'铜锁待补考 · 可直接上传':'5 题待核验')} · ADAS 思维导图呈卷 · 成绩待评`
+      : sel.id === 5 ? `截止 <span class="tabular">${sel.deadline}</span> · 门槛资质${sel.qualPassed?'已通 · 老猴子已启':'5 题待核验'} · 300秒雪夜静思${sel.noAiPassed?'已封存':'待封存'} · 21份真实交警报表`
       : `截止 <span class="tabular">${sel.deadline}</span> · 资质${sel.qualPassed?'已通':'待测'} · 打坐（禁字诀）${(sel.requiredMeditations || 0) === 0 ? '本卷配 0 点' : (sel.noAiPassed?'已完成':'待静思')}`}</div>`;
 
   const r = D.student.resources;
@@ -3883,8 +3893,12 @@ function openProject(id, sub='brief') {
   if (id === 3 && sub && sub !== 'brief' && window.DaoanCh3) {
     window.DaoanCh3.goStep(sub);
   }
+  if (id === 5 && sub && sub !== 'brief' && window.DaoanCh5) {
+    window.DaoanCh5.goStep(sub);
+  }
 }
 function switchProjTab(sub) {
+  if (state.activeChapterId === 5 && window.DaoanCh5) { window.DaoanCh5.goStep(sub); return; }
   if (state.activeChapterId === 3 && window.DaoanCh3) { window.DaoanCh3.goStep(sub); return; }
   if (state.activeChapterId === 1 && window.DaoanCh1) {
     window.DaoanCh1.goStep(sub);
@@ -3895,6 +3909,7 @@ function switchProjTab(sub) {
 
 /* ======== 2. 项目场景容器 ======== */
 function renderProject() {
+  if (state.activeChapterId === 5 && window.DaoanCh5) { window.DaoanCh5.renderProject(); return; }
   if (state.activeChapterId === 3 && window.DaoanCh3) { window.DaoanCh3.renderProject(); return; }
   if (state.activeChapterId === 1 && window.DaoanCh1) {
     window.DaoanCh1.renderProject();
@@ -4035,12 +4050,14 @@ function submitQual() {
   updateChrome(); renderProject();
 }
 function submitMeditation() {
+  if (state.noAiMode === 'ch5_meditate') return openProject(5);
   playSfx('playConfirm');
   if (!state.meditationSubmitted) { state.meditationSubmitted = true; D.student.sparks += 1; toast('打坐悟道 · 得 1 灵光点', '独立思考记录已落盘。'); }
   else toast('已更新思考记录', '本次不重复发放灵光点。');
   renderProject();
 }
 function toggleNoAi(on) {
+  if (state.noAiMode === 'ch5_meditate') return openProject(5);
   if (state.noAiMode === 'ch3_meditate') return openProject(3);
   if (state.noAiMode === 'ch1_meditate') return openProject(1, 'meditate');
   playSfx(on ? 'playSeal' : 'playNavClick');
@@ -4051,6 +4068,7 @@ function toggleNoAi(on) {
   renderProject();
 }
 function finishNoAi() {
+  if (state.noAiMode === 'ch5_meditate') return openProject(5);
   if (state.noAiMode === 'ch3_meditate') return openProject(3);
   if (state.noAiMode === 'ch1_meditate') return openProject(1, 'meditate');
   playSfx('playConfirm');
@@ -5148,8 +5166,14 @@ function getStudentFaqiTool() {
   return D.tools.find(x => x.id === 'deepseek') || D.tools[0];
 }
 function renderFaqi() {
+  window.DaoanCh5?.syncLock();
   const body = document.getElementById('faqiBody');
   if (!body) return;
+  if (state.noAiMode === 'ch5_meditate' || (state.activeChapterId === 5 && window.DaoanCh5)) {
+    body.replaceChildren();
+    window.DaoanCh5.safeTools('faqi', body);
+    return;
+  }
   const prevDraft = body.querySelector('#faqiChatInput')?.value || '';
   const agent = window.DaoanMonkeyAgent;
   const targetChId = state.view === 'project' ? state.activeChapterId : (agent?.getGateChapterId?.() || 1);
@@ -5748,6 +5772,7 @@ function renderPackMap(host) {
   host.append(map);
 }
 function syncChapterPack() {
+  window.DaoanCh5?.syncLock();
   if (!chapterPack) return;
   const inChapter = state.view === 'project';
   chapterPack.setActive(inChapter);
@@ -5768,6 +5793,12 @@ function syncChapterPack() {
     if (header) chapterPack.update(header);
     return;
   }
+  if (state.activeChapterId === 5) {
+    window.DaoanCh5.syncGateLock?.();
+    const header = window.DaoanCh5.getHeader();
+    chapterPack.update(header || { title: '卷五 · 鉴往知来', steps: [], currentStep: '0', sceneLabel: '序 · 资质门槛' });
+    return;
+  }
   chapterPack.setGateLock(false);
   const ch = getChapter(state.activeChapterId);
   const buttons = Array.from(document.querySelectorAll('#projSubtabs [data-sub]'));
@@ -5783,12 +5814,18 @@ chapterPack = window.DaoanChapterPack.mount({
   onMap: () => { chapterPack.closeTool({ focus: false }); openView('home'); },
   isSoundEnabled: () => !!state.settings.soundFx,
   onSoundToggle: () => toggleSetting('soundFx', !state.settings.soundFx),
-  onPause: value => { window.DaoanCh1?.pause(value); window.DaoanCh3?.pause(value); },
+  onPause: value => { window.DaoanCh1?.pause(value); window.DaoanCh3?.pause(value); window.DaoanCh5?.pause(value); },
   onDemo: () => {
     if (state.activeChapterId === 1) window.DaoanCh1.openTools();
     else if (state.activeChapterId === 3) window.DaoanCh3.openTools();
   },
   onTool(id, host) {
+    window.DaoanCh5?.syncLock();
+    if (id === 'faqi' && state.noAiMode === 'ch5_meditate') return window.DaoanCh5.safeTools(id, host);
+    if (state.activeChapterId === 5) {
+      const handled = window.DaoanCh5.safeTools(id, host);
+      if (handled) return typeof handled === 'function' ? handled : undefined;
+    }
     if (id === 'map') return renderPackMap(host);
     if (id === 'cailiao' && state.activeChapterId === 1) state.selectedMatId = 'CH1-REPORTS';
     if (state.activeChapterId === 3) {
@@ -5833,9 +5870,10 @@ if (window.__DAOAN_AUTH__) {
     if (previous && (AUTH.mode === 'teacher_preview' || window.DaoanCh1.getState().done)) { getChapter(2).status = 'completed'; getChapter(2).statusLabel = '已呈卷 · 成绩待评'; }
   } catch (_) {}
   window.DaoanCh3.syncProgress();
+  window.DaoanCh5.syncProgress();
   openView('home', { silent: true });
   const requestedChapter = Number(new URLSearchParams(location.search).get('chapter'));
-  if (requestedChapter === 3) openProject(3);
+  if ([1, 3, 5, 6].includes(requestedChapter)) openProject(requestedChapter);
 }
 </script>
 </body>

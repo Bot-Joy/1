@@ -1,0 +1,911 @@
+{
+  "earlySeal": true,
+  "reviewReturn3": true,
+  "realDrag": [
+    {
+      "x": 652.49609375,
+      "y": 498.12109375
+    },
+    {
+      "x": 1115.41015625,
+      "y": 707.33203125
+    }
+  ],
+  "reviewReturn13": true,
+  "allAuditRecords": {
+    "10": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "百分数误读"
+      },
+      "attempts": 1,
+      "at": 1797249128535
+    },
+    "11": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "混用快报全项"
+      },
+      "attempts": 1,
+      "at": 1797249137811
+    },
+    "12": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "无误"
+      },
+      "attempts": 1,
+      "at": 1797249147209
+    },
+    "13": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "百分数误读"
+      },
+      "attempts": 2,
+      "at": 1797249347384
+    },
+    "14": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "混用快报全项"
+      },
+      "attempts": 1,
+      "at": 1797249166664
+    },
+    "15": {
+      "status": "入链",
+      "pick": {
+        "coverage": "快报",
+        "scope": "总量",
+        "kind": "无误"
+      },
+      "attempts": 1,
+      "at": 1797249177120
+    },
+    "16": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "百分数误读"
+      },
+      "attempts": 1,
+      "at": 1797249187719
+    },
+    "17": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "混用快报全项"
+      },
+      "attempts": 1,
+      "at": 1797249200069
+    },
+    "18": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "子集",
+        "kind": "混用快报全项"
+      },
+      "attempts": 1,
+      "at": 1797249210332
+    },
+    "19": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "子集",
+        "kind": "百分数误读"
+      },
+      "attempts": 1,
+      "at": 1797249219684
+    },
+    "20": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "子集",
+        "kind": "无误"
+      },
+      "attempts": 1,
+      "at": 1797249228991
+    },
+    "21": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "无误"
+      },
+      "attempts": 1,
+      "at": 1797249239376
+    },
+    "01": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "百分数误读"
+      },
+      "attempts": 1,
+      "at": 1797249036743
+    },
+    "02": {
+      "status": "存疑",
+      "pick": {
+        "coverage": "全项",
+        "scope": "子集",
+        "kind": "混用快报全项"
+      },
+      "attempts": 1,
+      "at": 1797249052650
+    },
+    "03": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "无误"
+      },
+      "attempts": 2,
+      "at": 1797249253482
+    },
+    "04": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "子集",
+        "kind": "无误"
+      },
+      "attempts": 1,
+      "at": 1797249072496
+    },
+    "05": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "子集",
+        "kind": "子集冒充总体"
+      },
+      "attempts": 1,
+      "at": 1797249081979
+    },
+    "06": {
+      "status": "入链",
+      "pick": {
+        "coverage": "快报",
+        "scope": "总量",
+        "kind": "无误"
+      },
+      "attempts": 1,
+      "at": 1797249091264
+    },
+    "07": {
+      "status": "入链",
+      "pick": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "百分数误读"
+      },
+      "attempts": 1,
+      "at": 1797249100703
+    },
+    "08": {
+      "status": "入链",
+      "pick": {
+        "coverage": "快报",
+        "scope": "总量",
+        "kind": "混用快报全项"
+      },
+      "attempts": 1,
+      "at": 1797249109986
+    },
+    "09": {
+      "status": "入链",
+      "pick": {
+        "coverage": "快报",
+        "scope": "总量",
+        "kind": "无误"
+      },
+      "attempts": 1,
+      "at": 1797249119193
+    }
+  },
+  "ordinaryCompleted": true,
+  "normalLegacyArchivesUnchanged": true,
+  "key": "daoan.jianwang.platform.v3:preview%3AT202601%3Atrial%3Afive-final-e2e-20261214",
+  "final": {
+    "schemaVersion": 3,
+    "version": "five-step-2026-12-14",
+    "claimed": true,
+    "seed": 3403022208,
+    "step": 5,
+    "started": 1797249005867,
+    "prediction": {
+      "angle": "致死风险（死亡/起）",
+      "causes": [
+        "超速"
+      ],
+      "text": "我猜超速更容易造成严重事故；以死亡人数/事故起数为角度，先留自己的判断。"
+    },
+    "audits": {
+      "10": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "百分数误读"
+        },
+        "attempts": 1,
+        "at": 1797249128535
+      },
+      "11": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "混用快报全项"
+        },
+        "attempts": 1,
+        "at": 1797249137811
+      },
+      "12": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "无误"
+        },
+        "attempts": 1,
+        "at": 1797249147209
+      },
+      "13": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "百分数误读"
+        },
+        "attempts": 2,
+        "at": 1797249347384
+      },
+      "14": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "混用快报全项"
+        },
+        "attempts": 1,
+        "at": 1797249166664
+      },
+      "15": {
+        "status": "入链",
+        "pick": {
+          "coverage": "快报",
+          "scope": "总量",
+          "kind": "无误"
+        },
+        "attempts": 1,
+        "at": 1797249177120
+      },
+      "16": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "百分数误读"
+        },
+        "attempts": 1,
+        "at": 1797249187719
+      },
+      "17": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "混用快报全项"
+        },
+        "attempts": 1,
+        "at": 1797249200069
+      },
+      "18": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "子集",
+          "kind": "混用快报全项"
+        },
+        "attempts": 1,
+        "at": 1797249210332
+      },
+      "19": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "子集",
+          "kind": "百分数误读"
+        },
+        "attempts": 1,
+        "at": 1797249219684
+      },
+      "20": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "子集",
+          "kind": "无误"
+        },
+        "attempts": 1,
+        "at": 1797249228991
+      },
+      "21": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "无误"
+        },
+        "attempts": 1,
+        "at": 1797249239376
+      },
+      "01": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "百分数误读"
+        },
+        "attempts": 1,
+        "at": 1797249036743
+      },
+      "02": {
+        "status": "存疑",
+        "pick": {
+          "coverage": "全项",
+          "scope": "子集",
+          "kind": "混用快报全项"
+        },
+        "attempts": 1,
+        "at": 1797249052650
+      },
+      "03": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "无误"
+        },
+        "attempts": 2,
+        "at": 1797249253482
+      },
+      "04": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "子集",
+          "kind": "无误"
+        },
+        "attempts": 1,
+        "at": 1797249072496
+      },
+      "05": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "子集",
+          "kind": "子集冒充总体"
+        },
+        "attempts": 1,
+        "at": 1797249081979
+      },
+      "06": {
+        "status": "入链",
+        "pick": {
+          "coverage": "快报",
+          "scope": "总量",
+          "kind": "无误"
+        },
+        "attempts": 1,
+        "at": 1797249091264
+      },
+      "07": {
+        "status": "入链",
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "百分数误读"
+        },
+        "attempts": 1,
+        "at": 1797249100703
+      },
+      "08": {
+        "status": "入链",
+        "pick": {
+          "coverage": "快报",
+          "scope": "总量",
+          "kind": "混用快报全项"
+        },
+        "attempts": 1,
+        "at": 1797249109986
+      },
+      "09": {
+        "status": "入链",
+        "pick": {
+          "coverage": "快报",
+          "scope": "总量",
+          "kind": "无误"
+        },
+        "attempts": 1,
+        "at": 1797249119193
+      }
+    },
+    "charts": {
+      "01": {
+        "metric": "deaths",
+        "type": "bar",
+        "source": "01",
+        "year": 2025,
+        "unit": "人",
+        "denominator": 100,
+        "values": [
+          30,
+          20,
+          15,
+          35
+        ],
+        "labels": [
+          "超速",
+          "未按规定让行",
+          "分心驾驶",
+          "其他主因"
+        ],
+        "gateway": "local-validated"
+      }
+    },
+    "links": [
+      {
+        "a": "01",
+        "b": "03",
+        "key": "01-03",
+        "text": "图01超速150起致30死：事故占15%，死亡占30%；图03正面相撞200起致22死：死亡构成比0.22＝22%。同一全项1000起、100人死亡；两种边际分布可比较构成，不能认定超速就是这200起的原因。"
+      }
+    ],
+    "reasoning": "我的草稿先留在白板。不同维度的边际表不能证明同一事故的因果关系。",
+    "yoy": {
+      "loss": {
+        "value": "100",
+        "ok": true
+      },
+      "accidents": {
+        "value": "100",
+        "ok": true
+      },
+      "deaths": {
+        "value": "20",
+        "ok": true
+      },
+      "injuries": {
+        "value": "100",
+        "ok": true
+      }
+    },
+    "mistakes": {
+      "loss": 2
+    },
+    "interpretation": "财损下降而死伤人数上升，可能与事故严重度和财产价格口径等有关；还需要个案、暴露量与价格资料查证，不能只由两年汇总断定机理。",
+    "reflection": "原来按致死风险判断，不应把频数最高当作后果最重。超速和事故形态两表可比较构成，却不能证明超速就是某类事故的原因；我的预判仍需交叉资料支持。",
+    "suggestion": "先调查高后果事故路段的防护设施和车速，在核实的重点路段完善限速提示与路侧防护；记录同期车流、事故和伤亡数据，比较整改效果。",
+    "torn": true,
+    "aiChat": [],
+    "reached": 5,
+    "initialSeal": {
+      "answers": {
+        "angle": "致死风险（死亡/起）",
+        "causes": [
+          "超速"
+        ],
+        "text": "我猜超速更容易造成严重事故；以死亡人数/事故起数为角度，先留自己的判断。"
+      },
+      "at": 1797249023969
+    },
+    "auditDrafts": {
+      "10": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "百分数误读"
+      },
+      "11": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "混用快报全项"
+      },
+      "12": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "无误"
+      },
+      "13": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "百分数误读"
+      },
+      "14": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "混用快报全项"
+      },
+      "15": {
+        "coverage": "快报",
+        "scope": "总量",
+        "kind": "无误"
+      },
+      "16": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "百分数误读"
+      },
+      "17": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "混用快报全项"
+      },
+      "18": {
+        "coverage": "全项",
+        "scope": "子集",
+        "kind": "混用快报全项"
+      },
+      "19": {
+        "coverage": "全项",
+        "scope": "子集",
+        "kind": "百分数误读"
+      },
+      "20": {
+        "coverage": "全项",
+        "scope": "子集",
+        "kind": "无误"
+      },
+      "21": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "无误"
+      },
+      "01": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "百分数误读"
+      },
+      "02": {
+        "coverage": "全项",
+        "scope": "子集",
+        "kind": "混用快报全项"
+      },
+      "03": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "无误"
+      },
+      "04": {
+        "coverage": "全项",
+        "scope": "子集",
+        "kind": "无误"
+      },
+      "05": {
+        "coverage": "全项",
+        "scope": "子集",
+        "kind": "子集冒充总体"
+      },
+      "06": {
+        "coverage": "快报",
+        "scope": "总量",
+        "kind": "无误"
+      },
+      "07": {
+        "coverage": "全项",
+        "scope": "总量",
+        "kind": "百分数误读"
+      },
+      "08": {
+        "coverage": "快报",
+        "scope": "总量",
+        "kind": "混用快报全项"
+      },
+      "09": {
+        "coverage": "快报",
+        "scope": "总量",
+        "kind": "无误"
+      }
+    },
+    "submission": {
+      "at": 1797249374521,
+      "prediction": {
+        "answers": {
+          "angle": "致死风险（死亡/起）",
+          "causes": [
+            "超速"
+          ],
+          "text": "我猜超速更容易造成严重事故；以死亡人数/事故起数为角度，先留自己的判断。"
+        },
+        "at": 1797249023969
+      },
+      "audits": {
+        "10": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "百分数误读"
+          },
+          "attempts": 1,
+          "at": 1797249128535
+        },
+        "11": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "混用快报全项"
+          },
+          "attempts": 1,
+          "at": 1797249137811
+        },
+        "12": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "无误"
+          },
+          "attempts": 1,
+          "at": 1797249147209
+        },
+        "13": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "百分数误读"
+          },
+          "attempts": 2,
+          "at": 1797249347384
+        },
+        "14": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "混用快报全项"
+          },
+          "attempts": 1,
+          "at": 1797249166664
+        },
+        "15": {
+          "status": "入链",
+          "pick": {
+            "coverage": "快报",
+            "scope": "总量",
+            "kind": "无误"
+          },
+          "attempts": 1,
+          "at": 1797249177120
+        },
+        "16": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "百分数误读"
+          },
+          "attempts": 1,
+          "at": 1797249187719
+        },
+        "17": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "混用快报全项"
+          },
+          "attempts": 1,
+          "at": 1797249200069
+        },
+        "18": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "子集",
+            "kind": "混用快报全项"
+          },
+          "attempts": 1,
+          "at": 1797249210332
+        },
+        "19": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "子集",
+            "kind": "百分数误读"
+          },
+          "attempts": 1,
+          "at": 1797249219684
+        },
+        "20": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "子集",
+            "kind": "无误"
+          },
+          "attempts": 1,
+          "at": 1797249228991
+        },
+        "21": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "无误"
+          },
+          "attempts": 1,
+          "at": 1797249239376
+        },
+        "01": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "百分数误读"
+          },
+          "attempts": 1,
+          "at": 1797249036743
+        },
+        "02": {
+          "status": "存疑",
+          "pick": {
+            "coverage": "全项",
+            "scope": "子集",
+            "kind": "混用快报全项"
+          },
+          "attempts": 1,
+          "at": 1797249052650
+        },
+        "03": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "无误"
+          },
+          "attempts": 2,
+          "at": 1797249253482
+        },
+        "04": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "子集",
+            "kind": "无误"
+          },
+          "attempts": 1,
+          "at": 1797249072496
+        },
+        "05": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "子集",
+            "kind": "子集冒充总体"
+          },
+          "attempts": 1,
+          "at": 1797249081979
+        },
+        "06": {
+          "status": "入链",
+          "pick": {
+            "coverage": "快报",
+            "scope": "总量",
+            "kind": "无误"
+          },
+          "attempts": 1,
+          "at": 1797249091264
+        },
+        "07": {
+          "status": "入链",
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "百分数误读"
+          },
+          "attempts": 1,
+          "at": 1797249100703
+        },
+        "08": {
+          "status": "入链",
+          "pick": {
+            "coverage": "快报",
+            "scope": "总量",
+            "kind": "混用快报全项"
+          },
+          "attempts": 1,
+          "at": 1797249109986
+        },
+        "09": {
+          "status": "入链",
+          "pick": {
+            "coverage": "快报",
+            "scope": "总量",
+            "kind": "无误"
+          },
+          "attempts": 1,
+          "at": 1797249119193
+        }
+      },
+      "charts": {
+        "01": {
+          "metric": "deaths",
+          "type": "bar",
+          "source": "01",
+          "year": 2025,
+          "unit": "人",
+          "denominator": 100,
+          "values": [
+            30,
+            20,
+            15,
+            35
+          ],
+          "labels": [
+            "超速",
+            "未按规定让行",
+            "分心驾驶",
+            "其他主因"
+          ],
+          "gateway": "local-validated"
+        }
+      },
+      "links": [
+        {
+          "a": "01",
+          "b": "03",
+          "key": "01-03",
+          "text": "图01超速150起致30死：事故占15%，死亡占30%；图03正面相撞200起致22死：死亡构成比0.22＝22%。同一全项1000起、100人死亡；两种边际分布可比较构成，不能认定超速就是这200起的原因。"
+        }
+      ],
+      "reasoning": "我的草稿先留在白板。不同维度的边际表不能证明同一事故的因果关系。",
+      "yoy": {
+        "loss": {
+          "value": "100",
+          "ok": true
+        },
+        "accidents": {
+          "value": "100",
+          "ok": true
+        },
+        "deaths": {
+          "value": "20",
+          "ok": true
+        },
+        "injuries": {
+          "value": "100",
+          "ok": true
+        }
+      },
+      "interpretation": "财损下降而死伤人数上升，可能与事故严重度和财产价格口径等有关；还需要个案、暴露量与价格资料查证，不能只由两年汇总断定机理。",
+      "reflection": "原来按致死风险判断，不应把频数最高当作后果最重。超速和事故形态两表可比较构成，却不能证明超速就是某类事故的原因；我的预判仍需交叉资料支持。",
+      "suggestion": "先调查高后果事故路段的防护设施和车速，在核实的重点路段完善限速提示与路侧防护；记录同期车流、事故和伤亡数据，比较整改效果。"
+    }
+  }
+}

@@ -1,0 +1,602 @@
+diff --git a/docs/design/chapter-five/README.md b/docs/design/chapter-five/README.md
+index 2fad074..c90030e 100644
+--- a/docs/design/chapter-five/README.md
++++ b/docs/design/chapter-five/README.md
+@@ -1,45 +1,46 @@
+-# 第五关 · 六环节实现（2026-12-14）
++# 第五关 · 六环节学习与教师演示（2026-12-14）
+ 
+-本轮唯一行为依据为主人确认的[完整整合稿](approved-design-2026-12-14.md)，原文完整收录，未改写。旧版四表、300秒、八幕与“仅完整性”规则不适用于本轮；视觉、共享壳层及课程正式评价沿用现有规范。即时程序核验按本次批准稿执行，优先于旧文档的全关延迟纠错描述。
++本轮以主人最新要求“无需填完才能看演示”“哪来的积分”及[统一修改清单](unified-revision-2026-12-14.md)为准。[旧整合稿](approved-design-2026-12-14.md)保留历史原文，其100分过程积分规则已被覆盖；六环节目标、21图覆盖、首次加两次重试、数值核验与证据资格继续保留。课程正式评价未改。
+ 
+-[新鲜试玩入口](http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=5&trial=sixstage-play-20261214)；需已有教师预览会话，没有会话时先用[原有登录入口](http://127.0.0.1:8905/platform-v2/teacher-login.html)。服务继续使用8905，未修改登录或发布配置。
++**[直接打开教师演示面板](http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=5&trial=teacher-demo-20261214&demo=panel&v=6)**。需已有教师会话；没有会话先从[教师登录](http://127.0.0.1:8905/platform-v2/teacher-login.html)登录，再点面板链接。此链接每次打开创建新的独立演示，不落到旧封卷。服务沿用8905，未发布。
+ 
+-| 环节 | 已实现的操作与资格 | 过程积分 |
+-| --- | --- | --- |
+-| 打坐预判 | 两项自由书写、原文复核、一次封存；无独立计时门槛；封存前双AI入口与发送方法均关闭 | 2.5＋2.5＝5 |
+-| 21图身份辨错 | 指定21分类；快报/全项、总量/子集、混排待审批注及A—D依据；逐图草稿、整环节核验；全部通过才授来源资格 | 21图等权20，25%/25%/50%，汇总才舍入 |
+-| 四项辨读与Excel | 12个独立整数、四单位、六派生数与分母；独立读数提交后开放制图；CSV下载/导入、PNG/SVG实际作品、可附存工作簿；两点读值与六项人工核对；双图覆盖四指标 | 8＋7＋10＝25 |
+-| 串联与表13 | 两个不同原表及合格图表的结构化引用；年份/地域/口径/范围/总体/版本/单位/分母检查；四段原文；表13四基数反算、方向、解释与待查数据 | 8＋6＋6＋8＋2＝30 |
+-| 定案建议 | 直接引用已有图表和合格证据链；发现、课堂知识、机理、局限；问题/措施/对象/验证办法 | 6＋3＋4＋2＝15 |
+-| 收束呈卷 | 初判/定案只读对照；四种态度均允许；关联合格证据；自评、完整性清单、原文原图汇编；正式快照及只读参考、切图、HTML/JSON导出 | 2＋2＋1＝5 |
++[正常教师试玩](http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=5&trial=ordinary-no-points-20261214&v=6)与演示明确分开；普通教师试玩顶部也有“教师演示”按钮，旧封卷同样可进入。正常学生需按现有解锁及学习规则完成任务，没有演示入口。
+ 
+-程序只检查技术条件、结构与引用，不按关键词评价开放论证。边际表只允许“并列边际分布”，不能作为个案关联、相关系数或因果证明自动放行。表13为105/24/110/80及+5%/+20%/+10%/−20%的独立小样本，标准100/20/100/100；相对基数误差≤0.5%，读图任务不使用该容差。零基数同比、缺失、−100%反算和单位分别处理。
++## 学习流程
+ 
+-环节二至五各有首次加两次集中计分核验，保存首次、最终、全部尝试和允许次数内最高分，已通过计分项保留。草稿与缺项提示不计次；耗尽锁定确定性字段和计分，未合格材料不获资格；不足规定有效成果时停留并提示课堂补救。表13历史失分与总分低本身不另设通关分数线。
++| 环节 | 学生行动与保留的核验 |
++| --- | --- |
++| 打坐预判 | 独立写主因与依据，复核原文后封存；封存前AI关闭，无独立计时门槛 |
++| 身份核验 | 查21图出处、口径、总体与待审批注，保存逐图核验与来源资格 |
++| 读图与Excel | 独立填12个整数、单位、派生数及分母；提交独立读数后开放制图辅助；Excel制图、实际数据和作品导回、人工核对两点，至少两张合格图覆盖四指标 |
++| 串联与表13 | 不同原表与合格图表引用，四段证据链；表13四基数反算、方向、解释与待验证数据，相对误差≤0.5% |
++| 定案建议 | 形成有证据边界的判断，关联图表及证据链，填写问题、措施、对象与验证办法 |
++| 反思呈卷 | 对照固定初判与定案，反思、自评、核对清单并一次呈卷；随后只读回顾、切图、导出 |
+ 
+-## 数据与保存
++界面、核验反馈和HTML案卷不再显示本关分值、累计、最高分或得分。新核验仅写通过事实，呈卷无游戏分数字段。开放论证只查结构与引用，不按关键词或AI意见判对错。环节二至五仍保存首次、最终、全部尝试与已通过项，最多三次集中核验；缺项提示不计次，耗尽后保留原有课堂补救边界，不添加无限重试。表13错误本身不新设通关分数线；合法的100起、20人等统计值保留。
+ 
+-所有替代表、线索、图表、回顾与导出显示 **教学示例·待替换**，另说明待正式原表替换。01/03大样本一致包含侧面碰撞41680/3004/60000/20000、坠车410/394/600/800、超速3140/569/5000/3000及总体100000/10000/150000/100000。其他替代表为分类示意，不冒充正式年报。
++## 教师如何看演示
+ 
+-新存档使用 `daoan.jianwang.platform.v2:<身份>`，保留既有v1键，不迁移、覆盖或清空用户旧卷。教师trial独立，学生忽略trial；完整数据版本快照、初判、图表数据与作品内容、核验记录、学生原文和呈卷快照存于本浏览器。宿主拒绝初判替换、封卷改写及多标签冲突。上传作品保存原文件内容与SHA-256，哈希仅用于本地留痕。保存失败显式提示，不消耗学业重试。
++面板提供“打坐预判、身份核验、读图与Excel、串联与表13、定案建议、反思呈卷”六个直达按钮，以及“查看最终回顾”。每次直达载入该环节之前已按原规则核准的固定教学样例，当前环节尚未核准、未封存，可直接核验，也可改错看拦截。读图演示已有两张不同来源、覆盖四指标的本地程序作品和核对样例，无需先操作105项或下载上传文件。
+ 
+-## 共享模块与平台边界
++“演示下一步”执行当前环节原有复核、核验或推进；有两步的操作仍先显示反馈，再次点击才推进。推进时只补下一环节的演示字段，已编辑初判及历史核验保留。“反思呈卷”初始不勾确认，教师需亲自确认后正式封存；“查看最终回顾”另供直接观察规则完备的只读样例。切换环节及“重置演示”会重载当前演示样例；“退出演示”返回进入前的普通试玩或封卷。
+ 
+-复用 `chapter-pack.js/css` 顶栏/行囊、法器老猴子抽屉、`ritual-scroll.js/css` 双木轴任务书、卷一静思场景与书卷输入样式、现有章五保存/导出/放大交互。共享模块源文件、其他关卡、登录、课程正式评价均未修改。
++面板始终显示“教师演示·样例，不计入学生作答”。样例正文、图题和文件明确为教师演示样例，程序作品标“非原生Excel”，全程保留“教学示例·待替换”。不冒称真实AI代答或真实Excel首通；普通学生运行不载入样例模块。
+ 
+-平台只修改第五关专用 `platform-v2/ch5-jianwang.js`：v2键、全稿只读保护、六环节说明、取消旧300秒文案、初判封存权限、本地提问文案和材料说明；沿用现有第五关分支接入，不新增跨章代码。过程积分在第五关快照内，与课程正式成绩的null待评状态分离。
++## 存档、权限和模块边界
+ 
+-## 已知未实现与外部依赖
++普通存档继续使用 `daoan.jianwang.platform.v2:<身份>`，既有v1键不迁移、不清空。历史分数字段保留在原归档中，但新界面与HTML不渲染；JSON技术归档仍忠实保留历史字段。现有存档挂载、离页不再无故递增版本；编辑动作继续即时保存，封存和多标签冲突保护保留。
+ 
+-- 21张正式原表尚缺，当前是明确标记的教学替代表。不得把示例结论外推真实事故。
+-- 未接入真实DeepSeek或其他AI。老猴子是**本地预设追问**，动态回复均为称“道安天命人”的提问；无判分或放行接口。制图草图是程序根据已提交/导入学生输入生成，不能宣称AI生成。
+-- Excel实际可用通路为“本人读数CSV→Excel制表绘图→CSV实际范围及PNG/SVG作品导回→数字映射与人工核对”。可保存xlsx/xls原件，但**不解析xlsx内部单元格、原生图表对象或截图语义**。程序不授予自动专业视觉评价。
+-- 本轮浏览器实际完成CSV与本地程序SVG作品往返，**未完成Excel桌面原生制图首通**：本机Excel16.66.1打开测试CSV时停留空白新建/最近文件界面，脚本未产出工作簿，已中止；不得据此宣称已测试真实Excel图表。
+-- 服务端鉴权/权限强制封禁、可信计分防篡改、数据库/对象存储、跨设备同步、真实AI网关均未实现。本地脚本和localStorage不能抵抗开发者工具或手动篡改存储；前端保护不等于后端403。
+-- 课堂补救规则未配置，耗尽且缺合格作品会停留，不擅自加次数。
++演示使用 `daoan.jianwang.teacher-demo.v1:<教师>:<随机会话>`，每次进入、每个标签均独立。演示重置仅删除当前演示键，退出恢复原trial；不消耗正式重试，不更新课程完成状态或下一关解锁。旧iframe的异步保存会核对原命名空间，避免切换后写错存档。教师会话检查仅是静态前端边界，**没有服务端鉴权**；开发者工具或手动改存储不可据此视为安全隔离。
+ 
+-本轮实测与截图见[验收记录](QA-six-stage-2026-12-14.md)。旧[QA.md](QA.md)保留为2026-12-13历史记录，不构成本轮实现事实。
++复用现有章节顶栏、行囊、老猴子抽屉、双木轴任务书、输入及导出交互。专用样式补演示入口、文档流布局及初判确认安全区。共享组件源文件、登录、其他关卡和课程正式评价不变；`student.html`仅更新第五关脚本版本号，避免浏览器缓存继续运行旧代码。
+ 
+-## 交付前图表间距返修
++## 尚未修复与外部依赖
+ 
+-本章程序草图改由专用charts.js统一绘制，标题、数值标签与柱体分区；回顾、放大和HTML导出采用同源布局v2。逐字识别的旧程序草图只在显示时重绘，原始作品和封存JSON不变，外部独立上传作品保持原样。[返修验收、截图及清单](chart-layout-fix-2026-12-14.md)。既有真实AI、原生Excel未验证、xlsx解析和服务端未实现的披露继续适用。
++- 本轮只完成去积分、独立教师演示及所需安全区调整。[UX审查](ux-audit-2026-12-14/REPORT.md)的同源双图冻结、缺指标冻结、唯一来源与耗尽补救、18表同构、初判不驱动调查、机械身份操作、文件搬运、元数据重抄、重复写作、上下文追问、中文回顾等缺陷仍在。具体后续方案与依赖见[本轮报告](demo-no-points-2026-12-14/REPORT.md)，不能以演示顺畅代表普通学生路径已修好。
++- 正式21原表尚缺，当前教学替代表不能外推真实事故。
++- 未接真实DeepSeek或其他AI；老猴子是本地预设追问。程序草图不自动生成学生观察、结论或建议。
++- 普通学习通路仍为读数CSV→Excel制图→实际范围CSV及PNG/SVG作品导回，可附存xlsx/xls；不解析原生工作簿单元格、原生图表对象或截图语义。本轮未验证Excel桌面原生制图，前轮也未完成该首通。
++- 后端鉴权、可信防篡改、数据库/对象存储、跨设备同步、真实AI网关及正式评价量表仍未实现或待配置。
++
++本轮操作、截图、隔离哈希和检查见[验收报告](demo-no-points-2026-12-14/REPORT.md)。[旧六环节QA](QA-six-stage-2026-12-14.md)、[旧图表排版验收](chart-layout-fix-2026-12-14.md)继续作为历史证据，其过程分描述不再代表当前规则。
+diff --git a/platform-v2/ch5-jianwang.js b/platform-v2/ch5-jianwang.js
+index 6f65533..946830d 100644
+--- a/platform-v2/ch5-jianwang.js
++++ b/platform-v2/ch5-jianwang.js
+@@ -1,11 +1,13 @@
+ /* Host-owned, account-isolated chapter five adapter. */
+ (function (g) {
+-  let frame, latest, lastStored, conflict = false;
++  let frame, latest, lastStored, conflict = false, demoId = '', demoStep = 1, demoEntryChecked = false;
+   const subscribers = new Set();
+   const auth = () => g.__DAOAN_AUTH__;
+   const preview = () => auth()?.mode === 'teacher_preview';
++  const isDemo = () => preview() && !!demoId;
+   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+   function key() {
++    if (isDemo()) return 'daoan.jianwang.teacher-demo.v1:' + encodeURIComponent(auth().teacherSession.account) + ':' + demoId;
+     const trial = new URLSearchParams(location.search).get('trial')?.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
+     const identity = preview() ? 'preview:' + auth()?.teacherSession?.account + (trial ? ':trial:' + trial : '') : auth()?.studentSession?.account;
+     if (!identity) throw Error('Course session required');
+@@ -39,6 +41,7 @@
+     g.DaoanChapterPack?.setNoAiLock(g.state.noAiActive);
+   }
+   function syncProgress(s = read()) {
++    if (isDemo()) { syncLock(); return; }
+     if (!g.D || !g.state) return;
+     const ch = g.D.chapters.find(c => c.id === 5), next = g.D.chapters.find(c => c.id === 6);
+     const done = !!s.submission;
+@@ -56,13 +59,39 @@
+   }
+   function pause(value) { if (frame?.isConnected) { frame.inert = !!value; frame.contentWindow?.JianwangStage?.pause(value); } }
+   function renderProject() {
++    if (!demoEntryChecked) {
++      demoEntryChecked = true;
++      if (preview() && new URLSearchParams(location.search).get('demo') === 'panel') demoId = crypto.randomUUID();
++    }
+     document.body.classList.add('has-jianwang-stage');
+     const url = new URL(location.href); url.searchParams.set('chapter', '5'); history.replaceState(null, '', url);
+-    if (!frame) { frame = document.createElement('iframe'); frame.id = 'jianwangStage'; frame.title = '卷五 · 数据侦探'; frame.src = 'ch5-jianwang/index.html?v=3'; frame.addEventListener('load', () => { const p = g.DaoanChapterPack.getState(); pause(!p.active || p.curtainOpen || !!p.activeTool); }); }
++    if (!frame) { frame = document.createElement('iframe'); frame.id = 'jianwangStage'; frame.title = '卷五 · 数据侦探'; frame.src = 'ch5-jianwang/index.html?v=6'; frame.addEventListener('load', () => { const p = g.DaoanChapterPack.getState(); pause(!p.active || p.curtainOpen || !!p.activeTool); }); }
+     const body = document.getElementById('projBody'); if (frame.parentElement !== body) body.replaceChildren(frame);
+     syncProgress(); g.DaoanChapterPack.setActive(true); g.DaoanChapterPack.setGateLock(false); pause(false);
+     if (latest) g.DaoanChapterPack.update(latest);
+   }
++  function reloadDemo() {
++    latest = null; lastStored = undefined; conflict = false;
++    if (frame) frame.src = 'ch5-jianwang/index.html?v=6&view=' + Date.now();
++    syncProgress(); notify();
++  }
++  function startDemo() {
++    if (!preview()) return false;
++    demoId = crypto.randomUUID(); demoStep = 1;
++    const url = new URL(location.href); url.searchParams.set('demo', 'panel'); history.replaceState(null, '', url);
++    reloadDemo(); return true;
++  }
++  function selectDemo(step) {
++    if (!isDemo() || !Number.isInteger(step) || step < 1 || step > 7) return false;
++    try { localStorage.removeItem(key()); } catch (_) { return false; }
++    demoStep = step; reloadDemo(); return true;
++  }
++  function exitDemo() {
++    if (!isDemo()) return false;
++    demoId = '';
++    const url = new URL(location.href); url.searchParams.delete('demo'); history.replaceState(null, '', url);
++    reloadDemo(); return true;
++  }
+   function aiState() { const s = read(); return { unlocked: !!s.initialSeal && !s.submission && !g.state?.noAiActive, messages: s.aiChat || [], label: '本地预设追问 · 未连接真实AI / DeepSeek', reason: s.submission ? '案卷已封存，追问留痕只读。' : '独立预判中 · 老猴子暂不介入；初判封存后开放。' }; }
+   function notify() { for (const fn of subscribers) fn(aiState()); frame?.contentWindow?.JianwangStage?.syncAi?.(aiState()); }
+   function sendMessage(q) {
+@@ -88,11 +117,12 @@
+   function safeTools(id, host) {
+     if (id === 'faqi') return mountChat(host);
+     if (!['cailiao', 'zhuangbei', 'yingshentu'].includes(id)) return false;
+-    host.innerHTML = `<article style="max-width:800px;margin:36px auto;line-height:1.9;color:#eee0c5"><h2>${id === 'cailiao' ? '二十一图教学数据包' : id === 'zhuangbei' ? '勘数尺 · 统计边界' : '个人调查留痕'}</h2><p>教学示例·待替换 · six-stage-2026-12-14。21份替代表为内部教学构造，待正式原表替换。</p><p>事故起数、死亡人数、受伤人数、直接财产损失各有单位；派生比例与人/起另列。图01与03为同年全项大样本；表13为独立小样本，不得混算。边际表不能自动证明个案关联或因果。</p><p>回到本关可逐图核验、导入Excel绘图数据与作品，并直接引用合格证据。${read().submission ? '已呈卷，原稿与程序参考可只读对照。' : '程序执行确定性核验与资格控制；完整计算参考呈卷后开放。'}</p><p>过程积分不替代课程正式评价；本地预设追问未连接真实AI，锁定与保存仅在本浏览器执行。</p></article>`;
++    host.innerHTML = `<article style="max-width:800px;margin:36px auto;line-height:1.9;color:#eee0c5"><h2>${id === 'cailiao' ? '二十一图教学数据包' : id === 'zhuangbei' ? '勘数尺 · 统计边界' : '个人调查留痕'}</h2><p>教学示例·待替换 · six-stage-2026-12-14。21份替代表为内部教学构造，待正式原表替换。</p><p>事故起数、死亡人数、受伤人数、直接财产损失各有单位；派生比例与人/起另列。图01与03为同年全项大样本；表13为独立小样本，不得混算。边际表不能自动证明个案关联或因果。</p><p>回到本关可逐图核验、导入Excel绘图数据与作品，并直接引用合格证据。${read().submission ? '已呈卷，原稿与程序参考可只读对照。' : '程序执行确定性核验与资格控制；完整计算参考呈卷后开放。'}</p><p>课程正式评价仍待评；本地预设追问未连接真实AI，锁定与保存仅在本浏览器执行。</p></article>`;
+     return true;
+   }
+   g.DaoanCh5 = { storageKey: key, isPreview: preview, owner: () => preview() ? auth().teacherSession : auth().studentSession, getState: read, loadForStage: () => read(true), persist, receive, syncProgress, syncLock, renderProject, pause, safeTools, getHeader: () => latest, goStep: id => frame?.contentWindow?.JianwangStage?.go(Number(id)),
++    isDemo, demo: { start: startDemo, select: selectDemo, reset: () => selectDemo(demoStep), exit: exitDemo, step: () => demoStep },
+     newPreview: () => { if (!preview()) return; const url = new URL(location.href); url.searchParams.set('chapter', '5'); url.searchParams.set('trial', 'preview-' + Date.now()); location.assign(url); },
+-    nextChapter: () => { if (read().submission) { syncProgress(); const url = new URL(location.href); url.searchParams.set('chapter', '6'); history.replaceState(null, '', url); g.openProject(6); } }, ai: { getState: aiState, sendMessage, notify } };
++    nextChapter: () => { if (!isDemo() && read().submission) { syncProgress(); const url = new URL(location.href); url.searchParams.set('chapter', '6'); history.replaceState(null, '', url); g.openProject(6); } }, ai: { getState: aiState, sendMessage, notify } };
+   g.addEventListener('storage', e => { if (!auth() || e.key !== key() || e.newValue === lastStored) return; conflict = true; syncProgress(); notify(); g.updateChrome?.(); frame?.contentWindow?.JianwangStage?.conflict?.(); });
+ })(window);
+diff --git a/platform-v2/ch5-jianwang/index.html b/platform-v2/ch5-jianwang/index.html
+index 1b97326..f490bdd 100644
+--- a/platform-v2/ch5-jianwang/index.html
++++ b/platform-v2/ch5-jianwang/index.html
+@@ -1,3 +1,3 @@
+-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>鉴往知来 · 数据侦探</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../ch1-guanlan/base.css"><link rel="stylesheet" href="../ch1-guanlan/scene.css"><link rel="stylesheet" href="../ritual-scroll.css"><link rel="stylesheet" href="style.css?v=2"></head><body>
++<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>鉴往知来 · 数据侦探</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../ch1-guanlan/base.css"><link rel="stylesheet" href="../ch1-guanlan/scene.css"><link rel="stylesheet" href="../ritual-scroll.css"><link rel="stylesheet" href="style.css?v=6"></head><body>
+ <div id="sceneWrap" aria-hidden="true"><div id="scene"></div><canvas id="fxCanvas"></canvas></div><main></main><aside id="monkeyDock"></aside><footer><span>教学示例·待替换</span><span id="saveStatus" role="status"></span><div id="workMenuWrap"></div></footer><dialog id="chartDialog" aria-label="证据图大图阅读"></dialog><div id="notice" role="status" aria-live="polite"></div>
+-<script>if(window.frameElement?.id!=='jianwangStage'||!parent.__DAOAN_AUTH__||!parent.DaoanCh5){location.replace('../student.html')}else{for(const f of ['../ritual-scroll','data','inquiry','charts','play']){const s=document.createElement('script');s.async=false;s.src=f+'.js?v=4';document.body.append(s)}}</script></body></html>
++<script>if(window.frameElement?.id!=='jianwangStage'||!parent.__DAOAN_AUTH__||!parent.DaoanCh5){location.replace('../student.html')}else{for(const f of ['../ritual-scroll','data','inquiry','charts',...(parent.DaoanCh5.isDemo()?['demo']:[]),'play']){const s=document.createElement('script');s.async=false;s.src=f+'.js?v=6';document.body.append(s)}}</script></body></html>
+diff --git a/platform-v2/ch5-jianwang/inquiry.js b/platform-v2/ch5-jianwang/inquiry.js
+index f109af5..2977a2a 100644
+--- a/platform-v2/ch5-jianwang/inquiry.js
++++ b/platform-v2/ch5-jianwang/inquiry.js
+@@ -2,8 +2,8 @@
+ (() => {
+  const D=window.JianwangData,clone=v=>structuredClone(v),keys=Object.keys(D.metrics);
+  const filled=v=>typeof v==='string'&&!!v.trim(),number=v=>v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(v))?Number(v):null,exact=(v,n)=>number(v)!==null&&number(v)===n;
+- const check=(id,points,pass,label)=>({id,points,pass:!!pass,label}),result=checks=>({checks,score:checks.reduce((n,c)=>n+(c.pass?c.points:0),0),passed:checks.every(c=>c.pass)});
+- function identity(t,a={}){return result([check('coverage',.25,a.coverage===t.meta.coverage,'快报/全项'),check('scope',.25,a.scope===t.meta.scope,'总量/子集'),check('audit',.5,a.problem===String(t.audit.problem)&&a.kind===t.audit.kind&&a.basis===t.audit.basis,'待审记录判断、类型与依据位置')]);}
++ const check=(id,pass,label)=>({id,pass:!!pass,label}),result=checks=>({checks,passed:checks.every(c=>c.pass)});
++ function identity(t,a={}){return result([check('coverage',a.coverage===t.meta.coverage,'快报/全项'),check('scope',a.scope===t.meta.scope,'总量/子集'),check('audit',a.problem===String(t.audit.problem)&&a.kind===t.audit.kind&&a.basis===t.audit.basis,'待审记录判断、类型与依据位置')]);}
+  function baseCheck(current,rate,answer,unit,expectedUnit){
+   if(current===null||rate===null)return{pass:false,status:'缺失数据'};
+   if(rate===-100)return{pass:false,status:'同比反算未定义'};
+@@ -13,9 +13,9 @@
+   return {pass:n!==null&&n>=0&&unit===expectedUnit&&(base===0?n===0:Math.abs(n-base)/Math.abs(base)<=.005+1e-12),status:base===0?'零基数；同比不能由零基期定义':'相对基数误差≤0.5%',base};
+  }
+  function numericRead(s){
+-  const r=s.reading||{},checks=keys.map(m=>check('raw-'+m,2,D.readingRows.every(x=>exact(r[x.row+'-'+m],D.cell(x.table,x.row,m)))&&r['unit-'+m]===D.metrics[m].unit,D.metrics[m].label+'原始整数与单位'));
+-  for(const d of D.derived)checks.push(check(d.id,1,exact(r[d.id],d.value)&&r[d.id+'-unit']===d.unit,d.label+'（保留两位小数）'));
+-  checks.push(check('denominators',1,D.derived.every(d=>r[d.id+'-den']===d.denominator),'六项分母'));return checks;
++  const r=s.reading||{},checks=keys.map(m=>check('raw-'+m,D.readingRows.every(x=>exact(r[x.row+'-'+m],D.cell(x.table,x.row,m)))&&r['unit-'+m]===D.metrics[m].unit,D.metrics[m].label+'原始整数与单位'));
++  for(const d of D.derived)checks.push(check(d.id,exact(r[d.id],d.value)&&r[d.id+'-unit']===d.unit,d.label+'（保留两位小数）'));
++  checks.push(check('denominators',D.derived.every(d=>r[d.id+'-den']===d.denominator),'六项分母'));return checks;
+  }
+  function csv(text){
+   const lines=String(text).replace(/^\uFEFF/,'').trim().split(/\r?\n/).filter(Boolean);
+@@ -35,7 +35,7 @@
+  }
+  function eligibleCharts(s){return(s.charts||[]).filter(c=>c.qualified&&chart(s,c).passed);}
+  function read(s){
+-  const checks=numericRead(s);for(let i=0;i<2;i++){const c=s.charts?.[i],v=chart(s,c);checks.push(check('chart-map-'+i,3,v.mapped&&v.record,'图表'+(i+1)+'来源数据与实际作品'),check('chart-manual-'+i,2,v.manual,'图表'+(i+1)+'人工核对与两个数据点'));}return result(checks);
++  const checks=numericRead(s);for(let i=0;i<2;i++){const c=s.charts?.[i],v=chart(s,c);checks.push(check('chart-map-'+i,v.mapped&&v.record,'图表'+(i+1)+'来源数据与实际作品'),check('chart-manual-'+i,v.manual,'图表'+(i+1)+'人工核对与两个数据点'));}return result(checks);
+  }
+  function comparable(a,b,mode){
+   if(!a||!b||a.id===b.id)return false;const x=a.meta,y=b.meta;
+@@ -50,24 +50,24 @@
+   const c=s.chain||{},refs=c.refs||[],two=refs.length===2&&new Set(refs.map(r=>r.table)).size===2;
+   const qual=two&&refs.every(r=>sourceOK(s,r.table)&&eligibleCharts(s).some(c=>c.id===r.chart&&c.table===r.table));
+   const comp=two&&comparable(D.table(refs[0].table),D.table(refs[1].table),c.mode);
+-  const checks=[check('sources',8,qual&&comp,'不同原表、合格图表与已知可比口径'),check('values',6,refs.length===2&&refs.every(r=>citation(s,r)),'证据数值、单位、分母、年份与版本'),check('structure',6,['phenomenon','evidence','mechanism','needed'].every(k=>filled(c[k])),'现象→证据→机理→待验证数据')];
+-  for(const y of D.yoy)checks.push(check('base-'+y.metric,2,baseCheck(y.current,y.rate,s.yoy?.[y.metric],s.yoy?.[y.metric+'-unit'],D.metrics[y.metric].unit).pass,D.metrics[y.metric].label+'基数'));
+-  checks.push(check('direction',2,s.yoy?.direction==='财损降，事故与伤亡升','背离方向'));
++  const checks=[check('sources',qual&&comp,'不同原表、合格图表与已知可比口径'),check('values',refs.length===2&&refs.every(r=>citation(s,r)),'证据数值、单位、分母、年份与版本'),check('structure',['phenomenon','evidence','mechanism','needed'].every(k=>filled(c[k])),'现象→证据→机理→待验证数据')];
++  for(const y of D.yoy)checks.push(check('base-'+y.metric,baseCheck(y.current,y.rate,s.yoy?.[y.metric],s.yoy?.[y.metric+'-unit'],D.metrics[y.metric].unit).pass,D.metrics[y.metric].label+'基数'));
++  checks.push(check('direction',s.yoy?.direction==='财损降，事故与伤亡升','背离方向'));
+   const r=result(checks);r.chainPassed=checks.slice(0,3).every(c=>c.pass);
+   r.yoyRecorded=D.yoy.every(y=>number(s.yoy?.[y.metric])!==null&&filled(s.yoy?.[y.metric+'-unit']))&&['formula','explanation','needed'].every(k=>filled(s.yoy?.[k]))&&filled(s.yoy?.direction);return r;
+  }
+  function decision(s){
+   const a=s.decision||{},refs=a.refs||[];
+-  return result([check('references',6,refs.length>0&&refs.every(id=>eligibleCharts(s).some(c=>c.id===id))&&s.rounds?.chain?.accepted?.sources?.pass&&s.rounds?.chain?.accepted?.values?.pass,'合格证据与已核准证据链关联'),check('knowledge',3,filled(a.finding)&&filled(a.knowledge)&&filled(a.mechanism),'发现、课堂知识与机理记录'),check('advice',4,['problem','measure','target','verify'].every(k=>filled(a[k])),'建议的问题、措施、对象、验证办法'),check('limit',2,filled(a.limits),'适用范围与局限')]);
++  return result([check('references',refs.length>0&&refs.every(id=>eligibleCharts(s).some(c=>c.id===id))&&s.rounds?.chain?.accepted?.sources?.pass&&s.rounds?.chain?.accepted?.values?.pass,'合格证据与已核准证据链关联'),check('knowledge',filled(a.finding)&&filled(a.knowledge)&&filled(a.mechanism),'发现、课堂知识与机理记录'),check('advice',['problem','measure','target','verify'].every(k=>filled(a[k])),'建议的问题、措施、对象、验证办法'),check('limit',filled(a.limits),'适用范围与局限')]);
+  }
+- function reflection(s){const r=s.reflection||{};return result([check('reflection',2,['choice','comparison','reason','unresolved'].every(k=>filled(r[k])),'初判对照与反思'),check('ref',2,eligibleCharts(s).some(c=>c.id===r.chart),'关联合格证据'),check('self',1,filled(r.self)&&r.confirm===true,'自评核对与正式呈卷')]);}
+- function attempt(s,name,items,answers,maxScore){
+-  const old=s.rounds[name]||{attempts:[],accepted:{},highest:0};
++ function reflection(s){const r=s.reflection||{};return result([check('reflection',['choice','comparison','reason','unresolved'].every(k=>filled(r[k])),'初判对照与反思'),check('ref',eligibleCharts(s).some(c=>c.id===r.chart),'关联合格证据'),check('self',filled(r.self)&&r.confirm===true,'自评核对与正式呈卷')]);}
++ function attempt(s,name,items,answers){
++  const old=s.rounds[name]||{attempts:[],accepted:{}};
+   if(old.attempts.length>=3)return{ok:false,error:'已用尽首次及两次集中重试；未合格材料保留，须课堂补救。'};
+   const accepted=clone(old.accepted);
+   for(const[id,value]of Object.entries(items))if(!accepted[id]?.pass&&!accepted[id]?.passed)accepted[id]=clone(value);
+-  const score=Object.values(accepted).reduce((n,x)=>n+(x.score??(x.pass?x.points:0)),0)*(name==='identity'?20/21:1);
+-  const next={attempts:[...old.attempts,{at:Date.now(),answers:clone(answers),items:clone(items),score}],accepted,highest:Math.max(old.highest,Math.min(maxScore,score))};
++  // Retain legacy fields exactly as archived; new attempts contain task facts only.
++  const next={...old,attempts:[...old.attempts,{at:Date.now(),answers:clone(answers),items:clone(items)}],accepted};
+   s.rounds[name]=next;return{ok:true,round:next};
+  }
+  const checksToItems=checks=>Object.fromEntries(checks.map(c=>[c.id,c]));
+@@ -81,6 +81,7 @@
+   if(!decision(s).passed)m.push('有合格证据的定案与四项建议');
+   if(!reflection(s).passed)m.push('初判对照、合格证据、自评与确认');return m;
+  }
+- function score(s){return Math.round(((s.initialSeal?5:0)+['identity','read','chain','decision'].reduce((n,k)=>n+(s.rounds?.[k]?.highest||0),0)+(s.submission?reflection(s).score:0))*100)/100;}
+- window.JianwangInquiry={filled,number,exact,identity,baseCheck,numericRead,csv,sourceOK,mapping,chart,eligibleCharts,read,comparable,citation,chain,decision,reflection,attempt,checksToItems,missing,score,clone};
++ // For presentation only: never rewrite or migrate the user's legacy archive.
++ const taskFacts=v=>JSON.parse(JSON.stringify(v,(key,value)=>['score','highest','maxScore','points'].includes(key)&&typeof value==='number'?undefined:value));
++ window.JianwangInquiry={filled,number,exact,identity,baseCheck,numericRead,csv,sourceOK,mapping,chart,eligibleCharts,read,comparable,citation,chain,decision,reflection,attempt,checksToItems,missing,taskFacts,clone};
+ })();
+diff --git a/platform-v2/ch5-jianwang/play.js b/platform-v2/ch5-jianwang/play.js
+index ee093e9..c6d800f 100644
+--- a/platform-v2/ch5-jianwang/play.js
++++ b/platform-v2/ch5-jianwang/play.js
+@@ -1,16 +1,17 @@
+ /* Six-stage chapter. Shared shell, scroll, drawer, save adapter remain host-owned. */
+ (() => {
+  'use strict';
+- const H=parent.DaoanCh5,D=JianwangData,R=JianwangInquiry,$=q=>document.querySelector(q),K=Object.keys(D.metrics);
++ const H=parent.DaoanCh5,namespace=H.storageKey(),D=JianwangData,R=JianwangInquiry,$=q=>document.querySelector(q),K=Object.keys(D.metrics);
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const names=['暮馆受命','打坐预判','验明身份','四项辨读与Excel','跨表串联与表13','学生定案建议','初判对照与呈卷','只读回顾'];
+  let raw=H.loadForStage(),s=raw.schemaVersion===2?raw:{schemaVersion:2,claimed:Date.now(),revision:0,step:0,reached:0,initial:{},identities:{},reading:{},independent:[],charts:[],chain:{refs:[{},{}]},yoy:{},decision:{refs:[]},reflection:{},rounds:{},aiChat:[],log:[]};
+  if(raw.dataSnapshot)Object.assign(D,R.clone(raw.dataSnapshot));
+  s.dataSnapshot||=R.clone({label:D.label,version:D.version,metrics:D.metrics,total:D.total,tables:D.tables,readingRows:D.readingRows,derived:D.derived,yoy:D.yoy});
+  s.owner||=R.clone(H.owner());
++ if(H.isDemo()&&raw.schemaVersion!==2)JianwangDemo.prepare(s,H.demo.step());
+  let active='01',tab=s.submission?'original':'raw',chainTab='chain',chartIndex=0,reviewChart=0,paused=false,stale=false,mission=false,sealPreview=false;
+  const locked=()=>!!s.submission, exhausted=n=>(s.rounds[n]?.attempts.length||0)>=3;
+- const viewActions=['closeDialog','export','exportJson','newPreview','expandTable','expandReview','expandWork','reviewOriginal','reviewReference','reviewAttempts','rawTab','derivedTab','chartsTab','chart0','chart1','chainTab','yoyTab'];
++ const viewActions=['closeDialog','export','exportJson','newPreview','expandTable','expandReview','expandWork','reviewOriginal','reviewReference','reviewAttempts','rawTab','derivedTab','chartsTab','chart0','chart1','chainTab','yoyTab','startDemo','demo1','demo2','demo3','demo4','demo5','demo6','demo7','resetDemo','exitDemo'];
+  const b=(action,text,disabled=false,cls='')=>'<button type="button" data-action="'+action+'" class="'+cls+'" '+(disabled||(locked()&&!viewActions.includes(action))?'disabled':'')+'>'+text+'</button>';
+  function get(path){return path.split('.').reduce((o,k)=>o?.[k],s);}
+  function put(path,value){const parts=path.split('.');let o=s;for(const k of parts.slice(0,-1))o=o[k]??={};o[parts.at(-1)]=value;}
+@@ -20,39 +21,39 @@
+  function checkbox(path,label,disabled=false){return '<label class="tick"><input type="checkbox" data-path="'+path+'" aria-label="'+esc(label)+'" '+(get(path)?'checked':'')+' '+(locked()||disabled?'disabled':'')+'>'+label+'</label>';}
+  function note(msg){$('#notice').textContent=msg;$('#notice').classList.add('visible');clearTimeout(note.timer);note.timer=setTimeout(()=>$('#notice').classList.remove('visible'),4500);}
+  function save(){
+-  if(stale)return false;s.revision++;s.savedAt=Date.now();
++  if(stale||namespace!==H.storageKey())return false;s.revision++;s.savedAt=Date.now();
+   const ok=H.persist(s);$('#saveStatus').textContent=ok?'草稿已存 · v'+s.revision:'保存失败或其他标签已更新 · 请导出后刷新';
+   if(!ok){stale=true;note('本地存储失败或版本冲突；请导出当前作品并刷新，不计学业重试。');}
+   return ok;
+  }
+  function go(n){if(n<0||n>s.reached||(!s.initialSeal&&n>1))return;s.step=n;if(!locked())save();render();scrollTo(0,0);}
+- function advance(n){const previous={step:s.step,reached:s.reached};s.reached=Math.max(s.reached,n);s.step=n;if(save()){render();scrollTo(0,0);}else{Object.assign(s,previous);render();}}
+- function status(name,max){
+-  const r=s.rounds[name];return '<p class="program">【程序核验】'+(r?'已核验 '+r.attempts.length+'/3 次 · 允许次数内最高 '+r.highest.toFixed(2)+' / '+max+' 分'+(exhausted(name)?' · 计分锁定；未合格须课堂补救':' · 已通过项保留，未通过项集中重试'):'草稿自由编辑 · 必填提示不计重试')+'</p>';
++ function advance(n){const previous=R.clone(s);if(H.isDemo())JianwangDemo.prefillNext(s,n);s.reached=Math.max(s.reached,n);s.step=n;if(save()){render();scrollTo(0,0);}else{s=previous;render();}}
++ function status(name){
++  const r=s.rounds[name];return '<p class="program">【程序核验】'+(r?'已核验 '+r.attempts.length+'/3 次'+(exhausted(name)?' · 确定性核验已锁定；未合格须课堂补救':' · 已通过项保留，未通过项集中重试'):'草稿自由编辑 · 必填提示不计重试')+'</p>';
+  }
+  function checks(name){
+   const r=s.rounds[name];if(!r)return '';
+-  return '<details class="feedback"><summary>程序核验记录与未通过项</summary>'+Object.entries(r.accepted).map(([id,x])=>name==='identity'?'<p>图'+id+' · '+(x.passed?'已获来源资格':'未合格 · 部分得分 '+(x.score*20/21).toFixed(2))+'<small>'+x.checks.filter(c=>!c.pass).map(c=>c.label).join('、')+'</small></p>':'<p>'+esc(x.label)+' · '+(x.pass?'核验通过':'尚未通过')+'</p>').join('')+'</details>';
++  return '<details class="feedback"><summary>程序核验记录与未通过项</summary>'+Object.entries(r.accepted).map(([id,x])=>name==='identity'?'<p>图'+id+' · '+(x.passed?'已获来源资格':'未合格 · 暂无来源资格')+'<small>'+x.checks.filter(c=>!c.pass).map(c=>c.label).join('、')+'</small></p>':'<p>'+esc(x.label)+' · '+(x.pass?'核验通过':'尚未通过')+'</p>').join('')+'</details>';
+  }
+  function table(t){
+   return '<div class="table-scroll"><table><caption>图'+t.id+' · '+esc(t.title)+'<span>'+D.label+' · '+D.version+'</span></caption><thead><tr><th>对象</th>'+K.map(m=>'<th>'+D.metrics[m].label+'<small>（'+D.metrics[m].unit+'）</small></th>').join('')+'</tr></thead><tbody>'+t.rows.map(r=>'<tr><th>'+r.name+'</th>'+K.map(m=>'<td>'+r.values[m]+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div class="source"><p>A · 出处：'+t.meta.source+'；2025年；'+t.meta.region+'；'+t.meta.coverage+'统计；版本 '+t.meta.version+'</p><p>B · 范围：'+t.meta.object+'；'+t.meta.scope+'（相对于'+t.meta.parentPopulation+'）；'+t.meta.grain+'</p><p>C · 数值注释：构成比小数0.22；'+(t.id==='13'?'本表是独立小样本，无大样本分母。':'大样本总体100000起／10000死亡人数／150000受伤人数／100000万元；各指标分别作分母。')+'</p><p>D · 对照注释：同年快报90起、全项100起，非前后年份；机动车事故80起属于全部道路事故子集。</p></div>';
+  }
+  function intro(){
+-  if(mission)return DaoanRitual.mission({label:'第五关勘数委托书',left:'<p class="eyebrow">第五回 · 身本忧</p><h2>鉴往知来</h2><p>二十一图，皆藏案情。侦探，请开场。</p><p>道安天命人，从独立预判出发，以原表、亲手图表与证据链形成自己的调查卷。</p><p class="demo">'+D.label+' · 待正式原表替换</p>',right:'<h3>本卷六环节</h3><ol><li>打坐预判，核对封存后开放追问</li><li>21图验明身份与辨错</li><li>四项辨读，Excel双图与人工核对</li><li>不同原表串联，表13同比反算</li><li>独立定案与改善建议</li><li>对照初判，自评呈卷与只读回顾</li></ol><p>过程积分100分，由程序核验；不替代课程正式评价。本地预设追问尚未连接真实AI。</p>'+b('begin','领命 · 独立落笔 →',false,'primary')});
++  if(mission)return DaoanRitual.mission({label:'第五关勘数委托书',left:'<p class="eyebrow">第五回 · 身本忧</p><h2>鉴往知来</h2><p>二十一图，皆藏案情。侦探，请开场。</p><p>道安天命人，从独立预判出发，以原表、亲手图表与证据链形成自己的调查卷。</p><p class="demo">'+D.label+' · 待正式原表替换</p>',right:'<h3>本卷六环节</h3><ol><li>打坐预判，核对封存后开放追问</li><li>21图验明身份与辨错</li><li>四项辨读，Excel双图与人工核对</li><li>不同原表串联，表13同比反算</li><li>独立定案与改善建议</li><li>对照初判，自评呈卷与只读回顾</li></ol><p>程序核验任务事实、来源与图表资格；课程正式评价保持待评。本地预设追问尚未连接真实AI。</p>'+b('begin','领命 · 独立落笔 →',false,'primary')});
+   return '<section class="opening"><p class="eyebrow">第五回 · 根器「身本忧」</p><h1>鉴往知来</h1><h2>影神图侦探</h2><p>二十一图，皆藏案情。侦探，请开场。</p><p class="small">'+D.label+' · 个人独立调查 · 六环节循证</p>'+b('mission','展开勘数委托书 →',false,'primary')+'</section>';
+  }
+  function initial(){
+   const a=s.initialSeal?.answers||s.initial;
+-  return '<section class="quiet"><header class="sitHeader"><div class="sitCountryTag">一 · 打坐预判 / 5分</div><h2 class="sitTitle">先留一笔初判</h2><p>道安天命人，先独立写下你预判的事故主因，以及此刻的判断依据。</p></header><p class="program">'+(s.initialSeal?'【程序】初判已封存，原稿保留。':'独立预判中 · 老猴子暂不介入')+'</p><div class="sitForm">'+(s.initialSeal?'<div class="readonly-copy"><h3>预判主因</h3><p>'+esc(a.claim)+'</p><h3>目前依据</h3><p>'+esc(a.reason)+'</p></div>':field('initial.claim','预判主因')+field('initial.reason','目前依据'))+(sealPreview&&!s.initialSeal?'<section class="seal-preview"><h3>核对待封存原文</h3><p>'+esc(a.claim)+'</p><p>'+esc(a.reason)+'</p>'+b('seal','确认封存原文 · 开卷验图 →',false,'primary')+b('editInitial','继续编辑')+'</section>':s.initialSeal?b('identity','初判已封 · 开卷验图 →',false,'primary'):b('previewSeal','核对原文并封存 →',false,'primary'))+'<p class="small">封存前自由编辑，不计重试；本环节不设独立倒计时。</p></div></section>';
++  return '<section class="quiet"><header class="sitHeader"><div class="sitCountryTag">一 · 打坐预判</div><h2 class="sitTitle">先留一笔初判</h2><p>道安天命人，先独立写下你预判的事故主因，以及此刻的判断依据。</p></header><p class="program">'+(s.initialSeal?'【程序】初判已封存，原稿保留。':'独立预判中 · 老猴子暂不介入')+'</p><div class="sitForm">'+(s.initialSeal?'<div class="readonly-copy"><h3>预判主因</h3><p>'+esc(a.claim)+'</p><h3>目前依据</h3><p>'+esc(a.reason)+'</p></div>':field('initial.claim','预判主因')+field('initial.reason','目前依据'))+(sealPreview&&!s.initialSeal?'<section class="seal-preview"><h3>核对待封存原文</h3><p>'+esc(a.claim)+'</p><p>'+esc(a.reason)+'</p>'+b('seal','确认封存原文 · 开卷验图 →',false,'primary')+b('editInitial','继续编辑')+'</section>':s.initialSeal?b('identity','初判已封 · 开卷验图 →',false,'primary'):b('previewSeal','核对原文并封存 →',false,'primary'))+'<p class="small">封存前自由编辑，不计重试；本环节不设独立倒计时。</p></div></section>';
+  }
+  function identity(){
+   const t=D.table(active),a=s.identities[active]||{},r=s.rounds.identity?.accepted?.[active],done=r?.passed,disabled=done||exhausted('identity');
+-  return '<div class="identity-grid"><nav class="cabinet" aria-label="21图目录">'+D.tables.map(t=>'<button data-table="'+t.id+'" class="'+(active===t.id?'active':'')+'">图'+t.id+' '+t.title+'<small>'+(s.rounds.identity?.accepted?.[t.id]?.passed?'来源合格':s.rounds.identity?.accepted?.[t.id]?'未合格 · 有记录':s.identities[t.id]?.basis?'草稿已填':'待核验')+'</small></button>').join('')+'</nav><article class="reading">'+table(t)+b('expandTable','放大当前原表')+'</article><aside class="verify"><h3>当前核验 · 图'+active+'</h3><p class="small">身份来自原表注释；待审批注可正确也可有错，原始数据始终保留。</p>'+select('identities.'+active+'.coverage','统计口径',['快报','全项'],disabled)+select('identities.'+active+'.scope','总体范围',['总量','子集'],disabled)+'<p class="audit-text">'+esc(t.audit.text)+'</p>'+select('identities.'+active+'.problem','待审记录有无问题',[['false','无问题'],['true','有问题']],disabled)+select('identities.'+active+'.kind','记录类型',['无误','百分数换算','统计口径混用','子集冒充总体'],disabled)+select('identities.'+active+'.basis','原表依据位置',[['A','A · 出处与表头'],['B','B · 范围与总体'],['C','C · 数值与分母注释'],['D','D · 对照口径注释']],disabled)+field('identities.'+active+'.explanation','自写依据说明（留档，不按关键词判分）',disabled)+'<p class="program">'+(done?'【程序】身份与口径核验通过 · 已获来源资格。':r?'【程序】尚未通过 · 部分得分 '+(r.score*20/21).toFixed(2)+'，暂无来源资格。':'草稿尚未计分')+'</p>'+b('nextTable',active==='21'?'已填写 · 回到集中核验':'保留草稿 · 下一图 →',false,'accent-btn')+'</aside></div>'+status('identity',20)+checks('identity')+'<div class="action-row"><span>覆盖 '+Object.keys(s.rounds.identity?.accepted||{}).length+'/21 · 合格 '+D.tables.filter(t=>R.sourceOK(s,t.id)).length+'/21</span>'+b('checkIdentity','集中核验21图（首次＋两次重试）',exhausted('identity'),'primary')+(Object.keys(s.rounds.identity?.accepted||{}).length===21?b('toRead','记录留档 · 进入四项辨读 →',false,'primary'):'')+'</div>';
++  return '<div class="identity-grid"><nav class="cabinet" aria-label="21图目录">'+D.tables.map(t=>'<button data-table="'+t.id+'" class="'+(active===t.id?'active':'')+'">图'+t.id+' '+t.title+'<small>'+(s.rounds.identity?.accepted?.[t.id]?.passed?'来源合格':s.rounds.identity?.accepted?.[t.id]?'未合格 · 有记录':s.identities[t.id]?.basis?'草稿已填':'待核验')+'</small></button>').join('')+'</nav><article class="reading">'+table(t)+b('expandTable','放大当前原表')+'</article><aside class="verify"><h3>当前核验 · 图'+active+'</h3><p class="small">身份来自原表注释；待审批注可正确也可有错，原始数据始终保留。</p>'+select('identities.'+active+'.coverage','统计口径',['快报','全项'],disabled)+select('identities.'+active+'.scope','总体范围',['总量','子集'],disabled)+'<p class="audit-text">'+esc(t.audit.text)+'</p>'+select('identities.'+active+'.problem','待审记录有无问题',[['false','无问题'],['true','有问题']],disabled)+select('identities.'+active+'.kind','记录类型',['无误','百分数换算','统计口径混用','子集冒充总体'],disabled)+select('identities.'+active+'.basis','原表依据位置',[['A','A · 出处与表头'],['B','B · 范围与总体'],['C','C · 数值与分母注释'],['D','D · 对照口径注释']],disabled)+field('identities.'+active+'.explanation','自写依据说明（留档，不按关键词判分）',disabled)+'<p class="program">'+(done?'【程序】身份与口径核验通过 · 已获来源资格。':r?'【程序】尚未通过，暂无来源资格。':'草稿待核验')+'</p>'+b('nextTable',active==='21'?'已填写 · 回到集中核验':'保留草稿 · 下一图 →',false,'accent-btn')+'</aside></div>'+status('identity')+checks('identity')+'<div class="action-row"><span>覆盖 '+Object.keys(s.rounds.identity?.accepted||{}).length+'/21 · 合格 '+D.tables.filter(t=>R.sourceOK(s,t.id)).length+'/21</span>'+b('checkIdentity','集中核验21图（首次＋两次重试）',exhausted('identity'),'primary')+(Object.keys(s.rounds.identity?.accepted||{}).length===21?b('toRead','记录留档 · 进入四项辨读 →',false,'primary'):'')+'</div>';
+  }
+  function readings(){
+   const frozen=exhausted('read')||s.readQualified;
+   const r=s.reading;
+-  return '<div class="read-grid"><article>'+D.readingRows.filter((v,i,a)=>a.findIndex(x=>x.table===v.table)===i).map(v=>table(D.table(v.table))).join('')+'</article><section><p class="small">先独立填写；此时图表辅助关闭。每行出处固定在题目旁，单位须自己选择。</p>'+D.readingRows.map(x=>'<fieldset><legend>图'+x.table+' / '+D.table(x.table).rows.find(v=>v.id===x.row).name+' / 2025</legend><div class="form-grid">'+K.map(m=>input('reading.'+x.row+'-'+m,D.metrics[m].label+' · '+x.row,'number',frozen||s.rounds.read?.accepted?.['raw-'+m]?.pass)).join('')+'</div></fieldset>').join('')+'<div class="form-grid">'+K.map(m=>select('reading.unit-'+m,D.metrics[m].label+'读数单位',['起','人','万元'],frozen||s.rounds.read?.accepted?.['raw-'+m]?.pass)).join('')+'</div>'+b('independent','提交本题独立读数 · 开放制图辅助',frozen,'primary')+'<p class="program">独立记录 '+s.independent.length+' 版；保留首次原答，读数提交不消耗计分核验次数。</p></section></div>';
++  return '<div class="read-grid"><article>'+D.readingRows.filter((v,i,a)=>a.findIndex(x=>x.table===v.table)===i).map(v=>table(D.table(v.table))).join('')+'</article><section><p class="small">先独立填写；此时图表辅助关闭。每行出处固定在题目旁，单位须自己选择。</p>'+D.readingRows.map(x=>'<fieldset><legend>图'+x.table+' / '+D.table(x.table).rows.find(v=>v.id===x.row).name+' / 2025</legend><div class="form-grid">'+K.map(m=>input('reading.'+x.row+'-'+m,D.metrics[m].label+' · '+x.row,'number',frozen||s.rounds.read?.accepted?.['raw-'+m]?.pass)).join('')+'</div></fieldset>').join('')+'<div class="form-grid">'+K.map(m=>select('reading.unit-'+m,D.metrics[m].label+'读数单位',['起','人','万元'],frozen||s.rounds.read?.accepted?.['raw-'+m]?.pass)).join('')+'</div>'+b('independent','提交本题独立读数 · 开放制图辅助',frozen,'primary')+'<p class="program">独立记录 '+s.independent.length+' 版；保留首次原答，读数提交不消耗集中核验次数。</p></section></div>';
+  }
+  function derived(){
+   const frozen=exhausted('read')||s.readQualified;
+@@ -62,14 +63,14 @@
+  const chartSvg=c=>JianwangCharts.svg(c);
+  function workImage(c,alt,css='student-work'){
+   const view=JianwangCharts.display(c);
+-  return (view.program?'<p class="small">本地程序草图 · 布局v2；原始作品文件保留于快照。</p>':'')+'<img class="'+css+'" alt="'+esc(alt)+'" src="'+esc(view.url)+'">';
++  return (c.demoSample?'<p class="demo">教师演示样例 · 本地程序作品，非原生Excel；教学示例·待替换。</p>':'')+(view.program?'<p class="small">本地程序草图 · 布局v2；原始作品文件保留于快照。</p>':'')+'<img class="'+css+'" alt="'+esc(alt)+'" src="'+esc(view.url)+'">';
+  }
+  function charts(){
+   const c=initChart(chartIndex),v=R.chart(s,c),frozen=c.qualified||exhausted('read'),open=s.independent.length>0;
+   if(!open)return '<p class="program">本题尚未提交独立读数，制图辅助与数据导出均关闭。</p>'+b('rawTab','返回独立辨数',false,'primary');
+   return '<div class="row">'+[0,1].map(i=>b('chart'+i,'作品'+(i+1)+(s.charts[i]?.qualified?' · 合格':''),false,chartIndex===i?'active':'')).join('')+'</div><div class="chart-work-grid"><section>'+select('charts.'+chartIndex+'.table','图表原表来源',D.tables.filter(t=>R.sourceOK(s,t.id)&&['01','03'].includes(t.id)).map(t=>[t.id,'图'+t.id+' '+t.title]),frozen)+input('charts.'+chartIndex+'.title','学生图题','text',frozen)+field('charts.'+chartIndex+'.purpose','比较目的（自己填写）',frozen)+'<p class="small">1. 下载本人已提交读数CSV，在Excel中打开、整理并制图。2. 将实际作图范围另存为同列CSV并导入。3. 导入Excel图表导出的PNG/SVG作品；原工作簿可附存。截图仅作为作品留痕，不代表自动专业评审。</p><div class="mini-actions">'+b('csv','下载本人读数 CSV',!c.table||frozen)+b('draftSvg','下载程序制图草图 SVG',!c.data.length||frozen)+b('chartQuestion','请教制图参数',frozen)+'</div><p class="small">程序草图仅使用已提交/导入的学生数值，不生成图注、观察或结论；量纲不同分图独立坐标。</p><label>导入实际绘图数据 CSV<input type="file" data-upload="csv" accept=".csv" '+(frozen?'disabled':'')+'></label><label>导入实际图表作品 PNG/SVG<input type="file" data-upload="work" accept=".png,.svg,.jpg,.jpeg" '+(frozen?'disabled':'')+'></label><label>附存Excel工作簿（可选；不自动解析）<input type="file" data-upload="workbook" accept=".xlsx,.xls" '+(frozen?'disabled':'')+'></label><p class="program">已导入 '+c.data.length+' 个数据点 · 作品 '+esc(c.work?.name||'未导入')+' · 工作簿 '+esc(c.workbook?.name||'未附存')+'</p><details><summary>当前映射与来源</summary><pre>'+esc(JSON.stringify(c.data,null,2))+'</pre></details></section><section><h3>人工核对</h3>'+Object.entries({range:'数据范围与Excel范围一致',title:'标题与比较目的对应',axes:'坐标及不同量纲分图',legend:'图例与对象对应',units:'单位与分母清楚',points:'至少两点回到原表逐格核对'}).map(([k,t])=>checkbox('charts.'+chartIndex+'.manual.'+k,t,frozen)).join('')+c.points.map((p,i)=>'<div class="form-grid">'+select('charts.'+chartIndex+'.points.'+i+'.index','核对点'+(i+1),c.data.map((r,j)=>[String(j),'图'+r.table+'/'+r.row+'/'+r.metric]),frozen)+input('charts.'+chartIndex+'.points.'+i+'.value','核对点'+(i+1)+'人工读值','number',frozen)+'</div>').join('')+'<p class="program">【程序】数值映射 '+(c.checked?(v.mapped?'已核验':'未通过'):'待集中核验')+' ／ 人工核对 '+(c.checked?(v.manual?'已记录':'未齐'):'待集中核验')+' ／ 证据资格 '+(c.qualified?'合格':'未授予')+'</p>'+(c.work?workImage(c,'学生图表作品 · '+D.label)+b('expandWork','放大作品'):'<p class="small">导入作品后显示原图；本页不自动填入观察或解释。</p>')+'</section></div>';
+  }
+- function readView(){return '<nav class="local-tabs">'+b('rawTab','独立辨数',false,tab==='raw'?'active':'')+b('derivedTab','比例与分母',false,tab==='derived'?'active':'')+b('chartsTab','Excel双图与人工核对',false,tab==='charts'?'active':'')+'</nav>'+(tab==='raw'?readings():tab==='derived'?derived():charts())+status('read',25)+checks('read')+'<div class="action-row"><span>至少2张合格图表，合计覆盖四指标。</span>'+b('checkRead','集中核验辨读与双图',exhausted('read')||s.readQualified,'primary')+(s.readQualified?b('toChain','作品入卷 · 进入串联 →',false,'primary'):'')+'</div>';}
++ function readView(){return '<nav class="local-tabs">'+b('rawTab','独立辨数',false,tab==='raw'?'active':'')+b('derivedTab','比例与分母',false,tab==='derived'?'active':'')+b('chartsTab','Excel双图与人工核对',false,tab==='charts'?'active':'')+'</nav>'+(tab==='raw'?readings():tab==='derived'?derived():charts())+status('read')+checks('read')+'<div class="action-row"><span>至少2张合格图表，合计覆盖四指标。</span>'+b('checkRead','集中核验辨读与双图',exhausted('read')||s.readQualified,'primary')+(s.readQualified?b('toChain','作品入卷 · 进入串联 →',false,'primary'):'')+'</div>';}
+  function evidenceCatalog(){
+   return '<details class="evidence-reuse"><summary>引用已有图表与证据链（无需重复填写）</summary>'+R.eligibleCharts(s).map(c=>'<article><strong>'+esc(c.id+' / '+c.title)+' · 图'+c.table+'</strong><p>'+c.data.map(r=>esc(r.row+' / '+D.metrics[r.metric].label+' '+r.value+r.unit)).join('；')+'</p><small>2025 / '+D.version+' / '+D.label+'</small></article>').join('')+(s.chainQualified?'<p>已合格证据链：'+esc(s.chain.phenomenon)+'；机理为学生解释，尚待验证。</p>':'')+'</details>';
+  }
+@@ -81,10 +82,10 @@
+  }
+  function chainView(){
+   const frozen=exhausted('chain'),lockRefs=s.chainQualified||frozen;
+-  return '<nav class="local-tabs">'+b('chainTab','跨表四段证据链',false,chainTab==='chain'?'active':'')+b('yoyTab','表13 · 独立小样本',false,chainTab==='yoy'?'active':'')+'</nav>'+evidenceCatalog()+(chainTab==='chain'?'<p class="small">只并列可比的边际分布。没有成对个案，不生成相关系数，不认定因果；百分数与人/起不可直接相减。</p><div class="two-col">'+refs()+'</div>'+select('chain.mode','比较方式',['并列边际分布','个案关联','相关系数','因果证明','未知口径'],lockRefs)+'<div class="two-col">'+field('chain.phenomenon','现象')+field('chain.evidence','证据（图号、数值等）')+field('chain.mechanism','课堂知识与可能机理（学生原文）')+field('chain.needed','待验证数据与检验步骤')+'</div>':'<p class="program">'+D.label+' · 表13为独立小样本，不得与读图大样本混算。</p><p>现期值＝基期值×（1＋同比率）；反算2024基数，相对标准基数误差≤0.5%。零基数、−100%同比和缺失数据不能强算。</p><div class="derived-grid">'+D.yoy.map(y=>'<fieldset><legend>'+D.metrics[y.metric].label+'</legend><p>2025：'+y.current+D.metrics[y.metric].unit+'；同比 '+(y.rate>0?'+':'')+y.rate+'%</p>'+input('yoy.'+y.metric,'2024基数 · '+D.metrics[y.metric].label,'number',frozen||s.rounds.chain?.accepted?.['base-'+y.metric]?.pass)+select('yoy.'+y.metric+'-unit','2024单位 · '+D.metrics[y.metric].label,['起','人','万元'],frozen||s.rounds.chain?.accepted?.['base-'+y.metric]?.pass)+'</fieldset>').join('')+'</div>'+field('yoy.formula','反算公式与计算过程')+select('yoy.direction','变化方向',['财损降，事故与伤亡升','财损升，事故与伤亡降','四项均升','四项均降','暂不能判定'],frozen||s.rounds.chain?.accepted?.direction?.pass)+field('yoy.explanation','背离原因解释（学生提出）')+field('yoy.needed','还需什么数据验证解释'))+status('chain',30)+checks('chain')+'<div class="action-row">'+b('checkChain','集中核验跨表链与表13',frozen,'primary')+(s.chainQualified&&R.chain(s).yoyRecorded?b('toDecision','串联留档 · 进入定案 →',false,'primary'):'')+'</div>';
++  return '<nav class="local-tabs">'+b('chainTab','跨表四段证据链',false,chainTab==='chain'?'active':'')+b('yoyTab','表13 · 独立小样本',false,chainTab==='yoy'?'active':'')+'</nav>'+evidenceCatalog()+(chainTab==='chain'?'<p class="small">只并列可比的边际分布。没有成对个案，不生成相关系数，不认定因果；百分数与人/起不可直接相减。</p><div class="two-col">'+refs()+'</div>'+select('chain.mode','比较方式',['并列边际分布','个案关联','相关系数','因果证明','未知口径'],lockRefs)+'<div class="two-col">'+field('chain.phenomenon','现象')+field('chain.evidence','证据（图号、数值等）')+field('chain.mechanism','课堂知识与可能机理（学生原文）')+field('chain.needed','待验证数据与检验步骤')+'</div>':'<p class="program">'+D.label+' · 表13为独立小样本，不得与读图大样本混算。</p><p>现期值＝基期值×（1＋同比率）；反算2024基数，相对标准基数误差≤0.5%。零基数、−100%同比和缺失数据不能强算。</p><div class="derived-grid">'+D.yoy.map(y=>'<fieldset><legend>'+D.metrics[y.metric].label+'</legend><p>2025：'+y.current+D.metrics[y.metric].unit+'；同比 '+(y.rate>0?'+':'')+y.rate+'%</p>'+input('yoy.'+y.metric,'2024基数 · '+D.metrics[y.metric].label,'number',frozen||s.rounds.chain?.accepted?.['base-'+y.metric]?.pass)+select('yoy.'+y.metric+'-unit','2024单位 · '+D.metrics[y.metric].label,['起','人','万元'],frozen||s.rounds.chain?.accepted?.['base-'+y.metric]?.pass)+'</fieldset>').join('')+'</div>'+field('yoy.formula','反算公式与计算过程')+select('yoy.direction','变化方向',['财损降，事故与伤亡升','财损升，事故与伤亡降','四项均升','四项均降','暂不能判定'],frozen||s.rounds.chain?.accepted?.direction?.pass)+field('yoy.explanation','背离原因解释（学生提出）')+field('yoy.needed','还需什么数据验证解释'))+status('chain')+checks('chain')+'<div class="action-row">'+b('checkChain','集中核验跨表链与表13',frozen,'primary')+(s.chainQualified&&R.chain(s).yoyRecorded?b('toDecision','串联留档 · 进入定案 →',false,'primary'):'')+'</div>';
+  }
+  function decisionView(){
+-  return evidenceCatalog()+'<p class="small">既有证据链与图表直接入卷；你负责判断与建议，程序只检查结构和引用。</p><div class="two-col"><section>'+field('decision.finding','主要发现')+'<fieldset><legend>支持证据（直接引用已有图表与合格链）</legend>'+R.eligibleCharts(s).map(c=>'<label class="tick"><input type="checkbox" data-decision-ref="'+c.id+'" '+(s.decision.refs.includes(c.id)?'checked':'')+' '+(locked()?'disabled':'')+'>'+esc(c.id+' / '+c.title)+'</label>').join('')+'</fieldset>'+field('decision.knowledge','课堂知识')+field('decision.mechanism','可能机理')+field('decision.limits','适用范围、局限或待验证项')+'</section><section><h3>至少一条改善建议</h3>'+field('decision.problem','针对问题')+field('decision.measure','改善措施')+field('decision.target','作用对象')+field('decision.verify','验证办法')+'</section></div>'+status('decision',15)+checks('decision')+'<div class="action-row">'+b('checkDecision','程序核验并保存定案稿',exhausted('decision'),'primary')+(s.decisionQualified?b('toReflection','定案稿已存 · 对照初判 →',false,'primary'):'')+'</div>';
++  return evidenceCatalog()+'<p class="small">既有证据链与图表直接入卷；你负责判断与建议，程序只检查结构和引用。</p><div class="two-col"><section>'+field('decision.finding','主要发现')+'<fieldset><legend>支持证据（直接引用已有图表与合格链）</legend>'+R.eligibleCharts(s).map(c=>'<label class="tick"><input type="checkbox" data-decision-ref="'+c.id+'" '+(s.decision.refs.includes(c.id)?'checked':'')+' '+(locked()?'disabled':'')+'>'+esc(c.id+' / '+c.title)+'</label>').join('')+'</fieldset>'+field('decision.knowledge','课堂知识')+field('decision.mechanism','可能机理')+field('decision.limits','适用范围、局限或待验证项')+'</section><section><h3>至少一条改善建议</h3>'+field('decision.problem','针对问题')+field('decision.measure','改善措施')+field('decision.target','作用对象')+field('decision.verify','验证办法')+'</section></div>'+status('decision')+checks('decision')+'<div class="action-row">'+b('checkDecision','程序核验并保存定案稿',exhausted('decision'),'primary')+(s.decisionQualified?b('toReflection','定案稿已存 · 对照初判 →',false,'primary'):'')+'</div>';
+  }
+  function finalView(){
+   const a=s.initialSeal.answers;
+@@ -92,7 +93,7 @@
+  }
+  function review(){
+   const p=s.submission.snapshot,charts=p.charts,c=charts[reviewChart]||charts[0];
+-  return '<p class="program">【程序】案卷已封存 · 初判、原答与最终成果均已留档。</p><h2>鉴往知来，规律已现。</h2><p class="demo">'+D.label+' · 过程积分 '+s.submission.score.toFixed(2)+' / 100（不替代课程正式评价）</p><nav class="local-tabs">'+b('reviewOriginal','个人原稿',false,tab==='original'?'active':'')+b('reviewReference','程序口径与计算参考',false,tab==='reference'?'active':'')+b('reviewAttempts','首次／最终作答',false,tab==='attempts'?'active':'')+'</nav>'+(tab==='reference'?reference():tab==='attempts'?'<div class="review-text">'+['identity','read','chain','decision'].map(k=>'<details><summary>'+({identity:'身份核验',read:'四项辨读',chain:'跨表与同比',decision:'学生定案'}[k])+' · 最高 '+(p.rounds[k]?.highest||0).toFixed(2)+' 分</summary><h3>首次作答</h3><pre>'+esc(JSON.stringify(p.rounds[k]?.attempts[0],null,2))+'</pre><h3>最终计分作答</h3><pre>'+esc(JSON.stringify(p.rounds[k]?.attempts.at(-1),null,2))+'</pre></details>').join('')+'</div>':'<div class="two-col"><section><h3>封存初判</h3><p>'+esc(p.initialSeal.answers.claim)+'</p><p>'+esc(p.initialSeal.answers.reason)+'</p><h3>学生定案与建议</h3>'+Object.entries(p.decision).filter(([k])=>k!=='refs').map(([k,v])=>'<p><strong>'+esc({finding:'发现',knowledge:'课堂知识',mechanism:'机理',limits:'局限',problem:'针对问题',measure:'措施',target:'对象',verify:'验证'}[k])+'：</strong>'+esc(v)+'</p>').join('')+'<h3>对照反思与自评</h3>'+Object.entries(p.reflection).map(([k,v])=>'<p>'+esc(v)+'</p>').join('')+'</section><section><label>只读切换已有图表<select id="reviewChart">'+charts.map((c,i)=>'<option value="'+i+'" '+(reviewChart===i?'selected':'')+'>'+esc(c.title)+'</option>').join('')+'</select></label>'+(c?.work?workImage(c,D.label+' · 封存学生图表')+b('expandReview','放大封存作品'):'')+'<h3>四段证据链</h3>'+['phenomenon','evidence','mechanism','needed'].map(k=>'<p>'+esc(p.chain[k])+'</p>').join('')+'<h3>表13原答</h3><pre>'+esc(JSON.stringify(p.yoy,null,2))+'</pre></section></div>')+'<div class="action-row">'+b('export','导出个人调查卷 HTML',false,'primary')+b('exportJson','导出完整快照 JSON')+(H.isPreview()?b('newPreview','另开新鲜教师试玩'):'')+'</div>';
++  return '<p class="program">【程序】案卷已封存 · 初判、原答与最终成果均已留档。</p><h2>鉴往知来，规律已现。</h2><p class="demo">'+D.label+' · 规定任务已完成 · 课程正式评价待评</p><nav class="local-tabs">'+b('reviewOriginal','个人原稿',false,tab==='original'?'active':'')+b('reviewReference','程序口径与计算参考',false,tab==='reference'?'active':'')+b('reviewAttempts','首次／最终作答',false,tab==='attempts'?'active':'')+'</nav>'+(tab==='reference'?reference():tab==='attempts'?'<div class="review-text">'+['identity','read','chain','decision'].map(k=>'<details><summary>'+({identity:'身份核验',read:'四项辨读',chain:'跨表与同比',decision:'学生定案'}[k])+'</summary><h3>首次作答</h3><pre>'+esc(JSON.stringify(R.taskFacts(p.rounds[k]?.attempts[0]||{}),null,2))+'</pre><h3>最终核验作答</h3><pre>'+esc(JSON.stringify(R.taskFacts(p.rounds[k]?.attempts.at(-1)||{}),null,2))+'</pre></details>').join('')+'</div>':'<div class="two-col"><section><h3>封存初判</h3><p>'+esc(p.initialSeal.answers.claim)+'</p><p>'+esc(p.initialSeal.answers.reason)+'</p><h3>学生定案与建议</h3>'+Object.entries(p.decision).filter(([k])=>k!=='refs').map(([k,v])=>'<p><strong>'+esc({finding:'发现',knowledge:'课堂知识',mechanism:'机理',limits:'局限',problem:'针对问题',measure:'措施',target:'对象',verify:'验证'}[k])+'：</strong>'+esc(v)+'</p>').join('')+'<h3>对照反思与自评</h3>'+Object.entries(p.reflection).map(([k,v])=>'<p>'+esc(v)+'</p>').join('')+'</section><section><label>只读切换已有图表<select id="reviewChart">'+charts.map((c,i)=>'<option value="'+i+'" '+(reviewChart===i?'selected':'')+'>'+esc(c.title)+'</option>').join('')+'</select></label>'+(c?.work?workImage(c,D.label+' · 封存学生图表')+b('expandReview','放大封存作品'):'')+'<h3>四段证据链</h3>'+['phenomenon','evidence','mechanism','needed'].map(k=>'<p>'+esc(p.chain[k])+'</p>').join('')+'<h3>表13原答</h3><pre>'+esc(JSON.stringify(p.yoy,null,2))+'</pre></section></div>')+'<div class="action-row">'+b('export','导出个人调查卷 HTML',false,'primary')+b('exportJson','导出完整快照 JSON')+(H.isPreview()?b('newPreview','另开新鲜教师试玩'):'')+'</div>';
+  }
+  function reference(){
+   return '<div class="review-text"><p>'+D.label+' · 程序预设参考仅在呈卷后开放。开放性机理、结论、建议没有自动标准答案。</p><h3>21图身份与待审记录依据</h3>'+D.tables.map(t=>'<p>图'+t.id+' '+t.title+'：'+t.meta.coverage+' / '+t.meta.scope+'；记录'+(t.audit.problem?'有问题':'无误')+' / '+t.audit.kind+'；依据 '+t.audit.basis+'</p>').join('')+'<h3>读图计算</h3>'+D.derived.map(d=>'<p>'+d.label+'：'+d.value.toFixed(2)+d.unit+'；分母 '+d.denominator+'</p>').join('')+'<p>侧面碰撞41680÷100000；3004÷10000；坠车410÷100000与394÷410；超速3140÷100000与569÷10000。比例转换乘100%。不同分类不能相加，两张边际表不证明个案关联、相关系数或因果。</p><h3>表13独立小样本反算</h3>'+D.yoy.map(y=>'<p>'+D.metrics[y.metric].label+'：'+y.current+' ÷ (1 '+(y.rate>=0?'+':'−')+' '+Math.abs(y.rate/100)+') = '+y.base+D.metrics[y.metric].unit+'</p>').join('')+'<p>财损降，事故与伤亡升。相对误差＝|作答−标准基数|÷|标准基数|≤0.005；零基数同比无定义，须核查原始记录；缺失或−100%同比无法唯一反算。解释由学生提出，须补数据验证。</p></div>';
+@@ -104,15 +105,20 @@
+  function render(){
+   document.body.dataset.step=s.step;$('#scene').style.backgroundImage='url("'+(s.step===1?'../ch1-guanlan/assets/snow.jpg':'assets/archive-dusk.png')+'")';
+   let body=s.step===0?intro():s.step===1?initial():s.step===2?identity():s.step===3?readView():s.step===4?chainView():s.step===5?decisionView():s.step===6?finalView():review();
+-  $('main').innerHTML=s.step<=1?body:'<section class="chapter"><header><p class="eyebrow">卷五 · '+(s.step===7?'只读回顾':s.step+'/6')+' · '+D.label+'</p><h2>'+names[s.step]+'</h2><p class="small">'+({2:'逐图查验身份与待审记录，完整填写21图后集中核验。',3:'学生先读数、后制图，程序数值核验与人工核对分别记录。',4:'现象→证据→机理→待验证数据；表13为独立小样本。',5:'依据自己的合格作品形成判断，写清建议与验证办法。',6:'对照固定初判与定案原文，完成反思、自评并正式呈卷。',7:'已封存 · 回看、切图、导出均不改写原稿。'}[s.step]||'')+'</p></header>'+body+'</section>';
++  $('main').innerHTML=demoPanel()+(s.step<=1?body:'<section class="chapter"><header><p class="eyebrow">卷五 · '+(s.step===7?'只读回顾':s.step+'/6')+' · '+D.label+'</p><h2>'+names[s.step]+'</h2><p class="small">'+({2:'逐图查验身份与待审记录，完整填写21图后集中核验。',3:'学生先读数、后制图，程序数值核验与人工核对分别记录。',4:'现象→证据→机理→待验证数据；表13为独立小样本。',5:'依据自己的合格作品形成判断，写清建议与验证办法。',6:'对照固定初判与定案原文，完成反思、自评并正式呈卷。',7:'已封存 · 回看、切图、导出均不改写原稿。'}[s.step]||'')+'</p></header>'+body+'</section>');
+   $('#workMenuWrap').innerHTML='<details class="work-menu"><summary>作品与导出 ▴</summary>'+b('export','导出当前调查卷 HTML')+b('exportJson','导出当前存档 JSON')+'</details>';
+   $('#saveStatus').textContent=stale?'保存失败或其他标签已更新 · 当前未保存，请导出后刷新':locked()?'已呈卷封存 · 只读快照':'草稿已存 · v'+s.revision;
+   H.receive({step:s.step,label:names[s.step],steps:names.map((label,i)=>({id:String(i),label,disabled:i>s.reached,done:i<s.reached}))});renderMonkey();
+  }
++ function demoPanel(){
++  if(!H.isPreview())return '';
++  if(!H.isDemo())return '<section class="teacher-entry"><div><strong>正常学习试玩</strong><p>六环节循证学习；教师可另开样例，直接查看每一节效果。</p></div>'+b('startDemo','教师演示',false,'primary')+'</section>';
++  return '<section class="teacher-demo" aria-label="教师演示面板"><strong>教师演示·样例，不计入学生作答</strong><p>本地固定教学样例 · 教学示例·待替换。当前环节可编辑、核验；切换环节会重载样例。</p><nav aria-label="演示环节">'+['打坐预判','身份核验','读图与Excel','串联与表13','定案建议','反思呈卷','查看最终回顾'].map((t,i)=>b('demo'+(i+1),t,false,s.step===i+1?'active':'')).join('')+'</nav><div class="demo-actions">'+b('demoNext','演示下一步',locked(),'primary')+b('resetDemo','重置演示')+b('exitDemo','退出演示')+'</div><details><summary>样例与权限说明</summary><p>先按当前规则核验再推进；前置样例由真实规则核准。程序作品及正文均为教师演示样例，未经原生Excel或真实AI服务处理。每次进入使用独立浏览器存档；退出返回原试玩，重置只清当前演示键。教师会话检查仅在静态前端执行，尚无服务端鉴权。</p></details></section>';
++ }
+  function completeIdentity(){return D.tables.every(t=>['coverage','scope','problem','kind','basis'].every(k=>R.filled(s.identities[t.id]?.[k])));}
+  function completeRead(){return D.readingRows.every(x=>K.every(m=>R.number(s.reading[x.row+'-'+m])!==null))&&K.every(m=>R.filled(s.reading['unit-'+m]))&&D.derived.every(d=>R.number(s.reading[d.id])!==null&&R.filled(s.reading[d.id+'-unit'])&&R.filled(s.reading[d.id+'-den']))&&s.charts.length>=2&&s.charts.slice(0,2).every(c=>c?.data.length&&c?.work&&R.filled(c.title)&&R.filled(c.purpose)&&['range','title','axes','legend','units','points'].every(k=>c.manual?.[k])&&c.points.every(p=>R.filled(p.index)&&R.number(p.value)!==null));}
+- function run(name,res,answers,max){
+-  const saved=R.clone(s.rounds),r=R.attempt(s,name,res,answers,max);
++ function run(name,res,answers){
++  const saved=R.clone(s.rounds),r=R.attempt(s,name,res,answers);
+   if(!r.ok){note(r.error);return false;}
+   if(!save()){s.rounds=saved;return false;}return true;
+  }
+@@ -123,7 +129,7 @@
+  }
+  function exportHtml(){
+   const p=locked()?s.submission.snapshot:s;
+-  const html='<!doctype html><meta charset="utf-8"><title>第五关个人调查卷 · '+D.label+'</title><style>body{max-width:1100px;margin:35px auto;font:17px/1.8 sans-serif}img{max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere}article{border-bottom:1px solid #aaa;padding:20px 0}</style><h1>鉴往知来 · 学生个人调查卷</h1><p>'+D.label+' · 待正式原表替换 · '+(locked()?'已正式封存':'草稿')+'</p><h2>初判原文</h2><p>'+esc(p.initialSeal?.answers.claim||p.initial.claim)+'</p><p>'+esc(p.initialSeal?.answers.reason||p.initial.reason)+'</p><h2>学生图表原图与对应数据</h2>'+p.charts.map(c=>'<article><h3>'+esc(c.title)+'</h3><p>'+D.label+' / 图'+c.table+' / '+D.version+'</p><p>'+esc(c.purpose)+'</p>'+(c.work?workImage(c,'学生作品（已识别程序草图按布局v2显示）'):'')+'<pre>'+esc(JSON.stringify(c.data,null,2))+'</pre><p>数值已核验：'+R.chart(p,c).mapped+'；人工核对记录：'+R.chart(p,c).manual+'</p></article>').join('')+'<h2>四段证据链与表13原答</h2><pre>'+esc(JSON.stringify({chain:p.chain,yoy:p.yoy},null,2))+'</pre><h2>定案建议原文</h2><pre>'+esc(JSON.stringify(p.decision,null,2))+'</pre><h2>对照反思自评原文</h2><pre>'+esc(JSON.stringify(p.reflection,null,2))+'</pre><h2>首次与最终计分记录</h2><pre>'+esc(JSON.stringify(p.rounds,null,2))+'</pre>'+(locked()?'<h2>程序口径与计算参考</h2>'+reference():'');
++  const html='<!doctype html><meta charset="utf-8"><title>第五关个人调查卷 · '+D.label+'</title><style>body{max-width:1100px;margin:35px auto;font:17px/1.8 sans-serif}img{max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere}article{border-bottom:1px solid #aaa;padding:20px 0}</style><h1>鉴往知来 · '+(H.isDemo()?'教师演示样例调查卷':'学生个人调查卷')+'</h1><p>'+ (H.isDemo()?'教师演示·样例，不计入学生作答 · 本地程序样例，非原生Excel或真实AI成果 · ':'')+D.label+' · 待正式原表替换 · '+(locked()?'已正式封存':'草稿')+'</p><h2>初判原文</h2><p>'+esc(p.initialSeal?.answers.claim||p.initial.claim)+'</p><p>'+esc(p.initialSeal?.answers.reason||p.initial.reason)+'</p><h2>学生图表原图与对应数据</h2>'+p.charts.map(c=>'<article><h3>'+esc(c.title)+'</h3><p>'+D.label+' / 图'+c.table+' / '+D.version+'</p><p>'+esc(c.purpose)+'</p>'+(c.work?workImage(c,'学生作品（已识别程序草图按布局v2显示）'):'')+'<pre>'+esc(JSON.stringify(c.data,null,2))+'</pre><p>数值已核验：'+R.chart(p,c).mapped+'；人工核对记录：'+R.chart(p,c).manual+'</p></article>').join('')+'<h2>四段证据链与表13原答</h2><pre>'+esc(JSON.stringify({chain:p.chain,yoy:p.yoy},null,2))+'</pre><h2>定案建议原文</h2><pre>'+esc(JSON.stringify(p.decision,null,2))+'</pre><h2>对照反思自评原文</h2><pre>'+esc(JSON.stringify(p.reflection,null,2))+'</pre><h2>首次与最终核验记录</h2><pre>'+esc(JSON.stringify(R.taskFacts(p.rounds),null,2))+'</pre>'+(locked()?'<h2>程序口径与计算参考</h2>'+reference():'');
+   download('第五关-'+(locked()?'封存':'草稿')+'-'+D.label+'.html',html,'text/html;charset=utf-8');
+  }
+  function expand(html){$('#chartDialog').innerHTML=b('closeDialog','合卷')+html;$('#chartDialog').showModal();}
+@@ -157,7 +163,15 @@
+  });
+  document.addEventListener('click',e=>{
+   const t=e.target.closest('[data-table]');if(t){active=t.dataset.table;render();return;}
+-  const action=e.target.closest('[data-action]')?.dataset.action;if(!action)return;
++  let action=e.target.closest('[data-action]')?.dataset.action;if(!action)return;
++  if(action==='startDemo'){H.demo.start();return;}
++  if(action==='exitDemo'){H.demo.exit();return;}
++  if(action==='resetDemo'){H.demo.select(s.step);return;}
++  if(/^demo[1-7]$/.test(action)){H.demo.select(Number(action.at(-1)));return;}
++  if(action==='demoNext'){
++   if(!H.isDemo()||locked())return;
++   action=({1:sealPreview?'seal':'previewSeal',2:!s.rounds.identity?'checkIdentity':'toRead',3:s.readQualified?'toChain':'checkRead',4:s.chainQualified&&R.chain(s).yoyRecorded?'toDecision':'checkChain',5:s.decisionQualified?'toReflection':'checkDecision',6:'submit'})[s.step];
++  }
+   if(action==='closeDialog')return $('#chartDialog').close();
+   if(action==='export')return exportHtml();
+   if(action==='exportJson')return download('第五关-'+D.label+'.json',JSON.stringify(s,null,2),'application/json');
+@@ -172,7 +186,7 @@
+   if(locked())return;
+   if(action==='mission'){mission=true;render();}
+   if(action==='begin')advance(1);
+-  if(action==='previewSeal'){if(!R.filled(s.initial.claim)||!R.filled(s.initial.reason))return note('【程序】尚缺预判／判断依据，请补齐后封存。');sealPreview=true;render();}
++  if(action==='previewSeal'){if(!R.filled(s.initial.claim)||!R.filled(s.initial.reason))return note('【程序】尚缺预判／判断依据，请补齐后封存。');sealPreview=true;render();document.querySelector('[data-action=seal]')?.scrollIntoView({block:'center'});}
+   if(action==='editInitial'){sealPreview=false;render();}
+   if(action==='seal'&&sealPreview&&!s.initialSeal){s.initialSeal={at:Date.now(),answers:R.clone(s.initial)};advance(2);}
+   if(action==='identity')advance(2);
+@@ -180,7 +194,7 @@
+   if(action==='checkIdentity'){
+    if(!completeIdentity())return note('请先填齐21图的五项核验字段；此提示不计重试。');
+    const items=Object.fromEntries(D.tables.map(t=>[t.id,R.identity(t,s.identities[t.id])]));
+-   if(run('identity',items,s.identities,20)){render();note('【程序】21图记录已保存；合格与部分得分分别显示。');}
++   if(run('identity',items,s.identities)){render();note('【程序】21图记录已保存；来源合格与待核验分别显示。');}
+   }
+   if(action==='toRead'&&Object.keys(s.rounds.identity?.accepted||{}).length===21){if(!R.sourceOK(s,'01')||!R.sourceOK(s,'03'))return note('图01与03尚无来源资格，不能进行规定辨读与双图；重试耗尽须课堂补救。');advance(3);}
+   if(action==='rawTab'||action==='derivedTab'||action==='chartsTab'){tab=action==='rawTab'?'raw':action==='derivedTab'?'derived':'charts';render();}
+@@ -195,7 +209,7 @@
+   if(action==='checkRead'){
+    if(!completeRead())return note('辨读、派生单位分母、两份实际CSV和图表作品尚未齐备；不计重试。');
+    const chartRecords=s.charts.map(c=>({...c,work:c.work?{name:c.work.name,size:c.work.size,sha256:c.work.sha256}:null,workbook:c.workbook?{name:c.workbook.name,size:c.workbook.size,sha256:c.workbook.sha256}:null}));
+-   const v=R.read(s);if(run('read',R.checksToItems(v.checks),{reading:s.reading,charts:chartRecords,independent:s.independent},25)){
++   const v=R.read(s);if(run('read',R.checksToItems(v.checks),{reading:s.reading,charts:chartRecords,independent:s.independent})){
+     s.charts.forEach(c=>{c.checked=true;c.qualified=R.chart(s,c).passed;});
+     const accepted=s.rounds.read.accepted;s.readQualified=R.numericRead(s).every(c=>accepted[c.id]?.pass)&&R.eligibleCharts(s).length>=2&&K.every(m=>R.eligibleCharts(s).some(c=>c.data.some(r=>r.metric===m)));save();render();
+    }
+@@ -204,22 +218,22 @@
+   if(action==='chainTab'||action==='yoyTab'){chainTab=action==='chainTab'?'chain':'yoy';render();}
+   if(action==='checkChain'){
+    const c=s.chain,y=R.chain(s);if(!['phenomenon','evidence','mechanism','needed','mode'].every(k=>R.filled(c[k]))||!c.refs.every(r=>['chart','table','row','metric','value','unit','denominator','year','version'].every(k=>String(r[k]??'').trim()))||!y.yoyRecorded)return note('请补齐两项结构化引用、四段链及表13全部记录；不计重试。');
+-   if(run('chain',R.checksToItems(y.checks),{chain:s.chain,yoy:s.yoy},30)){s.chainQualified=R.chain(s).chainPassed;save();render();}
++   if(run('chain',R.checksToItems(y.checks),{chain:s.chain,yoy:s.yoy})){s.chainQualified=R.chain(s).chainPassed;save();render();}
+   }
+   if(action==='toDecision'&&s.chainQualified&&R.chain(s).yoyRecorded)advance(5);
+   if(action==='checkDecision'){
+    if(!['finding','knowledge','mechanism','limits','problem','measure','target','verify'].every(k=>R.filled(s.decision[k]))||!s.decision.refs.length)return note('请补齐发现、证据关联、课堂知识、局限与建议四项；不计重试。');
+-   const v=R.decision(s);if(run('decision',R.checksToItems(v.checks),s.decision,15)){s.decisionQualified=v.passed;save();render();}
++   const v=R.decision(s);if(run('decision',R.checksToItems(v.checks),s.decision)){s.decisionQualified=v.passed;save();render();}
+   }
+   if(action==='toReflection'&&s.decisionQualified)advance(6);
+   if(action==='checkFinal'){note(R.missing(s).length?'【程序】尚缺：'+R.missing(s).join('、'):'【程序】规定成果齐备，可正式呈卷。');render();}
+   if(action==='submit'){
+    const missing=R.missing(s);if(missing.length)return note('【程序】本次未封存，尚缺：'+missing.join('、'));
+-   const snapshot=R.clone(s);s.submission={at:Date.now(),schemaVersion:2,snapshot,score:0,boundary:'浏览器本地执行；非服务端防篡改',dataLabel:D.label};s.submission.score=R.score(s);s.step=7;s.reached=7;
+-   if(save()){tab='original';render();}else{delete s.submission;s.step=6;s.reached=6;}
++   const snapshot=R.clone(s);s.submission={at:Date.now(),schemaVersion:2,snapshot,boundary:'浏览器本地执行；非服务端防篡改',dataLabel:D.label};s.step=7;s.reached=7;
++   if(save()){tab='original';render();note('【程序】案卷已封存，原文原图只读留档。');}else{delete s.submission;s.step=6;s.reached=6;}
+   }
+  });
+  window.JianwangStage={go,pause:value=>{paused=!!value;document.body.classList.toggle('low',paused||parent.state?.settings?.inkMotion===false);},syncAi:renderMonkey,conflict:()=>{stale=true;$('#saveStatus').textContent='其他标签已有更新 · 请刷新';},applyAi:messages=>{if(!s.initialSeal||locked())return false;s.aiChat=messages;return save();}};
+- addEventListener('pagehide',()=>{if(!locked())save();});
+- if(!locked())save();render();
++ // Every editable action persists immediately; viewing/leaving existing archives is read-only.
++ if(raw.schemaVersion!==2)save();render();
+ })();
+diff --git a/platform-v2/ch5-jianwang/style.css b/platform-v2/ch5-jianwang/style.css
+index 741b8ea..626cd72 100644
+--- a/platform-v2/ch5-jianwang/style.css
++++ b/platform-v2/ch5-jianwang/style.css
+@@ -600,3 +600,20 @@ footer { position:fixed; height:40px; inset:auto 0 0; z-index:30; display:flex;
+ @media(max-width:650px){main{padding:18px 5% 120px}.identity-grid,.two-col,.form-grid,.derived-grid{grid-template-columns:1fr}.identity-grid .cabinet{max-height:170px}.verify{grid-column:1}.identity-grid .source{max-height:none}.quiet{width:100%!important;padding:15px!important}.chapter>header h2{font-size:27px}.monkey-fab{right:9px;bottom:55px}footer{padding:0 12px;gap:10px;font-size:10px}#saveStatus{max-width:40%;overflow:hidden}.opening h1{font-size:60px}.action-row .primary{width:100%}}
+ 
+ .chart-work-grid + .row, .row { justify-content:flex-start; gap:12px; }
++
++/* Teacher-only controls stay in document flow, above the current teaching task. */
++main { flex-direction:column; }
++main>.chapter { width:100%; }
++.teacher-entry,.teacher-demo { width:100%; border-block:1px solid var(--gold-line); background:rgba(4,15,19,.94); padding:14px 18px; margin-bottom:22px; font-family:var(--sans); }
++.teacher-entry { display:flex; align-items:center; justify-content:space-between; gap:20px; }
++.teacher-entry p,.teacher-demo p { font-size:13px; line-height:1.7; margin:6px 0 10px; }
++.teacher-demo>strong { color:var(--gold); font-size:17px; }
++.teacher-demo nav,.demo-actions { display:flex; flex-wrap:wrap; gap:8px 14px; }
++.teacher-demo nav button { padding:8px 10px; font:14px/1.5 var(--sans); }
++.demo-actions { margin-top:12px; align-items:center; }
++.demo-actions .primary,.teacher-entry .primary { min-height:42px; padding:8px 20px; font-size:15px; }
++.teacher-demo details { margin:8px 0 0; }
++body[data-step="1"] main { align-items:stretch; justify-content:flex-start; }
++body[data-step="1"] .quiet { width:min(760px,100%); margin:0 auto; padding-bottom:28px; }
++.seal-preview { scroll-margin-bottom:80px; }
++@media(max-width:980px){.teacher-demo nav{gap:6px}.teacher-demo nav button{font-size:13px;padding:7px 9px}.teacher-entry{align-items:flex-start}.teacher-entry .primary{white-space:nowrap}.teacher-demo{padding:12px}}
+diff --git a/platform-v2/student.html b/platform-v2/student.html
+index da9db29..b9af992 100644
+--- a/platform-v2/student.html
++++ b/platform-v2/student.html
+@@ -3344,7 +3344,7 @@
+ <script src="sfx.js?v=3.0-guanlan"></script>
+ <script src="ch1-wuzhou.js?v=8"></script>
+ <script src="ch3-zhixing.js?v=5"></script>
+-<script src="ch5-jianwang.js?v=1"></script>
++<script src="ch5-jianwang.js?v=6"></script>
+ <script src="chapter-pack.js?v=3"></script>
+ <script>
+ const D = window.DAOAN_DATA;
+diff --git a/tests/ch5-data.mjs b/tests/ch5-data.mjs
+index bd16e23..d501703 100644
+--- a/tests/ch5-data.mjs
++++ b/tests/ch5-data.mjs
+@@ -27,8 +27,8 @@ assert(!R.comparable(D.table('01'),unknown,'并列边际分布'));
+ const s={rounds:{},charts:[],reading:{},chain:{refs:[]},yoy:{},decision:{refs:[]},reflection:{}};
+ const identities=Object.fromEntries(D.tables.map(t=>[t.id,R.identity(t,{coverage:t.meta.coverage,scope:t.meta.scope,problem:String(t.audit.problem),kind:t.audit.kind,basis:t.audit.basis})]));
+ const partial=R.identity(D.table('01'),{coverage:'全项',scope:'总量',problem:'true',kind:'无误',basis:'A'});
+-assert.equal(partial.score,.5);assert(!partial.passed);
+-R.attempt(s,'identity',identities,{original:true},20);assert.equal(s.rounds.identity.highest,20);assert(R.sourceOK(s,'01'));
++assert(!('score' in partial));assert(!partial.passed);
++R.attempt(s,'identity',identities,{original:true},20);assert(!('highest' in s.rounds.identity));assert(R.sourceOK(s,'01'));
+ for(const x of D.readingRows)for(const m of K)s.reading[x.row+'-'+m]=String(D.cell(x.table,x.row,m));
+ for(const m of K)s.reading['unit-'+m]=D.metrics[m].unit;
+ for(const d of D.derived){s.reading[d.id]=String(d.value);s.reading[d.id+'-unit']=d.unit;s.reading[d.id+'-den']=d.denominator;}
+@@ -54,16 +54,16 @@ s.decision={refs:['a'],finding:'学生发现',knowledge:'课堂知识',mechanism
+ R.attempt(s,'decision',R.checksToItems(R.decision(s).checks),s.decision,15);
+ s.initialSeal={answers:{claim:'初判',reason:'依据'}};s.readQualified=true;s.chainQualified=true;
+ s.reflection={choice:'暂不能确定',comparison:'相左之处',reason:'学生理由',unresolved:'未解问题',chart:'a',self:'学生自评',confirm:true};
+-assert.equal(R.missing(s).length,0);s.submission={};assert.equal(R.score(s),100);
++assert.equal(R.missing(s).length,0);s.submission={};assert(!('score' in R.reflection(s)));
+ const retry={rounds:{}};
+ for(let i=0;i<3;i++)assert(R.attempt(retry,'read',{a:{points:5,pass:i===0},b:{points:20,pass:false}},{answer:i},25).ok);
+ assert(!R.attempt(retry,'read',{b:{points:20,pass:true}},{answer:3},25).ok);
+-assert.equal(retry.rounds.read.highest,5);assert.equal(retry.rounds.read.attempts.length,3);
++assert(retry.rounds.read.accepted.a.pass);assert(!('highest' in retry.rounds.read));assert(!('score' in retry.rounds.read.attempts[0]));assert.equal(retry.rounds.read.attempts.length,3);
+ assert.equal(retry.rounds.read.attempts[0].answers.answer,0);assert.equal(retry.rounds.read.attempts.at(-1).answers.answer,2);
+ assert(!retry.rounds.read.accepted.b.pass);
+ assert.throws(()=>R.csv('bad\n03,side,accidents,41680,起,2025,v'));
+ assert.equal(R.csv('table,row,metric,value,unit,year,version\n3,side,accidents,41680,起,2025,six-stage-2026-12-14')[0].table,'03');
+-const low=structuredClone(s);delete low.submission;low.yoy.accidents='90';low.rounds.chain.highest=22;assert.equal(R.missing(low).length,0);low.submission={};assert.equal(R.score(low),92);
++const low=structuredClone(s);delete low.submission;low.yoy.accidents='90';low.rounds.chain.highest=22;assert.equal(R.missing(low).length,0);low.submission={};assert.equal(low.rounds.chain.highest,22);
+ const records=new Map(),app={__DAOAN_AUTH__:{mode:'teacher_preview',teacherSession:{account:'T',name:'T'}},addEventListener(){}};
+ vm.runInNewContext(await fs.readFile(new URL('../platform-v2/ch5-jianwang.js',import.meta.url),'utf8'),{window:app,URL,URLSearchParams,location:{href:'http://localhost/student.html?trial=isolated',search:'?trial=isolated'},localStorage:{getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v)}});
+ const H=app.DaoanCh5;H.loadForStage();assert(H.storageKey().startsWith('daoan.jianwang.platform.v2:'));
+@@ -84,4 +84,4 @@ vm.runInNewContext(await fs.readFile(new URL('../platform-v2/ch5-jianwang.js',im
+ quotaApp.DaoanCh5.loadForStage();
+ assert.equal(quotaApp.DaoanCh5.persist({schemaVersion:2,rounds:{}}),false);
+ assert.equal(Object.keys(quotaApp.DaoanCh5.getState()).length,0);
+-console.log('PASS: 21 metadata, partial qualification, exact readings, 0.5% boundaries, invalid references, sample isolation, retries, immutable seal/submission, AI gate, 100 points.');
++console.log('PASS: 21 metadata, partial qualification, exact readings, 0.5% boundaries, invalid references, sample isolation, retries, immutable seal/submission, AI gate, task facts without new scores.');
+diff --git a/tests/ch5-six-stage-ui.py b/tests/ch5-six-stage-ui.py
+index 8e08d68..6bdf071 100644
+--- a/tests/ch5-six-stage-ui.py
++++ b/tests/ch5-six-stage-ui.py
+@@ -77,7 +77,7 @@ if PHASE in ['identity','exhaustion']:
+   button('记录留档 · 进入四项辨读 →');assert state()['step']==2
+   shot('six-exhausted-blocked')
+  else:
+-  assert a['rounds']['identity']['highest']==20
++  assert all(v['passed'] for v in a['rounds']['identity']['accepted'].values())
+   assert all(x['passed'] for x in a['rounds']['identity']['accepted'].values())
+   shot('six-02-all-qualified');button('记录留档 · 进入四项辨读 →')
+ elif PHASE=='read':
+@@ -113,7 +113,7 @@ elif PHASE=='charts':
+   select('核对点1','0');fill('核对点1人工读值',point0);select('核对点2','1');fill('核对点2人工读值',point1)
+   shot('six-03-work-'+table)
+  button('集中核验辨读与双图')
+- a=state();assert a['readQualified'];assert a['rounds']['read']['highest']==25;assert all(c['qualified'] for c in a['charts'])
++ a=state();assert a['readQualified'];assert all(v['pass'] for v in a['rounds']['read']['accepted'].values());assert all(c['qualified'] for c in a['charts'])
+  shot('six-03-two-qualified')
+  button('作品入卷 · 进入串联 →')
+ elif PHASE=='chain':
+@@ -132,13 +132,13 @@ elif PHASE=='chain':
+  button('集中核验跨表链与表13')
+  a=state();assert not a.get('chainQualified');assert a['rounds']['chain']['accepted']['base-accidents']['pass']
+  button('跨表四段证据链');fill('引用数值1',41680);button('集中核验跨表链与表13')
+- assert state()['chainQualified'];assert state()['rounds']['chain']['highest']==30
++ assert state()['chainQualified'];assert all(v['pass'] for v in state()['rounds']['chain']['accepted'].values())
+  shot('six-04-qualified-chain');button('串联留档 · 进入定案 →')
+ elif PHASE=='decision':
+  for label,value in [('主要发现','形态分布中的侧面碰撞数量较多；原因分布的超速数量不能直接等同于某一形态。'),('课堂知识','事故频数、严重度与暴露风险必须区分；边际分布不能还原联合分布。'),('可能机理','交通冲突方式和速度可能共同影响伤亡，但本卷仅提出待验证假设。'),('适用范围、局限或待验证项','仅限2025虚构教学区域全项样本，不外推真实年度；无个案配对与暴露量。'),('针对问题','核实交叉口侧向冲突与速度因素。'),('改善措施','在试点交叉口优化冲突点渠化，并记录速度与冲突观测。'),('作用对象','试点交叉口道路使用者与管理者。'),('验证办法','实施前后记录同口径交通量、冲突率及事故形态，设对照点验证。')]:fill(label,value)
+  a=state()
+  for c in a['charts']:check(c['id']+' / '+c['title'])
+- button('程序核验并保存定案稿');assert state()['rounds']['decision']['highest']==15
++ button('程序核验并保存定案稿');assert all(v['pass'] for v in state()['rounds']['decision']['accepted'].values())
+  shot('six-05-decision');button('定案稿已存 · 对照初判 →')
+ elif PHASE=='final':
+  button('正式呈卷并封存 →');assert not state().get('submission')
+@@ -150,10 +150,10 @@ elif PHASE=='final':
+  fill('自评与继续查证的问题','已完成全部核验、双图与跨表链；对因果仍保持谨慎，继续查证个案配对资料。')
+  check('已核对成果清单，确认按本人原文原图呈卷')
+  shot('six-06-reflection');button('检查完整性');button('正式呈卷并封存 →')
+- a=state();assert a['submission']['score']==100;assert a['step']==7
++ a=state();assert 'score' not in a['submission'];assert a['step']==7
+  assert a['submission']['snapshot']['initialSeal']['answers']['claim']=='我预判超速可能是事故的重要原因，尚待核查。'
+  shot('six-07-sealed')
+- print('sealed score',a['submission']['score'],flush=True)
++ print('sealed task records without score',flush=True)
+ elif PHASE=='review':
+  before=read('JSON.stringify(DaoanCh5.getState().submission)')
+  select('只读切换已有图表','1');shot('six-07-second-chart')

@@ -1,0 +1,843 @@
+[
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797310800.6467168,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "at": 1797310800.933793,
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1305",
+      "--height",
+      "863"
+    ],
+    "at": 1797310801.214438,
+    "effects": {}
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797310801.852684,
+    "effects": {}
+  },
+  {
+    "args": [
+      "exec",
+      "--command",
+      "scrollintoview @e4444"
+    ],
+    "at": 1797310802.149437,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let e=d.querySelector(\".x-chart figcaption\"),r=e.getBoundingClientRect(),p=parent.document.querySelector(\"#jianwangStage\").getBoundingClientRect();return {x:r.x+r.width/2+p.x,y:r.y+r.height/2+p.y}})()})())"
+    ],
+    "at": 1797310804.050852,
+    "effects": {}
+  },
+  {
+    "args": [
+      "mouse",
+      "click",
+      "--x",
+      "652.5",
+      "--y",
+      "562.4375"
+    ],
+    "at": 1797310805.336716,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310805.631922,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310806.176667,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310806.682058,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310807.215183,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310807.723697,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310808.26507,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310808.773097,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310809.302277,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310809.80513,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310810.34036,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310810.838382,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310811.374763,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310811.926348,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310812.4647949,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310812.982558,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310813.53,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310814.076473,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310814.618796,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310815.126675,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310815.6593869,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310816.165465,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310816.701758,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310817.228868,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310817.7653508,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310818.272429,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310818.805917,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310819.3209338,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310819.8628962,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310820.380645,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310820.910563,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310821.421642,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310821.952548,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310822.4769988,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310823.018583,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310823.5305972,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310824.060308,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310824.568953,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310825.102166,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310825.625669,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310826.162554,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310826.666945,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310827.1925938,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310827.707233,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310828.2571678,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310828.774038,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310829.30464,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310829.816224,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310830.360611,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310830.85461,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310831.406534,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310831.918902,
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "at": 1797310833.27448,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"#jianwangStage\"),d=f.contentDocument,w=f.contentWindow,p=d.querySelector(\".atlas-progress\").getBoundingClientRect(),tools=d.querySelector(\".teacher-tools\")?.getBoundingClientRect(),h=d.querySelector(\".scene-heading\")?.getBoundingClientRect();return {width:innerWidth,height:innerHeight,hostOverflow:document.documentElement.scrollWidth>innerWidth+1,stageOverflow:d.documentElement.scrollWidth>w.innerWidth+1,progress:{top:p.top,bottom:p.bottom},toolsOverlap:!!tools&&tools.top<p.bottom-1&&tools.bottom>p.top+1,headingOverlap:!!h&&h.top<p.bottom-1&&h.bottom>p.top+1,broken:[...d.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src)}})())"
+    ],
+    "at": 1797310833.567029,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"#jianwangStage\"),d=f.contentDocument,w=f.contentWindow,p=d.querySelector(\".atlas-progress\").getBoundingClientRect(),tools=d.querySelector(\".teacher-tools\")?.getBoundingClientRect(),h=d.querySelector(\".scene-heading\")?.getBoundingClientRect();return {width:innerWidth,height:innerHeight,hostOverflow:document.documentElement.scrollWidth>innerWidth+1,stageOverflow:d.documentElement.scrollWidth>w.innerWidth+1,progress:{top:p.top,bottom:p.bottom},toolsOverlap:!!tools&&tools.top<p.bottom-1&&tools.bottom>p.top+1,headingOverlap:!!h&&h.top<p.bottom-1&&h.bottom>p.top+1,broken:[...d.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src)}})())"
+    ],
+    "at": 1797310833.85232,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return d.querySelectorAll(\".trend-line\").length})())"
+    ],
+    "at": 1797310834.137134,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return [...d.querySelectorAll(\".trend-line\")].every(e=>d.defaultView.getComputedStyle(e).strokeDashoffset===\"0px\")})())"
+    ],
+    "at": 1797310834.421431,
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1500",
+      "--height",
+      "863"
+    ],
+    "at": 1797310834.71019,
+    "effects": {}
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797310835.356389,
+    "effects": {}
+  },
+  {
+    "args": [
+      "exec",
+      "--command",
+      "scrollintoview @e4444"
+    ],
+    "at": 1797310835.653167,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let e=d.querySelector(\".x-chart figcaption\"),r=e.getBoundingClientRect(),p=parent.document.querySelector(\"#jianwangStage\").getBoundingClientRect();return {x:r.x+r.width/2+p.x,y:r.y+r.height/2+p.y}})()})())"
+    ],
+    "at": 1797310837.553257,
+    "effects": {}
+  },
+  {
+    "args": [
+      "mouse",
+      "click",
+      "--x",
+      "750",
+      "--y",
+      "562.6875"
+    ],
+    "at": 1797310838.291829,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310838.590196,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310839.124015,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310839.623296,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310840.159029,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310840.681959,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310841.2108102,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310841.7253299,
+    "effects": {}
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "ArrowDown"
+    ],
+    "at": 1797310842.2562509,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\".x-chart svg\").getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:d.defaultView.innerHeight}})()})())"
+    ],
+    "at": 1797310842.7665842,
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "at": 1797310844.246899,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"#jianwangStage\"),d=f.contentDocument,w=f.contentWindow,p=d.querySelector(\".atlas-progress\").getBoundingClientRect(),tools=d.querySelector(\".teacher-tools\")?.getBoundingClientRect(),h=d.querySelector(\".scene-heading\")?.getBoundingClientRect();return {width:innerWidth,height:innerHeight,hostOverflow:document.documentElement.scrollWidth>innerWidth+1,stageOverflow:d.documentElement.scrollWidth>w.innerWidth+1,progress:{top:p.top,bottom:p.bottom},toolsOverlap:!!tools&&tools.top<p.bottom-1&&tools.bottom>p.top+1,headingOverlap:!!h&&h.top<p.bottom-1&&h.bottom>p.top+1,broken:[...d.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src)}})())"
+    ],
+    "at": 1797310844.5496051,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let f=document.querySelector(\"#jianwangStage\"),d=f.contentDocument,w=f.contentWindow,p=d.querySelector(\".atlas-progress\").getBoundingClientRect(),tools=d.querySelector(\".teacher-tools\")?.getBoundingClientRect(),h=d.querySelector(\".scene-heading\")?.getBoundingClientRect();return {width:innerWidth,height:innerHeight,hostOverflow:document.documentElement.scrollWidth>innerWidth+1,stageOverflow:d.documentElement.scrollWidth>w.innerWidth+1,progress:{top:p.top,bottom:p.bottom},toolsOverlap:!!tools&&tools.top<p.bottom-1&&tools.bottom>p.top+1,headingOverlap:!!h&&h.top<p.bottom-1&&h.bottom>p.top+1,broken:[...d.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src)}})())"
+    ],
+    "at": 1797310844.8298712,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return d.querySelectorAll(\".trend-line\").length})())"
+    ],
+    "at": 1797310845.117414,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return [...d.querySelectorAll(\".trend-line\")].every(e=>d.defaultView.getComputedStyle(e).strokeDashoffset===\"0px\")})())"
+    ],
+    "at": 1797310845.409365,
+    "effects": {}
+  },
+  {
+    "args": [
+      "console"
+    ],
+    "at": 1797310845.703223,
+    "effects": {}
+  }
+]

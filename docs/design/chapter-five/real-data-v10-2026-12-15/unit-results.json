@@ -1,0 +1,66 @@
+[
+  {
+    "command": [
+      "/Users/pm/.local/node/bin/node",
+      "tests/ch5-real-v10.mjs"
+    ],
+    "exitCode": 0,
+    "stdout": "PASS: 21 precise totals and asset hashes, sealed table13 payload, two-part identities, upload gate, per-case boards, isolation/recovery, four real baselines, valid submission, six teacher routes, v10/v5 isolation.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/pm/.local/node/bin/node",
+      "tests/ch5-five-host.mjs"
+    ],
+    "exitCode": 0,
+    "stdout": "PASS host: v5 isolation, v3/v2 archives reject writes, teacher sample v3 restores archive, student denial and existing ch1 lock preserved.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/pm/.local/node/bin/node",
+      "tests/ch5-five-repair.mjs"
+    ],
+    "exitCode": 0,
+    "stdout": "PASS: 21 precise totals and asset hashes, sealed table13 payload, two-part identities, upload gate, per-case boards, isolation/recovery, four real baselines, valid submission, six teacher routes, v10/v5 isolation.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/pm/.local/node/bin/node",
+      "tests/ch5-canvas-calc.mjs"
+    ],
+    "exitCode": 0,
+    "stdout": "PASS: 21 precise totals and asset hashes, sealed table13 payload, two-part identities, upload gate, per-case boards, isolation/recovery, four real baselines, valid submission, six teacher routes, v10/v5 isolation.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/pm/.local/node/bin/node",
+      "tests/ch5-five-step.mjs"
+    ],
+    "exitCode": 0,
+    "stdout": "PASS 21 distinct grouped tables sum to their own sample\nPASS sealed preprediction is required, empty timeout cannot seal\nPASS all doubtful is checked but zero qualified; no dead end\nPASS random traps persist across serialize/refresh and differ by table\nPASS chart whitelist, source values, single units, table13 no preview\nPASS source, different dimension, sample and relation checks\nPASS table13 review preserves existing lines charts and inputs\nPASS table13 drawing can only render current-year row, never hidden base\nPASS drawn evidence cannot silently substitute incompatible metrics\nPASS first error sign prompt, second formula, unlimited repair\nPASS relative ±0.5% boundary and signs\nPASS nonessential doubt permits finish, five-step immutable submission\nPASS five teacher direct states and ending use independent valid samples\n13 rule groups passed.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "python3",
+      "tests/ch5-real-v10-data.py"
+    ],
+    "exitCode": 0,
+    "stdout": "Parsed 21 original workbooks; exact cells and hierarchy retained.\nPASS all 21 files byte-equal, every raw cell/header/merged range and detail value exact; deterministic regeneration.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exitCode": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

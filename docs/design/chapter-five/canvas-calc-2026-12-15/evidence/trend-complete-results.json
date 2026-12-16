@@ -1,0 +1,32 @@
+{
+  "1305": {
+    "width": 1305,
+    "height": 863,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "progress": {
+      "top": 0,
+      "bottom": 50
+    },
+    "toolsOverlap": false,
+    "headingOverlap": false,
+    "broken": []
+  },
+  "1500": {
+    "width": 1500,
+    "height": 863,
+    "hostOverflow": false,
+    "stageOverflow": false,
+    "progress": {
+      "top": 0,
+      "bottom": 50
+    },
+    "toolsOverlap": false,
+    "headingOverlap": false,
+    "broken": []
+  },
+  "console": {
+    "entries": [],
+    "truncated": false
+  }
+}

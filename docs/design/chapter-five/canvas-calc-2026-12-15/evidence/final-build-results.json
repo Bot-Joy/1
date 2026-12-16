@@ -1,0 +1,823 @@
+{
+  "keyboardBodyClickWireClickResize": true,
+  "final": {
+    "schemaVersion": 4,
+    "version": "five-step-canvas-calc-2026-12-15",
+    "claimed": true,
+    "seed": 731,
+    "step": 5,
+    "started": 1797310445660,
+    "prediction": {
+      "angle": "事故频数",
+      "causes": [
+        "分心驾驶"
+      ],
+      "text": "教师演示样例：我猜分心驾驶较常见，想以全项事故起数核对。"
+    },
+    "audits": {
+      "10": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "百分数误读"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "11": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "无误"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "12": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "混用指标单位"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "13": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "无误"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "14": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "百分数误读"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "15": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "快报",
+          "scope": "总量",
+          "kind": "无误"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "16": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "混用指标单位"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "17": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "混用指标分母"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "18": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "子集",
+          "kind": "百分数误读"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "19": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "子集",
+          "kind": "无误"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "20": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "子集",
+          "kind": "子集冒充总体"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "21": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "混用指标分母"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "01": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "混用指标分母"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "02": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "子集",
+          "kind": "百分数误读"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "03": {
+        "status": "存疑",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "无误"
+        },
+        "attempts": 2,
+        "at": 1797310477939
+      },
+      "04": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "子集",
+          "kind": "子集冒充总体"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "05": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "子集",
+          "kind": "混用指标分母"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "06": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "快报",
+          "scope": "总量",
+          "kind": "百分数误读"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "07": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "无误"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "08": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "快报",
+          "scope": "总量",
+          "kind": "混用快报全项"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      },
+      "09": {
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "快报",
+          "scope": "总量",
+          "kind": "混用指标分母"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      }
+    },
+    "charts": {
+      "03": {
+        "metric": "deaths",
+        "type": "bar",
+        "revision": 1,
+        "source": "03",
+        "year": 2025,
+        "unit": "人",
+        "denominator": 100,
+        "values": [
+          22,
+          30,
+          8,
+          14,
+          10,
+          9,
+          7
+        ],
+        "labels": [
+          "正面相撞",
+          "侧面碰撞",
+          "追尾",
+          "坠车",
+          "撞固定物",
+          "翻车",
+          "其他形态"
+        ]
+      }
+    },
+    "links": [
+      {
+        "a": "01",
+        "b": "03",
+        "key": "01~03:collision",
+        "clue": "collision",
+        "freeform": true
+      },
+      {
+        "a": "10",
+        "b": "14",
+        "key": "10~14:collision",
+        "clue": "collision",
+        "freeform": true
+      },
+      {
+        "a": "10",
+        "b": "14",
+        "key": "10~14:road",
+        "clue": "road",
+        "freeform": true
+      }
+    ],
+    "reasoning": "死亡构成，从道路再看一层：本人比较两份路境边际资料，先核对相同年份和死亡分母，不直接断言个案重合。",
+    "yoy": {
+      "accidents": {
+        "value": "100",
+        "ok": true
+      },
+      "deaths": {
+        "value": "20",
+        "ok": true
+      },
+      "injuries": {
+        "value": "100",
+        "ok": true
+      },
+      "loss": {
+        "value": "100",
+        "ok": true
+      }
+    },
+    "mistakes": {},
+    "interpretation": "四项归一趋势方向不同，需要严重度和价格等资料解释。",
+    "reflection": "起初猜测与不同维度数字应分开复核，目前失效证据不能用于定案。",
+    "suggestion": "核对高后果路段设施与同口径同期暴露量，再比较整改前后变化。",
+    "torn": true,
+    "aiChat": [],
+    "clue": "road",
+    "initialSeal": {
+      "answers": {
+        "angle": "事故频数",
+        "causes": [
+          "分心驾驶"
+        ],
+        "text": "教师演示样例：我猜分心驾驶较常见，想以全项事故起数核对。"
+      },
+      "at": 1797310445660
+    },
+    "boardSlots": [
+      "03",
+      null
+    ],
+    "reached": 5,
+    "caseBoards": {
+      "fall": {
+        "cards": [
+          {
+            "key": "03",
+            "x": 0.02,
+            "y": 0.02
+          }
+        ],
+        "reasoning": "",
+        "coordinateVersion": 1,
+        "chestClosed": false
+      },
+      "collision": {
+        "cards": [
+          {
+            "key": "01",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "key": "03",
+            "x": 0.98,
+            "y": 0
+          },
+          {
+            "key": "10",
+            "x": 0.06000000000000005,
+            "y": 0.11
+          },
+          {
+            "key": "14",
+            "x": 0.02,
+            "y": 0.96
+          }
+        ],
+        "reasoning": "",
+        "coordinateVersion": 1,
+        "chestClosed": false
+      },
+      "road": {
+        "cards": [
+          {
+            "key": "10",
+            "x": 0.02,
+            "y": 0.02
+          },
+          {
+            "key": "14",
+            "x": 0.5,
+            "y": 0.02
+          }
+        ],
+        "reasoning": "本人比较两份路境边际资料，先核对相同年份和死亡分母，不直接断言个案重合。",
+        "coordinateVersion": 1,
+        "chestClosed": false
+      }
+    },
+    "canvasMigrated": true,
+    "counting": {
+      "text": "24÷1.2",
+      "result": "20",
+      "history": [
+        {
+          "text": "105÷1.05",
+          "result": "100"
+        },
+        {
+          "text": "24÷1.2",
+          "result": "20"
+        }
+      ],
+      "mode": "float",
+      "x": 801,
+      "y": 391
+    },
+    "auditHistory": [
+      {
+        "id": "03",
+        "status": "入链",
+        "checked": true,
+        "pick": {
+          "coverage": "全项",
+          "scope": "总量",
+          "kind": "无误"
+        },
+        "attempts": 1,
+        "at": 1797310445660
+      }
+    ],
+    "submission": {
+      "at": 1797310518573,
+      "prediction": {
+        "answers": {
+          "angle": "事故频数",
+          "causes": [
+            "分心驾驶"
+          ],
+          "text": "教师演示样例：我猜分心驾驶较常见，想以全项事故起数核对。"
+        },
+        "at": 1797310445660
+      },
+      "audits": {
+        "10": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "百分数误读"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "11": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "无误"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "12": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "混用指标单位"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "13": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "无误"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "14": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "百分数误读"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "15": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "快报",
+            "scope": "总量",
+            "kind": "无误"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "16": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "混用指标单位"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "17": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "混用指标分母"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "18": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "子集",
+            "kind": "百分数误读"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "19": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "子集",
+            "kind": "无误"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "20": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "子集",
+            "kind": "子集冒充总体"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "21": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "混用指标分母"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "01": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "混用指标分母"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "02": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "子集",
+            "kind": "百分数误读"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "03": {
+          "status": "存疑",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "无误"
+          },
+          "attempts": 2,
+          "at": 1797310477939
+        },
+        "04": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "子集",
+            "kind": "子集冒充总体"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "05": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "子集",
+            "kind": "混用指标分母"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "06": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "快报",
+            "scope": "总量",
+            "kind": "百分数误读"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "07": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "全项",
+            "scope": "总量",
+            "kind": "无误"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "08": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "快报",
+            "scope": "总量",
+            "kind": "混用快报全项"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        },
+        "09": {
+          "status": "入链",
+          "checked": true,
+          "pick": {
+            "coverage": "快报",
+            "scope": "总量",
+            "kind": "混用指标分母"
+          },
+          "attempts": 1,
+          "at": 1797310445660
+        }
+      },
+      "charts": {},
+      "links": [
+        {
+          "a": "10",
+          "b": "14",
+          "key": "10~14:collision",
+          "clue": "collision",
+          "freeform": true,
+          "text": "原卷10与原卷14 · 学生自主串联，见本人推论。"
+        },
+        {
+          "a": "10",
+          "b": "14",
+          "key": "10~14:road",
+          "clue": "road",
+          "freeform": true,
+          "text": "原卷10与原卷14 · 学生自主串联，见本人推论。"
+        }
+      ],
+      "isolated": {
+        "charts": [
+          "03"
+        ],
+        "links": [
+          {
+            "key": "01~03:collision",
+            "a": "01",
+            "b": "03",
+            "reason": "所选材料仍被隔离，请先回原卷完成判读与复核。"
+          }
+        ]
+      },
+      "caseBoards": {
+        "fall": {
+          "cards": [],
+          "reasoning": "",
+          "coordinateVersion": 1,
+          "chestClosed": false
+        },
+        "collision": {
+          "cards": [
+            {
+              "key": "01",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "key": "10",
+              "x": 0.06000000000000005,
+              "y": 0.11
+            },
+            {
+              "key": "14",
+              "x": 0.02,
+              "y": 0.96
+            }
+          ],
+          "reasoning": "",
+          "coordinateVersion": 1,
+          "chestClosed": false
+        },
+        "road": {
+          "cards": [
+            {
+              "key": "10",
+              "x": 0.02,
+              "y": 0.02
+            },
+            {
+              "key": "14",
+              "x": 0.5,
+              "y": 0.02
+            }
+          ],
+          "reasoning": "本人比较两份路境边际资料，先核对相同年份和死亡分母，不直接断言个案重合。",
+          "coordinateVersion": 1,
+          "chestClosed": false
+        }
+      },
+      "reasoning": "死亡构成，从道路再看一层：本人比较两份路境边际资料，先核对相同年份和死亡分母，不直接断言个案重合。",
+      "yoy": {
+        "accidents": {
+          "value": "100",
+          "ok": true
+        },
+        "deaths": {
+          "value": "20",
+          "ok": true
+        },
+        "injuries": {
+          "value": "100",
+          "ok": true
+        },
+        "loss": {
+          "value": "100",
+          "ok": true
+        }
+      },
+      "interpretation": "四项归一趋势方向不同，需要严重度和价格等资料解释。",
+      "reflection": "起初猜测与不同维度数字应分开复核，目前失效证据不能用于定案。",
+      "suggestion": "核对高后果路段设施与同口径同期暴露量，再比较整改前后变化。"
+    }
+  },
+  "oldKeysCount": 35,
+  "oldKeysUnchanged": {
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Aordinary-no-points-20261214": "342ff1cfb44702bcc6fa2f47aac8fa32760fec2c51918977fdb7022149c6456e",
+    "daoan.jianwang.teacher-demo.v1:T202601:2a1a389f-5ffd-4754-a93c-bc1fbfe275e1": "c824ebab2b0b30c13c7a52c34559a920899cf26a1a0f46346571ad46965e72ae",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Aux-audit-footer-20261214": "89cf8affb19c257cdee5efb9189b2152171b919f587518f36599319ce16b5663",
+    "daoan.jianwang.platform.v3:preview%3AT202601%3Atrial%3Afive-timeout-20261214": "5d6a8b6c74235fe9a8e3b9cb2c36bc2bc1f279cdf334d02f30aa556f5f4c0d0d",
+    "daoan.jianwang.teacher-demo.v2:T202601:3b36a4e5-0a3c-4f69-bf70-10038431c4ec": "0736bef1eab6d056d77ac0c10ac6715ca98c9a9a6bfd6c6f013939860d13f0e0",
+    "daoan.jianwang.platform.v3:preview%3AT202601%3Atrial%3Afive-drag-evidence": "23e0409a32613511ef8ec874073e8dde6271e40c9ad811a11d13dcdf69fe29e9",
+    "daoan.jianwang.teacher-demo.v1:T202601:fa8eb22b-bf6c-4955-b4c1-87ea6902f5ee": "dd7f7e76ba35280edf8dafd0fd6e4544caf6ad2f188709c6df44d637aa6456d2",
+    "daoan.jianwang.teacher-demo.v2:T202601:94c3ecad-3d5f-43b8-a5ab-22929813c007": "a67aac2f996652c2231959fe791c04cb9d9c74f841205b120fff451f159299fd",
+    "daoan.jianwang.teacher-demo.v2:T202601:d1b9af1b-0784-4751-97f8-d1dd8c8fb894": "2a8358e0353974d81a603a7bfd02c8dcd34c7839ca1041d689a3cd23f17b859c",
+    "daoan.jianwang.teacher-demo.v2:T202601:d93d74af-2171-4378-9c09-4ebd3e80d9b3": "060d96834bbf1e240bc760e0f1c139ef69203bce89157acba19bb989248a8cc1",
+    "daoan.jianwang.teacher-demo.v1:T202601:02a647a0-69e6-476a-9546-1e141e3f4588": "342c30bcba47ac4673aae0d1ffb01d50ae8d06f6664389a302b63a94ecb90dac",
+    "daoan.jianwang.platform.v3:preview%3AT202601%3Atrial%3Afive-play-20261214": "e1d00f7de52087df998973f0b3cee08b860200260461a3c7b314ee23cc4d0876",
+    "daoan.jianwang.platform.v1:preview%3AT202601": "c74e0ac66d36e704b8bc22a759a7b6d9e7f522df0a19f33af7aa1eecfc2c4868",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Aux-audit-20261214-root": "5563256ae886f20501a1dd80f69c4950f459b42b4f5d823b26e14ef1cfbf2cd2",
+    "daoan.jianwang.teacher-demo.v1:T202601:e6793b1b-c01c-4f8e-8c5e-fff1374eda4e": "ee0092e43d24a71825c59edcaed6a96ddf56784bc93c4e10ac861bea46641cb8",
+    "daoan.jianwang.platform.v3:preview%3AT202601%3Atrial%3Afive-teacher-20261214": "e090e3bde1d4bb5fdd44f532de8f4c3724d4557e37e8c66fe595d3ab0db518ae",
+    "daoan.jianwang.teacher-demo.v1:T202601:ef89f292-719b-4165-a5dc-67211bce0da6": "878f7b76a7ba3910df1c46960488d7d0abbaec9cf160d049522b60aaa127b5d0",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Asixstage-qa-20261214": "d40efec8ea7dc4315b79c2d9d04e9acd89376b7f76f3bb43ba86196b9c9b8faf",
+    "daoan.jianwang.teacher-demo.v2:T202601:cdca5ed6-a7c9-4823-9cec-ad296092ff48": "5a20aed75496620a89df85aa1e65def2682fe82def6b2cfe910aa107a9393f7b",
+    "daoan.jianwang.teacher-demo.v2:T202601:4893d46d-ea42-4e03-8388-8e0a5a8e2152": "edd79b74789c7269a76c7493aedfc090f809923210c4d7b7749a17c280a1656b",
+    "daoan.jianwang.teacher-demo.v2:T202601:796e58af-c616-4468-a418-fab893aba646": "e0230d578fe11672f52b4d7141faf279ef0b61f12fd9b89e42c7a02a67db175d",
+    "daoan.jianwang.platform.v3:preview%3AT202601%3Atrial%3Afive-final-e2e-20261214": "13c540ec116a3ccea5569e909beec0a27081f4441ce33d5bbb632f709e595bfc",
+    "daoan.jianwang.teacher-demo.v2:T202601:8adc9662-900c-40f3-8a9d-ced027d4eb64": "afb643cb73dbc74605f1fbc392c7b64af9ee74caa5a070208d19baf85dbe790b",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Ademo-review-20261214": "462d81eb1149fb8b499814c59abb6d6a1afe317642942cb19eafa653ff108f48",
+    "daoan.jianwang.teacher-demo.v2:T202601:51c987dc-fc07-4a56-8a0c-8c7604f67590": "ee352e0616fe756b542c67b054fc593de506190a379bad91cefedd75f87fab41",
+    "daoan.jianwang.platform.v3:preview%3AT202601%3Atrial%3Afive-e2e-20261214": "dcd18731e097cbc8aea60e1aa61d178def2eaf3b69f4a7072c46ff5a8bf2c91e",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Asixstage-play-20261214": "8943b8c52061b483aa459fef19d7287043ebca2b2dca6847b4ecdb85dbfc9164",
+    "daoan.jianwang.teacher-demo.v2:T202601:ddf88571-2d0e-4591-8274-1336b1c0e718": "3835730afdc961d6a054c5e95e5cbc4a988bf7bdab4448d6be75c0b1250e21b0",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Aux-audit-short-20261214": "8b2f4d61c44965b159db8162a13c5312635adb2a7629367250c6b4ed346cfe89",
+    "daoan.jianwang.platform.v3:preview%3AT202601%3Atrial%3Afive-e2e-b-20261214": "c153a3ea8aaf1485bcbb3cddc88c388270edbda7f21da322983f493c0b360a07",
+    "daoan.jianwang.teacher-demo.v1:T202601:46d90796-a634-4167-85b3-d4bab5e1d234": "7301c2ca511d51e42c4e3a68ae0931fde9c5a2f55b0558535b466dd14a2640d6",
+    "daoan.jianwang.teacher-demo.v2:T202601:e1a1112b-93d6-4f5a-be55-4ea00979cbb0": "020615b4019b5a690f0aa4503daaf90d4af866e0c4b865df1220387a0ba3ade8",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Aux-audit-worker-20261214": "c7a24e0e9403eb7170b1b055db6835826aac8496f10430b539a6ccbb74d3cc72",
+    "daoan.jianwang.teacher-demo.v2:T202601:9bb1d584-cf22-4ac9-bf45-f59ae9c96003": "aea85de2c9f9f4d6395470573d09301cbda5d30edebcf89e7883aaa6502412e7",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Asixstage-exhaust-20261214": "f5ae1ed1b89d8ddec57726662e9a2d7e7bfc488ce5b858d2f9ca5790cb05cd09"
+  },
+  "console": {
+    "entries": [],
+    "truncated": false
+  }
+}

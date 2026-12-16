@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import crypto from 'node:crypto';
+const root='platform-v2/ch5-jianwang/',g={crypto:globalThis.crypto};g.window=g;g.globalThis=g;vm.createContext(g);
+for(const f of ['real-data','five-data','five-core'])vm.runInContext(fs.readFileSync(root+f+'.js','utf8'),g);
+const C=g.JW5,D=g.JW5Data,m=JSON.parse(fs.readFileSync(root+'assets/xls/manifest.json','utf8'));
+assert.equal(D.tables.length,21);for(const t of D.tables){const expected=[1,2,8,12,13,14].includes(+t.id)?[149,50,239,541090]:+t.id===6?[32,6,47,95120]:[16,19].includes(+t.id)?[143,49,232,538988]:+t.id===17?[107,39,175,473485]:[144,50,232,539488];assert.deepEqual(Array.from(t.total),expected);assert.equal(crypto.createHash('sha256').update(fs.readFileSync(root+'assets/xls/'+t.filename)).digest('hex'),t.sha256);assert.equal(t.rows.length,m.find(r=>r.id===t.id).rows);}
+assert(!fs.readFileSync(root+'real-data.js','utf8').includes('-313433'));assert(!('raw' in D.table('13')));
+assert.deepEqual(Array.from(D.yoy,y=>y.rate),[14.62,8.7,20.1,-36.68]);assert.equal(D.metrics.loss.unit,'元');
+const s=C.fresh(731);assert.equal(s.schemaVersion,5);s.prediction.causes=['汽车事故最多'];s.prediction.text='独立判断';assert(C.seal(s));
+for(const t of D.tables){assert(C.complete({coverage:t.coverage,scope:t.scope}));assert(C.stamp(s,t.id,{coverage:t.coverage,scope:t.scope}));}
+assert(!C.canAdvance(s,2));assert(!C.chart(s,'12',{metric:'deaths',type:'bar'}).ok);
+s.charts['12']={kind:'excel',image:'data:image/webp;base64,test',source:'12',title:'我的Excel'};assert(C.canAdvance(s,2));assert(C.chartUsable(s,'12'));
+const b=C.caseBoard(s);b.cards=[{key:'chart:12',x:0,y:0},{key:'05',x:1,y:0},{key:'11',x:.5,y:.8}];b.reasoning='不同口径应先核对范围，边际数据不可认定个案交叉。';s.reasoning=b.reasoning;assert(C.canvasConnect(s,'chart:12','05'));assert(C.canvasConnect(s,'05','11'));assert(C.canAdvance(s,3));
+s.clue='fall';C.caseBoard(s).reasoning='另案独立保存';s.clue='collision';assert.equal(C.caseBoard(s).cards.length,3);
+C.stamp(s,'05',s.audits['05'].pick,true);assert.equal(C.activeLinks(s).length,0);assert.equal(C.isolatedLinks(s).length,2);assert(!C.canAdvance(s,3));C.stamp(s,'05',s.audits['05'].pick);assert(C.canAdvance(s,3));
+for(const [i,v] of [130,46,199,854523].entries()){const y=D.yoy[i];assert(C.calc(s,y.metric,v).ok);assert(C.correctYoy(y.metric,v*1.004));assert(!C.correctYoy(y.metric,v*1.006));}assert(C.yoyReady(s));
+s.interpretation='伤亡上升而财损下降';s.torn=true;s.reflection='原预判需分别核对';s.suggestion='核查设施并跟踪暴露量';assert(C.submit(s));assert.equal(s.submission.charts['12'].kind,'excel');assert.equal(s.submission.links.length,2);assert.equal(s.submission.caseBoards.fall.reasoning,'另案独立保存');
+vm.runInContext(fs.readFileSync(root+'five-demo.js','utf8'),g);for(let i=1;i<=6;i++){const d=g.JW5Demo(i);assert.equal(d.step,Math.min(i,5));if(i>=3)assert(d.charts['12'].demo);if(i===6)assert(d.submission);}
+assert(fs.readFileSync('platform-v2/student.html','utf8').includes('ch5-jianwang.js?v=14'));assert(fs.readFileSync('platform-v2/ch5-jianwang.js','utf8').includes('platform.v5:'));
+const hInc=C.inspectHint('01',{coverage:'快报'});assert(!hInc.ok&&hInc.incomplete);
+const hCov=C.inspectHint('01',{coverage:'全项',scope:'总量'});assert(!hCov.ok&&hCov.wrongCoverage&&!hCov.wrongScope&&hCov.highlightHeader&&hCov.highlightSum&&hCov.message.includes('149'));
+const hScope=C.inspectHint('17',{coverage:'全项',scope:'总量'});assert(!hScope.ok&&!hScope.wrongCoverage&&hScope.wrongScope&&!hScope.highlightHeader&&hScope.highlightSum&&hScope.message.includes('107'));
+const hOk=C.inspectHint('17',{coverage:'全项',scope:'子集'});assert(hOk.ok&&!hOk.highlightHeader&&!hOk.highlightSum);
+const playSrc=fs.readFileSync(root+'five-play.js','utf8');assert(playSrc.includes('确认验卷 · 盖朱砂印')&&playSrc.includes('syncExcelCoach')&&!playSrc.includes('玄墨 · 存疑')&&!playSrc.includes('if (opened === id) openTable(next)'));
+const wsSrc=fs.readFileSync(root+'five-workspace.js','utf8');assert(wsSrc.includes('clue-sidebar')&&wsSrc.includes('pin-left')&&wsSrc.includes('pin-right')&&wsSrc.includes('pin-bottom')&&wsSrc.includes('wire-target-hover')&&wsSrc.includes('独立推论')&&!wsSrc.includes('追查方向：'));
+const vwSrc=fs.readFileSync(root+'five-views.js','utf8');assert(vwSrc.includes('final-xuan-paper')&&vwSrc.includes('正式呈卷定案')&&vwSrc.includes('xChart(true)'));
+const exSrc=fs.readFileSync(root+'excel.js','utf8');assert(exSrc.includes('excelMonkeyFab')&&exSrc.includes('excelMonkeyChat')&&!exSrc.includes('post-stamp-banner')&&!exSrc.includes('② AI 教我用 Excel 做'));
+vm.runInContext(fs.readFileSync(root+'table13-full.js','utf8'),g);
+g.document={addEventListener(){},querySelector(){return null;},querySelectorAll(){return [];}};
+vm.runInContext(fs.readFileSync(root+'excel.js','utf8'),g);
+const X=g.JW5Excel({state:()=>s,data:()=>D,C,esc:v=>String(v??''),btn:()=>'',save:()=>true,openTable:()=>{}});
+assert(X.quickPrompts(D.table('14')).some(q=>q.includes('64')));
+assert(X.quickPrompts(D.table('18')).some(q=>q.includes('多级小计')));
+assert(X.quickPrompts(D.table('13')).some(q=>q.includes('跨年同比')));
+assert(X.replyFor(D.table('01'),'怎么避开合计行选区？').includes('第 7 行合计'));
+assert(X.replyFor(D.table('14'),'64条长表怎么挑重点分类？').includes('64'));
+assert(X.replyFor(D.table('18'),'多级小计怎么避开重复？').includes('31'));
+assert(X.replyFor(D.table('13'),'跨年同比列怎么选不出错？').includes('第 8 行'));
+assert(X.replyFor(D.table('12'),'帮我画图并告诉我结论').includes('绝不代画图'));
+// v14 Gate Quiz + Ch1-aligned Meditation + Legacy Compat checks
+vm.runInContext(fs.readFileSync('platform-v2/gate-quiz-bank.js','utf8'),g);
+const ch5Bank=g.DAOAN_GATE_QUIZ_BANK.getChapter(5);
+assert.equal(ch5Bank.questions.length,5);
+const gs=C.fresh(999);assert.equal(gs.step,0);assert(!C.isGatePassed(gs));assert(!C.canEnterChapter(gs));
+ch5Bank.questions.forEach((q,i)=>{gs.gate.answers[i]=i===0?'B':q.answer;});
+const rFail=C.evaluateGate(gs,ch5Bank.questions);assert(!rFail.passed);assert.deepEqual(Array.from(rFail.wrongIndices),[0]);
+gs.gate.bypassed=true;C.ensureGate(gs);assert(C.isGateBypassed(gs));assert(C.canEnterChapter(gs));assert(!C.isGatePassed(gs));
+gs.gate.answers[0]=ch5Bank.questions[0].answer;
+const rPass=C.evaluateGate(gs,ch5Bank.questions);assert(rPass.passed);assert(C.isGatePassed(gs));assert(!C.isGateBypassed(gs));
+const legacyV13={schemaVersion:5,claimed:true,step:2,initialSeal:{at:1,answers:{angle:'事故频数',causes:['汽车事故最多'],text:'旧档'}},audits:{'01':{checked:true,status:'入链',pick:{coverage:'快报',scope:'总量'}}}};
+assert(C.isGatePassed(legacyV13));assert(legacyV13.gate.legacyCompat);
+const d0=g.JW5Demo(0);assert.equal(d0.step,0);assert(!C.isGatePassed(d0));
+assert(vwSrc.includes('DaoanRitual.gateScroll')&&vwSrc.includes('准予启法')&&vwSrc.includes('暂不解锁 AI，直接入关')&&vwSrc.includes('打坐静思中 · AI 暂退')&&vwSrc.includes('禁字诀 · AI 暂退'));
+assert(exSrc.includes('excelGateRetest')&&exSrc.includes('去补考资质门槛（解锁老猴子）'));
+const cssSrc=fs.readFileSync(root+'five.css','utf8');assert(cssSrc.includes('ch1-guanlan/assets/snow.jpg')&&cssSrc.includes('.sit .quiet')&&cssSrc.includes('.sit-jinzi-pill'));
+console.log('PASS: 21 precise totals and asset hashes, sealed table13 payload, v14 unified gate scroll (5 real ch5 questions) + ch1-aligned snow meditation + copper-locked Excel monkey + legacy v13 compat, v13 clean subtraction, split desk & drag-wire pins, unified xuan-paper finale, upload gate, per-case boards, four real baselines, valid submission, teacher routes, v14/v5 isolation.');

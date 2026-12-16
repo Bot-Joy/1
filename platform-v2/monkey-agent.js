@@ -255,7 +255,7 @@
   function getGateChapterId() {
     if (global.state?.view === 'project') return global.state?.activeChapterId || 1;
     const activeId = global.state?.activeChapterId;
-    if (activeId === 1 || activeId === 3) return activeId;
+    if (activeId === 1 || activeId === 3 || activeId === 5) return activeId;
     return 1;
   }
 
@@ -264,6 +264,7 @@
     const chId = getGateChapterId();
     if (chId === 1 && global.DaoanCh1?.isGateLocked?.()) return true;
     if (chId === 3 && global.DaoanCh3?.isGateLocked?.()) return true;
+    if (chId === 5 && global.DaoanCh5?.isGateLocked?.()) return true;
     return false;
   }
 
@@ -276,10 +277,16 @@
       if (global.state?.noAiMode === 'ch1_meditate') {
         return '卷一打坐（禁字诀）300 秒无 AI 静思进行中 · 老猴子法器已封缄，请先独立完成三问并火漆封签。';
       }
+      if (global.state?.noAiMode === 'ch5_meditate') {
+        return '卷五打坐（禁字诀）案前独立预判中 · 老猴子法器已封缄，请先独立完成初判并朱砂封存。';
+      }
       return '打坐（禁字诀）无 AI 环节进行中 · 老猴子法器已由系统跨页封缄，切页不可解除。';
     }
     if (isGateLocked()) {
       const chId = getGateChapterId();
+      if (chId === 5) {
+        return '资质未启 · 尚未通过卷五入关 5 题资质门槛，老猴子法器处于铜锁状态；不靠 AI 亦可继续探案，随时补考全对即可即时解锁。';
+      }
       if (chId === 3) {
         return '资质未启 · 尚未通过卷三 5 题 ADAS 资质门槛，老猴子法器（DeepSeek）处于铜锁状态；不靠 AI 亦可先上传思维导图与参考资料，随时补考全对即可即时解锁。';
       }

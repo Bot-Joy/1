@@ -1,0 +1,299 @@
+{
+  "deterministic": true,
+  "tables": [
+    {
+      "id": "01",
+      "filename": "1-统计月四项指数.xls",
+      "excelRows": 20,
+      "detailRows": 12,
+      "total": [
+        149,
+        50,
+        239,
+        541090
+      ],
+      "sha256": "76b23f25031ddb8586e3d174f9c67583cccc21995042484e94dd811781a99dfc",
+      "exactCells": true
+    },
+    {
+      "id": "02",
+      "filename": "2-星期四项指数.xls",
+      "excelRows": 16,
+      "detailRows": 7,
+      "total": [
+        149,
+        50,
+        239,
+        541090
+      ],
+      "sha256": "4466ddc846cc72844518bb541855d4f5b5ec43a321f3b21aea85cf3814639331",
+      "exactCells": true
+    },
+    {
+      "id": "03",
+      "filename": "3-24时四项指数.xls",
+      "excelRows": 33,
+      "detailRows": 24,
+      "total": [
+        144,
+        50,
+        232,
+        539488
+      ],
+      "sha256": "cedf72685be46c027a48c50dc7fc2e7d3bc23eba0effe1bd46e9829a9999305a",
+      "exactCells": true
+    },
+    {
+      "id": "04",
+      "filename": "4-道路类型四项指数.xls",
+      "excelRows": 21,
+      "detailRows": 12,
+      "total": [
+        144,
+        50,
+        232,
+        539488
+      ],
+      "sha256": "0c821dee7b24dd1a424d9a2672e6d5bc62c505d6c529ac6a215be01a5dcd96f0",
+      "exactCells": true
+    },
+    {
+      "id": "05",
+      "filename": "5-道路线形四项指数.xls",
+      "excelRows": 19,
+      "detailRows": 10,
+      "total": [
+        144,
+        50,
+        232,
+        539488
+      ],
+      "sha256": "4f70198e8e31b13d064d56280230adb5dae53f7488c29e5fd62eb6d28463e24e",
+      "exactCells": true
+    },
+    {
+      "id": "06",
+      "filename": "6-国省道路四项指数.xls",
+      "excelRows": 12,
+      "detailRows": 3,
+      "total": [
+        32,
+        6,
+        47,
+        95120
+      ],
+      "sha256": "b9db78eaa690bd64700a7353e0716be2a7235b9b59895a4440a0a33fd1b06257",
+      "exactCells": true
+    },
+    {
+      "id": "07",
+      "filename": "7-路口路段类型四项指数.xls",
+      "excelRows": 23,
+      "detailRows": 14,
+      "total": [
+        144,
+        50,
+        232,
+        539488
+      ],
+      "sha256": "4e63953ff116aa7aa7d25ea8e9d0c22c9afaadda4662d8af1a39adc0d51afc77",
+      "exactCells": true
+    },
+    {
+      "id": "08",
+      "filename": "8-在道路横断面位置四项指数.xls",
+      "excelRows": 16,
+      "detailRows": 7,
+      "total": [
+        149,
+        50,
+        239,
+        541090
+      ],
+      "sha256": "844cb1734e1c98a494a212a73977d19ea87fdbf40b7c9dc13ad3ef3d27547c0b",
+      "exactCells": true
+    },
+    {
+      "id": "09",
+      "filename": "9-路面结构四项指数.xls",
+      "excelRows": 14,
+      "detailRows": 5,
+      "total": [
+        144,
+        50,
+        232,
+        539488
+      ],
+      "sha256": "980b75300e87869a6541491dc7f3c90457dd7cebcf2290f3c086347b4e048134",
+      "exactCells": true
+    },
+    {
+      "id": "10",
+      "filename": "10-路侧防护设施 四项指数.xls",
+      "excelRows": 14,
+      "detailRows": 5,
+      "total": [
+        144,
+        50,
+        232,
+        539488
+      ],
+      "sha256": "54040cc0b99a9bbd5ce64672ec80a6f075be9767c99d6bee0452b863989fe4b9",
+      "exactCells": true
+    },
+    {
+      "id": "11",
+      "filename": "11-道路物理隔离四项指数.xls",
+      "excelRows": 13,
+      "detailRows": 4,
+      "total": [
+        144,
+        50,
+        232,
+        539488
+      ],
+      "sha256": "55cb50587cd0e2e1bf1999b46a5a57a163ff6993fc1f3823646043c6fde0a1fc",
+      "exactCells": true
+    },
+    {
+      "id": "12",
+      "filename": "12-事故形态四项指数.xls",
+      "excelRows": 21,
+      "detailRows": 12,
+      "total": [
+        149,
+        50,
+        239,
+        541090
+      ],
+      "sha256": "4c2d01072c79e19b253d88e80686a44a73c5ae2294304129621fa757d01fa8fa",
+      "exactCells": true
+    },
+    {
+      "id": "13",
+      "filename": "13-事故形态同期比较.xls",
+      "excelRows": 24,
+      "detailRows": 14,
+      "total": [
+        149,
+        50,
+        239,
+        541090
+      ],
+      "sha256": "d9bf173c72cec4fe162c4b1527aec5290e2a11828c66d9ac9d62bfbfe0fc2eaf",
+      "exactCells": true
+    },
+    {
+      "id": "14",
+      "filename": "14-事故初查原因四项指数.xls",
+      "excelRows": 73,
+      "detailRows": 64,
+      "total": [
+        149,
+        50,
+        239,
+        541090
+      ],
+      "sha256": "e297049cc6954f85202da875f028aa0e03b9b02ea4ff7eea6708798d7cc56126",
+      "exactCells": true
+    },
+    {
+      "id": "15",
+      "filename": "15-事故认定原因四项指数.xls",
+      "excelRows": 73,
+      "detailRows": 64,
+      "total": [
+        144,
+        50,
+        232,
+        539488
+      ],
+      "sha256": "b6d379d882d80411678bb5c5e665e7f0e13360ed79245b73dbf9ddbc1b14ae92",
+      "exactCells": true
+    },
+    {
+      "id": "16",
+      "filename": "16-驾驶证种类四项指数.xls",
+      "excelRows": 14,
+      "detailRows": 5,
+      "total": [
+        143,
+        49,
+        232,
+        538988
+      ],
+      "sha256": "2ad19fd3cde0d9007552972905f2cd5ad416a6360a7235c4f1253cba1d631617",
+      "exactCells": true
+    },
+    {
+      "id": "17",
+      "filename": "17-驾龄四项指数.xls",
+      "excelRows": 18,
+      "detailRows": 9,
+      "total": [
+        107,
+        39,
+        175,
+        473485
+      ],
+      "sha256": "2b8ab611a2a9471d862d97c1ad5cf594b697d8329047704517b5ce32ce05a6ac",
+      "exactCells": true
+    },
+    {
+      "id": "18",
+      "filename": "18-责任者交通方式四项指数.xls",
+      "excelRows": 39,
+      "detailRows": 31,
+      "total": [
+        144,
+        50,
+        232,
+        539488
+      ],
+      "sha256": "38b0a61575c1ee0ae40fc67674e5d684225bea31e30b0234af5f65c91eee714a",
+      "exactCells": true
+    },
+    {
+      "id": "19",
+      "filename": "19-车辆使用性质四项指数.xls",
+      "excelRows": 27,
+      "detailRows": 18,
+      "total": [
+        143,
+        49,
+        232,
+        538988
+      ],
+      "sha256": "3292178c22d7327e032426bf72e6afe5bfc33cd06ed22d565ae13b0448052757",
+      "exactCells": true
+    },
+    {
+      "id": "20",
+      "filename": "20-伤亡人员类型四项指数.xls",
+      "excelRows": 28,
+      "detailRows": 19,
+      "total": [
+        144,
+        50,
+        232,
+        539488
+      ],
+      "sha256": "e0206dcfd262b3c3a69f1a1e480d03b37238c3be76fe4250e6ff51ceaf4121a5",
+      "exactCells": true
+    },
+    {
+      "id": "21",
+      "filename": "21-伤亡人员年龄四项指数.xls",
+      "excelRows": 24,
+      "detailRows": 15,
+      "total": [
+        144,
+        50,
+        232,
+        539488
+      ],
+      "sha256": "ed65548a2acf5583b4c7656807d3def56b26fe02e8cdc283c9ec27e11816a6cb",
+      "exactCells": true
+    }
+  ]
+}

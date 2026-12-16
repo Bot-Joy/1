@@ -1,0 +1,26 @@
+{
+  "twoDemoKeysDifferent": [
+    "daoan.jianwang.teacher-demo.v1:T202601:2a1a389f-5ffd-4754-a93c-bc1fbfe275e1",
+    "daoan.jianwang.teacher-demo.v1:T202601:02a647a0-69e6-476a-9546-1e141e3f4588"
+  ],
+  "resetOtherTabPreserved": true,
+  "legacyKey": "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Asixstage-qa-20261214",
+  "legacyScoreStillArchived": 100,
+  "legacyByteHashBeforeAndAfter": "d40efec8ea7dc4315b79c2d9d04e9acd89376b7f76f3bb43ba86196b9c9b8faf",
+  "allOriginalKeysPreserved": {
+    "daoan.jianwang.platform.v1:preview%3AT202601": "c74e0ac66d36e704b8bc22a759a7b6d9e7f522df0a19f33af7aa1eecfc2c4868",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Aux-audit-20261214-root": "5563256ae886f20501a1dd80f69c4950f459b42b4f5d823b26e14ef1cfbf2cd2",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Aux-audit-footer-20261214": "89cf8affb19c257cdee5efb9189b2152171b919f587518f36599319ce16b5663",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Asixstage-qa-20261214": "d40efec8ea7dc4315b79c2d9d04e9acd89376b7f76f3bb43ba86196b9c9b8faf",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Aux-audit-short-20261214": "8b2f4d61c44965b159db8162a13c5312635adb2a7629367250c6b4ed346cfe89",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Aux-audit-worker-20261214": "c7a24e0e9403eb7170b1b055db6835826aac8496f10430b539a6ccbb74d3cc72",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Asixstage-exhaust-20261214": "f5ae1ed1b89d8ddec57726662e9a2d7e7bfc488ce5b858d2f9ca5790cb05cd09",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Asixstage-play-20261214": "8943b8c52061b483aa459fef19d7287043ebca2b2dca6847b4ecdb85dbfc9164"
+  },
+  "legacyHtmlDownload": [
+    {
+      "filename": "第五关-封存-教学示例·待替换 (5).html",
+      "origin": "http://127.0.0.1:8905"
+    }
+  ]
+}

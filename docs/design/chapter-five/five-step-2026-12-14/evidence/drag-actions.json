@@ -1,0 +1,280 @@
+{
+  "source": "ordinary browser-actions.json",
+  "trial": "daoan.jianwang.platform.v3:preview%3AT202601%3Atrial%3Afive-final-e2e-20261214",
+  "nativeMouseCommands": [
+    {
+      "args": [
+        "mouse",
+        "down",
+        "--x",
+        "652.49609375",
+        "--y",
+        "498.12109375"
+      ],
+      "page": "f273ede6-a648-45da-b8ec-b559b72a655d",
+      "at": 1797249327.8492532,
+      "effects": {
+        "settled": true,
+        "page": "unchanged"
+      }
+    },
+    {
+      "args": [
+        "mouse",
+        "move",
+        "--x",
+        "768.224609375",
+        "--y",
+        "550.423828125"
+      ],
+      "page": "f273ede6-a648-45da-b8ec-b559b72a655d",
+      "at": 1797249328.5706592,
+      "effects": {
+        "settled": true,
+        "page": "unchanged"
+      }
+    },
+    {
+      "args": [
+        "mouse",
+        "move",
+        "--x",
+        "883.953125",
+        "--y",
+        "602.7265625"
+      ],
+      "page": "f273ede6-a648-45da-b8ec-b559b72a655d",
+      "at": 1797249329.096929,
+      "effects": {
+        "settled": true,
+        "page": "unchanged"
+      }
+    },
+    {
+      "args": [
+        "mouse",
+        "move",
+        "--x",
+        "999.681640625",
+        "--y",
+        "655.029296875"
+      ],
+      "page": "f273ede6-a648-45da-b8ec-b559b72a655d",
+      "at": 1797249329.612878,
+      "effects": {
+        "settled": true,
+        "page": "unchanged"
+      }
+    },
+    {
+      "args": [
+        "mouse",
+        "move",
+        "--x",
+        "1115.41015625",
+        "--y",
+        "707.33203125"
+      ],
+      "page": "f273ede6-a648-45da-b8ec-b559b72a655d",
+      "at": 1797249330.1206121,
+      "effects": {
+        "settled": true,
+        "page": "unchanged"
+      }
+    },
+    {
+      "args": [
+        "screenshot"
+      ],
+      "page": "f273ede6-a648-45da-b8ec-b559b72a655d",
+      "at": 1797249331.278922,
+      "effects": {}
+    },
+    {
+      "args": [
+        "mouse",
+        "up",
+        "--x",
+        "1115.41015625",
+        "--y",
+        "707.33203125"
+      ],
+      "page": "f273ede6-a648-45da-b8ec-b559b72a655d",
+      "at": 1797249331.820559,
+      "effects": {
+        "settled": true,
+        "page": {
+          "lines": [
+            "- image",
+            "- Iframe \"卷五 · 数据侦探\" [ref=e2565]",
+            "  - generic",
+            "    - main",
+            "      - button \"教师一键演示\" [ref=e2628]",
+            "      - sectionheader",
+            "        - paragraph",
+            "          - StaticText \"卷五 · 鉴往知来　/　相关性闯关\"",
+            "        - heading \"线索串联\" [level=1, ref=e2632]",
+            "        - paragraph",
+            "          - StaticText \"按住一张证据卡，牵线至另一维度；也可依次点两端，Enter或空格选取。\"",
+            "        - generic",
+            "          - StaticText \"影神图鉴点亮进度 \"",
+            "          - StaticText \"（19/21）\"",
+            "          - StaticText \"已验 21 · 存疑 2 · 未验 0\"",
+            "      - button \"撤销最后一条\" [ref=e2629]",
+            "      - button \"取消选取\" [ref=e2630]",
+            "      - status",
+            "        - StaticText \"牵线前先验两端来源与口径\"",
+            "      - generic",
+            "        - button \"原表 01 事故主要原因 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e2636]",
+            "          - StaticText \"原表 01\"",
+            "          - heading \"事故主要原因\" [level=3, ref=e2657]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 总量\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 02 机动车事故主要原因 2025 · 全项 · 子集 存疑隔离 · 点击复核入链\" [ref=e2637]",
+            "          - StaticText \"原表 02\"",
+            "          - heading \"机动车事故主要原因\" [level=3, ref=e2658]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 子集\"",
+            "          - StaticText \"存疑隔离 · 点击复核入链\"",
+            "        - button \"原表 03 事故形态 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e2638]",
+            "          - StaticText \"原表 03\"",
+            "          - heading \"事故形态\" [level=3, ref=e2659]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 总量\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 04 多车形态细分 2025 · 全项 · 子集 按住拖出证据线 / 点选两端\" [ref=e2639]",
+            "          - StaticText \"原表 04\"",
+            "          - heading \"多车形态细分\" [level=3, ref=e2660]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 子集\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 05 单车形态细分 2025 · 全项 · 子集 按住拖出证据线 / 点选两端\" [ref=e2640]",
+            "          - StaticText \"原表 05\"",
+            "          - heading \"单车形态细分\" [level=3, ref=e2661]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 子集\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 06 季度分布 2025 · 快报 · 总量 按住拖出证据线 / 点选两端\" [ref=e2641]",
+            "          - StaticText \"原表 06\"",
+            "          - heading \"季度分布\" [level=3, ref=e2662]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 快报 · 总量\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 07 星期分布 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e2642]",
+            "          - StaticText \"原表 07\"",
+            "          - heading \"星期分布\" [level=3, ref=e2663]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 总量\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 08 小时分布 2025 · 快报 · 总量 按住拖出证据线 / 点选两端\" [ref=e2643]",
+            "          - StaticText \"原表 08\"",
+            "          - heading \"小时分布\" [level=3, ref=e2664]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 快报 · 总量\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 09 各省统计 2025 · 快报 · 总量 按住拖出证据线 / 点选两端\" [ref=e2644]",
+            "          - StaticText \"原表 09\"",
+            "          - heading \"各省统计\" [level=3, ref=e2665]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 快报 · 总量\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 10 道路类型 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e2645]",
+            "          - StaticText \"原表 10\"",
+            "          - heading \"道路类型\" [level=3, ref=e2666]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 总量\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 11 行政等级 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e2646]",
+            "          - StaticText \"原表 11\"",
+            "          - heading \"行政等级\" [level=3, ref=e2667]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 总量\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 12 地形 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e2647]",
+            "          - StaticText \"原表 12\"",
+            "          - heading \"地形\" [level=3, ref=e2668]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 总量\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 14 路面类型 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e2648]",
+            "          - StaticText \"原表 14\"",
+            "          - heading \"路面类型\" [level=3, ref=e2669]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 总量\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 15 照明能见度 2025 · 快报 · 总量 按住拖出证据线 / 点选两端\" [ref=e2649]",
+            "          - StaticText \"原表 15\"",
+            "          - heading \"照明能见度\" [level=3, ref=e2670]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 快报 · 总量\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 16 交通控制方式 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e2650]",
+            "          - StaticText \"原表 16\"",
+            "          - heading \"交通控制方式\" [level=3, ref=e2671]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 总量\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 17 肇事交通方式 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e2651]",
+            "          - StaticText \"原表 17\"",
+            "          - heading \"肇事交通方式\" [level=3, ref=e2672]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 总量\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 18 机动车使用性质 2025 · 全项 · 子集 按住拖出证据线 / 点选两端\" [ref=e2652]",
+            "          - StaticText \"原表 18\"",
+            "          - heading \"机动车使用性质\" [level=3, ref=e2673]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 子集\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 19 驾驶人驾龄 2025 · 全项 · 子集 按住拖出证据线 / 点选两端\" [ref=e2653]",
+            "          - StaticText \"原表 19\"",
+            "          - heading \"驾驶人驾龄\" [level=3, ref=e2674]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 子集\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 20 肇事人年龄性别 2025 · 全项 · 子集 按住拖出证据线 / 点选两端\" [ref=e2654]",
+            "          - StaticText \"原表 20\"",
+            "          - heading \"肇事人年龄性别\" [level=3, ref=e2675]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 子集\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"原表 21 伤亡人员交通方式 2025 · 全项 · 总量 按住拖出证据线 / 点选两端\" [ref=e2655]",
+            "          - StaticText \"原表 21\"",
+            "          - heading \"伤亡人员交通方式\" [level=3, ref=e2676]",
+            "          - paragraph",
+            "            - StaticText \"2025 · 全项 · 总量\"",
+            "          - StaticText \"按住拖出证据线 / 点选两端\"",
+            "        - button \"绘卷 01 事故主要原因 按住拖出证据线 / 点选两端\" [ref=e2656]",
+            "          - StaticText \"绘卷 01\"",
+            "          - heading \"事故主要原因\" [level=3, ref=e2677]",
+            "          - figure",
+            "            - image \"图01事故主要原因死亡人数数值\"",
+            "              - StaticText \"30\"",
+            "              - StaticText \"超速\""
+          ],
+          "removedLines": 0,
+          "full": true,
+          "truncated": true
+        }
+      }
+    }
+  ],
+  "coordinates": [
+    {
+      "x": 652.49609375,
+      "y": 498.12109375
+    },
+    {
+      "x": 1115.41015625,
+      "y": 707.33203125
+    }
+  ],
+  "frames": [
+    "04-missing-core-evidence.png",
+    "05-live-drag.png",
+    "06-valid-chain.png"
+  ],
+  "continuousRecording": false,
+  "description": "缺证、真实拖线、连对的原始关键帧序列；未生成中间图像。"
+}

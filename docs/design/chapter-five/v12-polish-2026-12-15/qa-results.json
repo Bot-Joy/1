@@ -1,0 +1,577 @@
+{
+  "geometry": {
+    "01-step1-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "01-step1-1500": {
+      "viewport": {
+        "w": 1500,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "01-step1-390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 42,
+      "mainTop": 42,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "02-gallery-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "02-gallery-1500": {
+      "viewport": {
+        "w": 1500,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "02-gallery-390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 42,
+      "mainTop": 42,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "03a-table01-wrong-hint-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": false,
+      "tableScrollW": 859,
+      "tableClientW": 859,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "03b-table01-stamped-stay-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": false,
+      "tableScrollW": 859,
+      "tableClientW": 859,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "04-table13-sealed-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": true,
+      "tableScrollW": 1256,
+      "tableClientW": 859,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "05-table14-workbench-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": false,
+      "tableScrollW": 859,
+      "tableClientW": 859,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "05-table14-workbench-1500": {
+      "viewport": {
+        "w": 1500,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": false,
+      "tableScrollW": 1038,
+      "tableClientW": 1038,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "05-table14-workbench-390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 42,
+      "mainTop": 42,
+      "hudClear": true,
+      "tableHorizOverflow": true,
+      "tableScrollW": 693,
+      "tableClientW": 346,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "03c-table17-scope-hint-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": false,
+      "tableScrollW": 859,
+      "tableClientW": 859,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "06-table12-uploaded-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": false,
+      "tableScrollW": 859,
+      "tableClientW": 859,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "02b-gallery-lit-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "07-step3-split-desk-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "08a-step3-live-wire-hover-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "08b-step3-linked-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "08b-step3-linked-1500": {
+      "viewport": {
+        "w": 1500,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "09-step3-compare-abacus-1500": {
+      "viewport": {
+        "w": 1500,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "08b-step3-linked-390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 42,
+      "mainTop": 42,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "10-step4-mist-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "10-step4-mist-390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 42,
+      "mainTop": 42,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "11-step4-unlocked-trend-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "11-step4-unlocked-trend-1500": {
+      "viewport": {
+        "w": 1500,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "11-step4-unlocked-trend-390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 42,
+      "mainTop": 42,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "12-step5-sealed-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "13a-step5-xuan-top-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "13b-step5-xuan-writing-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "14a-step5-submitted-top-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "14b-step5-submitted-bottom-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "14a-step5-submitted-1500": {
+      "viewport": {
+        "w": 1500,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "14a-step5-submitted-390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 42,
+      "mainTop": 42,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    },
+    "15-teacher-capsule-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "hudBottom": 40,
+      "mainTop": 40,
+      "hudClear": true,
+      "tableHorizOverflow": null,
+      "tableScrollW": null,
+      "tableClientW": null,
+      "cardOverlap": false,
+      "broken": []
+    }
+  },
+  "checks": {
+    "oldKeyCount": 39,
+    "hudCleaned": "已验 0/21 · 已传 Excel 图 0 张",
+    "singleConfirmButton": true,
+    "wrongCoverageGentleGuide": true,
+    "stayAfterStampNoAutoJump": true,
+    "table13Sealed": true,
+    "table14ZeroToggle": {
+      "nonzero": 23,
+      "all": 65
+    },
+    "wrongScopeGentleGuide17": true,
+    "uploadGateBlocked": true,
+    "step3SplitSidebarAndExcelTop": {
+      "sbW": 286,
+      "sbH": 476,
+      "bdLeft": 337,
+      "sideBySide": true,
+      "excelFirst": true
+    },
+    "dragWireWholeCardSnap": true,
+    "table13Unlocked": true,
+    "unifiedXuanPaperTorn": true,
+    "unifiedXuanPaperSubmitted": true,
+    "teacherSixRoutes": true,
+    "legacyDoubtCompatUpgrade": true,
+    "oldStorageByteIdentical": true,
+    "consoleErrors": 0
+  }
+}

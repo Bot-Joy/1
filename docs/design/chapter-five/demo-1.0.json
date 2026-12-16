@@ -1,0 +1,327 @@
+{
+  "schemaVersion": 1,
+  "version": "demo-1.0",
+  "status": "DEMO",
+  "label": "演示数据·非真实事故统计",
+  "years": [
+    2022,
+    2023,
+    2024
+  ],
+  "metrics": {
+    "accidents": {
+      "label": "事故起数",
+      "unit": "起"
+    },
+    "deaths": {
+      "label": "死亡人数",
+      "unit": "人"
+    },
+    "injuries": {
+      "label": "受伤人数",
+      "unit": "人"
+    }
+  },
+  "tables": [
+    {
+      "id": "D01",
+      "title": "年度事故总览",
+      "dimension": "区域合计",
+      "years": [
+        2022,
+        2023,
+        2024
+      ],
+      "metrics": [
+        "accidents",
+        "deaths",
+        "injuries"
+      ],
+      "unit": {
+        "accidents": {
+          "label": "事故起数",
+          "unit": "起"
+        },
+        "deaths": {
+          "label": "死亡人数",
+          "unit": "人"
+        },
+        "injuries": {
+          "label": "受伤人数",
+          "unit": "人"
+        }
+      },
+      "grain": "年度 × 区域合计",
+      "scope": "虚构教学区域·全部已登记事故",
+      "source": "课程组内部构造，demo-1.0；非外部统计来源",
+      "note": "事故为登记起数，伤亡为人数；无人口、里程或交通量暴露量。 各类别互斥；同表类别可加总；各表是同一总量的边际汇总，不含个案或联合分布。",
+      "rows": [
+        {
+          "category": "全部事故",
+          "values": {
+            "2022": {
+              "accidents": 100,
+              "deaths": 10,
+              "injuries": 80
+            },
+            "2023": {
+              "accidents": 120,
+              "deaths": 12,
+              "injuries": 96
+            },
+            "2024": {
+              "accidents": 108,
+              "deaths": 9,
+              "injuries": 81
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "title": "天气分类汇总",
+      "dimension": "天气",
+      "years": [
+        2022,
+        2023,
+        2024
+      ],
+      "metrics": [
+        "accidents",
+        "deaths",
+        "injuries"
+      ],
+      "unit": {
+        "accidents": {
+          "label": "事故起数",
+          "unit": "起"
+        },
+        "deaths": {
+          "label": "死亡人数",
+          "unit": "人"
+        },
+        "injuries": {
+          "label": "受伤人数",
+          "unit": "人"
+        }
+      },
+      "grain": "年度 × 天气",
+      "scope": "虚构教学区域·全部已登记事故",
+      "source": "课程组内部构造，demo-1.0；非外部统计来源",
+      "note": "天气按事故登记主天气分类；2022年雪类事故确为0，不能用作同比分母。 各类别互斥；同表类别可加总；各表是同一总量的边际汇总，不含个案或联合分布。",
+      "rows": [
+        {
+          "category": "晴",
+          "values": {
+            "2022": {
+              "accidents": 60,
+              "deaths": 6,
+              "injuries": 46
+            },
+            "2023": {
+              "accidents": 66,
+              "deaths": 6,
+              "injuries": 50
+            },
+            "2024": {
+              "accidents": 54,
+              "deaths": 4,
+              "injuries": 39
+            }
+          }
+        },
+        {
+          "category": "雨",
+          "values": {
+            "2022": {
+              "accidents": 40,
+              "deaths": 4,
+              "injuries": 34
+            },
+            "2023": {
+              "accidents": 48,
+              "deaths": 5,
+              "injuries": 40
+            },
+            "2024": {
+              "accidents": 48,
+              "deaths": 4,
+              "injuries": 38
+            }
+          }
+        },
+        {
+          "category": "雪",
+          "values": {
+            "2022": {
+              "accidents": 0,
+              "deaths": 0,
+              "injuries": 0
+            },
+            "2023": {
+              "accidents": 6,
+              "deaths": 1,
+              "injuries": 6
+            },
+            "2024": {
+              "accidents": 6,
+              "deaths": 1,
+              "injuries": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "D03",
+      "title": "道路分类汇总",
+      "dimension": "道路",
+      "years": [
+        2022,
+        2023,
+        2024
+      ],
+      "metrics": [
+        "accidents",
+        "deaths",
+        "injuries"
+      ],
+      "unit": {
+        "accidents": {
+          "label": "事故起数",
+          "unit": "起"
+        },
+        "deaths": {
+          "label": "死亡人数",
+          "unit": "人"
+        },
+        "injuries": {
+          "label": "受伤人数",
+          "unit": "人"
+        }
+      },
+      "grain": "年度 × 道路",
+      "scope": "虚构教学区域·全部已登记事故",
+      "source": "课程组内部构造，demo-1.0；非外部统计来源",
+      "note": "按事故发生道路分类，未提供道路长度或车流量。 各类别互斥；同表类别可加总；各表是同一总量的边际汇总，不含个案或联合分布。",
+      "rows": [
+        {
+          "category": "城市道路",
+          "values": {
+            "2022": {
+              "accidents": 70,
+              "deaths": 6,
+              "injuries": 55
+            },
+            "2023": {
+              "accidents": 78,
+              "deaths": 7,
+              "injuries": 60
+            },
+            "2024": {
+              "accidents": 68,
+              "deaths": 5,
+              "injuries": 50
+            }
+          }
+        },
+        {
+          "category": "公路",
+          "values": {
+            "2022": {
+              "accidents": 30,
+              "deaths": 4,
+              "injuries": 25
+            },
+            "2023": {
+              "accidents": 42,
+              "deaths": 5,
+              "injuries": 36
+            },
+            "2024": {
+              "accidents": 40,
+              "deaths": 4,
+              "injuries": 31
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "D04",
+      "title": "车辆类型汇总",
+      "dimension": "主责车辆类型",
+      "years": [
+        2022,
+        2023,
+        2024
+      ],
+      "metrics": [
+        "accidents",
+        "deaths",
+        "injuries"
+      ],
+      "unit": {
+        "accidents": {
+          "label": "事故起数",
+          "unit": "起"
+        },
+        "deaths": {
+          "label": "死亡人数",
+          "unit": "人"
+        },
+        "injuries": {
+          "label": "受伤人数",
+          "unit": "人"
+        }
+      },
+      "grain": "年度 × 主责车辆类型",
+      "scope": "虚构教学区域·全部已登记事故",
+      "source": "课程组内部构造，demo-1.0；非外部统计来源",
+      "note": "以主责车辆单一分类计数，多车事故只计一次；2023年货车受伤人数原单元缺失，以“—”呈现，不能当0。 各类别互斥；同表类别可加总；各表是同一总量的边际汇总，不含个案或联合分布。",
+      "rows": [
+        {
+          "category": "小客车",
+          "values": {
+            "2022": {
+              "accidents": 72,
+              "deaths": 6,
+              "injuries": 55
+            },
+            "2023": {
+              "accidents": 82,
+              "deaths": 7,
+              "injuries": 61
+            },
+            "2024": {
+              "accidents": 72,
+              "deaths": 5,
+              "injuries": 55
+            }
+          }
+        },
+        {
+          "category": "货车",
+          "values": {
+            "2022": {
+              "accidents": 28,
+              "deaths": 4,
+              "injuries": 25
+            },
+            "2023": {
+              "accidents": 38,
+              "deaths": 5,
+              "injuries": null
+            },
+            "2024": {
+              "accidents": 36,
+              "deaths": 4,
+              "injuries": 26
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

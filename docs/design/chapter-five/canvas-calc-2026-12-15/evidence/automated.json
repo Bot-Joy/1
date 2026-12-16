@@ -1,0 +1,45 @@
+[
+  {
+    "test": "tests/ch5-canvas-calc.mjs",
+    "exitCode": 0,
+    "stdout": "PASS v8 additive migration, four-card branching, per-case persistence, isolation/recovery, filtered case submission, no reference verdict and v9 cache.\n",
+    "stderr": ""
+  },
+  {
+    "test": "tests/ch5-five-repair.mjs",
+    "exitCode": 0,
+    "stdout": "PASS fresh revision isolated schema, all source totals and subset links\nPASS no packaged answers; local, stable annotations and independent table13\nPASS blank doubt is pending, not checked; red missing picks records no judgment\nPASS complete wrong or deliberate doubt counts, without granting eligibility\nPASS case-specific validation never gives lawful pairs in errors\nPASS two lines: revoke one source, leave another valid, retain raw work\nPASS submission revalidates, excludes unqualified chart and stale relation\nPASS redraw incompatible metric isolates only dependent relation\nPASS table13 withdrawn at final is explicit blocker, original inputs survive restore\nPASS revoked source can be independently repaired without destroying unrelated drafts\nPASS tampered chart data and bogus correct flags cannot enter submission\nPASS first/second error and tolerance still valid; correct value not supplied before attempt\nPASS five teacher steps and ending use current checked/eligible rules\n13 repair rule groups passed.\n",
+    "stderr": ""
+  },
+  {
+    "test": "tests/ch5-five-host.mjs",
+    "exitCode": 0,
+    "stdout": "PASS host: v4 isolation, v3/v2 archives reject writes, teacher sample v3 restores archive, student denial and existing ch1 lock preserved.\n",
+    "stderr": ""
+  },
+  {
+    "syntax": "platform-v2/ch5-jianwang.js",
+    "exitCode": 0,
+    "stderr": ""
+  },
+  {
+    "syntax": "platform-v2/ch5-jianwang/five-core.js",
+    "exitCode": 0,
+    "stderr": ""
+  },
+  {
+    "syntax": "platform-v2/ch5-jianwang/five-play.js",
+    "exitCode": 0,
+    "stderr": ""
+  },
+  {
+    "syntax": "platform-v2/ch5-jianwang/five-views.js",
+    "exitCode": 0,
+    "stderr": ""
+  },
+  {
+    "syntax": "platform-v2/ch5-jianwang/five-workspace.js",
+    "exitCode": 0,
+    "stderr": ""
+  }
+]

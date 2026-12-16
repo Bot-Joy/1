@@ -1,0 +1,358 @@
+{
+  "geometry": {
+    "01-ch5-gate-initial-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "stageW": 1305,
+      "stageH": 803,
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "mainScrollOverflow": false,
+      "mainScrollH": 803,
+      "mainClientH": 803,
+      "gsRect": {
+        "top": 170,
+        "bottom": 601,
+        "h": 431,
+        "w": 1040
+      },
+      "broken": [],
+      "step": 0,
+      "gatePassed": false,
+      "gateBypassed": false,
+      "noAiActive": false,
+      "dcpNoAiVisible": false,
+      "dcpGateVisible": true,
+      "dcpGateText": "资质未启 · 需过 5 题门槛"
+    },
+    "02-ch5-gate-initial-1500": {
+      "viewport": {
+        "w": 1500,
+        "h": 863
+      },
+      "stageW": 1500,
+      "stageH": 803,
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "mainScrollOverflow": false,
+      "mainScrollH": 803,
+      "mainClientH": 803,
+      "gsRect": {
+        "top": 170,
+        "bottom": 601,
+        "h": 431,
+        "w": 1040
+      },
+      "broken": [],
+      "step": 0,
+      "gatePassed": false,
+      "gateBypassed": false,
+      "noAiActive": false,
+      "dcpNoAiVisible": false,
+      "dcpGateVisible": true,
+      "dcpGateText": "资质未启 · 需过 5 题门槛"
+    },
+    "03-ch5-gate-initial-390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "stageW": 390,
+      "stageH": 784,
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "mainScrollOverflow": false,
+      "mainScrollH": 784,
+      "mainClientH": 784,
+      "gsRect": {
+        "top": 12,
+        "bottom": 625,
+        "h": 613,
+        "w": 367
+      },
+      "broken": [],
+      "step": 0,
+      "gatePassed": false,
+      "gateBypassed": false,
+      "noAiActive": false,
+      "dcpNoAiVisible": false,
+      "dcpGateVisible": true,
+      "dcpGateText": "资质未启 · 需过 5 题门槛"
+    },
+    "04-ch5-gate-wrong-dual-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "stageW": 1305,
+      "stageH": 803,
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "mainScrollOverflow": false,
+      "mainScrollH": 803,
+      "mainClientH": 803,
+      "gsRect": {
+        "top": 84,
+        "bottom": 687,
+        "h": 604,
+        "w": 1040
+      },
+      "broken": [],
+      "step": 0,
+      "gatePassed": false,
+      "gateBypassed": false,
+      "noAiActive": false,
+      "dcpNoAiVisible": false,
+      "dcpGateVisible": true,
+      "dcpGateText": "资质未启 · 需过 5 题门槛"
+    },
+    "05-ch5-gate-wrong-dual-1500": {
+      "viewport": {
+        "w": 1500,
+        "h": 863
+      },
+      "stageW": 1500,
+      "stageH": 803,
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "mainScrollOverflow": false,
+      "mainScrollH": 803,
+      "mainClientH": 803,
+      "gsRect": {
+        "top": 83,
+        "bottom": 688,
+        "h": 604,
+        "w": 1040
+      },
+      "broken": [],
+      "step": 0,
+      "gatePassed": false,
+      "gateBypassed": false,
+      "noAiActive": false,
+      "dcpNoAiVisible": false,
+      "dcpGateVisible": true,
+      "dcpGateText": "资质未启 · 需过 5 题门槛"
+    },
+    "06-ch5-sit-meditation-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "stageW": 1305,
+      "stageH": 803,
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "mainScrollOverflow": false,
+      "mainScrollH": 803,
+      "mainClientH": 803,
+      "gsRect": null,
+      "broken": [],
+      "step": 1,
+      "gatePassed": false,
+      "gateBypassed": true,
+      "noAiActive": true,
+      "dcpNoAiVisible": true,
+      "dcpGateVisible": false,
+      "dcpGateText": "AI 铜锁中 · 可随时补考"
+    },
+    "07-ch5-sit-meditation-1500": {
+      "viewport": {
+        "w": 1500,
+        "h": 863
+      },
+      "stageW": 1500,
+      "stageH": 803,
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "mainScrollOverflow": false,
+      "mainScrollH": 803,
+      "mainClientH": 803,
+      "gsRect": null,
+      "broken": [],
+      "step": 1,
+      "gatePassed": false,
+      "gateBypassed": true,
+      "noAiActive": true,
+      "dcpNoAiVisible": true,
+      "dcpGateVisible": false,
+      "dcpGateText": "AI 铜锁中 · 可随时补考"
+    },
+    "08-ch5-sit-meditation-390": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "stageW": 390,
+      "stageH": 784,
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "mainScrollOverflow": true,
+      "mainScrollH": 1193,
+      "mainClientH": 784,
+      "gsRect": null,
+      "broken": [],
+      "step": 1,
+      "gatePassed": false,
+      "gateBypassed": true,
+      "noAiActive": true,
+      "dcpNoAiVisible": true,
+      "dcpGateVisible": false,
+      "dcpGateText": "AI 铜锁中 · 可随时补考"
+    },
+    "09-ch5-step2-copper-locked-monkey-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "stageW": 1305,
+      "stageH": 803,
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "mainScrollOverflow": true,
+      "mainScrollH": 1248,
+      "mainClientH": 763,
+      "gsRect": null,
+      "broken": [],
+      "step": 2,
+      "gatePassed": false,
+      "gateBypassed": true,
+      "noAiActive": false,
+      "dcpNoAiVisible": false,
+      "dcpGateVisible": true,
+      "dcpGateText": "AI 铜锁中 · 可随时补考"
+    },
+    "10-ch5-gate-passed-stamp-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "stageW": 1305,
+      "stageH": 803,
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "mainScrollOverflow": false,
+      "mainScrollH": 803,
+      "mainClientH": 803,
+      "gsRect": {
+        "top": 227,
+        "bottom": 544,
+        "h": 317,
+        "w": 1040
+      },
+      "broken": [],
+      "step": 0,
+      "gatePassed": true,
+      "gateBypassed": false,
+      "noAiActive": false,
+      "dcpNoAiVisible": false,
+      "dcpGateVisible": false,
+      "dcpGateText": "资质未启 · 需过 5 题门槛"
+    },
+    "11-ch5-step2-unlocked-monkey-chat-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "stageW": 1305,
+      "stageH": 803,
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "mainScrollOverflow": true,
+      "mainScrollH": 1249,
+      "mainClientH": 763,
+      "gsRect": null,
+      "broken": [],
+      "step": 2,
+      "gatePassed": true,
+      "gateBypassed": false,
+      "noAiActive": false,
+      "dcpNoAiVisible": false,
+      "dcpGateVisible": false,
+      "dcpGateText": "资质未启 · 需过 5 题门槛"
+    },
+    "12-ch5-step3-canvas-demo-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "stageW": 1305,
+      "stageH": 803,
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "mainScrollOverflow": false,
+      "mainScrollH": 763,
+      "mainClientH": 763,
+      "gsRect": null,
+      "broken": [],
+      "step": 3,
+      "gatePassed": true,
+      "gateBypassed": false,
+      "noAiActive": false,
+      "dcpNoAiVisible": false,
+      "dcpGateVisible": false,
+      "dcpGateText": "资质未启 · 需过 5 题门槛"
+    },
+    "13-ch5-step4-table13-abacus-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "stageW": 1305,
+      "stageH": 803,
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "mainScrollOverflow": false,
+      "mainScrollH": 763,
+      "mainClientH": 763,
+      "gsRect": null,
+      "broken": [],
+      "step": 4,
+      "gatePassed": true,
+      "gateBypassed": false,
+      "noAiActive": false,
+      "dcpNoAiVisible": false,
+      "dcpGateVisible": false,
+      "dcpGateText": "资质未启 · 需过 5 题门槛"
+    },
+    "14-ch5-step5-xuan-finale-1305": {
+      "viewport": {
+        "w": 1305,
+        "h": 863
+      },
+      "stageW": 1305,
+      "stageH": 803,
+      "hostOverflow": false,
+      "stageOverflow": false,
+      "mainScrollOverflow": true,
+      "mainScrollH": 1767,
+      "mainClientH": 763,
+      "gsRect": null,
+      "broken": [],
+      "step": 5,
+      "gatePassed": true,
+      "gateBypassed": false,
+      "noAiActive": false,
+      "dcpNoAiVisible": false,
+      "dcpGateVisible": false,
+      "dcpGateText": "资质未启 · 需过 5 题门槛"
+    }
+  },
+  "checks": {
+    "gateInitial1305SingleScreen": true,
+    "gateInitial1500SingleScreen": true,
+    "gateWrongDual1305SingleScreen": true,
+    "gateWrongDual1500SingleScreen": true,
+    "gatePassed1305SingleScreen": true,
+    "sitMatchesCh1SnowBg": true,
+    "earlySealWorks": true,
+    "bypassReloadNoKickback": true,
+    "copperLockedMonkeyAndRetestReturnPreserved": true,
+    "legacyV13Compat": true,
+    "teacherDemoAllRoutes": true,
+    "zeroJsErrors": true,
+    "zeroHorizontalOverflow": true
+  },
+  "errors": []
+}

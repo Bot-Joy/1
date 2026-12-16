@@ -1,0 +1,239 @@
+[
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797285850.385552,
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1305",
+      "--height",
+      "863"
+    ],
+    "at": 1797285851.3759391,
+    "effects": {}
+  },
+  {
+    "args": [
+      "focus",
+      "--element",
+      "@e11"
+    ],
+    "at": 1797285854.136058,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Enter"
+    ],
+    "at": 1797285855.1143382,
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- image",
+          "- Iframe \"卷五 · 数据侦探\" [ref=e1]",
+          "  - generic",
+          "    - main",
+          "      - generic",
+          "        - StaticText \"影神图鉴点亮进度 \"",
+          "        - StaticText \"（0/21）\"",
+          "        - StaticText \"预判封存后开卷\"",
+          "      - StaticText \"教师独立样例 · 不计入学生存档\"",
+          "      - button \"1 案前预判\" [ref=e80]",
+          "      - button \"2 验图绘卷\" [ref=e81]",
+          "      - button \"3 线索串联\" [ref=e82]",
+          "      - button \"4 残卷拨雾\" [ref=e83]",
+          "      - button \"5 定案复盘\" [ref=e84]",
+          "      - button \"结局预览\" [ref=e85]",
+          "      - button \"重置演示\" [ref=e86]",
+          "      - button \"退出演示\" [ref=e87]",
+          "      - sectionheader",
+          "        - paragraph",
+          "          - StaticText \"卷五 · 鉴往知来　/　打坐点 · 无AI空间\"",
+          "        - heading \"案前预判\" [level=1, ref=e88]",
+          "      - generic",
+          "        - generic",
+          "          - strong",
+          "            - StaticText \"05:00\"",
+          "          - StaticText \"静思余时\"",
+          "        - image \"老猴子\"",
+          "        - StaticText \"「道安天命人，且凭所知下判：最常发生，与后果最重，可是同一回事？」\"",
+          "        - paragraph",
+          "          - StaticText \"人/起表示单起事故死亡人数，不是个体致死概率。\"",
+          "      - generic",
+          "        - sectionheader",
+          "          - StaticText \"卷五 · 开局预判卡\"",
+          "          - StaticText \"道安 · 7338\"",
+          "        - group \"我判断的角度\"",
+          "          - Legend",
+          "            - StaticText \"我判断的角度\"",
+          "          - LabelText",
+          "            - radio \"事故频数\" [checked=true, ref=e96]",
+          "            - StaticText \"事故频数\"",
+          "          - LabelText",
+          "            - radio \"单起死亡人数（人/起）\" [checked=false, ref=e97]",
+          "            - StaticText \"单起死亡人数（人/起）\"",
+          "        - group \"我认为主要原因是（可多选）\"",
+          "          - Legend",
+          "            - StaticText \"我认为主要原因是（可多选）\"",
+          "          - checkbox \"超速\" [checked=false, ref=e90]",
+          "          - checkbox \"分心驾驶\" [checked=false, ref=e91]",
+          "          - checkbox \"疲劳驾驶\" [checked=false, ref=e92]",
+          "          - checkbox \"未按规定让行\" [checked=false, ref=e93]",
+          "          - checkbox \"其他主因\" [checked=false, ref=e94]",
+          "        - LabelText",
+          "          - StaticText \"简述判断依据\"",
+          "          - textbox \"简述判断依据\" [ref=e95]",
+          "        - paragraph",
+          "          - StaticText \"可随时编辑，完成即可提前交卷。\"",
+          "        - button \"朱砂封存 · 开卷验图 →\" [ref=e89]",
+          "- generic",
+          "  - banner",
+          "    - StaticText \"道安\"",
+          "    - LineBreak \"\\n\"",
+          "    - StaticText \"天命\"",
+          "    - StaticText \"卷五 · 鉴往知来\"",
+          "    - StaticText \"打坐 · 禁字诀\"",
+          "    - button \"← 首页\" [ref=e2]",
+          "    - navigation \"章节进度玉珠\" [ref=e3]",
+          "      - button \"案前预判\" [ref=e75]",
+          "        - StaticText \"案前预判\"",
+          "      - button \"验图绘卷\" [disabled, ref=e76]",
+          "        - StaticText \"验图绘卷\"",
+          "      - button \"线索串联\" [disabled, ref=e77]",
+          "        - StaticText \"线索串联\"",
+          "      - button \"残卷拨雾\" [disabled, ref=e78]",
+          "        - StaticText \"残卷拨雾\"",
+          "      - button \"定案复盘\" [disabled, ref=e79]",
+          "        - StaticText \"定案复盘\"",
+          "    - button \"行囊 Tab\" [expanded=false, ref=e4]",
+          "      - StaticText \"行囊\"",
+          "      - StaticText \"Tab\"",
+          "    - button \"切换玄石音\" [ref=e5]",
+          "      - StaticText \"玄石音\"",
+          "    - StaticText \"案前预判\"",
+          "  - status"
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "at": 1797285856.011033,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return !!d.querySelector(\"main h1\")})())"
+    ],
+    "at": 1797285856.830488,
+    "effects": {}
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797285858.398127,
+    "effects": {}
+  },
+  {
+    "args": [
+      "check",
+      "--element",
+      "@e92"
+    ],
+    "at": 1797285860.050588,
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "          - checkbox \"疲劳驾驶\" [checked=true, ref=e92]"
+        ],
+        "removedLines": 1,
+        "full": false,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "fill",
+      "--element",
+      "@e95",
+      "--value",
+      "教师视觉验证样例：这是同一张黄纸预判卡，封存后终局再拆。"
+    ],
+    "at": 1797285862.417439,
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "            - StaticText \"04:53\"",
+          "          - StaticText \"静思余时\"",
+          "        - image \"老猴子\"",
+          "        - StaticText \"「道安天命人，且凭所知下判：最常发生，与后果最重，可是同一回事？」\"",
+          "        - paragraph",
+          "          - StaticText \"人/起表示单起事故死亡人数，不是个体致死概率。\"",
+          "      - generic",
+          "        - sectionheader",
+          "          - StaticText \"卷五 · 开局预判卡\"",
+          "          - StaticText \"道安 · 7338\"",
+          "        - group \"我判断的角度\"",
+          "          - Legend",
+          "            - StaticText \"我判断的角度\"",
+          "          - LabelText",
+          "            - radio \"事故频数\" [checked=true, ref=e96]",
+          "            - StaticText \"事故频数\"",
+          "          - LabelText",
+          "            - radio \"单起死亡人数（人/起）\" [checked=false, ref=e97]",
+          "            - StaticText \"单起死亡人数（人/起）\"",
+          "        - group \"我认为主要原因是（可多选）\"",
+          "          - Legend",
+          "            - StaticText \"我认为主要原因是（可多选）\"",
+          "          - checkbox \"超速\" [checked=false, ref=e90]",
+          "          - checkbox \"分心驾驶\" [checked=false, ref=e91]",
+          "          - checkbox \"疲劳驾驶\" [checked=true, ref=e92]",
+          "          - checkbox \"未按规定让行\" [checked=false, ref=e93]",
+          "          - checkbox \"其他主因\" [checked=false, ref=e94]",
+          "        - LabelText",
+          "          - StaticText \"简述判断依据\"",
+          "          - textbox \"简述判断依据\" [ref=e95]: 教师视觉验证样例：这是同一张黄纸预判卡，封存后终局再拆。",
+          "            - StaticText \"教师视觉验证样例：这是同一张黄纸预判卡，封存后终局再拆。\""
+        ],
+        "removedLines": 30,
+        "full": false,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return d.querySelector(\".physical-prediction header b\").innerText})())"
+    ],
+    "at": 1797285862.728651,
+    "effects": {}
+  }
+]

@@ -1,0 +1,290 @@
+{
+  "securityAndApi": {
+    "studentHtmlStatus": 200,
+    "envLocalStatus": 404,
+    "frontendSkLeakCount": 0,
+    "apiStatus": {
+      "ok": true,
+      "configured": true,
+      "provider": "deepseek",
+      "model": "deepseek-chat"
+    },
+    "gateLockedApi403": {
+      "httpStatus": 403,
+      "ok": false,
+      "error": "GATE_LOCKED",
+      "message": "资质门槛未通过，老猴子法器尚未启封。"
+    },
+    "noAiApi403": {
+      "httpStatus": 403,
+      "ok": false,
+      "error": "NO_AI_LOCKED",
+      "message": "打坐禁字诀生效中，法器暂封。"
+    }
+  },
+  "screenshots": [
+    "01-mission-scroll-5000words-1305.png",
+    "18-mission-scroll-1500.png",
+    "20-mission-scroll-390.png",
+    "02-gate-fail-dual-buttons-1305.png",
+    "03-gate-fail-dual-buttons-1500.png",
+    "04-gate-fail-dual-buttons-390.png",
+    "05-bypass-draw-locked-1305.png",
+    "06-proof-pack-faqi-locked-popup-1305.png",
+    "07-proof-notes-and-locked-monkey-1305.png",
+    "08-topbar-faqi-locked-retest-1305.png",
+    "09-retest-midchapter-fail-1305.png",
+    "10-retest-passed-return-cta-1305.png",
+    "11-proof-preserved-deepseek-1305.png",
+    "12-scale-readable-1305.png",
+    "13-sit-meditation-1305.png",
+    "14-atlas-43countries-no-china-1305.png",
+    "15-rank-43countries-no-china-1305.png",
+    "16-report-5000words-and-upload-1305.png",
+    "19-report-5000words-1500.png",
+    "21-report-5000words-390.png",
+    "17-end-review-readable-1305.png"
+  ],
+  "viewports": [
+    {
+      "label": "mission-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "mission-1500",
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500,
+      "frameW": 1500,
+      "frameScrollW": 1500
+    },
+    {
+      "label": "mission-390",
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390,
+      "frameW": 390,
+      "frameScrollW": 390
+    },
+    {
+      "label": "gate-fail-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "gate-fail-1500",
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500,
+      "frameW": 1500,
+      "frameScrollW": 1500
+    },
+    {
+      "label": "gate-fail-390",
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390,
+      "frameW": 390,
+      "frameScrollW": 390
+    },
+    {
+      "label": "proof-notes-monkey-locked-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "scale-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "atlas-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "rank-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "report-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "report-1500",
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500,
+      "frameW": 1500,
+      "frameScrollW": 1500
+    },
+    {
+      "label": "report-390",
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390,
+      "frameW": 390,
+      "frameScrollW": 390
+    },
+    {
+      "label": "end-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    }
+  ],
+  "checks": {
+    "missionScrollBrief": {
+      "has5000Words": true,
+      "hasDomesticHint": true,
+      "zeroChinaPlaceholder": true
+    },
+    "firstFailDualPath": {
+      "scene": "gate",
+      "gateAttempted": true,
+      "gateBypassed": false,
+      "gatePassed": false,
+      "wrongIndices": [
+        1
+      ],
+      "hasHint": true,
+      "retryText": "重新作答 · 解锁老猴子\n→",
+      "bypassText": "暂不解锁 AI，直接入关",
+      "retryInView": true,
+      "bypassInView": true,
+      "hasNoSpoilerAns": true
+    },
+    "afterBypassState": {
+      "scene": "draw",
+      "gateAttempted": true,
+      "gateBypassed": true,
+      "gatePassed": false,
+      "isGateLocked": true,
+      "isGateBypassed": true,
+      "isGatePassed": false,
+      "monkeyLocked": true
+    },
+    "inProofLockedAndPackPopup": {
+      "isGateLocked": true,
+      "isGateBypassed": true,
+      "isGatePassed": false,
+      "monkeyGateLocked": true,
+      "packGateLocked": true,
+      "packOpenFaqiResult": false,
+      "packNotice": {
+        "visible": true,
+        "hasAction": true,
+        "btnText": "去补考资质门槛（解锁老猴子）"
+      }
+    },
+    "monkeyLockedPopover": {
+      "isLockedClass": true,
+      "popOpen": true,
+      "btnText": "去补考资质门槛（解锁老猴子）"
+    },
+    "topbarFaqiLocked": {
+      "navLocked": true,
+      "btnText": "去补考资质门槛（解锁老猴子）"
+    },
+    "reloadPersistenceWhileBypassed": {
+      "scene": "proof",
+      "id": "de",
+      "gateBypassed": true,
+      "gatePassed": false,
+      "trendStart": "2013年 3,339人",
+      "scopeNote": "德国 BASt 采用事故后 30 日内死亡口径（Getötete），2023 上半年为暂定值。",
+      "featuresNote": "城外普通公路（Außerorts）致死占比最高，高龄骑行与行人风险突出。",
+      "monkeyLocked": true
+    },
+    "midChapterRetestFail": {
+      "scene": "gate",
+      "returnScene": "proof",
+      "id": "de",
+      "retryText": "重新作答 · 解锁老猴子\n→",
+      "returnText": "返回刚才环节继续（一 · 译云）"
+    },
+    "retestPassUnlocked": {
+      "gatePassed": true,
+      "gateBypassed": false,
+      "returnScene": "proof",
+      "returnBtnText": "返回刚才环节继续（一 · 译云）\n→",
+      "monkeyLocked": false,
+      "isGateLocked": false,
+      "packGateLocked": false
+    },
+    "returnedToProofWithNotesIntact": {
+      "scene": "proof",
+      "id": "de",
+      "trendStart": "2013年 3,339人",
+      "trendEnd": "2022年 2,788人",
+      "trendDir": "down",
+      "scopeNote": "德国 BASt 采用事故后 30 日内死亡口径（Getötete），2023 上半年为暂定值。",
+      "featuresNote": "城外普通公路（Außerorts）致死占比最高，高龄骑行与行人风险突出。",
+      "monkeyLocked": false
+    },
+    "realDeepSeekAfterUnlock": {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "latencyMs": 760,
+      "zeroRawAsterisks": true
+    },
+    "meditationHardIsolation": {
+      "noAiActive": true,
+      "monkeyNoAiLocked": true,
+      "packNoAiLock": true,
+      "packFaqiDuringSit": false,
+      "monkeyRootHidden": true
+    },
+    "atlasPure43Countries": {
+      "chinaSlotCount": 0,
+      "pieceCount": 43
+    },
+    "rankPure43Countries": {
+      "chinaBoxCount": 0
+    },
+    "reportViewBriefAboveUpload": {
+      "scene": "report",
+      "hasBrief": true,
+      "briefAboveUpload": true,
+      "has5000Words": true,
+      "hasDomesticHint": true
+    },
+    "endReviewZeroChinaPlaceholder": true,
+    "legacySaveCompat": {
+      "scene": "proof",
+      "id": "de",
+      "legacyCompat": true,
+      "gatePassed": true,
+      "monkeyLocked": false
+    },
+    "consoleErrorCount": 0,
+    "consoleErrors": [],
+    "finalServer8906HttpStatus": 200
+  }
+}

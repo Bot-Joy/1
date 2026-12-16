@@ -1,0 +1,232 @@
+[
+  {
+    "id": "de-1970-2022",
+    "pages": 2,
+    "headerOffset": 0
+  },
+  {
+    "id": "dk-2020",
+    "pages": 11,
+    "headerOffset": 0
+  },
+  {
+    "id": "dk-2019",
+    "pages": 11,
+    "headerOffset": 0
+  },
+  {
+    "id": "dk-2018",
+    "pages": 11,
+    "headerOffset": 0
+  },
+  {
+    "id": "dk-2017",
+    "pages": 11,
+    "headerOffset": 0
+  },
+  {
+    "id": "dk-2015",
+    "pages": 11,
+    "headerOffset": 0
+  },
+  {
+    "id": "dk-2014",
+    "pages": 11,
+    "headerOffset": 0
+  },
+  {
+    "id": "dk-2013",
+    "pages": 11,
+    "headerOffset": 0
+  },
+  {
+    "id": "uk-2019",
+    "pages": 51,
+    "headerOffset": 0
+  },
+  {
+    "id": "uk-2018",
+    "pages": 41,
+    "headerOffset": 0
+  },
+  {
+    "id": "uk-2017",
+    "pages": 36,
+    "headerOffset": 0
+  },
+  {
+    "id": "uk-2016",
+    "pages": 28,
+    "headerOffset": 0
+  },
+  {
+    "id": "uk-2015",
+    "pages": 28,
+    "headerOffset": 0
+  },
+  {
+    "id": "uk-2014",
+    "pages": 24,
+    "headerOffset": 0
+  },
+  {
+    "id": "uk-2013",
+    "pages": 11,
+    "headerOffset": 0
+  },
+  {
+    "id": "us-2021",
+    "pages": 225,
+    "headerOffset": 149
+  },
+  {
+    "id": "us-2020",
+    "pages": 242,
+    "headerOffset": 149
+  },
+  {
+    "id": "us-2019",
+    "pages": 242,
+    "headerOffset": 149
+  },
+  {
+    "id": "us-2018",
+    "pages": 242,
+    "headerOffset": 149
+  },
+  {
+    "id": "us-2017",
+    "pages": 216,
+    "headerOffset": 149
+  },
+  {
+    "id": "us-2016",
+    "pages": 216,
+    "headerOffset": 149
+  },
+  {
+    "id": "us-2015",
+    "pages": 238,
+    "headerOffset": 298
+  },
+  {
+    "id": "us-2014",
+    "pages": 238,
+    "headerOffset": 149
+  },
+  {
+    "id": "us-2013",
+    "pages": 238,
+    "headerOffset": 149
+  },
+  {
+    "id": "fr-2023",
+    "pages": 52,
+    "headerOffset": 0
+  },
+  {
+    "id": "fr-2022",
+    "pages": 205,
+    "headerOffset": 0
+  },
+  {
+    "id": "fr-2021",
+    "pages": 205,
+    "headerOffset": 0
+  },
+  {
+    "id": "fr-2020",
+    "pages": 38,
+    "headerOffset": 0
+  },
+  {
+    "id": "fr-2019",
+    "pages": 14,
+    "headerOffset": 0
+  },
+  {
+    "id": "fr-2018",
+    "pages": 20,
+    "headerOffset": 0
+  },
+  {
+    "id": "fr-2017",
+    "pages": 9,
+    "headerOffset": 0
+  },
+  {
+    "id": "fr-2016",
+    "pages": 20,
+    "headerOffset": 0
+  },
+  {
+    "id": "fr-2015",
+    "pages": 20,
+    "headerOffset": 0
+  },
+  {
+    "id": "fr-2014",
+    "pages": 18,
+    "headerOffset": 0
+  },
+  {
+    "id": "itf-2023",
+    "pages": 80,
+    "headerOffset": 0
+  },
+  {
+    "id": "who-2023",
+    "pages": 1,
+    "headerOffset": 0
+  },
+  {
+    "id": "itf-2022",
+    "pages": 79,
+    "headerOffset": 0
+  },
+  {
+    "id": "itf-2021",
+    "pages": 67,
+    "headerOffset": 0
+  },
+  {
+    "id": "itf-2020",
+    "pages": 65,
+    "headerOffset": 0
+  },
+  {
+    "id": "itf-2019",
+    "pages": 60,
+    "headerOffset": 0
+  },
+  {
+    "id": "itf-2018",
+    "pages": 74,
+    "headerOffset": 0
+  },
+  {
+    "id": "itf-2017",
+    "pages": 586,
+    "headerOffset": 0
+  },
+  {
+    "id": "itf-2016",
+    "pages": 540,
+    "headerOffset": 0
+  },
+  {
+    "id": "itf-2015",
+    "pages": 490,
+    "headerOffset": 0
+  },
+  {
+    "id": "itf-2014",
+    "pages": 526,
+    "headerOffset": 0
+  },
+  {
+    "id": "itf-2013",
+    "pages": 458,
+    "headerOffset": 0
+  }
+]

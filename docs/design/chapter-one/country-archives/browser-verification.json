@@ -1,0 +1,403 @@
+{
+  "syntax": {
+    "passed": true,
+    "files": [
+      "ch1-country-archives-data.js",
+      "ch1-country-archives.js",
+      "ch1-reports.js"
+    ]
+  },
+  "stats": {
+    "reports": 46,
+    "pages": 6022,
+    "countries": 47,
+    "countriesWithYearEntries": 43,
+    "countryYears": 693,
+    "countryYearsWithMetrics": 691,
+    "metrics": 5979,
+    "facts": 965,
+    "notes": 578,
+    "indexedPages": 5104,
+    "textlessPages": 520,
+    "reportsWithTextlessPages": 23,
+    "fullyTextlessReports": [
+      "uk-2016",
+      "fr-2021"
+    ]
+  },
+  "viewports": [
+    {
+      "width": 1305,
+      "height": 863,
+      "scrollWidth": 1305,
+      "libraryWidth": 1189,
+      "libraryClient": 1189,
+      "screenshot": "archive-de-1305x863.png"
+    },
+    {
+      "width": 1500,
+      "height": 863,
+      "scrollWidth": 1500,
+      "libraryWidth": 1340,
+      "libraryClient": 1340,
+      "screenshot": "archive-de-1500x863.png"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "libraryWidth": 350,
+      "libraryClient": 350,
+      "screenshot": "archive-de-390x844.png"
+    }
+  ],
+  "countries": [
+    {
+      "country": "de",
+      "year": 2022,
+      "rows": 1,
+      "metrics": "全年死亡人数\n2.788\n人（BASt 30天死亡口径）\n单国官方报告 · p.1 ↗\n受伤人数\n361.134\n人\n单国官方报告 · p.1 ↗\n伤亡事故\n289.672\n起\n单国官方报告 · p.1 ↗\n相对风险率\n3,9\n人 / 十亿车公里（原表注 7：2022 暂定）\n单国官方报告 · p.1 ↗",
+      "links": [
+        "assets/ch1-reports/de/de-1970-2022.pdf#page=1",
+        "assets/ch1-reports/de/de-1970-2022.pdf#page=1",
+        "assets/ch1-reports/de/de-1970-2022.pdf#page=1",
+        "assets/ch1-reports/de/de-1970-2022.pdf#page=1",
+        "assets/ch1-reports/de/de-1970-2022.pdf#page=1",
+        "assets/ch1-reports/de/de-1970-2022.pdf#page=1",
+        "assets/ch1-reports/de/de-1970-2022.pdf#page=1",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=54",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=56",
+        "assets/ch1-reports/de/de-1970-2022.pdf#page=2",
+        "assets/ch1-reports/de/de-1970-2022.pdf#page=1",
+        "assets/ch1-reports/de/de-1970-2022.pdf#page=1",
+        "assets/ch1-reports/de/de-1970-2022.pdf#page=1",
+        "assets/ch1-reports/de/de-1970-2022.pdf#page=1",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36"
+      ],
+      "scrollWidth": 1500,
+      "width": 1500
+    },
+    {
+      "country": "dk",
+      "year": 2016,
+      "rows": 1,
+      "metrics": "全年死亡人数\n211\n人（ITF 2023 跨国汇总表；30天定义，详见原表脚注）\nITF 2023 · p.36 ↗\n相对风险率\n3.7\n人 / 十万人口（ITF 2018 风险率表）\nITF 2018 · p.60 ↗",
+      "links": [
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36",
+        "assets/ch1-reports/intl/itf-2018.pdf#page=60",
+        "assets/ch1-reports/intl/itf-2017.pdf#page=146",
+        "assets/ch1-reports/intl/itf-2017.pdf#page=146",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36",
+        "assets/ch1-reports/intl/itf-2022.pdf#page=30",
+        "assets/ch1-reports/intl/itf-2021.pdf#page=54",
+        "assets/ch1-reports/intl/itf-2020.pdf#page=42",
+        "assets/ch1-reports/intl/itf-2019.pdf#page=39",
+        "assets/ch1-reports/intl/itf-2018.pdf#page=59",
+        "assets/ch1-reports/intl/itf-2018.pdf#page=60",
+        "assets/ch1-reports/intl/itf-2018.pdf#page=60",
+        "assets/ch1-reports/intl/itf-2018.pdf#page=60",
+        "assets/ch1-reports/intl/itf-2017.pdf#page=20"
+      ],
+      "scrollWidth": 1500,
+      "width": 1500,
+      "screenshot": "archive-dk-2016-1500x863.png"
+    },
+    {
+      "country": "uk",
+      "year": 2022,
+      "rows": 1,
+      "metrics": "全年死亡人数\n1766\n较 2017–19 均值 ‑3.7%\n人（ITF 2023 最新年表 · 终值）\nITF 2023 · p.15 ↗",
+      "links": [
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36"
+      ],
+      "scrollWidth": 1500,
+      "width": 1500,
+      "screenshot": "archive-uk-2022-1500x863.png"
+    },
+    {
+      "country": "us",
+      "year": 2022,
+      "rows": 1,
+      "metrics": "全年死亡人数\n42 795\n较 2017–19 均值 16.0%\n人（ITF 2023 最新年表 · 暂定值）\nITF 2023 · p.15 ↗",
+      "links": [
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36"
+      ],
+      "scrollWidth": 1500,
+      "width": 1500,
+      "screenshot": "archive-us-2022-1500x863.png"
+    },
+    {
+      "country": "fr",
+      "year": 2015,
+      "rows": 1,
+      "metrics": "全年死亡人数\n3 461\n人（法国本土；30天死亡定义）\n单国官方报告 · p.2 ↗\n受伤人数\n70 802\n人（法国本土）\n单国官方报告 · p.2 ↗\n住院伤者\n26 595\n人（法国本土；住院超过24h）\n单国官方报告 · p.2 ↗\n伤亡事故\n56 603\n起（法国本土）\n单国官方报告 · p.2 ↗\n相对风险率\n5.4\n人 / 十万人口（ITF 2017 风险率表）\nITF 2017 · p.21 ↗",
+      "links": [
+        "assets/ch1-reports/fr/fr-2016.pdf#page=2",
+        "assets/ch1-reports/fr/fr-2016.pdf#page=2",
+        "assets/ch1-reports/fr/fr-2016.pdf#page=2",
+        "assets/ch1-reports/fr/fr-2016.pdf#page=2",
+        "assets/ch1-reports/intl/itf-2017.pdf#page=21",
+        "assets/ch1-reports/fr/fr-2015.pdf#page=3",
+        "assets/ch1-reports/intl/itf-2017.pdf#page=175",
+        "assets/ch1-reports/intl/itf-2017.pdf#page=179",
+        "assets/ch1-reports/intl/itf-2017.pdf#page=181",
+        "assets/ch1-reports/fr/fr-2015.pdf#page=2",
+        "assets/ch1-reports/intl/itf-2017.pdf#page=175",
+        "assets/ch1-reports/intl/itf-2016.pdf#page=174",
+        "assets/ch1-reports/intl/itf-2015.pdf#page=160",
+        "assets/ch1-reports/fr/fr-2016.pdf#page=2",
+        "assets/ch1-reports/fr/fr-2016.pdf#page=2",
+        "assets/ch1-reports/fr/fr-2016.pdf#page=2",
+        "assets/ch1-reports/fr/fr-2016.pdf#page=2",
+        "assets/ch1-reports/fr/fr-2015.pdf#page=2",
+        "assets/ch1-reports/fr/fr-2015.pdf#page=2",
+        "assets/ch1-reports/fr/fr-2015.pdf#page=2",
+        "assets/ch1-reports/fr/fr-2015.pdf#page=2",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36",
+        "assets/ch1-reports/intl/itf-2022.pdf#page=30",
+        "assets/ch1-reports/intl/itf-2021.pdf#page=54",
+        "assets/ch1-reports/intl/itf-2020.pdf#page=42",
+        "assets/ch1-reports/intl/itf-2019.pdf#page=39",
+        "assets/ch1-reports/intl/itf-2018.pdf#page=59",
+        "assets/ch1-reports/intl/itf-2017.pdf#page=19",
+        "assets/ch1-reports/intl/itf-2017.pdf#page=21",
+        "assets/ch1-reports/intl/itf-2017.pdf#page=21",
+        "assets/ch1-reports/intl/itf-2017.pdf#page=21",
+        "assets/ch1-reports/intl/itf-2016.pdf#page=24"
+      ],
+      "scrollWidth": 1500,
+      "width": 1500,
+      "screenshot": "archive-fr-2015-1500x863.png"
+    },
+    {
+      "country": "jp",
+      "year": 2022,
+      "rows": 1,
+      "metrics": "全年死亡人数\n3 216\n较 2017–19 均值 ‑22.9%\n人（ITF 2023 最新年表 · 终值）\nITF 2023 · p.15 ↗",
+      "links": [
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=56",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36"
+      ],
+      "scrollWidth": 1500,
+      "width": 1500,
+      "screenshot": "archive-jp-2022-1500x863.png"
+    },
+    {
+      "country": "se",
+      "year": 2022,
+      "rows": 1,
+      "metrics": "全年死亡人数\n227\n较 2017–19 均值 ‑14.7%\n人（ITF 2023 最新年表 · 终值）\nITF 2023 · p.15 ↗",
+      "links": [
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36"
+      ],
+      "scrollWidth": 1500,
+      "width": 1500,
+      "screenshot": "archive-se-2022-1500x863.png"
+    },
+    {
+      "country": "au",
+      "year": 2022,
+      "rows": 1,
+      "metrics": "全年死亡人数\n1 188\n较 2017–19 均值 0.5%\n人（ITF 2023 最新年表 · 暂定值）\nITF 2023 · p.15 ↗",
+      "links": [
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=54",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=56",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36"
+      ],
+      "scrollWidth": 1500,
+      "width": 1500
+    },
+    {
+      "country": "kr",
+      "year": 2022,
+      "rows": 1,
+      "metrics": "全年死亡人数\n2735\n较 2017–19 均值 ‑27.5%\n人（ITF 2023 最新年表 · 终值）\nITF 2023 · p.15 ↗",
+      "links": [
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=56",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36"
+      ],
+      "scrollWidth": 1500,
+      "width": 1500
+    },
+    {
+      "country": "nz",
+      "year": 2022,
+      "rows": 1,
+      "metrics": "全年死亡人数\n375\n较 2017–19 均值 1.6%\n人（ITF 2023 最新年表 · 暂定值）\nITF 2023 · p.15 ↗",
+      "links": [
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36"
+      ],
+      "scrollWidth": 1500,
+      "width": 1500
+    },
+    {
+      "country": "no",
+      "year": 2022,
+      "rows": 1,
+      "metrics": "全年死亡人数\n116\n较 2017–19 均值 8.4%\n人（ITF 2023 最新年表 · 终值）\nITF 2023 · p.15 ↗",
+      "links": [
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36"
+      ],
+      "scrollWidth": 1500,
+      "width": 1500
+    },
+    {
+      "country": "nl",
+      "year": 2022,
+      "rows": 1,
+      "metrics": "全年死亡人数\n745\n较 2017–19 均值 14.4%\n人（ITF 2023 最新年表 · 终值）\nITF 2023 · p.15 ↗",
+      "links": [
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36"
+      ],
+      "scrollWidth": 1500,
+      "width": 1500
+    },
+    {
+      "country": "es",
+      "year": 2022,
+      "rows": 1,
+      "metrics": "全年死亡人数\n1 746\n较 2017–19 均值 ‑2.8%\n人（ITF 2023 最新年表 · 终值）\nITF 2023 · p.15 ↗",
+      "links": [
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36"
+      ],
+      "scrollWidth": 1500,
+      "width": 1500
+    },
+    {
+      "country": "it",
+      "year": 2022,
+      "rows": 1,
+      "metrics": "全年死亡人数\n3 159\n较 2017–19 均值 ‑4.1%\n人（ITF 2023 最新年表 · 终值）\nITF 2023 · p.15 ↗",
+      "links": [
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=54",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=56",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36"
+      ],
+      "scrollWidth": 1500,
+      "width": 1500
+    },
+    {
+      "country": "ca",
+      "year": 2022,
+      "rows": 1,
+      "metrics": "全年死亡人数\n1934\n较 2017–19 均值 4.4%\n人（ITF 2023 最新年表 · 暂定值）\nITF 2023 · p.15 ↗",
+      "links": [
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=54",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=56",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=15",
+        "assets/ch1-reports/intl/itf-2023.pdf#page=36"
+      ],
+      "scrollWidth": 1500,
+      "width": 1500
+    }
+  ],
+  "unavailable": [
+    {
+      "country": "br",
+      "entries": 0,
+      "note": "巴西 · 共 0 个国家年份条目 · 点击年卷展开核查原文与 PDF 页码",
+      "screenshot": "archive-boundary-br.png"
+    },
+    {
+      "country": "in",
+      "entries": 0,
+      "note": "印度 · 共 0 个国家年份条目 · 点击年卷展开核查原文与 PDF 页码",
+      "screenshot": "archive-boundary-in.png"
+    },
+    {
+      "country": "cn",
+      "entries": 0,
+      "note": "中国 · 共 0 个国家年份条目 · 点击年卷展开核查原文与 PDF 页码",
+      "screenshot": "archive-boundary-cn.png"
+    }
+  ],
+  "partial2023": {
+    "text": "上半年死亡 · 暂定（非全年）\n1264\n‑0.6%\n人（仅2023上半年暂定值；不可作全年数）\nITF 2023 · p.11 ↗",
+    "notes": true
+  },
+  "who2021": {
+    "hasWHO": true,
+    "downloadLinks": 127
+  },
+  "whoScreenshot": "archive-denmark-who-2021.png",
+  "originals": {
+    "rows": 12,
+    "download": 12
+  },
+  "oldSave": {
+    "country": "jp",
+    "tool": "cailiao",
+    "view": "project",
+    "frameSame": true,
+    "nodeSame": true,
+    "rawSame": true,
+    "analysis": "旧档原答保留",
+    "legacy": "retain-me",
+    "steps": 7
+  },
+  "pack": [
+    {
+      "width": 1305,
+      "height": 863,
+      "scrollWidth": 1305,
+      "libraryWidth": 1082,
+      "libraryClient": 1082,
+      "screenshot": "archive-pack-jp-1305x863.png"
+    },
+    {
+      "width": 1500,
+      "height": 863,
+      "scrollWidth": 1500,
+      "libraryWidth": 1082,
+      "libraryClient": 1082,
+      "screenshot": "archive-pack-jp-1500x863.png"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "libraryWidth": 328,
+      "libraryClient": 328,
+      "screenshot": "archive-pack-jp-390x844.png"
+    }
+  ],
+  "meditationLock": {
+    "locked": true,
+    "packLocked": true,
+    "frameInert": true,
+    "scene": "sit",
+    "aiOpen": false,
+    "tool": "cailiao"
+  },
+  "lockScreenshot": "archive-meditation-ai-lock.png",
+  "errors": [],
+  "console": {
+    "entries": [],
+    "truncated": false
+  },
+  "allPassed": true
+}

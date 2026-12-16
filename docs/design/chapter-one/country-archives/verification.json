@@ -1,0 +1,525 @@
+{
+  "allPassed": true,
+  "method": "Fresh pypdf re-extraction (no cache); exhaustive SHA-256, page bounds, verbatim quotes & headers, whole-token anti-truncation number validation, explicit year binding, HTTP 200 checks, plus 50-row fixed-seed audit sample.",
+  "stats": {
+    "reports": 46,
+    "pages": 6022,
+    "countries": 47,
+    "countriesWithYearEntries": 43,
+    "countryYears": 693,
+    "countryYearsWithMetrics": 691,
+    "metrics": 5979,
+    "facts": 965,
+    "notes": 578,
+    "indexedPages": 5104,
+    "textlessPages": 520,
+    "reportsWithTextlessPages": 23,
+    "fullyTextlessReports": [
+      "uk-2016",
+      "fr-2021"
+    ]
+  },
+  "checks": 64331,
+  "checkCounts": {
+    "explicitMetricYear": 5979,
+    "filename": 7555,
+    "headerPageBounds": 5923,
+    "http200": 7,
+    "indexPageBounds": 5104,
+    "indexVerbatim": 5104,
+    "intactNumberToken": 5979,
+    "pageBounds": 7555,
+    "pageCount": 46,
+    "pageLink": 7555,
+    "sha256": 46,
+    "verbatimExcerpt": 7555,
+    "verbatimYearHeader": 5923
+  },
+  "freshlyParsedEvidencePages": 2188,
+  "sampleSeed": 430410,
+  "sample": [
+    {
+      "country": "de",
+      "year": 2021,
+      "key": "injuries",
+      "value": "323.129",
+      "unit": "人",
+      "source": "de-1970-2022",
+      "page": 1
+    },
+    {
+      "country": "fi",
+      "year": 1980,
+      "key": "fatalityRate",
+      "value": "11.6",
+      "unit": "人 / 十万人口（ITF 2013 风险率表）",
+      "source": "itf-2013",
+      "page": 15
+    },
+    {
+      "country": "be",
+      "year": 1990,
+      "key": "fatalityRate",
+      "value": "19.9",
+      "unit": "人 / 十万人口（ITF 2014 风险率表）",
+      "source": "itf-2014",
+      "page": 22
+    },
+    {
+      "country": "dk",
+      "year": 1980,
+      "key": "fatalityRate",
+      "value": "13.5",
+      "unit": "人 / 十万人口（ITF 2015 风险率表）",
+      "source": "itf-2015",
+      "page": 24
+    },
+    {
+      "country": "ie",
+      "year": 2012,
+      "key": "fatalityRate",
+      "value": "3.5",
+      "unit": "人 / 十万人口（ITF 2014 风险率表）",
+      "source": "itf-2014",
+      "page": 22
+    },
+    {
+      "country": "no",
+      "year": 2000,
+      "key": "fatalityRate",
+      "value": "10.5",
+      "unit": "人 / 十亿车公里（VKT）（ITF 2020 风险率表）",
+      "source": "itf-2020",
+      "page": 44
+    },
+    {
+      "country": "ie",
+      "year": 1990,
+      "key": "fatalityRate",
+      "value": "4.5",
+      "unit": "人 / 万辆注册机动车（ITF 2018 风险率表）",
+      "source": "itf-2018",
+      "page": 60
+    },
+    {
+      "country": "si",
+      "year": 2018,
+      "key": "fatalityRate",
+      "value": "4.4",
+      "unit": "人 / 十万人口（ITF 2020 风险率表）",
+      "source": "itf-2020",
+      "page": 44
+    },
+    {
+      "country": "ca",
+      "year": 2011,
+      "key": "fatalityRate",
+      "value": "6.5b",
+      "unit": "人 / 十万人口（ITF 2013 风险率表）",
+      "source": "itf-2013",
+      "page": 15
+    },
+    {
+      "country": "de",
+      "year": 2013,
+      "key": "fatalities",
+      "value": "3 339",
+      "unit": "人（ITF 2020 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2020",
+      "page": 42
+    },
+    {
+      "country": "be",
+      "year": 2013,
+      "key": "fatalities",
+      "value": "764",
+      "unit": "人（ITF 2022 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2022",
+      "page": 30
+    },
+    {
+      "country": "no",
+      "year": 1990,
+      "key": "fatalityRate",
+      "value": "1.4",
+      "unit": "人 / 万辆注册机动车（ITF 2017 风险率表）",
+      "source": "itf-2017",
+      "page": 21
+    },
+    {
+      "country": "no",
+      "year": 2016,
+      "key": "fatalityRate",
+      "value": "3.0",
+      "unit": "人 / 十亿车公里（VKT）（ITF 2018 风险率表）",
+      "source": "itf-2018",
+      "page": 60
+    },
+    {
+      "country": "nz",
+      "year": 2011,
+      "key": "fatalities",
+      "value": "284",
+      "unit": "人（ITF 2014 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2014",
+      "page": 10
+    },
+    {
+      "country": "fi",
+      "year": 2010,
+      "key": "fatalityRate",
+      "value": "5.1",
+      "unit": "人 / 十亿车公里（VKT）（ITF 2019 风险率表）",
+      "source": "itf-2019",
+      "page": 40
+    },
+    {
+      "country": "be",
+      "year": 2010,
+      "key": "fatalityRate",
+      "value": "8.5",
+      "unit": "人 / 十亿车公里（VKT）（ITF 2018 风险率表）",
+      "source": "itf-2018",
+      "page": 60
+    },
+    {
+      "country": "be",
+      "year": 2000,
+      "key": "fatalityRate",
+      "value": "14.4",
+      "unit": "人 / 十万人口（ITF 2013 风险率表）",
+      "source": "itf-2013",
+      "page": 15
+    },
+    {
+      "country": "is",
+      "year": 2016,
+      "key": "fatalities",
+      "value": "18",
+      "unit": "人（ITF 2019 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2019",
+      "page": 39
+    },
+    {
+      "country": "ie",
+      "year": 2021,
+      "key": "fatalities",
+      "value": "138",
+      "unit": "人（ITF 2022 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2022",
+      "page": 30
+    },
+    {
+      "country": "uy",
+      "year": 2019,
+      "key": "fatalities",
+      "value": "422",
+      "unit": "人（ITF 2020 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2020",
+      "page": 43
+    },
+    {
+      "country": "be",
+      "year": 2017,
+      "key": "fatalities",
+      "value": "609",
+      "unit": "人（ITF 2021 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2021",
+      "page": 54
+    },
+    {
+      "country": "no",
+      "year": 2011,
+      "key": "fatalities",
+      "value": "168",
+      "unit": "人（ITF 2020 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2020",
+      "page": 42
+    },
+    {
+      "country": "cl",
+      "year": 2013,
+      "key": "fatalities",
+      "value": "2 103",
+      "unit": "人（ITF 2021 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2021",
+      "page": 54
+    },
+    {
+      "country": "lt",
+      "year": 2021,
+      "key": "fatalities",
+      "value": "148",
+      "unit": "人（ITF 2022 最新年表 · 终值）",
+      "source": "itf-2022",
+      "page": 15
+    },
+    {
+      "country": "pt",
+      "year": 2015,
+      "key": "fatalities",
+      "value": "593",
+      "unit": "人（ITF 2018 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2018",
+      "page": 59
+    },
+    {
+      "country": "kh",
+      "year": 2012,
+      "key": "fatalities",
+      "value": "1 966",
+      "unit": "人（ITF 2019 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2019",
+      "page": 39
+    },
+    {
+      "country": "kr",
+      "year": 2010,
+      "key": "fatalityRate",
+      "value": "11.3",
+      "unit": "人 / 十万人口（ITF 2015 风险率表）",
+      "source": "itf-2015",
+      "page": 24
+    },
+    {
+      "country": "gr",
+      "year": 2010,
+      "key": "fatalities",
+      "value": "1 258",
+      "unit": "人（ITF 2016 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2016",
+      "page": 23
+    },
+    {
+      "country": "cr",
+      "year": 2013,
+      "key": "fatalities",
+      "value": "644",
+      "unit": "人（ITF 2019 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2019",
+      "page": 39
+    },
+    {
+      "country": "it",
+      "year": 2012,
+      "key": "fatalities",
+      "value": "3 753",
+      "unit": "人（ITF 2021 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2021",
+      "page": 54
+    },
+    {
+      "country": "lt",
+      "year": 2011,
+      "key": "fatalities",
+      "value": "296",
+      "unit": "人（ITF 2014 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2014",
+      "page": 10
+    },
+    {
+      "country": "lu",
+      "year": 1990,
+      "key": "fatalityRate",
+      "value": "3.3",
+      "unit": "人 / 万辆注册机动车（ITF 2016 风险率表）",
+      "source": "itf-2016",
+      "page": 25
+    },
+    {
+      "country": "cl",
+      "year": 2021,
+      "key": "fatalities",
+      "value": "2052",
+      "unit": "人（ITF 2023 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2023",
+      "page": 36
+    },
+    {
+      "country": "lu",
+      "year": 2012,
+      "key": "fatalities",
+      "value": "34",
+      "unit": "人（ITF 2020 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2020",
+      "page": 42
+    },
+    {
+      "country": "il",
+      "year": 2012,
+      "key": "fatalityRate",
+      "value": "5.2",
+      "unit": "人 / 十亿车公里（VKT）（ITF 2014 风险率表）",
+      "source": "itf-2014",
+      "page": 22
+    },
+    {
+      "country": "cr",
+      "year": 2014,
+      "key": "fatalities",
+      "value": "682",
+      "unit": "人（ITF 2019 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2019",
+      "page": 39
+    },
+    {
+      "country": "es",
+      "year": 2010,
+      "key": "fatalities",
+      "value": "2 478",
+      "unit": "人（ITF 2018 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2018",
+      "page": 59
+    },
+    {
+      "country": "au",
+      "year": 2013,
+      "key": "fatalities",
+      "value": "1 185",
+      "unit": "人（ITF 2023 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2023",
+      "page": 36
+    },
+    {
+      "country": "fr",
+      "year": 2015,
+      "key": "fatalities",
+      "value": "3 461",
+      "unit": "人（ITF 2018 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2018",
+      "page": 59
+    },
+    {
+      "country": "it",
+      "year": 2018,
+      "key": "fatalities",
+      "value": "3 325",
+      "unit": "人（ITF 2019 最新年表 · 终值）",
+      "source": "itf-2019",
+      "page": 38
+    },
+    {
+      "country": "il",
+      "year": 2012,
+      "key": "fatalities",
+      "value": "261",
+      "unit": "人（ITF 2016 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2016",
+      "page": 23
+    },
+    {
+      "country": "fi",
+      "year": 2013,
+      "key": "fatalities",
+      "value": "258",
+      "unit": "人（ITF 2017 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2017",
+      "page": 19
+    },
+    {
+      "country": "kh",
+      "year": 2011,
+      "key": "fatalities",
+      "value": "1 905",
+      "unit": "人（ITF 2018 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2018",
+      "page": 59
+    },
+    {
+      "country": "se",
+      "year": 2011,
+      "key": "fatalities",
+      "value": "319",
+      "unit": "人（ITF 2017 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2017",
+      "page": 19
+    },
+    {
+      "country": "de",
+      "year": 2021,
+      "key": "injuryCrashes",
+      "value": "258.987",
+      "unit": "起",
+      "source": "de-1970-2022",
+      "page": 1
+    },
+    {
+      "country": "lu",
+      "year": 2017,
+      "key": "fatalities",
+      "value": "25",
+      "unit": "人（ITF 2023 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2023",
+      "page": 36
+    },
+    {
+      "country": "lt",
+      "year": 2016,
+      "key": "fatalities",
+      "value": "188",
+      "unit": "人（ITF 2022 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2022",
+      "page": 30
+    },
+    {
+      "country": "dk",
+      "year": 2011,
+      "key": "fatalities",
+      "value": "220",
+      "unit": "人（ITF 2018 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2018",
+      "page": 59
+    },
+    {
+      "country": "hu",
+      "year": 2013,
+      "key": "fatalityRate",
+      "value": "6.0",
+      "unit": "人 / 十万人口（ITF 2015 风险率表）",
+      "source": "itf-2015",
+      "page": 24
+    },
+    {
+      "country": "uy",
+      "year": 2011,
+      "key": "fatalities",
+      "value": "572",
+      "unit": "人（ITF 2022 跨国汇总表；30天定义，详见原表脚注）",
+      "source": "itf-2022",
+      "page": 30
+    }
+  ],
+  "routes": [
+    {
+      "path": "student.html",
+      "status": 200
+    },
+    {
+      "path": "assets/ch1-reports/manifest.json",
+      "status": 200
+    },
+    {
+      "path": "assets/ch1-reports/country-archives.json",
+      "status": 200
+    },
+    {
+      "path": "ch1-country-archives-data.js",
+      "status": 200
+    },
+    {
+      "path": "ch1-country-archives.js",
+      "status": 200
+    },
+    {
+      "path": "ch1-reports.js",
+      "status": 200
+    },
+    {
+      "path": "ch1-reports.css",
+      "status": 200
+    }
+  ],
+  "failures": [],
+  "totalFailures": 0,
+  "limits": "Verbatim & token-boundary checks prove exact existence in source PDFs without truncation or fabrication. Statistical definitions (e.g., GB vs UK, Metropolitan vs All France, provisional vs final) remain distinct and are explicitly labelled."
+}

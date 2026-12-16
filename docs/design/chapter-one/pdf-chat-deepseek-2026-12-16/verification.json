@@ -1,0 +1,199 @@
+{
+  "securityAndApi": {
+    "gitignoreHasEnvLocal": true,
+    "gitCheckIgnorePassed": true,
+    "envLocalUntracked": true,
+    "frontendSkLeakCount": 0,
+    "httpEnvLocalStatus": 404,
+    "apiStatus": {
+      "ok": true,
+      "configured": true,
+      "provider": "deepseek",
+      "model": "deepseek-chat"
+    },
+    "pdfRangeStatus": 206,
+    "pdfMime": "application/pdf",
+    "noAiApiLock": {
+      "httpStatus": 403,
+      "ok": false,
+      "error": "NO_AI_LOCKED",
+      "message": "打坐禁字诀生效中，法器暂封。"
+    }
+  },
+  "screenshots": [
+    "01-faqi-empty-welcome-1305.png",
+    "02-faqi-deepseek-reply-1305.png",
+    "03-faqi-deepseek-reply-1500.png",
+    "04-ch1-proof-de-fullwidth-1305.png",
+    "05-ch1-proof-de-fullwidth-1500.png",
+    "06-ch1-proof-de-itf2023-1305.png",
+    "07-ch1-monkey-drawer-welcome-1305.png",
+    "08-ch1-monkey-drawer-deepseek-1305.png",
+    "09-ch1-monkey-drawer-deepseek-1500.png",
+    "10-ch1-pack-faqi-synced-1305.png",
+    "11-ch1-meditation-noai-locked-1305.png",
+    "12-faqi-mobile-390.png",
+    "13-ch1-proof-de-mobile-390.png",
+    "14-ch1-monkey-drawer-mobile-390.png"
+  ],
+  "checks": {
+    "topbarFaqiEmpty": {
+      "view": "faqi",
+      "configured": true,
+      "online": true,
+      "statusBadgeText": "DeepSeek 实时已连通",
+      "quickCount": 4,
+      "quickInsideLog": true,
+      "wbRatio": 0.664,
+      "wbHeight": 552
+    },
+    "topbarDeepSeekTranslation": {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "latencyMs": 4482,
+      "e2eElapsedMs": 5065,
+      "replyLen": 815,
+      "hasRawDoubleAsterisk": false,
+      "footInViewport": true,
+      "footBottom": 821,
+      "quickCountDuringPending": 0,
+      "quickCountAfter": 0
+    },
+    "clearRestoresQuickPrompts": {
+      "msgs": 0,
+      "quickCount": 4
+    },
+    "ch1PdfFullWidth1305": {
+      "iframeSrc": "../assets/ch1-reports/de/de-1970-2022.pdf#navpanes=0&view=FitH",
+      "endsWithFitH": true,
+      "hasPageHash": false,
+      "fullBtnHref": "../assets/ch1-reports/de/de-1970-2022.pdf#navpanes=0&view=FitH",
+      "dlBtnHref": "../assets/ch1-reports/de/de-1970-2022.pdf",
+      "tabCount": 12,
+      "redundantInfoRowCount": 0,
+      "headHeight": 37,
+      "wbHeight": 763,
+      "pdfHeight": 723,
+      "pdfHeightRatio": 0.947,
+      "wbWidthRatio": 0.644
+    },
+    "itf2023ViewerSrc": "../assets/ch1-reports/intl/itf-2023.pdf#navpanes=0&view=FitH",
+    "ch1DrawerWelcome1305": {
+      "open": true,
+      "hasBackdrop": true,
+      "width": 480,
+      "height": 761,
+      "heightRatio": 0.948,
+      "connText": "DeepSeek 实时已连通",
+      "quickCount": 4,
+      "quickInsideLog": true
+    },
+    "ch1DrawerDeepSeekChat": {
+      "domMsgCount": 4,
+      "quickCountAfter": 0,
+      "quickBoxCountAfter": 0,
+      "hasClearBtn": true,
+      "hasRawDoubleAsterisk": false,
+      "lastAssistantPreview": "道安天命人，此句译文如下：译文> 农村道路（Außerorts，即非城市道路）上死亡 2,788 人；重伤定义为住院至少 24 小时。术语拆解Getötete：德语「死亡者」，对应英文 fatalities / persons killed",
+      "quickCountDuringPending": 0,
+      "providers": [
+        "deepseek",
+        "deepseek"
+      ],
+      "latenciesMs": [
+        2645,
+        2926
+      ],
+      "e2eQuickMs": 3621,
+      "e2eTranslateMs": 3331
+    },
+    "packFaqiSpaciousSync": {
+      "activeTool": "faqi",
+      "msgCount": 4,
+      "quickCount": 0,
+      "wbRatio": 0.676,
+      "wbWidth": 731,
+      "wbHeight": 683,
+      "hasRawDoubleAsterisk": false
+    },
+    "meditationTripleLock": {
+      "noAiActive": true,
+      "topbarSealed": true,
+      "packFaqiSealed": true,
+      "packOpenAttempt": false,
+      "agentSendBlocked": true,
+      "frameMonkeyHidden": true,
+      "frameMonkeyBtnCount": 0
+    },
+    "consoleErrorCount": 0,
+    "pageErrorCount": 0,
+    "consoleErrors": [],
+    "pageErrors": []
+  },
+  "viewports": [
+    {
+      "label": "faqi-empty-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305
+    },
+    {
+      "label": "faqi-deepseek-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305
+    },
+    {
+      "label": "faqi-deepseek-1500",
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500
+    },
+    {
+      "label": "ch1-proof-de-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "ch1-proof-de-1500",
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500,
+      "frameW": 1500,
+      "frameScrollW": 1500
+    },
+    {
+      "label": "ch1-monkey-drawer-1500",
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500,
+      "frameW": 1500,
+      "frameScrollW": 1500
+    },
+    {
+      "label": "faqi-mobile-390",
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390
+    },
+    {
+      "label": "ch1-proof-de-mobile-390",
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390,
+      "frameW": 390,
+      "frameScrollW": 390
+    },
+    {
+      "label": "ch1-monkey-drawer-mobile-390",
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390,
+      "frameW": 390,
+      "frameScrollW": 390
+    }
+  ]
+}

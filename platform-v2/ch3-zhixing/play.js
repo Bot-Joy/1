@@ -1,1692 +1,1786 @@
-/* Chapter 3 v5: 6-scene strictly-sequential single-screen flow + 3-step inquiry-as-mirror progressive reveal + dual-entry Old Monkey AI + radial mind-map KG. */
+/* Chapter 3 · 智行合一 (v7: Clean 3-Block Unified Mindmap Upload + 5-Question Gate Quiz + Global Old Monkey DeepSeek). */
 (() => {
   'use strict';
+
   const C = window.ZHIXING_CONTENT;
   const host = parent.DaoanCh3;
-  const main = document.querySelector('main');
-  const monkeyDock = document.querySelector('#monkeyDock');
-  const labels = [
-    '序 · 雨夜受命',
-    '一 · 门槛资质',
-    '二 · 宣传语追问',
-    '三 · 拼知识图谱',
-    '四 · 自评呈卷',
-    '终 · 辨伪归真'
-  ];
-  const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const main = document.getElementById('stageMain');
+  const monkeyRoot = document.getElementById('monkeyFloatRoot');
+  const lightboxRoot = document.getElementById('lightboxRoot');
+  const toolsModalRoot = document.getElementById('toolsModalRoot');
+  const noticeEl = document.getElementById('notice');
+  const saveStatusEl = document.getElementById('saveStatus');
 
-  function freshClaims() {
-    return Object.fromEntries(C.claims.map(c => [c.id, {
-      revealedLevel: 0,
-      step1: '',
-      step2: '',
-      step3Source: '',
-      seal: '',
-      done: false,
-      doneAt: null
-    }]));
+  const VALID_SCENES = ['intro', 'gate', 'upload', 'end'];
+  const ZH_NUMS = ['一', '二', '三', '四', '五'];
+
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
+
+  function sound(method = 'playNavClick') {
+    parent.DaoanSFX?.[method]?.();
   }
 
-  function freshSelfChecks() {
-    return Object.fromEntries(C.selfCheckItems.map(item => [item.id, false]));
+  function formatSize(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function formatTime(ts) {
+    const d = new Date(ts || Date.now());
+    const p = x => String(x).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  function extOf(name) {
+    const parts = String(name || '').toLowerCase().split('.');
+    return parts.length > 1 ? parts.pop() : '';
+  }
+
+  function getGateQuestions() {
+    const ch = parent.DAOAN_GATE_QUIZ_BANK?.getChapter?.(3);
+    return Array.isArray(ch?.questions) ? ch.questions : [];
   }
 
   function fresh() {
     return {
-      schemaVersion: 5,
+      schemaVersion: 6,
       version: C.version,
-      scene: 0,
-      reached: 0,
-      claimed: null,
-      quiz: ['', '', '', ''],
-      quizAt: null,
-      qualPassed: false,
-      activeClaimId: C.claims[0].id,
-      claimStep: 1,
-      claims: freshClaims(),
-      graphPlacements: {},
-      customNodes: [],
-      conclusion: '',
-      selfChecks: freshSelfChecks(),
+      scene: 'intro',
+      gatePassed: false,
+      gateBypassed: false,
+      gate: {
+        passed: false,
+        bypassed: false,
+        attempted: false,
+        attempts: 0,
+        answers: {},
+        wrongIndices: [],
+        returnScene: '',
+        passedAt: null,
+        demoBypass: false
+      },
+      files: [],
       reflection: '',
-      aiChat: [],
       submission: null,
       log: []
+    };
+  }
+
+  function normalizeFileRecord(f, fallbackIdx = 0) {
+    if (!f || typeof f !== 'object' || !f.name) return null;
+    const ext = String(f.ext || extOf(f.name) || '').toLowerCase();
+    const isImage = typeof f.isImage === 'boolean' ? f.isImage : C.imageExts.includes(ext);
+    return {
+      id: f.id || `file-${fallbackIdx}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      name: String(f.name),
+      size: Number(f.size) || 0,
+      ext,
+      mime: String(f.mime || ''),
+      isImage,
+      dataUrl: typeof f.dataUrl === 'string' ? f.dataUrl : '',
+      uploadedAt: f.uploadedAt || formatTime(Date.now())
     };
   }
 
   function hydrate(raw) {
     const base = fresh();
     if (!raw || typeof raw !== 'object' || Object.keys(raw).length === 0) return base;
-    if (raw.schemaVersion !== 5) {
-      base.log.push({ event: '旧版残留草稿自动初始化为逐阶追问显影新流程', at: Date.now() });
+    if (raw.schemaVersion !== 6) {
+      // Smooth legacy compatibility for older Chapter 3 saves (v1-v5)
+      if (typeof raw.reflection === 'string' && raw.reflection.trim()) {
+        base.reflection = raw.reflection.trim();
+      }
+      base.log.push({ event: '旧版卷三存档已平滑升级至思维导图呈卷结构', at: Date.now() });
       return base;
     }
-    const merged = { ...base, ...raw, schemaVersion: 5, version: C.version };
-    merged.scene = Math.max(0, Math.min(5, Number(merged.scene) || 0));
-    merged.reached = Math.max(merged.scene, Math.min(5, Number(merged.reached) || 0));
-    if (!Array.isArray(merged.quiz) || merged.quiz.length !== 4) merged.quiz = ['', '', '', ''];
-    merged.claims = freshClaims();
-    if (raw.claims && typeof raw.claims === 'object') {
-      for (const c of C.claims) {
-        if (raw.claims[c.id]) {
-          const rec = { ...merged.claims[c.id], ...raw.claims[c.id] };
-          rec.revealedLevel = Math.max(0, Math.min(3, Number(rec.revealedLevel) || 0));
-          merged.claims[c.id] = rec;
-        }
-      }
+    const merged = {
+      ...base,
+      schemaVersion: 6,
+      version: C.version,
+      scene: raw.scene || base.scene
+    };
+    const rawGate = raw.gate && typeof raw.gate === 'object' ? raw.gate : {};
+    merged.gate = {
+      ...base.gate,
+      ...rawGate,
+      answers: rawGate.answers && typeof rawGate.answers === 'object' ? { ...rawGate.answers } : {},
+      wrongIndices: Array.isArray(rawGate.wrongIndices)
+        ? rawGate.wrongIndices.filter(i => Number.isInteger(i) && i >= 0)
+        : []
+    };
+    if (raw.gatePassed === true) merged.gate.passed = true;
+    if (merged.gate.passed) {
+      merged.gate.bypassed = false;
+      merged.gate.wrongIndices = [];
+    } else if (raw.gateBypassed === true) {
+      merged.gate.bypassed = true;
     }
-    merged.selfChecks = { ...freshSelfChecks(), ...(raw.selfChecks && typeof raw.selfChecks === 'object' ? raw.selfChecks : {}) };
-    if (!merged.graphPlacements || typeof merged.graphPlacements !== 'object') merged.graphPlacements = {};
-    if (!Array.isArray(merged.customNodes)) merged.customNodes = [];
-    if (!Array.isArray(merged.aiChat)) merged.aiChat = [];
-    if (!Array.isArray(merged.log)) merged.log = [];
-    if (!merged.activeClaimId || !C.claims.some(c => c.id === merged.activeClaimId)) {
-      merged.activeClaimId = (C.claims.find(c => !merged.claims[c.id]?.done) || C.claims[0]).id;
+    merged.gatePassed = !!merged.gate.passed;
+    merged.gateBypassed = !!(merged.gate.bypassed && !merged.gate.passed);
+
+    // Smoothly merge unified files + legacy schemaVersion 6 fields (mainMap / overallMap / detailMaps / referenceFiles)
+    const collected = [];
+    const seen = new Set();
+    const pushUnique = item => {
+      const rec = normalizeFileRecord(item, collected.length);
+      if (!rec) return;
+      const key = rec.id || `${rec.name}:${rec.size}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      collected.push(rec);
+    };
+    if (Array.isArray(raw.files)) raw.files.forEach(pushUnique);
+    if (raw.mainMap) pushUnique(raw.mainMap);
+    if (raw.overallMap) pushUnique(raw.overallMap);
+    if (Array.isArray(raw.detailMaps)) raw.detailMaps.forEach(pushUnique);
+    if (Array.isArray(raw.referenceFiles)) raw.referenceFiles.forEach(pushUnique);
+
+    merged.files = collected;
+    merged.reflection = typeof raw.reflection === 'string' ? raw.reflection : '';
+    merged.submission = raw.submission && typeof raw.submission === 'object' ? { ...raw.submission } : null;
+    merged.log = Array.isArray(raw.log) ? raw.log.slice(-40) : [];
+
+    if (!VALID_SCENES.includes(merged.scene)) {
+      merged.scene = merged.submission ? 'end' : (merged.gatePassed || merged.gateBypassed ? 'upload' : 'intro');
     }
-    merged.claimStep = [1, 2, 3].includes(Number(merged.claimStep)) ? Number(merged.claimStep) : 1;
-    if (merged.submission) {
-      merged.reached = 5;
-      if (merged.scene !== 5) merged.scene = 5;
-    } else if (merged.scene === 5) {
-      merged.scene = Math.min(4, merged.reached);
+    if (merged.scene === 'end' && !merged.submission) {
+      merged.scene = 'upload';
     }
     return merged;
   }
 
   let s = hydrate(host.loadForStage());
+  let gateIdx = 0;
+  let gateLastSubmittedAnswers = null;
+  let floatMonkeyOpen = false;
+  let monkeyGatePopOpen = false;
+  let lightboxItem = null;
+  let toolsModalOpen = false;
+  let noticeTimer = null;
+  let introUnfurl = false;
+  let gateUnfurl = false;
   let paused = false;
-  let statusTimer;
-  let restartTimer;
-  let orderOpen = false;
-  let quizIdx = Math.max(0, s.quiz.findIndex(v => v === '') === -1 ? 0 : s.quiz.findIndex(v => v === ''));
-  let justRevealedLevel = 0;
-  let reviewTab = 'compare';
-  let restartPending = false;
-  let selectedCardId = null;
-  let draggingCardId = null;
-  let customBranch = 'inquiry';
-  let customTitle = '';
-  let customNote = '';
-  let customFormOpen = false;
-  let monkeyOpen = false;
-  let monkeyDraft = '';
-  let wireResizeObserver = null;
-  let lastRenderedScene = -1;
-  const scrolls = {};
 
-  const btn = (action, text, cls = 'primary', extra = '') => `<button type="button" class="${cls}" data-action="${action}" ${extra}>${text}</button>`;
+  // Initialize gateIdx to first wrong or first unanswered
+  (() => {
+    const qs = getGateQuestions();
+    if (s.gate.wrongIndices.length) {
+      gateIdx = s.gate.wrongIndices[0];
+    } else {
+      const idx = qs.findIndex((_, i) => !s.gate.answers[i]);
+      gateIdx = idx >= 0 ? idx : 0;
+    }
+  })();
 
-  function sound(method = 'playNavClick') { parent.DaoanSFX?.[method]?.(); }
-
-  function notify(message) {
-    const el = document.querySelector('#notice');
-    el.textContent = message;
-    el.classList.add('visible');
-    clearTimeout(statusTimer);
-    statusTimer = setTimeout(() => el.classList.remove('visible'), 3200);
+  function gatePassed() {
+    return !!s.gate.passed;
   }
 
-  function completedClaimsCount() {
-    return C.claims.filter(c => s.claims[c.id]?.done).length;
+  function gateBypassed() {
+    return !gatePassed() && !!s.gate.bypassed;
   }
 
-  function getPoolCards() {
-    return C.claims
-      .filter(c => s.claims[c.id]?.done)
-      .map(c => {
-        const rec = s.claims[c.id];
-        return {
-          id: 'card-' + c.id,
-          claimId: c.id,
-          title: c.title,
-          shortTitle: c.shortTitle,
-          source: c.source,
-          seal: rec.seal,
-          xray: c.filmSummary,
-          step1: rec.step1,
-          step2: rec.step2,
-          step3Source: rec.step3Source,
-          suggestedBranch: c.defaultBranch
-        };
-      });
+  function gateLocked() {
+    return !gatePassed();
   }
 
-  function mountedNodesCount() {
-    const validIds = new Set(getPoolCards().map(c => c.id));
-    const placedCards = Object.entries(s.graphPlacements).filter(([id, b]) => validIds.has(id) && C.graphBranches.some(br => br.id === b)).length;
-    return placedCards + s.customNodes.length;
+  function canEnterUpload() {
+    return gatePassed() || gateBypassed() || !!s.submission;
   }
 
-  function syncAiContext() {
-    const activeClaim = s.scene === 2 && s.activeClaimId ? C.claims.find(c => c.id === s.activeClaimId) : null;
-    host.ai?.setContext({
-      scene: s.scene,
-      sceneLabel: labels[s.scene],
-      claimId: activeClaim?.id || null,
-      claimTitle: activeClaim?.title || '',
-      claimSource: activeClaim?.source || '',
-      claimQuote: activeClaim?.quote || '',
-      graphMountedCount: mountedNodesCount()
-    });
+  function getSceneLabel(scene = s.scene) {
+    return C.steps.find(step => step.id === scene)?.label || '序 · 任务书';
   }
 
-  function publish() {
+  function ch3Context() {
+    return {
+      chapterId: 3,
+      chapterVol: '卷三',
+      chapterTitle: '智行合一',
+      countryId: '',
+      countryName: '',
+      countryEn: '',
+      sceneLabel: `${getSceneLabel()}｜电动汽车 ADAS 智驾技术组成及原理与思维导图调研`,
+      activeFile: '项目3：汽车安全保障技术发展趋势——最新汽车主动安全技术概述（思维导图与参考资料）'
+    };
+  }
+
+  function toast(msg) {
+    if (!noticeEl) return;
+    noticeEl.textContent = msg;
+    noticeEl.classList.add('visible');
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => noticeEl.classList.remove('visible'), 3400);
+  }
+
+  function buildStepsMeta() {
+    return [
+      { id: 'intro', label: '序 · 任务书', done: s.scene !== 'intro' },
+      { id: 'gate', label: '一 · 资质门槛', done: gatePassed() },
+      { id: 'upload', label: '二 · 思维导图呈卷', done: !!s.submission, disabled: !canEnterUpload() && s.scene !== 'upload' },
+      { id: 'end', label: '终 · 回顾长卷', done: !!s.submission, disabled: !s.submission }
+    ];
+  }
+
+  function notifyHost() {
+    s.gatePassed = gatePassed();
+    s.gateBypassed = gateBypassed();
     host.receive({
       ...s,
-      label: labels[s.scene],
-      steps: labels.map((label, id) => ({
-        id: String(id),
-        label,
-        disabled: id === 5 ? !s.submission : id > s.reached,
-        done: id < s.reached || (id === 5 && !!s.submission)
-      })),
-      currentStep: String(s.scene)
+      label: getSceneLabel(),
+      currentStep: s.scene,
+      steps: buildStepsMeta()
     });
   }
 
-  function save(event) {
-    if (event) s.log.push({ event, at: Date.now() });
-    const ok = host.persist(s);
-    const el = document.querySelector('#saveStatus');
-    if (el) {
-      el.textContent = ok ? (host.isPreview() ? '备课预览 · 独立存档' : '本机存档已保存') : '保存失败 · 请导出卷宗后刷新';
+  function save(note) {
+    s.gatePassed = gatePassed();
+    s.gateBypassed = gateBypassed();
+    if (note) {
+      s.log.push({ event: note, at: Date.now() });
+      if (s.log.length > 40) s.log = s.log.slice(-40);
     }
-    if (!ok) notify('本次未能保存，可能因存储空间不足或另一标签已更新，请先导出卷宗。');
-    publish();
+    const ok = host.persist(s);
+    if (saveStatusEl) {
+      saveStatusEl.textContent = s.submission
+        ? '已落印封存 · 自评 20% 已锁'
+        : ok ? '本机已自动存档' : '内存暂存（请清理大附件或导出）';
+    }
+    notifyHost();
     return ok;
   }
 
-  function go(index, advance = false) {
-    if (index < 0 || index > 5) return;
-    if (index === 5 && !s.submission) return;
-    if (index > s.reached && !advance) return;
-    clearTimeout(statusTimer);
-    document.querySelector('#notice').classList.remove('visible');
-    scrolls[s.scene] = { x: scrollX, y: scrollY };
-    s.scene = index;
-    s.reached = Math.max(s.reached, index);
-    if (index === 2) {
-      if (!s.activeClaimId || !C.claims.some(c => c.id === s.activeClaimId)) {
-        s.activeClaimId = (C.claims.find(c => !s.claims[c.id]?.done) || C.claims[0]).id;
+  function go(nextScene, opts = {}) {
+    if (!VALID_SCENES.includes(nextScene)) return;
+    if (nextScene === 'upload' && !canEnterUpload()) {
+      toast('请先进入「一 · 资质门槛」完成 5 题核验，或首试未过时选择暂不解锁 AI 直接进入上传页。');
+      nextScene = 'gate';
+    }
+    if (nextScene === 'end' && !s.submission) {
+      toast('请先在「二 · 思维导图呈卷」上传文件并填写自评后落印呈卷。');
+      return;
+    }
+    if (nextScene === 'gate' && (s.scene === 'upload' || s.scene === 'end') && !gatePassed()) {
+      s.gate.returnScene = s.scene;
+    }
+    if (nextScene === 'gate') {
+      gateUnfurl = s.scene !== 'gate';
+      monkeyGatePopOpen = false;
+      const qs = getGateQuestions();
+      if (s.gate.wrongIndices.length) {
+        gateIdx = s.gate.wrongIndices[0];
+      } else {
+        const firstEmpty = qs.findIndex((_, i) => !s.gate.answers[i]);
+        gateIdx = firstEmpty >= 0 ? firstEmpty : 0;
       }
-      justRevealedLevel = 0;
     }
-    if (index === 1 && !s.quizAt) {
-      const firstEmpty = s.quiz.findIndex(v => v === '');
-      quizIdx = firstEmpty === -1 ? 3 : firstEmpty;
-    }
+    if (nextScene !== 'intro') introUnfurl = false;
+    if (nextScene !== 'gate') gateUnfurl = false;
+    s.scene = nextScene;
+    if (!opts.silent) sound('playScrollTurn');
     save();
     render();
-    scrollTo({ top: index === 5 ? (scrolls[index]?.y || 0) : 0, behavior: 'instant' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  function resetStage() {
-    s = fresh();
-    orderOpen = false;
-    quizIdx = 0;
-    justRevealedLevel = 0;
-    reviewTab = 'compare';
-    restartPending = false;
-    clearTimeout(restartTimer);
-    selectedCardId = null;
-    draggingCardId = null;
-    customFormOpen = false;
-    customTitle = '';
-    customNote = '';
-    monkeyOpen = false;
-    monkeyDraft = '';
-    clearTimeout(statusTimer);
-    document.querySelector('#notice')?.classList.remove('visible');
-    updateRestartBtn();
-    save('重开本关 · 从雨夜受命重新启程');
+  function openGateForRetest() {
+    if (s.scene === 'upload' || s.scene === 'end') {
+      s.gate.returnScene = s.scene;
+    }
+    floatMonkeyOpen = false;
+    monkeyGatePopOpen = false;
+    const qs = getGateQuestions();
+    if (s.gate.wrongIndices.length) {
+      gateIdx = s.gate.wrongIndices[0];
+    } else {
+      const firstEmpty = qs.findIndex((_, i) => !s.gate.answers[i]);
+      gateIdx = firstEmpty >= 0 ? firstEmpty : 0;
+    }
+    s.scene = 'gate';
+    sound('playScrollTurn');
+    save('打开卷三资质门槛补考');
     render();
-    scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    return true;
   }
 
-  function updateRestartBtn() {
-    const el = document.querySelector('#restartStage');
-    if (el) el.textContent = restartPending ? '确认重开?' : '重开本关';
+  /* ======== Image / File Upload Processing ======== */
+  function readFileAsPreview(file, isImage) {
+    return new Promise((resolve, reject) => {
+      if (!isImage) {
+        resolve({
+          id: 'f-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name: file.name,
+          size: file.size,
+          ext: extOf(file.name),
+          mime: file.type || '',
+          isImage: false,
+          dataUrl: '',
+          uploadedAt: formatTime(Date.now())
+        });
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('文件读取失败'));
+      reader.onload = () => {
+        const rawUrl = String(reader.result || '');
+        const finalize = url => resolve({
+          id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name: file.name,
+          size: file.size,
+          ext: extOf(file.name),
+          mime: file.type || 'image/png',
+          isImage: true,
+          dataUrl: url,
+          uploadedAt: formatTime(Date.now())
+        });
+        // Keep sharp original dataURL when compact; downscale very large images to fit localStorage safely.
+        if (rawUrl.length <= 420000) {
+          finalize(rawUrl);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1400;
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxSide || h > maxSide) {
+            const ratio = Math.min(maxSide / w, maxSide / h);
+            w = Math.max(1, Math.round(w * ratio));
+            h = Math.max(1, Math.round(h * ratio));
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            finalize(canvas.toDataURL('image/jpeg', 0.84));
+          } catch (_) {
+            finalize(rawUrl);
+          }
+        };
+        img.onerror = () => finalize(rawUrl);
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    });
   }
 
-  /* ======== Scene 0: 序 · 雨夜受命 ======== */
-  function renderOpening() {
-    if (orderOpen) {
-      return DaoanRitual.mission({
-        label: '卷三审计令',
-        left: `<div class="msEyebrowRow"><span class="msEyebrow">卷三 · 智行合一 · 鼻嗅爱</span><span class="msSealStamp">审计令</span></div>
-          <h1 class="msTitle">照妖辨伪</h1>
-          <blockquote class="msQuestion">「高光智驾宣称，能否经得起暴雨夜施工路段的实景检验？」</blockquote>
-          <p class="msBrief">围绕汽车主动安全与智驾宣传的个人边界核查委托：先过 ADAS 门槛资质以启封老猴子法器，再以三阶追问为鉴，层层照出四则宣发语背后的真实边界并盖印结案，终将沉淀的证据卡亲手拼成辐射状个人知识图谱并钤印呈卷。</p>
-          <div class="msContract"><span class="msContractLine">个人成果：门槛记录 · 四则三阶追问与盖印 · 知识图谱 SVG · 总结与自评</span><span class="msDemoStamp">教学演示情境 · 虚构样本不作真实车型或法规依据</span></div>`,
-        right: `<div class="msRightHead"><span class="msRightKicker">本关四步修习路线</span><span class="msRightRule"></span></div>
-          <ol class="msRoadmap">
-            <li class="msStep"><span class="msStepNode"><em>壹</em></span><div class="msStepBody"><b>门槛资质启封法器</b><p>逐题完成 4 道 ADAS 基础核验；达标即启封行囊「法器」与悬浮「老猴子」，未达标亦可独立核查。</p></div></li>
-            <li class="msStep"><span class="msStepNode"><em>贰</em></span><div class="msStepBody"><b>宣传语三阶追问</b><p>以三阶追问为鉴，逐阶追依据、追边界、核来源，层层照出真实底片并亲手盖印。</p></div></li>
-            <li class="msStep"><span class="msStepNode"><em>叁</em></span><div class="msStepBody"><b>拼辐射状知识图谱</b><p>将沉淀的知识卡拖挂至四条主干分支自动连线成图，支持补充个人节点与导出 SVG。</p></div></li>
-            <li class="msStep"><span class="msStepNode"><em>肆</em></span><div class="msStepBody"><b>自评反思与钤印呈卷</b><p>复核个人图谱，写下核查结论与 20% 自评后钤朱砂印呈卷，终幕展开原答对照。</p></div></li>
-          </ol>
-          <div class="msFooterAction">${btn('claim', s.claimed ? '<span class="orderSeal">令</span>领命继续 <span class="orderArrow">→</span>' : '<span class="orderSeal">令</span>领命 · 封入案卷 <span class="orderArrow">→</span>', 'btnScrollOrder')}</div>`
+  async function handleUploadFiles(fileList) {
+    if (s.submission) {
+      toast('本卷已落印封存，不可再增删文件。');
+      return;
+    }
+    const incoming = Array.from(fileList || []);
+    if (!incoming.length) return;
+    let added = 0;
+    let lastAddedName = '';
+    for (const file of incoming) {
+      if (s.files.length >= C.maxFiles) {
+        toast(`最多支持上传 ${C.maxFiles} 份文件。`);
+        break;
+      }
+      const ext = extOf(file.name);
+      if (!C.uploadAllowedExts.includes(ext)) {
+        sound('playSeal');
+        toast(`暂不支持 .${ext || '未知'} 格式（${file.name}），支持 png/jpg/webp/pdf/xmind/mm/doc/docx。`);
+        continue;
+      }
+      if (file.size > C.maxFileSizeBytes) {
+        sound('playSeal');
+        toast(`文件超过 20 MB 上限，已跳过：${file.name}`);
+        continue;
+      }
+      try {
+        const record = await readFileAsPreview(file, C.imageExts.includes(ext));
+        s.files.push(record);
+        added += 1;
+        lastAddedName = record.name;
+      } catch (_) {
+        toast(`文件读取失败：${file.name}`);
+      }
+    }
+    if (added > 0) {
+      sound('playConfirm');
+      save(added === 1 ? `上传文件：${lastAddedName}` : `批量上传 ${added} 份文件`);
+      render();
+      toast(added === 1 ? `已上传：${lastAddedName}` : `已上传 ${added} 份文件`);
+    }
+  }
+
+  /* ======== Readiness Helpers ======== */
+  function hasFiles() {
+    return s.files.length > 0;
+  }
+
+  function hasReflection() {
+    return s.reflection.trim().length >= 10;
+  }
+
+  function isReadyToSubmit() {
+    return hasFiles() && hasReflection();
+  }
+
+  function getSubmitHintText() {
+    const fOk = hasFiles();
+    const rLen = s.reflection.trim().length;
+    const rOk = rLen >= 10;
+    if (fOk && rOk) {
+      return `已备齐 ${s.files.length} 份文件与自评 · 落印呈卷将锁定自评（20%）并解锁卷四`;
+    }
+    if (!fOk && !rOk) {
+      return '上传至少 1 份文件并填写自评（≥10 字）后即可呈卷';
+    }
+    if (!fOk) {
+      return '还需在左侧上传至少 1 份文件即可呈卷';
+    }
+    return `自评还差 ${Math.max(1, 10 - rLen)} 字即可呈卷`;
+  }
+
+  /* ======== Gate Quiz Logic (Zero Spoiler + Dual Path + Seamless Return) ======== */
+  function answersChangedSinceLastSubmit() {
+    if (!gateLastSubmittedAnswers) return true;
+    const qs = getGateQuestions();
+    return qs.some((_, i) => (s.gate.answers[i] || '') !== (gateLastSubmittedAnswers[i] || ''));
+  }
+
+  function submitGateQuiz() {
+    const qs = getGateQuestions();
+    if (!qs.length) return;
+    const unanswered = qs.findIndex((_, i) => !s.gate.answers[i]);
+    if (unanswered >= 0) {
+      gateIdx = unanswered;
+      sound('playSeal');
+      toast(`尚有第 ${unanswered + 1} 题未选，请完成全部 ${qs.length} 题再核验。`);
+      render();
+      return;
+    }
+    const wrongIndices = [];
+    qs.forEach((q, i) => {
+      if (s.gate.answers[i] !== q.answer) wrongIndices.push(i);
+    });
+    s.gate.attempts = (s.gate.attempts || 0) + 1;
+    s.gate.attempted = true;
+    s.gate.wrongIndices = wrongIndices;
+    gateLastSubmittedAnswers = { ...s.gate.answers };
+
+    if (wrongIndices.length === 0) {
+      s.gate.passed = true;
+      s.gate.passedAt = Date.now();
+      s.gate.bypassed = false;
+      monkeyGatePopOpen = false;
+      sound('playConfirm');
+      save('通过卷三 5 题 ADAS 资质门槛 · 老猴子法器已启');
+      parent.DaoanMonkeyAgent?.notifyLockChange?.();
+      render();
+      toast('资质已核 · 三端「老猴子 · DeepSeek」已即时解锁！');
+    } else {
+      gateIdx = wrongIndices[0];
+      sound('playSeal');
+      save(`卷三资质门槛待重审（第 ${wrongIndices.map(i => i + 1).join('、')} 题）`);
+      render();
+    }
+  }
+
+  /* ======== Demo Canvas Mindmap Generator (for Teacher Presentation) ======== */
+  function createDemoMindmapDataUrl(title, subtitle, branches) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1120;
+    canvas.height = 660;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#faf5ea';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle border frame
+    ctx.strokeStyle = '#bfa065';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+
+    // Header
+    ctx.fillStyle = '#1f160d';
+    ctx.font = 'bold 28px "Songti SC", "PingFang SC", serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(title, canvas.width / 2, 72);
+    ctx.fillStyle = '#5c462b';
+    ctx.font = '16px "PingFang SC", sans-serif';
+    ctx.fillText(subtitle, canvas.width / 2, 104);
+
+    // Center node
+    const cx = canvas.width / 2;
+    const cy = 355;
+    const branchCoords = [
+      [215, 225, '#8f2c1f'],
+      [905, 225, '#2b5e4f'],
+      [215, 485, '#7c561f'],
+      [905, 485, '#354b6e']
+    ];
+
+    // Connectors
+    branches.forEach((b, i) => {
+      const [bx, by, col] = branchCoords[i % branchCoords.length];
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.bezierCurveTo((cx + bx) / 2, cy, (cx + bx) / 2, by, bx, by);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      // Branch box
+      const bw = 320;
+      const bh = 160;
+      const x = bx - bw / 2;
+      const y = by - bh / 2;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x, y, bw, bh);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, bw, bh);
+      ctx.fillStyle = col;
+      ctx.fillRect(x, y, bw, 34);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 16px "PingFang SC", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(b.head, x + 14, y + 23);
+
+      ctx.fillStyle = '#241a10';
+      ctx.font = '14px "PingFang SC", sans-serif';
+      b.items.forEach((line, li) => {
+        ctx.fillText('• ' + line, x + 14, y + 62 + li * 28);
       });
-    }
-    return `<div class="opening-copy">
-      <div class="eyebrow">第三回 · 鼻嗅爱</div>
-      <h1>智行合一</h1>
-      <p class="opening-sub">照妖辨伪</p>
-      <p class="lead">暴雨夜施工锥桶前，高光智驾宣称真假难辨。<br>以三阶追问为鉴，层层照出宣传背后的真实边界。</p>
-      <div class="action-row">${btn('open-order', '展开审计令 →', 'btnScrollOrder')}</div>
-    </div>`;
+    });
+
+    // Center node badge
+    ctx.fillStyle = '#1f160d';
+    ctx.fillRect(cx - 116, cy - 42, 232, 84);
+    ctx.strokeStyle = '#c9a25e';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(cx - 116, cy - 42, 232, 84);
+    ctx.fillStyle = '#f5dfb2';
+    ctx.font = 'bold 19px "Songti SC", serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('电动汽车 ADAS', cx, cy - 6);
+    ctx.font = '14px "PingFang SC", sans-serif';
+    ctx.fillStyle = '#e7d7b8';
+    ctx.fillText('感知 · 决策 · 执行 · 路线', cx, cy + 20);
+
+    return canvas.toDataURL('image/png');
   }
 
-  /* ======== Scene 1: 一 · 门槛资质 (Single Card, 1 Question at a Time) ======== */
-  function renderThreshold() {
-    const locked = !!s.quizAt;
-    if (locked) {
-      return `<section class="threshold-stage" aria-label="门槛资质验明结果">
-        <article class="threshold-slip is-verdict" role="status">
-          <div class="slip-top">
-            <span class="slip-badge ${s.qualPassed ? 'is-passed' : 'is-locked'}">${s.qualPassed ? '门槛验明通过' : '未达启封门槛'}</span>
-            <span class="slip-dim">一 · 门槛资质</span>
-          </div>
-          <h2 class="verdict-title">${s.qualPassed ? '法器与悬浮老猴子已启封' : '本关法器暂不可用 · 独立核查'}</h2>
-          <p class="verdict-body">${s.qualPassed
-            ? '顶部行囊「法器」与舞台右下悬浮「老猴子头像」已同步点亮并共享会话。你在追问与拼图谱时可随时请教思路；原答已忠实封存，呈卷后统一对照。'
-            : '本关法器与老猴子暂不启封，但绝不阻断你的修习进度——请以三阶追问为鉴，结合典籍独立完成核查。原答已忠实封存，呈卷后终幕统一对照解析。'}</p>
-          <div class="verdict-actions">
-            ${btn('go-claims', '前往二幕 · 宣传语追问 →', 'btnScrollOrder')}
-            ${s.qualPassed ? btn('open-monkey', '先问老猴子 →', 'secondary') : ''}
-          </div>
-        </article>
-      </section>`;
-    }
+  /* ======== Scene Views ======== */
+  function renderIntro() {
+    const ctaText = s.submission
+      ? '查看已封存回顾长卷'
+      : gatePassed()
+        ? '前往思维导图呈卷'
+        : gateBypassed()
+          ? '返回思维导图上传页（AI 待补考）'
+          : '开启 5 题资质门槛';
 
-    const q = C.thresholdQuestions[quizIdx];
-    const picked = s.quiz[quizIdx];
-    const allAnswered = s.quiz.every(v => v !== '');
-    const letters = ['A', 'B', 'C'];
+    const leftHtml = `
+      <div class="msEyebrowRow">
+        <span class="msEyebrow">${esc(C.vol)} · ${esc(C.root)} · ${esc(C.modeNote)}</span>
+        <span class="msSealStamp">${esc(C.projectCode)}</span>
+      </div>
+      <h1 class="msTitle">${esc(C.title)}</h1>
+      <div class="ch3-topic-callout">
+        <span class="ch3-topic-tag">任务主题</span>
+        <p class="ch3-topic-text">${esc(C.projectTopic)}</p>
+      </div>
+      <dl class="ch3-spec-list">
+        <div class="ch3-spec-row">
+          <dt>具体要求</dt>
+          <dd>${esc(C.requirements)}</dd>
+        </div>
+        <div class="ch3-spec-row">
+          <dt>作业形式</dt>
+          <dd>${esc(C.formatSpec)}</dd>
+        </div>
+      </dl>
+    `;
 
-    return `<section class="threshold-stage" aria-label="ADAS 门槛资质逐题作答">
-      <article class="threshold-slip" role="group" aria-labelledby="tq-stem">
-        <header class="slip-top">
-          <div class="slip-progress">
-            <span class="slip-count">第 <strong>${quizIdx + 1}</strong> 题 / 共 ${C.thresholdQuestions.length} 题</span>
-            <div class="slip-dots" aria-label="答题进度">
-              ${C.thresholdQuestions.map((_, i) => {
-                const isCur = i === quizIdx;
-                const isAns = s.quiz[i] !== '';
-                const canJump = i <= quizIdx || isAns || (i === quizIdx + 1 && picked !== '');
-                return `<button type="button" class="slip-dot ${isCur ? 'is-current' : ''} ${isAns ? 'is-answered' : ''}" data-quiz-jump="${i}" ${canJump ? '' : 'disabled'} aria-label="第 ${i + 1} 题"></button>`;
-              }).join('')}
+    const rightHtml = `
+      <div class="msRightHead">
+        <span class="msRightKicker">三条考核要点</span>
+        <span class="msRightRule" aria-hidden="true"></span>
+      </div>
+      <ol class="ch3-rubric-list">
+        ${C.rubricPoints.map((pt, i) => `
+          <li>
+            <span class="ch3-rubric-num">（${i + 1}）</span>
+            <span>${esc(pt)}</span>
+          </li>`).join('')}
+      </ol>
+
+      <div class="msRightHead ch3-route-head">
+        <span class="msRightKicker">本卷四幕直通流程</span>
+        <span class="msRightRule" aria-hidden="true"></span>
+      </div>
+      <ol class="ch3-mini-steps">
+        ${C.steps.map(step => `
+          <li>
+            <span class="ch3-step-diamond">${esc(step.num)}</span>
+            <div>
+              <b>${esc(step.label)}</b>
+              <p>${esc(step.desc)}</p>
+            </div>
+          </li>`).join('')}
+      </ol>
+
+      <div class="msFooterAction">
+        <button type="button" id="acceptOrderBtn" class="btnScrollOrder" data-action="enterFromIntro">
+          <span class="orderSeal" aria-hidden="true">令</span>
+          <span>${esc(ctaText)}</span>
+          <span class="orderArrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    `;
+
+    return window.DaoanRitual.mission({
+      left: leftHtml,
+      right: rightHtml,
+      unfurl: introUnfurl,
+      label: '卷三 · 智行合一 · 项目三任务书'
+    });
+  }
+
+  function renderGate() {
+    const qs = getGateQuestions();
+    const returnScene = s.gate.returnScene || '';
+    const returnLabel = returnScene === 'end' ? '终 · 回顾长卷' : (returnScene ? '二 · 思维导图呈卷' : '');
+    const shouldUnfurl = gateUnfurl;
+    gateUnfurl = false;
+
+    if (gatePassed()) {
+      const passInner = `
+        <header class="gsHead gate-head">
+          <div class="gsHeadLeft">
+            <span class="gsTitleSeal" aria-hidden="true">验讫</span>
+            <div class="gsTitleGroup">
+              <div class="gsEyebrow gate-kicker">卷三 · 智行合一 · 资质试炼</div>
+              <h2 class="gsHeading gate-heading">资质已核 · 老猴子法器已启</h2>
             </div>
           </div>
-          <span class="slip-dim">${esc(q.dim)}</span>
+          <span class="gsPassStamp gate-seal is-unlocked" aria-label="准予启法">准予启法</span>
         </header>
 
-        <h2 class="slip-question" id="tq-stem">${esc(q.title)}</h2>
+        <div class="gsUnlockHero gate-unlock-hero">
+          <div class="gsMonkeyMirror gate-monkey-glow">
+            <img src="${esc(C.monkeyAvatar)}" alt="老猴子已唤醒">
+          </div>
+          <div class="gsUnlockCopy gate-unlock-copy">
+            <p class="gsUnlockLead gate-unlock-lead">${s.gate.demoBypass
+              ? '已通过教师演示通道启用本关资质，三端「老猴子 · DeepSeek」对话权限已同步启封。'
+              : `全部 ${qs.length} 道关卡三 ADAS 主动安全真题已核验通过！顶栏「法器」、随身行囊「法器」与右下角「老猴子 · DeepSeek」悬浮抽屉已同步解锁。`}</p>
+            <p class="gsUnlockSub gate-unlock-sub">${returnScene
+              ? '你已上传的文件与自评均 100% 完整保留，点击下方按钮即可无缝归位继续。'
+              : '老猴子已就位，可随时协助你梳理电动汽车 ADAS 架构、对比国内车企智驾路线与核查参考资料；5 道真题完整权威解析将在正式呈卷后的「终 · 回顾长卷」统一展开。'}</p>
+          </div>
+        </div>
 
-        <div class="slip-options" role="radiogroup" aria-labelledby="tq-stem">
-          ${q.options.map((opt, j) => {
-            const isPicked = picked === String(j);
-            return `<label class="slip-option ${isPicked ? 'is-picked' : ''}">
-              <input type="radio" name="tq-active" data-quiz="${quizIdx}" value="${j}" ${isPicked ? 'checked' : ''}>
-              <span class="slip-opt-key">${letters[j]}</span>
-              <span class="slip-opt-text">${esc(opt)}</span>
-            </label>`;
+        <div class="gsPassActions gate-pass-actions">
+          ${returnScene
+            ? `<button type="button" id="gateReturnAfterPassBtn" class="gsPrimaryBtn" data-action="gateReturnPrev"><span class="gsBtnSeal" aria-hidden="true">返</span><span>返回上传页继续</span><span class="gsBtnArrow" aria-hidden="true">→</span></button>`
+            : `<button type="button" id="gateToUploadBtn" class="gsPrimaryBtn" data-action="goUpload"><span class="gsBtnSeal" aria-hidden="true">启</span><span>进入思维导图呈卷</span><span class="gsBtnArrow" aria-hidden="true">→</span></button>`}
+          <button type="button" id="gateOpenMonkeyBtn" class="gsSecondaryBtn" data-action="openMonkeyFromGate">先唤醒老猴子聊聊</button>
+        </div>
+      `;
+      return window.DaoanRitual.gateScroll({
+        content: passInner,
+        passed: true,
+        unfurl: shouldUnfurl,
+        stageClass: 'gate-stage',
+        cardClass: 'gate-card',
+        ariaLabel: '卷三资质已核 · 老猴子法器已启',
+        role: 'status'
+      });
+    }
+
+    if (!qs.length) {
+      return window.DaoanRitual.gateScroll({
+        content: '<h2 class="gsHeading gate-heading">题库加载失败</h2><p class="gsUnlockSub">未读取到关卡三题库，请刷新页面重试。</p>',
+        stageClass: 'gate-stage',
+        cardClass: 'gate-card',
+        ariaLabel: '一 · 资质门槛'
+      });
+    }
+
+    if (gateIdx < 0 || gateIdx >= qs.length) gateIdx = 0;
+    const q = qs[gateIdx];
+    const picked = s.gate.answers[gateIdx] || '';
+    const answeredCount = qs.filter((_, i) => !!s.gate.answers[i]).length;
+    const allAnswered = answeredCount === qs.length;
+    const wrongSet = new Set(s.gate.wrongIndices || []);
+    const wrongList = (s.gate.wrongIndices || []).slice().sort((a, b) => a - b);
+    const isWrongHere = wrongSet.has(gateIdx);
+    const isRetestReturn = !!returnScene;
+    const showDualActions = !!s.gate.attempted || isRetestReturn || gateBypassed();
+    const zhCaps = ['壹', '贰', '叁', '肆', '伍'];
+
+    const quizInner = `
+      <header class="gsHead gate-head">
+        <div class="gsHeadLeft">
+          <span class="gsTitleSeal" aria-hidden="true">启法</span>
+          <div class="gsTitleGroup">
+            <div class="gsEyebrow gate-kicker">卷三 · 智行合一 · 资质试炼${isRetestReturn ? ` · 补考通道（来自${esc(returnLabel)}）` : ''}</div>
+            <h2 class="gsHeading gate-heading">五题启法 · 唤醒老猴子</h2>
+          </div>
+        </div>
+        <nav class="gsSteps gate-step-bar" role="tablist" aria-label="五道资质门槛题进度">
+          ${qs.map((_, i) => {
+            const isCur = i === gateIdx;
+            const isAns = !!s.gate.answers[i];
+            const isRev = wrongSet.has(i);
+            const cls = ['gsStepNode', 'gate-step-node', isCur ? 'is-current' : '', isAns ? 'is-answered' : '', isRev ? 'is-wrong' : ''].filter(Boolean).join(' ');
+            return `<button type="button" class="${cls}" data-action="gateJump" data-idx="${i}" role="tab" aria-selected="${isCur}" aria-label="第 ${i + 1} 题${isRev ? '（待重审）' : isAns ? '（已择）' : '（待答）'}">
+              <span class="gsStepNum gate-step-idx">${zhCaps[i] || (i + 1)}</span>
+              <span class="gsStepMark gate-step-state">${isRev ? '待重审' : isAns ? `已择 ${esc(s.gate.answers[i])}` : '待答'}</span>
+            </button>`;
+          }).join('')}
+        </nav>
+      </header>
+
+      ${wrongList.length > 0 ? `
+        <div class="gsAnnotation gate-retry-banner" role="status" aria-live="polite">
+          <div class="gsAnnotationText gate-retry-title">朱批笺注 · 尚有 <strong>${wrongList.length}</strong> 题需再细审（零泄题、零扣分）：修改重验即刻解锁老猴子，亦可${isRetestReturn ? '暂不解锁直接返回上传页继续' : '暂不解锁 AI 直接进入上传页'}。</div>
+          <div class="gsRetryChips gate-retry-chips">
+            ${wrongList.map(idx => `<button type="button" class="gsRetryChip gate-retry-chip ${idx === gateIdx ? 'is-active' : ''}" data-action="gateJump" data-idx="${idx}">重审第 ${idx + 1} 题 →</button>`).join('')}
+          </div>
+        </div>
+      ` : (isRetestReturn ? `
+        <div class="gsAnnotation isRetest gate-retest-banner" role="status" aria-live="polite">
+          <div class="gsAnnotationText">正在从「<strong>${esc(returnLabel)}</strong>」补考资质门槛 · 已上传的文件与自评均 100% 保留，全对即刻解锁三端老猴子。</div>
+        </div>
+      ` : '')}
+
+      <div class="gsQuestionBody gate-question-box">
+        <h3 class="gsStem gate-stem" id="gateStem"><span class="gsStemNum gate-stem-num">${q.index}.</span>${esc(q.stem)}</h3>
+        ${isWrongHere ? `
+          <div class="gsHint gate-hint-box" role="note">
+            <span class="gsHintTag gate-hint-tag">朱批方向提示</span>
+            <span>${esc(q.hint)}</span>
+          </div>
+        ` : ''}
+        <div class="gsOptions gate-options" role="radiogroup" aria-labelledby="gateStem">
+          ${q.options.map((opt, optIdx) => {
+            const isPicked = picked === opt.key;
+            return `<button type="button" class="gsOption gate-option ${isPicked ? 'is-picked' : ''}" data-action="gatePick" data-idx="${gateIdx}" data-key="${esc(opt.key)}" id="gateOpt-${optIdx}" role="radio" aria-checked="${isPicked}">
+              <span class="gsOptKey gate-opt-key">${esc(opt.key)}</span>
+              <span class="gsOptText gate-opt-text">${esc(opt.text)}</span>
+              <span class="gsOptPickedSeal" aria-hidden="true">已择</span>
+            </button>`;
           }).join('')}
         </div>
+      </div>
 
-        <div class="slip-foot">
-          <button type="button" class="secondary slip-prev" data-action="quiz-prev" ${quizIdx === 0 ? 'disabled' : ''}>← 上一题</button>
-          ${quizIdx < C.thresholdQuestions.length - 1
-            ? `<button type="button" class="btnScrollOrder slip-next" data-action="quiz-next" ${picked === '' ? 'disabled' : ''}>下一题 →</button>`
-            : `<button type="button" class="btnScrollOrder slip-submit" data-action="submit-quiz" ${allAnswered ? '' : 'disabled'}>封存初答 · 验明权限 →</button>`}
+      <footer class="gsFoot gate-foot">
+        <button type="button" class="gsSecondaryBtn" data-action="gatePrev" ${gateIdx === 0 ? 'disabled' : ''}>← 上一题</button>
+        <span class="gsProgressNote gate-progress-note">已答 ${answeredCount} / ${qs.length} 题<span class="gsProgressSub">${showDualActions ? '不靠 AI 亦可先进入呈卷页上传文件' : '全对即启三端老猴子法器'}</span></span>
+        <div class="gsFootRight gate-foot-right">
+          ${gateIdx < qs.length - 1 ? `<button type="button" class="${(allAnswered || showDualActions) ? 'gsSecondaryBtn' : 'gsPrimaryBtn'}" data-action="gateNext" ${!picked && !allAnswered ? 'disabled' : ''}><span>下一题</span><span class="gsBtnArrow" aria-hidden="true">→</span></button>` : ''}
+          ${(!showDualActions && (gateIdx === qs.length - 1 || allAnswered)) ? `<button type="button" id="gateSubmitBtn" class="gsPrimaryBtn ${allAnswered ? '' : 'is-dormant'}" data-action="gateSubmit" ${allAnswered ? '' : 'disabled'}><span class="gsBtnSeal" aria-hidden="true">呈</span><span>呈验五题 · 唤醒老猴子</span><span class="gsBtnArrow" aria-hidden="true">→</span></button>` : ''}
         </div>
+      </footer>
+
+      ${showDualActions ? `
+        <div class="gsDualBar gate-dual-bar" role="group" aria-label="资质未过双路径操作">
+          <div class="gsDualButtons gate-dual-buttons">
+            <button type="button" id="gateSubmitBtn" class="gsPrimaryBtn" data-action="gateRetryOrSubmit">
+              <span class="gsBtnSeal" aria-hidden="true">验</span>
+              <span>重新作答 · 解锁老猴子</span>
+              <span class="gsBtnArrow" aria-hidden="true">→</span>
+            </button>
+            ${isRetestReturn
+              ? `<button type="button" id="gateReturnPrevBtn" class="gsSecondaryBtn gsBypassBtn gate-bypass-btn" data-action="gateReturnPrev">返回上传页继续</button>`
+              : `<button type="button" id="gateBypassBtn" class="gsSecondaryBtn gsBypassBtn gate-bypass-btn" data-action="gateBypassEnter">暂不解锁 AI，直接进入上传页</button>`}
+          </div>
+          <p class="gsDualNote gate-dual-note">${isRetestReturn
+            ? '修改待重审题目后点主钮即刻复验解锁；暂不解锁亦可随时返回上传页，进度零丢失。'
+            : '暂不解锁老猴子仍可完整上传文件并呈卷；进入后随时可点右下角铜锁头像或顶栏「法器」补考解锁。'}</p>
+        </div>
+      ` : ''}
+    `;
+
+    return window.DaoanRitual.gateScroll({
+      content: quizInner,
+      passed: false,
+      unfurl: shouldUnfurl,
+      stageClass: 'gate-stage',
+      cardClass: 'gate-card',
+      ariaLabel: '一 · 资质门槛：关卡三 5 题真题核验',
+      role: 'group',
+      labelledBy: 'gateStem'
+    });
+  }
+
+  function renderUpload() {
+    const locked = !!s.submission;
+    const ready = isReadyToSubmit();
+    const hasUploaded = s.files.length > 0;
+
+    const uploadBodyHtml = hasUploaded
+      ? `<div id="unifiedDropZone" class="unified-dropzone has-files ${locked ? 'is-disabled' : ''}" data-drop="unified">
+          <div class="file-grid" id="uploadedFileGrid">
+            ${s.files.map((item, i) => `
+              <article class="file-card">
+                ${item.isImage && item.dataUrl
+                  ? `<button type="button" class="file-thumb-btn" data-action="previewFile" data-idx="${i}" aria-label="放大审看 ${esc(item.name)}">
+                      <img src="${item.dataUrl}" alt="${esc(item.name)}">
+                      <span class="file-zoom-tag">放大</span>
+                    </button>`
+                  : `<div class="file-doc-stub" aria-label="${esc(item.name)}">
+                      <span class="file-doc-ext">.${esc(item.ext || 'FILE').toUpperCase()}</span>
+                      <span class="file-doc-sub">文档附件</span>
+                    </div>`}
+                <div class="file-card-foot">
+                  <div class="file-card-meta">
+                    <strong title="${esc(item.name)}">${esc(item.name)}</strong>
+                    <span>${formatSize(item.size)}</span>
+                  </div>
+                  ${!locked ? `<button type="button" class="mini-btn is-danger" data-action="removeFile" data-idx="${i}">移除</button>` : ''}
+                </div>
+              </article>`).join('')}
+          </div>
+          ${!locked ? `
+            <button type="button" id="dropMoreFilesBtn" class="drop-more-bar" data-action="triggerUploadPick">
+              <span>+ 拖拽更多文件至此，或点击继续上传（已传 ${s.files.length} 份）</span>
+            </button>
+          ` : ''}
+        </div>`
+      : `<div id="unifiedDropZone" class="unified-dropzone is-empty ${locked ? 'is-disabled' : ''}" data-drop="unified" ${locked ? '' : 'data-action="triggerUploadPick"'}>
+          <div class="dropzone-glyph" aria-hidden="true">卷</div>
+          <div class="dropzone-copy">
+            <strong>拖拽文件至此，或点击选择上传</strong>
+            <p>支持一次或分批上传整体思维导图、细节图及参考资料（至少 1 份）</p>
+            <p class="dropzone-formats">.png / .jpg / .jpeg / .webp / .pdf / .xmind / .mm / .doc / .docx · 单文件 ≤ 20 MB</p>
+          </div>
+          <button type="button" id="pickFilesBtn" class="btn-ink-secondary" data-action="triggerUploadPick" ${locked ? 'disabled' : ''}>选择文件上传</button>
+        </div>`;
+
+    return `<section class="upload-stage" aria-label="二 · 思维导图呈卷">
+      <!-- ① 顶部通栏：作业要求区 -->
+      <article class="task-banner-paper" aria-label="项目三作业要求与考核要点">
+        <div class="task-banner-top">
+          <div class="task-banner-title-group">
+            <span class="task-banner-tag">${esc(C.projectCode)} · ${esc(C.modeNote)}</span>
+            <h1 class="task-banner-h1">${esc(C.projectTopic)}</h1>
+          </div>
+          ${locked ? `<span class="task-sealed-pill">已落印呈卷 · 卷四已解锁</span>` : ''}
+        </div>
+        <div class="task-banner-grid">
+          <div class="task-banner-col">
+            <div class="tb-item">
+              <span class="tb-label">具体要求</span>
+              <p>${esc(C.requirements)}</p>
+            </div>
+            <div class="tb-item">
+              <span class="tb-label">作业形式</span>
+              <p>${esc(C.formatSpec)}</p>
+            </div>
+          </div>
+          <div class="task-banner-col is-rubric">
+            <span class="tb-label">考核要点</span>
+            <ol class="tb-rubric-ol">
+              ${C.rubricPoints.map((pt, i) => `<li><strong>（${i + 1}）</strong>${esc(pt)}</li>`).join('')}
+            </ol>
+          </div>
+        </div>
+      </article>
+
+      <!-- 下半主区：左上传区（58%）+ 右自评区（42%） -->
+      <div class="upload-workbench">
+        <!-- ② 统一上传区 -->
+        <section id="uploadZoneCard" class="work-panel upload-card" aria-labelledby="uploadZoneTitle">
+          <header class="work-panel-head">
+            <div>
+              <h2 id="uploadZoneTitle">上传区</h2>
+              <p class="panel-sub">整体思维导图、局部细节图与参考资料统一上传，图片支持缩略预览与点击放大。</p>
+            </div>
+            ${hasUploaded && !locked ? `<button type="button" id="addMoreFilesBtn" class="mini-btn is-gold" data-action="triggerUploadPick">+ 添加文件</button>` : ''}
+          </header>
+          <input type="file" id="unifiedFilesInput" accept="${esc(C.uploadAccept)}" multiple hidden>
+          ${uploadBodyHtml}
+        </section>
+
+        <!-- ③ 自评区 -->
+        <aside id="reflectionCard" class="work-panel reflection-card" aria-labelledby="reflTitle">
+          <header class="work-panel-head">
+            <h2 id="reflTitle">自评（20%）</h2>
+            ${locked ? `<span class="refl-locked-note">已随卷锁定</span>` : ''}
+          </header>
+          <textarea id="reflectionInput" class="refl-textarea" placeholder="简要反思你的文献/报告提炼体会、思维导图组织逻辑，以及课外调研的新收获（不少于 10 字；呈卷后锁定自评 20%，双师与 AI 成绩待评）…" ${locked ? 'readonly' : ''}>${esc(s.reflection)}</textarea>
+          <div class="submit-dock">
+            ${locked
+              ? `<button type="button" id="goReviewBtn" class="btn-seal-submit is-ready" data-action="goEnd">
+                  <span class="seal-glyph" aria-hidden="true">卷</span>
+                  <span>已落印封存 · 前往回顾长卷 →</span>
+                </button>`
+              : `<p id="submitHintText" class="submit-hint ${ready ? 'is-ready' : ''}">${esc(getSubmitHintText())}</p>
+                <button type="button" id="submitSealBtn" class="btn-seal-submit ${ready ? 'is-ready' : ''}" data-action="submitSeal">
+                  <span class="seal-glyph" aria-hidden="true">印</span>
+                  <span>落印呈卷 →</span>
+                </button>`}
+          </div>
+        </aside>
+      </div>
+    </section>`;
+  }
+
+  function renderEnd() {
+    const qs = getGateQuestions();
+    const owner = host.owner();
+    const sub = s.submission || {};
+
+    return `<section class="review-stage" aria-label="终 · 回顾长卷">
+      <article class="review-scroll">
+        <header class="review-head">
+          <div>
+            <div class="review-kicker">${esc(C.vol)} · ${esc(C.title)} · ${esc(C.projectCode)}呈卷档案</div>
+            <h1 class="review-h1">${esc(C.projectTopic)}</h1>
+            <div class="review-meta-row">
+              <span>提交人：<strong>${esc(owner.name)}</strong>（${esc(C.modeNote)}）</span>
+              <span>呈卷时间：<strong>${esc(sub.at || formatTime(Date.now()))}</strong></span>
+              <span>后续解锁：<strong>卷四 · 把脉通衢 已解锁</strong></span>
+            </div>
+          </div>
+          <div class="review-seal-stamp" aria-label="已呈卷封存">已呈卷<br>封存</div>
+        </header>
+
+        <!-- 三主体评价口径条 -->
+        <div class="eval-strip" aria-label="三主体评价状态">
+          <div class="eval-cell is-locked">
+            <span>自评（20%）</span>
+            <strong>已随卷锁定</strong>
+          </div>
+          <div class="eval-cell">
+            <span>双师评价（60%）</span>
+            <strong>成绩待评</strong>
+          </div>
+          <div class="eval-cell">
+            <span>AI 评价（20%）</span>
+            <strong>成绩待评</strong>
+          </div>
+          <div class="eval-cell">
+            <span>综合总评</span>
+            <strong>缺项待补 · 不阻塞通关</strong>
+          </div>
+        </div>
+
+        <!-- 1. 已呈交文件 -->
+        <section class="review-section" aria-labelledby="rvFilesHead">
+          <h2 id="rvFilesHead">壹 · 已呈交文件（共 ${s.files.length} 份）</h2>
+          ${s.files.length ? `
+            <div class="rv-files-grid ${s.files.length === 1 ? 'is-single' : ''}">
+              ${s.files.map((item, i) => `
+                <article class="rv-file-tile">
+                  ${item.isImage && item.dataUrl
+                    ? `<button type="button" class="rv-tile-img-btn" data-action="previewFile" data-idx="${i}" aria-label="点击放大审看 ${esc(item.name)}">
+                        <img src="${item.dataUrl}" alt="${esc(item.name)}">
+                        <span class="rv-tile-zoom">点击放大审看</span>
+                      </button>`
+                    : `<div class="rv-tile-doc">
+                        <span class="rv-ext">.${esc(item.ext || 'FILE').toUpperCase()}</span>
+                        <span class="rv-tile-doc-note">已封存文档</span>
+                      </div>`}
+                  <div class="rv-tile-foot">
+                    <strong title="${esc(item.name)}">${esc(item.name)}</strong>
+                    <span>${formatSize(item.size)} · ${esc((item.ext || 'FILE').toUpperCase())}</span>
+                  </div>
+                </article>`).join('')}
+            </div>
+          ` : `<p class="rv-empty">暂无已呈交文件记录。</p>`}
+        </section>
+
+        <!-- 2. 自评（20%，待双师/AI 评阅） -->
+        <section class="review-section" aria-labelledby="rvReflHead">
+          <h2 id="rvReflHead">贰 · 自评（20% · 待双师 / AI 评阅）</h2>
+          <blockquote class="rv-reflection-box">${esc(s.reflection || '未填写自评。')}</blockquote>
+        </section>
+
+        <!-- 3. 关卡三 5 道门槛真题权威解析复盘 -->
+        <section class="review-section" aria-labelledby="rvQuizHead">
+          <div class="rv-quiz-head">
+            <h2 id="rvQuizHead">叁 · 关卡三 5 道门槛真题权威解析复盘</h2>
+            <span class="rv-quiz-badge">${gatePassed() ? '已通过 5 题资质门槛' : '呈卷后统一开放解析复盘'}</span>
+          </div>
+          <div class="rv-quiz-list">
+            ${qs.map((q, i) => {
+              const myKey = s.gate.answers[i] || '';
+              const myOpt = q.options.find(o => o.key === myKey);
+              const ansOpt = q.options.find(o => o.key === q.answer);
+              const isCorrect = myKey === q.answer;
+              return `<article class="rv-quiz-item">
+                <div class="rv-quiz-top">
+                  <h3>第 ${q.index} 题 · ${esc(q.stem)}</h3>
+                  <span class="rv-ans-tag ${myKey ? (isCorrect ? 'is-right' : 'is-diff') : ''}">
+                    ${myKey ? (isCorrect ? `你的作答：${esc(myKey)}（正确）` : `你的作答：${esc(myKey)}`) : '门槛未作答'}
+                  </span>
+                </div>
+                <div class="rv-quiz-compare">
+                  ${myOpt ? `<p class="rv-my-ans"><strong>你的原答：</strong>${esc(myOpt.key)}. ${esc(myOpt.text)}</p>` : ''}
+                  <p class="rv-std-ans"><strong>标准答案：</strong>${esc(q.answer)}. ${esc(ansOpt ? ansOpt.text : '')}</p>
+                  <p class="rv-exp"><strong>权威解析：</strong>${esc(q.explanation)}</p>
+                </div>
+              </article>`;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- 底部操作栏 -->
+        <footer class="review-foot">
+          <div class="review-foot-left">
+            <button type="button" class="btn-paper-secondary" data-action="goUpload">查看呈卷页</button>
+            <button type="button" class="btn-paper-secondary" data-action="exportDraft">导出卷宗 JSON</button>
+          </div>
+          <button type="button" id="nextChapterBtn" class="btnScrollOrder" data-action="nextChapter">
+            <span class="orderSeal" aria-hidden="true">启</span>
+            <span>前往卷四 · 把脉通衢</span>
+            <span class="orderArrow" aria-hidden="true">→</span>
+          </button>
+        </footer>
       </article>
     </section>`;
   }
 
-  /* ======== Scene 2: 二 · 宣传语追问 (3-Step Inquiry IS the Mirror: Progressive 3-Layer Reveal) ======== */
-  function renderRevealLayerHtml(layer, rev, step) {
-    const isOpen = rev >= layer.level;
-    const isFresh = isOpen && justRevealedLevel === layer.level;
-    const isTarget = !isOpen && ((layer.level === 1 && step === 1) || (layer.level === 2 && step === 2) || (layer.level === 3 && step === 3));
-
-    if (isOpen) {
-      return `<article class="reveal-layer is-revealed is-l${layer.level} ${isFresh ? 'is-fresh' : ''}" data-layer="${layer.level}" data-revealed="true">
-        <div class="layer-head">
-          <span class="layer-name">${esc(layer.name)}</span>
-          <span class="layer-tag">${esc(layer.tag)}</span>
-        </div>
-        <p class="layer-text">${esc(layer.text)}</p>
-      </article>`;
-    }
-
-    let hintText = '完成右侧「一阶 · 追依据」后显影';
-    let extraAction = '';
-    if (layer.level === 2) {
-      hintText = '完成右侧「二阶 · 追边界」后显影';
-    } else if (layer.level === 3) {
-      if (rev >= 2 && step === 3) {
-        hintText = '填写或点选右侧「出处简记」即时显影';
-        extraAction = `<button type="button" class="reveal-now-btn" data-action="reveal-layer3">直阅来源要点 →</button>`;
-      } else {
-        hintText = '完成前两阶进入「三阶 · 来源与盖印」后显影';
-      }
-    }
-
-    return `<article class="reveal-layer is-sealed is-l${layer.level} ${isTarget ? 'is-target' : ''}" data-layer="${layer.level}" data-revealed="false">
-      <div class="layer-head">
-        <span class="layer-name">${esc(layer.name)}</span>
-        <span class="layer-seal-badge">暗雾封缄</span>
-      </div>
-      <div class="layer-sealed-body">
-        <p class="layer-hint">${hintText}</p>
-        ${extraAction}
-      </div>
-    </article>`;
-  }
-
-  function renderClaimsScene() {
-    const claim = C.claims.find(c => c.id === s.activeClaimId) || C.claims[0];
-    const rec = s.claims[claim.id];
-    const rev = Number(rec.revealedLevel) || 0;
-    const locked = !!s.submission;
-    const step = s.claimStep;
-    const doneCount = completedClaimsCount();
-    const otherUndone = C.claims.some(c => c.id !== claim.id && !s.claims[c.id].done);
-    const finishLabel = !otherUndone
-      ? '四证已齐 · 拼知识图谱 →'
-      : (rec.done ? '更新结案 · 下一条 →' : '盖印结案 · 下一条 →');
-
-    const stepBody = step === 1 ? `
-      <div class="inquiry-panel">
-        <p class="inquiry-prompt"><strong>一阶 · 追依据：</strong>这条宣称缺少或具备哪些可复核原始试验数据与协议？</p>
-        <div class="angle-chips" aria-label="一阶启发角度">
-          ${claim.step1Chips.slice(0, 2).map((chip, i) => `<button type="button" class="angle-chip" data-chip-field="step1" data-chip-index="${i}" ${locked ? 'disabled' : ''}>+ ${esc(chip)}</button>`).join('')}
-        </div>
-        <textarea class="inquiry-area" rows="4" data-claim-field="step1" placeholder="写下或点选可复核的原始试验依据与数据缺口，提交后左侧第一层将散雾显影…" ${locked ? 'readonly' : ''}>${esc(rec.step1)}</textarea>
-        <div class="inquiry-nav">
-          <span class="meta">${rev >= 1 ? '✓ 第一层「依据照见」已显影，可随时修改' : '完成后左侧「第一层 · 依据照见」散雾显影'}</span>
-          <button type="button" class="btnScrollOrder inquiry-next-btn" data-action="advance-step1">追问显影 · 进二阶 →</button>
-        </div>
-      </div>`
-      : step === 2 ? `
-      <div class="inquiry-panel">
-        <p class="inquiry-prompt"><strong>二阶 · 追边界：</strong>雨夜、静止异形目标或接管权责上，有哪些 ODD 局限？</p>
-        <div class="angle-chips" aria-label="二阶启发角度">
-          ${claim.step2Chips.slice(0, 2).map((chip, i) => `<button type="button" class="angle-chip" data-chip-field="step2" data-chip-index="${i}" ${locked ? 'disabled' : ''}>+ ${esc(chip)}</button>`).join('')}
-        </div>
-        <textarea class="inquiry-area" rows="4" data-claim-field="step2" placeholder="写清工况局限、传感器弱点或人机权责边界，提交后左侧第二层将散雾显影…" ${locked ? 'readonly' : ''}>${esc(rec.step2)}</textarea>
-        <div class="inquiry-nav">
-          <button type="button" class="secondary" data-claim-step="1">← 上一阶</button>
-          <button type="button" class="btnScrollOrder inquiry-next-btn" data-action="advance-step2">追问显影 · 进三阶 →</button>
-        </div>
-      </div>`
-      : `
-      <div class="inquiry-panel">
-        <p class="inquiry-prompt"><strong>三阶 · 来源与盖印：</strong>简记核对出处（选填，填选即显影第三层），对照左侧底片亲手盖印。</p>
-        <div class="angle-chips" aria-label="三阶出处参考">
-          ${claim.step3Chips.slice(0, 2).map((chip, i) => `<button type="button" class="angle-chip" data-chip-field="step3Source" data-chip-index="${i}" ${locked ? 'disabled' : ''}>+ ${esc(chip)}</button>`).join('')}
-        </div>
-        <input type="text" class="inquiry-source-input" data-claim-field="step3Source" value="${esc(rec.step3Source)}" placeholder="选填：拟核对的手册版本、报告编号或试验协议（填写即显影第三层）…" ${locked ? 'readonly' : ''}>
-        <div class="seal-picker-block">
-          <div class="seal-grid" role="group" aria-label="辨伪实体印章">
-            ${C.seals.map(sealName => `
-              <button type="button" class="seal-stamp-btn ${rec.seal === sealName ? 'is-stamped' : ''}" data-pick-seal="${sealName}" aria-pressed="${rec.seal === sealName}" ${locked ? 'disabled' : ''}>
-                <span class="seal-frame">${esc(sealName)}</span>
-              </button>`).join('')}
+  /* ======== Global Floating Old Monkey (Shared with DaoanMonkeyAgent) ======== */
+  function syncFloatingMonkey() {
+    if (!monkeyRoot) return;
+    if (gateLocked()) {
+      floatMonkeyOpen = false;
+      const lockSvg = `<svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="1.6"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>`;
+      monkeyRoot.innerHTML = `
+        ${monkeyGatePopOpen ? `
+          <div id="monkeyGatePopover" class="monkeyGatePopover" role="dialog" aria-label="老猴子法器待唤醒提示">
+            <div class="mgpHead">
+              <span class="mgpBadge">资质未启 · 铜锁待开</span>
+              <button type="button" id="mgpCloseBtn" class="mgpCloseBtn" aria-label="关闭提示">×</button>
+            </div>
+            <p class="mgpText">${s.scene !== 'gate'
+              ? '尚未通过卷三 <strong>5 题 ADAS 资质门槛</strong>，老猴子法器（DeepSeek）处于铜锁状态。不靠 AI 也可直接上传文件呈卷；随时补考全对即可解锁，已传文件与自评 100% 保留。'
+              : '请通过卷三 <strong>5 题 ADAS 资质门槛</strong>唤醒老猴子（DeepSeek）实时助研；若首次未过，亦可暂不解锁 AI 直接进入呈卷页。'}</p>
+            <div class="mgpActions">
+              ${s.scene !== 'gate'
+                ? `<button type="button" id="mgpRetestBtn" class="mgpGoBtn">去补考资质门槛（解锁老猴子）</button>`
+                : `<span class="mgpHereTip">当前已在门槛答题页，全对即刻解锁</span>`}
+            </div>
           </div>
+        ` : ''}
+        <button type="button" id="monkeyFloatBtn" class="monkeyFloatBtn isGateLocked ${monkeyGatePopOpen ? 'isPopOpen' : ''}" aria-expanded="${monkeyGatePopOpen}" aria-label="老猴子法器铜锁中 · 点击查看或去补考资质门槛">
+          <span class="mfHoverTip" aria-hidden="true">${s.scene !== 'gate' ? '老猴子铜锁中 · 点击去补考解锁' : '资质未启 · 过 5 题唤醒老猴子'}</span>
+          <span class="mfRing isGateLocked" aria-hidden="true">
+            <img src="${esc(C.monkeyAvatar)}" alt="老猴子（待唤醒）">
+            <span class="mfLockBadge" aria-hidden="true">${lockSvg}</span>
+          </span>
+        </button>
+      `;
+      monkeyRoot.querySelector('#monkeyFloatBtn')?.addEventListener('click', () => {
+        monkeyGatePopOpen = !monkeyGatePopOpen;
+        sound('playSeal');
+        syncFloatingMonkey();
+      });
+      monkeyRoot.querySelector('#mgpCloseBtn')?.addEventListener('click', () => {
+        monkeyGatePopOpen = false;
+        sound('playNavClick');
+        syncFloatingMonkey();
+      });
+      monkeyRoot.querySelector('#mgpRetestBtn')?.addEventListener('click', () => {
+        openGateForRetest();
+      });
+      return;
+    }
+
+    monkeyGatePopOpen = false;
+    const prevDraft = monkeyRoot.querySelector('#mfInput')?.value || '';
+    const agent = parent.DaoanMonkeyAgent;
+    const st = agent
+      ? agent.getState()
+      : { messages: [], isPending: false, quickPrompts: C.quickPrompts, serviceStatus: { online: false, configured: false }, gatewayShortLabel: '离线规则引擎' };
+    const prompts = (st.quickPrompts && st.quickPrompts.length) ? st.quickPrompts : C.quickPrompts;
+    const isEmpty = st.messages.length === 0;
+    const renderMd = txt => (agent?.renderMarkdown ? agent.renderMarkdown(txt) : esc(txt));
+    const isOnline = !!(st.serviceStatus?.online && st.serviceStatus?.configured);
+
+    const welcomeHtml = isEmpty ? `
+      <div class="mfMsg isAssistant">
+        <div class="mfMsgWho"><span>老猴子 · DeepSeek</span><span>契约已启</span></div>
+        <div class="mfMsgBody mk-md">
+          <p class="mk-p">道安天命人，老朽已就位。绘制电动汽车 ADAS 思维导图时，无论是梳理感知—决策—执行三层组成、对比国内车企智驾技术路线、拆解单功能算法原理，还是核查参考资料来源，随时发问即可。</p>
         </div>
-        <div class="inquiry-nav">
-          <button type="button" class="secondary" data-claim-step="2">← 上一阶</button>
-          ${!locked ? btn('finish-claim', finishLabel, 'btnScrollOrder') : btn('go-graph', '查看知识图谱 →', 'btnScrollOrder')}
+      </div>
+      <div class="mfWelcomeQuick" data-quick-prompts-box role="group" aria-label="卷三 ADAS 快捷开场提问">
+        <div class="mfWelcomeQuickTitle">常用开场提问（进入对话后自动隐藏）</div>
+        <div class="mfWelcomeQuickGrid">
+          ${prompts.map((q, idx) => `<button type="button" class="mfQuickChip" data-mf-quick="${idx}">${esc(q)}</button>`).join('')}
         </div>
+      </div>` : '';
+
+    const msgsHtml = st.messages.map(m => {
+      const isUser = m.role === 'user';
+      const bodyHtml = isUser
+        ? `<div class="mfMsgBody isPlain">${esc(m.text)}</div>`
+        : `<div class="mfMsgBody mk-md">${renderMd(m.text)}</div>`;
+      const whoLeft = isUser
+        ? `天命人 · ${esc(m.source || '卷三老猴子')}`
+        : (m.provider === 'offline-fallback' ? '老猴子 · 离线引擎' : '老猴子 · DeepSeek');
+      return `<div class="mfMsg ${isUser ? 'isUser' : 'isAssistant'}">
+        <div class="mfMsgWho">
+          <span>${whoLeft}</span>
+          <span>${esc(m.time || '')}</span>
+        </div>
+        ${bodyHtml}
       </div>`;
+    }).join('');
 
-    return `
-      <div class="wb-topbar">
-        <nav class="wb-switcher" aria-label="四条宣传语切换">
-          ${C.claims.map((c, idx) => {
-            const done = s.claims[c.id].done;
-            const active = c.id === claim.id;
-            return `<button type="button" class="wb-pill ${active ? 'is-active' : ''} ${done ? 'is-done' : ''}" data-open-claim="${c.id}">
-              <span class="wb-pill-idx">${['壹', '贰', '叁', '肆'][idx]}</span>
-              <span class="wb-pill-name">${esc(c.shortTitle)}</span>
-              <span class="wb-pill-state">${done ? '已结案 ✓' : '待查'}</span>
-            </button>`;
-          }).join('')}
-        </nav>
-        <div class="wb-counter">
-          <span>已结案 <strong>${doneCount}/4</strong></span>
-          ${doneCount === C.claims.length ? `<button type="button" class="wb-jump-graph" data-action="go-graph">拼知识图谱 →</button>` : ''}
+    const thinkingHtml = st.isPending ? `
+      <div class="mfMsg isAssistant isThinking" id="mfThinkingMsg" aria-live="polite">
+        <div class="mfMsgWho"><span>老猴子 · DeepSeek</span><span>推演中</span></div>
+        <div class="mfThinkingBody">
+          <span class="mfDots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>老猴子正在推演 ADAS 思路，请稍候…</span>
         </div>
-      </div>
+      </div>` : '';
 
-      <div class="wb-grid">
-        <section class="reveal-column" aria-label="宣传语与三层照妖显影牌">
-          <div class="reveal-board" id="revealBoard" data-claim-id="${claim.id}" data-revealed-level="${rev}">
-            <div class="claim-hero-box">
-              <div class="claim-hero-meta">
-                <span class="claim-source">${esc(claim.source)}</span>
-                <span class="reveal-progress-pill ${rev >= 3 ? 'is-complete' : rev > 0 ? 'is-partial' : ''}" id="revealProgressPill">${rev >= 3 ? '三层底片已照见 ✓' : `已显影 ${rev}/3 层`}</span>
+    monkeyRoot.innerHTML = `
+      ${floatMonkeyOpen ? `
+        <div id="monkeyFloatBackdrop" class="monkeyFloatBackdrop" aria-hidden="true"></div>
+        <aside id="monkeyFloatDrawer" class="monkeyFloatDrawer" role="dialog" aria-label="老猴子 DeepSeek 对话抽屉">
+          <header class="mfHead">
+            <img class="mfHeadAvatar" src="${esc(C.monkeyAvatar)}" alt="老猴子">
+            <div class="mfHeadText">
+              <div class="mfHeadTitleRow">
+                <span class="mfHeadTitle">老猴子 · DeepSeek</span>
+                <span class="mfConnDot ${isOnline ? 'isOnline' : 'isOffline'}">${esc(st.gatewayShortLabel || 'DeepSeek')}</span>
               </div>
-              <h3>${esc(claim.title)}</h3>
-              <blockquote class="claim-quote">「${esc(claim.quote)}」</blockquote>
+              <div class="mfHeadSub">卷三 · ADAS 智驾调研助手 · 与顶栏及行囊「法器」实时互通</div>
             </div>
-            <div class="reveal-divider"><span>以三阶追问为鉴 · 逐层显影真实底片</span></div>
-            <div class="reveal-layers" id="revealLayers" aria-label="三层显影底片">
-              ${claim.revealLayers.map(layer => renderRevealLayerHtml(layer, rev, step)).join('')}
+            <div class="mfHeadActions">
+              ${!isEmpty ? `<button type="button" class="mfClearBtn" id="mfClearBtn" title="清空当前对话并回到开场建议">新开对话</button>` : ''}
+              <button type="button" class="mfCloseBtn" id="mfCloseBtn" title="收起对话（Esc）" aria-label="收起老猴子对话">×</button>
             </div>
-          </div>
-        </section>
-
-        <section class="inquiry-column case-paper" aria-label="三阶追问宣纸卡">
-          <div class="inquiry-head">
-            <h3>${esc(claim.title)}${rec.done ? ` <span class="done-seal-chip">${esc(rec.seal)}</span>` : ''}</h3>
-            <span class="inquiry-kicker">追问即照妖 · 逐阶显影</span>
-          </div>
-          <div class="step-tabs" role="tablist" aria-label="三阶追问步骤">
-            <button type="button" role="tab" class="tab" data-claim-step="1" aria-selected="${step === 1}">一阶 · 追依据 ${rev >= 1 ? '✓' : ''}</button>
-            <button type="button" role="tab" class="tab" data-claim-step="2" aria-selected="${step === 2}">二阶 · 追边界 ${rev >= 2 ? '✓' : ''}</button>
-            <button type="button" role="tab" class="tab" data-claim-step="3" aria-selected="${step === 3}">三阶 · 来源与盖印 ${rec.seal ? '✓' : ''}</button>
-          </div>
-          ${stepBody}
-        </section>
-      </div>`;
-  }
-
-  function syncLayer3InPlace() {
-    const claim = C.claims.find(c => c.id === s.activeClaimId);
-    if (!claim) return;
-    const rec = s.claims[claim.id];
-    const board = main.querySelector('#revealBoard');
-    const layersWrap = main.querySelector('#revealLayers');
-    const pill = main.querySelector('#revealProgressPill');
-    if (!board || !layersWrap) return;
-    board.dataset.revealedLevel = String(rec.revealedLevel);
-    if (pill) {
-      pill.textContent = rec.revealedLevel >= 3 ? '三层底片已照见 ✓' : `已显影 ${rec.revealedLevel}/3 层`;
-      pill.classList.toggle('is-complete', rec.revealedLevel >= 3);
-      pill.classList.toggle('is-partial', rec.revealedLevel > 0 && rec.revealedLevel < 3);
-    }
-    const layer3 = claim.revealLayers.find(l => l.level === 3);
-    const oldEl = layersWrap.querySelector('[data-layer="3"]');
-    if (layer3 && oldEl) {
-      justRevealedLevel = 3;
-      const tpl = document.createElement('template');
-      tpl.innerHTML = renderRevealLayerHtml(layer3, rec.revealedLevel, s.claimStep);
-      oldEl.replaceWith(tpl.content.firstElementChild);
-    }
-  }
-
-  /* ======== Radial Mind-Map SVG Generator (3-Tier Horizontal Radial Layout) ======== */
-  function buildGraphSvg(data = s, { preview = false } = {}) {
-    const cards = C.claims.filter(c => data.claims[c.id]?.done).map(c => {
-      const rec = data.claims[c.id];
-      return {
-        id: 'card-' + c.id,
-        title: c.title,
-        badge: rec.seal || '已结案',
-        sub: (rec.step1 || rec.step2 || c.filmSummary || '').slice(0, 22)
-      };
-    });
-    const byBranch = Object.fromEntries(C.graphBranches.map(b => [b.id, []]));
-    for (const card of cards) {
-      const b = data.graphPlacements?.[card.id];
-      if (b && byBranch[b]) byBranch[b].push({ ...card, isCustom: false });
-    }
-    for (const cn of (data.customNodes || [])) {
-      if (byBranch[cn.branchId]) {
-        byBranch[cn.branchId].push({
-          id: cn.id,
-          title: cn.title,
-          badge: '自建',
-          sub: (cn.note || '个人补充观察').slice(0, 22),
-          isCustom: true
-        });
-      }
-    }
-
-    const totalNodes = Object.values(byBranch).reduce((acc, arr) => acc + arr.length, 0);
-    const leftTopCount = Math.max(1, byBranch.claim.length);
-    const leftBotCount = Math.max(1, byBranch.boundary.length);
-    const rightTopCount = Math.max(1, byBranch.evidence.length);
-    const rightBotCount = Math.max(1, byBranch.inquiry.length);
-
-    const leafH = 58;
-    const leafGap = 14;
-    const bandTopH = Math.max(preview ? 210 : 184, Math.max(leftTopCount, rightTopCount) * (leafH + leafGap) + 38);
-    const bandBotH = Math.max(preview ? 210 : 184, Math.max(leftBotCount, rightBotCount) * (leafH + leafGap) + 38);
-
-    const headerH = preview ? 46 : 86;
-    const footerH = preview ? 22 : 98;
-    const bodyTop = headerH + 16;
-    const topCenterY = bodyTop + bandTopH / 2;
-    const botCenterY = bodyTop + bandTopH + 24 + bandBotH / 2;
-    const hubY = (topCenterY + botCenterY) / 2;
-    const svgW = 1240;
-    const hubX = svgW / 2;
-    const svgH = Math.round(bodyTop + bandTopH + 24 + bandBotH + footerH);
-
-    const branches = [
-      { id: 'claim', x: 392, y: topCenterY, side: 'left', accent: '#e7c68c', label: '宣传宣称' },
-      { id: 'boundary', x: 392, y: botCenterY, side: 'left', accent: '#df8c6c', label: '风险与 ODD 边界' },
-      { id: 'evidence', x: 848, y: topCenterY, side: 'right', accent: '#7bc7b7', label: '实测与手册证据' },
-      { id: 'inquiry', x: 848, y: botCenterY, side: 'right', accent: '#b8a5e0', label: '三阶追问与待查' }
-    ];
-
-    const hubW = 204;
-    const hubH = 92;
-    const pillW = 178;
-    const pillH = 42;
-    const leafW = 248;
-
-    let wires = '';
-    let nodes = '';
-
-    for (const br of branches) {
-      const isLeft = br.side === 'left';
-      const hubAnchorX = isLeft ? hubX - hubW / 2 : hubX + hubW / 2;
-      const pillInnerX = isLeft ? br.x + pillW / 2 : br.x - pillW / 2;
-      const pillOuterX = isLeft ? br.x - pillW / 2 : br.x + pillW / 2;
-      const midX = (hubAnchorX + pillInnerX) / 2;
-
-      wires += `<path d="M ${hubAnchorX} ${hubY} C ${midX} ${hubY}, ${midX} ${br.y}, ${pillInnerX} ${br.y}" fill="none" stroke="${br.accent}" stroke-width="2.6" stroke-opacity="0.86"/>`;
-      wires += `<circle cx="${hubAnchorX}" cy="${hubY}" r="4" fill="${br.accent}"/><circle cx="${pillInnerX}" cy="${br.y}" r="4.5" fill="${br.accent}"/>`;
-
-      const px = br.x - pillW / 2;
-      const py = br.y - pillH / 2;
-      nodes += `<g>
-        <rect x="${px}" y="${py}" width="${pillW}" height="${pillH}" rx="21" fill="#0d2428" stroke="${br.accent}" stroke-width="1.8"/>
-        <circle cx="${px + 18}" cy="${br.y}" r="4.5" fill="${br.accent}"/>
-        <text x="${br.x + 6}" y="${br.y + 6}" text-anchor="middle" fill="${br.accent}" font-size="16" font-weight="700">${esc(br.label)}</text>
-      </g>`;
-
-      const list = byBranch[br.id];
-      if (!list.length) {
-        const lx = isLeft ? 24 : svgW - 24 - leafW;
-        const ly = br.y - 22;
-        const leafAnchorX = isLeft ? lx + leafW : lx;
-        const lmx = (pillOuterX + leafAnchorX) / 2;
-        wires += `<path d="M ${pillOuterX} ${br.y} C ${lmx} ${br.y}, ${lmx} ${br.y}, ${leafAnchorX} ${br.y}" fill="none" stroke="${br.accent}" stroke-width="1.2" stroke-opacity="0.34" stroke-dasharray="4 4"/>`;
-        nodes += `<rect x="${lx}" y="${ly}" width="${leafW}" height="44" rx="10" fill="#08181c" stroke="#475c5d" stroke-dasharray="4 4"/>
-          <text x="${lx + leafW / 2}" y="${ly + 27}" text-anchor="middle" fill="#889993" font-size="13">暂未挂入节点</text>`;
-      } else {
-        const totalH = list.length * leafH + (list.length - 1) * leafGap;
-        const startY = br.y - totalH / 2;
-        list.forEach((item, idx) => {
-          const lx = isLeft ? 24 : svgW - 24 - leafW;
-          const ly = startY + idx * (leafH + leafGap);
-          const leafMidY = ly + leafH / 2;
-          const leafAnchorX = isLeft ? lx + leafW : lx;
-          const lmx = (pillOuterX + leafAnchorX) / 2;
-
-          wires += `<path d="M ${pillOuterX} ${br.y} C ${lmx} ${br.y}, ${lmx} ${leafMidY}, ${leafAnchorX} ${leafMidY}" fill="none" stroke="${br.accent}" stroke-width="1.6" stroke-opacity="0.68"/>`;
-          wires += `<circle cx="${leafAnchorX}" cy="${leafMidY}" r="3.2" fill="${br.accent}"/>`;
-
-          nodes += `<g>
-            <rect x="${lx}" y="${ly}" width="${leafW}" height="${leafH}" rx="10" fill="${item.isCustom ? '#141a2b' : '#0b2024'}" stroke="${br.accent}" stroke-opacity="0.72" stroke-width="1.3"/>
-            <rect x="${isLeft ? lx + leafW - 4 : lx}" y="${ly + 6}" width="4" height="${leafH - 12}" rx="2" fill="${br.accent}"/>
-            <text x="${lx + 12}" y="${ly + 23}" fill="#ffedc3" font-size="14.5" font-weight="700">${esc(item.title.slice(0, 11))}</text>
-            <rect x="${lx + leafW - 70}" y="${ly + 9}" width="58" height="19" rx="9" fill="#231912" stroke="${br.accent}" stroke-opacity="0.72"/>
-            <text x="${lx + leafW - 41}" y="${ly + 22}" text-anchor="middle" fill="${br.accent}" font-size="10.5">${esc(item.badge)}</text>
-            <text x="${lx + 12}" y="${ly + 45}" fill="#c8c5b4" font-size="11.5">${esc(item.sub.slice(0, 18))}</text>
-          </g>`;
-        });
-      }
-    }
-
-    nodes += `<g>
-      <rect x="${hubX - hubW / 2}" y="${hubY - hubH / 2}" width="${hubW}" height="${hubH}" rx="18" fill="url(#hubGrad)" stroke="#f0d295" stroke-width="2.2"/>
-      <rect x="${hubX - hubW / 2 + 7}" y="${hubY - hubH / 2 + 7}" width="${hubW - 14}" height="${hubH - 14}" rx="12" fill="none" stroke="#c9a25e" stroke-opacity="0.4" stroke-dasharray="4 4"/>
-      <text x="${hubX}" y="${hubY - 6}" text-anchor="middle" fill="#fff2d2" font-size="21" font-weight="700">智驾主动安全</text>
-      <text x="${hubX}" y="${hubY + 22}" text-anchor="middle" fill="#e7c68c" font-size="17" font-weight="700">边界核查图谱</text>
-    </g>`;
-
-    const conclText = String(data.conclusion || '').trim();
-    const footerBlock = preview ? '' : `<g>
-      <rect x="44" y="${svgH - 82}" width="${svgW - 88}" height="52" rx="10" fill="#0b1d20" stroke="#c9a25e" stroke-opacity="0.45"/>
-      <text x="64" y="${svgH - 51}" fill="#efe6d2" font-size="14.5">个人核查结论：${esc((conclText || '已完成四条宣传语三阶追问与个人图谱整理').slice(0, 74))}</text>
-    </g>`;
-
-    const headerBlock = preview
-      ? `<text x="44" y="34" fill="#e7c68c" font-size="15" font-weight="700">辐射状个人知识图谱 · 已挂 ${totalNodes} 个节点</text>`
-      : `<text x="44" y="54" fill="#ffedc3" font-size="26" font-weight="700">智行合一 · 个人辐射状知识图谱</text>
-         <text x="44" y="80" fill="#b7b4a2" font-size="13.5">${esc(host.owner().name)} · 教学演示样本 · ${esc(C.version)}</text>
-         <text x="${svgW - 44}" y="62" text-anchor="end" fill="#e7c68c" font-size="14">已挂节点：${totalNodes} 个</text>`;
-
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="智行合一个人知识图谱">
-      <defs>
-        <radialGradient id="bgGlow" cx="50%" cy="48%" r="58%">
-          <stop offset="0%" stop-color="#122e33"/>
-          <stop offset="100%" stop-color="#061316"/>
-        </radialGradient>
-        <linearGradient id="hubGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#22383b"/>
-          <stop offset="100%" stop-color="#0b1a1e"/>
-        </linearGradient>
-      </defs>
-      <rect width="${svgW}" height="${svgH}" fill="url(#bgGlow)"/>
-      <rect x="14" y="14" width="${svgW - 28}" height="${svgH - 28}" rx="12" fill="none" stroke="#c9a25e" stroke-opacity="0.34" stroke-width="1.2"/>
-      <g font-family="Songti SC, Noto Serif SC, PingFang SC, serif">
-        ${headerBlock}
-        ${wires}
-        ${nodes}
-        ${footerBlock}
-      </g>
-    </svg>`;
-  }
-
-  /* ======== Scene 3: 三 · 拼知识图谱 (Light Radial Mind-Map + Compact Right Panel, Zero Scroll) ======== */
-  function renderGraphScene() {
-    const locked = !!s.submission;
-    const poolCards = getPoolCards();
-    const unplaced = poolCards.filter(c => !s.graphPlacements[c.id]);
-    const totalMounted = mountedNodesCount();
-    const readyNext = totalMounted >= 4;
-
-    const byBranch = Object.fromEntries(C.graphBranches.map(b => [b.id, []]));
-    for (const card of poolCards) {
-      const b = s.graphPlacements[card.id];
-      if (b && byBranch[b]) byBranch[b].push({ ...card, isCustom: false });
-    }
-    for (const cn of s.customNodes) {
-      if (byBranch[cn.branchId]) byBranch[cn.branchId].push({ ...cn, isCustom: true });
-    }
-
-    const renderBranchRow = (br) => {
-      const items = byBranch[br.id];
-      const accepting = selectedCardId && !locked;
-      const leavesHtml = items.length
-        ? items.map(item => {
-            const fullTip = item.isCustom
-              ? `自建节点：${item.title}${item.note ? '｜' + item.note : ''}`
-              : `${item.title}（${item.seal}）\n底片：${item.xray}\n追问：${item.step1 || item.step2}`;
-            return `<div class="kg-leaf-node ${item.isCustom ? 'is-custom' : ''}" draggable="${!locked && !item.isCustom}" data-mounted-id="${esc(item.id)}" data-leaf-branch="${br.id}" title="${esc(fullTip)}">
-              <div class="kg-leaf-top">
-                <strong class="kg-leaf-title">${esc(item.title)}</strong>
-                ${!locked ? `<button type="button" class="kg-leaf-remove" data-remove-node="${esc(item.id)}" data-remove-custom="${item.isCustom ? '1' : '0'}" aria-label="撤回 ${esc(item.title)}">×</button>` : ''}
-              </div>
-              <div class="kg-leaf-meta">
-                <span class="kg-leaf-tag">${item.isCustom ? '自建节点' : esc(item.seal)}</span>
-              </div>
-              <div class="kg-leaf-popover" role="tooltip">
-                <strong>${esc(item.title)}</strong>
-                <p>${esc(item.isCustom ? (item.note || '个人补充节点') : item.xray)}</p>
-                ${!item.isCustom && (item.step1 || item.step2) ? `<small>追问：${esc(item.step1 || item.step2)}</small>` : ''}
-              </div>
-            </div>`;
-          }).join('')
-        : `<div class="kg-leaf-ghost ${accepting ? 'is-accepting' : ''}" data-branch-target="${br.id}">${accepting ? '点此挂入 +' : '拖入或点选挂卡'}</div>`;
-
-      const pillHtml = `<button type="button" class="kg-branch-pill ${accepting ? 'is-accepting' : ''}" data-branch-target="${br.id}" data-branch-pill="${br.id}" aria-label="${esc(br.label)}，已挂 ${items.length} 个节点">
-        <span class="kg-pill-dot"></span>
-        <span class="kg-pill-text">${esc(br.label)}</span>
-        <span class="kg-pill-count">${items.length}</span>
-      </button>`;
-
-      return `<div class="kg-branch-row is-${br.side}" data-branch-zone="${br.id}" style="--branch-accent:${br.accent}">
-        ${br.side === 'left'
-          ? `<div class="kg-leaves">${leavesHtml}</div>${pillHtml}`
-          : `${pillHtml}<div class="kg-leaves">${leavesHtml}</div>`}
-      </div>`;
-    };
-
-    const brMap = Object.fromEntries(C.graphBranches.map(b => [b.id, b]));
-
-    return `
-      <div class="scene-head-bar">
-        <div class="scene-head-left">
-          <span class="eyebrow">三 · 拼知识图谱</span>
-          <span class="head-sep">·</span>
-          <span class="head-sub">拖卡或点选分支胶囊，将四证与个人补充连成辐射脑图</span>
-        </div>
-        <span class="head-stat ${readyNext ? 'is-ready' : ''}">已挂节点 <strong>${totalMounted}</strong> 个（需 ≥ 4）</span>
-      </div>
-
-      <div class="kg-workspace">
-        <section class="kg-canvas" aria-label="辐射状思维导图画布">
-          <div class="kg-board" id="kgBoard">
-            <svg class="kg-wires" id="kgWires" aria-hidden="true"></svg>
-            <div class="kg-wing kg-wing-left">
-              ${renderBranchRow(brMap.claim)}
-              ${renderBranchRow(brMap.boundary)}
-            </div>
-            <div class="kg-center">
-              <div class="kg-hub" id="kgHub">
-                <span class="kg-hub-kicker">核心主题</span>
-                <h3>智驾主动安全<br>边界核查</h3>
-              </div>
-            </div>
-            <div class="kg-wing kg-wing-right">
-              ${renderBranchRow(brMap.evidence)}
-              ${renderBranchRow(brMap.inquiry)}
-            </div>
-          </div>
-        </section>
-
-        <aside class="kg-side-panel" aria-label="待拼知识卡与导出操作">
-          <div class="kg-side-pool">
-            <div class="kg-side-head">
-              <h3>待拼知识卡 <span>(${unplaced.length}/${poolCards.length})</span></h3>
-              <p class="meta">${selectedCardId ? '已选中卡片 · 点左侧分支胶囊挂入' : '拖拽至左侧分支，或点选卡片挂入'}</p>
-            </div>
-            <div class="kg-pool-list">
-              ${unplaced.length ? unplaced.map(card => `
-                <article class="kg-pool-card ${selectedCardId === card.id ? 'is-selected' : ''}" draggable="${!locked}" data-pool-card="${card.id}" tabindex="0">
-                  <div class="kg-pool-card-head">
-                    <strong>${esc(card.title)}</strong>
-                    <span class="kg-leaf-tag">${esc(card.seal)}</span>
-                  </div>
-                  <p class="kg-pool-summary">${esc(card.xray)}</p>
-                  ${selectedCardId === card.id && !locked ? `<div class="kg-quick-assign">
-                    ${C.graphBranches.map(b => `<button type="button" data-quick-branch="${b.id}" data-quick-card="${card.id}">${esc(b.label)}</button>`).join('')}
-                  </div>` : ''}
-                </article>`).join('') : `<div class="kg-pool-done">四张证据卡均已入图！可继续撤回换枝，或添加个人节点。</div>`}
-            </div>
-          </div>
-
-          <div class="kg-side-custom">
-            ${!locked ? `<button type="button" class="kg-add-toggle" data-action="toggle-custom">${customFormOpen ? '− 收起添加节点' : '+ 添加个人节点'}</button>` : ''}
-            ${customFormOpen && !locked ? `
-              <div class="custom-node-form">
-                <div class="custom-row">
-                  <select data-custom-input="branch" aria-label="挂入分支">
-                    ${C.graphBranches.map(b => `<option value="${b.id}" ${customBranch === b.id ? 'selected' : ''}>${esc(b.label)}</option>`).join('')}
-                  </select>
-                  <input type="text" data-custom-input="title" value="${esc(customTitle)}" placeholder="节点标题（如：雨夜雷达衰减）">
-                </div>
-                <div class="custom-row-2">
-                  <input type="text" data-custom-input="note" value="${esc(customNote)}" placeholder="简短说明（选填）">
-                  ${btn('add-custom-node', '添入', 'primary compact-primary')}
-                </div>
-              </div>` : ''}
-          </div>
-
-          <div class="kg-side-foot">
-            ${btn('download-svg', '下载图谱 SVG', 'secondary kg-svg-btn')}
-            ${btn('go-submit', readyNext ? '图谱已成 · 前往自评呈卷 →' : `尚缺 ${4 - totalMounted} 个节点`, 'btnScrollOrder kg-next-btn')}
+          </header>
+          <div class="mfLog" id="mfLog" role="log" aria-live="polite">${welcomeHtml}${msgsHtml}${thinkingHtml}</div>
+          <form class="mfForm" id="mfForm">
+            <textarea id="mfInput" class="mfInput" rows="2" placeholder="请教 ADAS 架构、车企智驾路线对比或参考资料核查…（Enter 发送）" ${st.isPending ? 'aria-busy="true"' : ''}>${esc(prevDraft)}</textarea>
+            <button type="submit" class="mfSendBtn" id="mfSendBtn" ${st.isPending ? 'disabled' : ''}>${st.isPending ? '推演中…' : '发问'}</button>
+          </form>
+          <div class="mfFoot">
+            <span class="mfFootStatus ${isOnline ? 'isOnline' : ''}">${esc(st.gatewayShortLabel || '')}</span>
+            <span>按 Esc 或点抽屉外收起</span>
           </div>
         </aside>
-      </div>`;
-  }
+      ` : ''}
+      <button type="button" id="monkeyFloatBtn" class="monkeyFloatBtn ${floatMonkeyOpen ? 'isOpen' : ''}" aria-expanded="${floatMonkeyOpen}" aria-label="问老猴子 · DeepSeek">
+        <span class="mfHoverTip" aria-hidden="true">问老猴子 · DeepSeek</span>
+        <span class="mfRing" aria-hidden="true">
+          <img src="${esc(C.monkeyAvatar)}" alt="老猴子">
+        </span>
+      </button>
+    `;
 
-  function drawGraphWires() {
-    const board = main.querySelector('#kgBoard');
-    const svg = main.querySelector('#kgWires');
-    const hub = main.querySelector('#kgHub');
-    if (!board || !svg || !hub) return;
-
-    const br = board.getBoundingClientRect();
-    const w = board.clientWidth;
-    const h = board.clientHeight;
-    if (!w || !h) return;
-    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    svg.setAttribute('width', String(w));
-    svg.setAttribute('height', String(h));
-
-    const rel = el => {
-      const r = el.getBoundingClientRect();
-      return {
-        left: r.left - br.left,
-        right: r.right - br.left,
-        top: r.top - br.top,
-        bottom: r.bottom - br.top,
-        cx: r.left - br.left + r.width / 2,
-        cy: r.top - br.top + r.height / 2
-      };
-    };
-
-    const hc = rel(hub);
-    let paths = '';
-
-    board.querySelectorAll('.kg-branch-row').forEach(row => {
-      const branchId = row.dataset.branchZone;
-      const cfg = C.graphBranches.find(b => b.id === branchId);
-      const accent = cfg?.accent || '#e7c68c';
-      const pill = row.querySelector('.kg-branch-pill');
-      if (!pill) return;
-      const p = rel(pill);
-      const isHorizontal = Math.abs(p.cx - hc.cx) > 70;
-
-      if (isHorizontal) {
-        const isLeft = p.cx < hc.cx;
-        const x1 = isLeft ? hc.left : hc.right;
-        const y1 = hc.cy;
-        const x2 = isLeft ? p.right : p.left;
-        const y2 = p.cy;
-        const mx = (x1 + x2) / 2;
-        paths += `<path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="${accent}" stroke-width="2.4" stroke-opacity="0.82"/>`;
-        paths += `<circle cx="${x1}" cy="${y1}" r="3.5" fill="${accent}"/><circle cx="${x2}" cy="${y2}" r="4" fill="${accent}"/>`;
-
-        const leaves = row.querySelectorAll('.kg-leaf-node, .kg-leaf-ghost');
-        leaves.forEach(leaf => {
-          const lf = rel(leaf);
-          const isGhost = leaf.classList.contains('kg-leaf-ghost');
-          const sx = isLeft ? p.left : p.right;
-          const sy = p.cy;
-          const tx = isLeft ? lf.right : lf.left;
-          const ty = lf.cy;
-          const lmx = (sx + tx) / 2;
-          paths += `<path d="M ${sx} ${sy} C ${lmx} ${sy}, ${lmx} ${ty}, ${tx} ${ty}" fill="none" stroke="${accent}" stroke-width="${isGhost ? 1.2 : 1.6}" stroke-opacity="${isGhost ? 0.32 : 0.66}" ${isGhost ? 'stroke-dasharray="4 4"' : ''}/>`;
-          if (!isGhost) paths += `<circle cx="${tx}" cy="${ty}" r="2.8" fill="${accent}"/>`;
-        });
-      } else {
-        const x1 = hc.cx;
-        const y1 = p.cy < hc.cy ? hc.top : hc.bottom;
-        const x2 = p.cx;
-        const y2 = p.cy < hc.cy ? p.bottom : p.top;
-        const my = (y1 + y2) / 2;
-        paths += `<path d="M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}" fill="none" stroke="${accent}" stroke-width="1.8" stroke-opacity="0.62"/>`;
+    monkeyRoot.querySelector('#monkeyFloatBtn')?.addEventListener('click', () => {
+      if (gateLocked()) return;
+      floatMonkeyOpen = !floatMonkeyOpen;
+      sound('playScrollTurn');
+      syncFloatingMonkey();
+      if (floatMonkeyOpen) {
+        monkeyRoot.querySelector('#mfInput')?.focus({ preventScroll: true });
       }
     });
 
-    svg.innerHTML = paths;
+    if (floatMonkeyOpen && agent) {
+      const logEl = monkeyRoot.querySelector('#mfLog');
+      if (logEl) logEl.scrollTop = logEl.scrollHeight;
+      const closeDrawer = () => {
+        floatMonkeyOpen = false;
+        sound('playScrollTurn');
+        syncFloatingMonkey();
+      };
+      monkeyRoot.querySelector('#mfCloseBtn')?.addEventListener('click', closeDrawer);
+      monkeyRoot.querySelector('#monkeyFloatBackdrop')?.addEventListener('click', closeDrawer);
+      monkeyRoot.querySelector('#mfClearBtn')?.addEventListener('click', () => {
+        sound('playScrollTurn');
+        agent.clear();
+      });
+
+      const sendToAgent = text => {
+        if (gateLocked()) {
+          syncFloatingMonkey();
+          return;
+        }
+        agent.setContext(ch3Context());
+        const req = agent.send(text, { source: '卷三老猴子', context: ch3Context() });
+        if (req.ok) {
+          req.then?.(() => {
+            monkeyRoot.querySelector('#mfInput')?.focus({ preventScroll: true });
+          });
+        } else if (req.blocked) {
+          syncFloatingMonkey();
+        }
+      };
+
+      const form = monkeyRoot.querySelector('#mfForm');
+      const input = monkeyRoot.querySelector('#mfInput');
+      form?.addEventListener('submit', ev => {
+        ev.preventDefault();
+        const v = input.value.trim();
+        if (!v) return;
+        input.value = '';
+        sendToAgent(v);
+      });
+      input?.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
+          ev.preventDefault();
+          form.requestSubmit();
+        }
+      });
+      monkeyRoot.querySelectorAll('[data-mf-quick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.mfQuick);
+          const q = prompts[idx];
+          if (q) sendToAgent(q);
+        });
+      });
+    }
   }
 
-  /* ======== Scene 4: 四 · 个人总结与自评呈卷 (Dedicated Single Screen, Zero Scroll) ======== */
-  function renderSubmitScene() {
-    const locked = !!s.submission;
-    const totalMounted = mountedNodesCount();
-    const svgPreview = buildGraphSvg(s, { preview: true });
-
-    return `
-      <div class="scene-head-bar">
-        <div class="scene-head-left">
-          <span class="eyebrow">四 · 个人总结与自评呈卷</span>
-          <span class="head-sep">·</span>
-          <span class="head-sub">复核个人知识图谱，填写核查结论与自评（20%）后钤印呈卷</span>
-        </div>
-        <span class="head-stat is-ready">已挂节点 <strong>${totalMounted}</strong> 个</span>
-      </div>
-
-      <div class="submit-grid">
-        <section class="submit-preview-col" aria-label="个人知识图谱缩略预览">
-          <div class="submit-preview-head">
-            <h3>个人知识图谱</h3>
-            <span class="meta">实时同步自三幕画布</span>
+  /* ======== Lightbox & Teacher Demo Tools Modals ======== */
+  function renderLightbox() {
+    if (!lightboxRoot) return;
+    if (!lightboxItem) {
+      lightboxRoot.hidden = true;
+      lightboxRoot.innerHTML = '';
+      return;
+    }
+    lightboxRoot.hidden = false;
+    lightboxRoot.innerHTML = `
+      <div class="modal-backdrop" data-action="closeLightbox"></div>
+      <div id="imgPreviewModal" class="lightbox-dialog" role="dialog" aria-modal="true" aria-label="思维导图放大审看">
+        <header class="lightbox-head">
+          <div>
+            <strong>${esc(lightboxItem.name)}</strong>
+            <span>${formatSize(lightboxItem.size)} · ${esc(lightboxItem.uploadedAt || '')}</span>
           </div>
-          <div class="submit-svg-box">${svgPreview}</div>
-          <div class="submit-preview-foot">
-            <div class="submit-seals-row" aria-label="四条宣传语盖印一览">
-              ${C.claims.map(c => {
-                const seal = s.claims[c.id]?.seal || '未印';
-                return `<span class="mini-seal-pill"><b>${esc(c.shortTitle)}</b><em>${esc(seal)}</em></span>`;
-              }).join('')}
-            </div>
-            <div class="submit-preview-acts">
-              ${!locked ? btn('back-graph', '← 返回微调图谱', 'secondary') : ''}
-              ${btn('download-svg', '下载图谱 SVG', 'secondary')}
-            </div>
-          </div>
-        </section>
-
-        <section class="submit-desk-col" aria-label="个人总结、自评与钤印呈卷案台">
-          <div class="desk-block">
-            <div class="desk-block-head">
-              <h3>1 · 个人核查结论</h3>
-            </div>
-            <textarea class="desk-area" rows="4" data-field="conclusion" placeholder="综合四条宣传语的三层显影底片、ODD 边界局限与待查协议，写下你的审计结论…" ${locked ? 'readonly' : ''}>${esc(s.conclusion)}</textarea>
-          </div>
-
-          <div class="desk-block">
-            <div class="desk-block-head">
-              <h3>2 · 自评与反思</h3>
-              <span class="self-eval-badge">自评 20% · 随呈卷锁定</span>
-            </div>
-            <div class="self-checks-row" role="group" aria-label="自评核对维度">
-              ${C.selfCheckItems.map(item => `
-                <label class="self-check-chip ${s.selfChecks[item.id] ? 'is-checked' : ''}">
-                  <input type="checkbox" data-self-check="${item.id}" ${s.selfChecks[item.id] ? 'checked' : ''} ${locked ? 'disabled' : ''}>
-                  <span>${esc(item.label)}</span>
-                </label>`).join('')}
-            </div>
-            <textarea class="desk-area is-reflect" rows="3" data-field="reflection" placeholder="复盘你以三阶追问为鉴、辨析边界与梳理图谱中的收获与仍待补强之处…" ${locked ? 'readonly' : ''}>${esc(s.reflection)}</textarea>
-          </div>
-
-          <div class="desk-submit-block">
-            ${btn('submit', locked ? '查看终幕回顾 →' : '钤印正式呈卷 →', 'btnScrollOrder report-submit-btn')}
-            <p class="desk-note">双师 60% 与 AI 20% 呈卷后待评 · 只检完整性不以对错阻断</p>
-          </div>
-        </section>
-      </div>`;
-  }
-
-  /* ======== Scene 5: 终 · 辨伪归真 ======== */
-  function renderCompareTab() {
-    const snap = s.submission?.answers;
-    if (!snap) return '';
-    const quizRows = C.thresholdQuestions.map((q, i) => {
-      const pickedIdx = Number(snap.quiz[i]);
-      const pickedText = q.options[pickedIdx] ?? '未作答';
-      const refText = q.options[q.answer];
-      const matched = pickedIdx === q.answer;
-      return `<section class="review-row">
-        <div>
-          <h3>门槛第 ${i + 1} 题（${esc(q.dim)}）· 我的原答</h3>
-          <p class="review-q">${esc(q.title)}</p>
-          <div class="answer">${esc(pickedText)} <span class="match-tag ${matched ? 'is-ok' : 'is-diff'}">${matched ? '与参考一致' : '可对照参考复盘'}</span></div>
-        </div>
-        <div>
-          <h3>参考答案与解析</h3>
-          <p><strong>参考选项：</strong>${esc(refText)}</p>
-          <p>${esc(q.refAnalysis)}</p>
-        </div>
-      </section>`;
-    }).join('');
-
-    const claimRows = C.claims.map((c, idx) => {
-      const rec = snap.claims?.[c.id] || {};
-      const matched = rec.seal === c.refSeal;
-      return `<section class="review-row">
-        <div>
-          <h3>宣传语 ${['壹', '贰', '叁', '肆'][idx]} · ${esc(c.title)} · 我的原答</h3>
-          <p class="review-q">「${esc(c.quote)}」</p>
-          <div class="answer"><strong>我的盖印：</strong>${esc(rec.seal || '未盖印')} <span class="match-tag ${matched ? 'is-ok' : 'is-diff'}">${matched ? '与参考一致' : '多元视角复盘'}</span>
-<strong>一阶追依据：</strong>${esc(rec.step1 || '—')}
-<strong>二阶追边界：</strong>${esc(rec.step2 || '—')}${rec.step3Source ? `\n<strong>三阶出处记：</strong>${esc(rec.step3Source)}` : ''}</div>
-        </div>
-        <div>
-          <h3>三层显影底片与参考解析</h3>
-          <p><strong>参考印章：</strong>${esc(c.refSeal)}</p>
-          <p><strong>三层底片：</strong>${esc(c.filmSummary)}</p>
-          <p>${esc(c.refAnalysis)}</p>
-        </div>
-      </section>`;
-    }).join('');
-
-    return `<div class="review-section-title">一 · ADAS 门槛资质（4 题原答 vs 参考解析）</div>${quizRows}
-      <div class="review-section-title">二 · 四条宣传语三阶追问与盖印（原答 vs 参考解析）</div>${claimRows}`;
-  }
-
-  function renderEndScene() {
-    if (!s.submission) return '';
-    const snap = s.submission.answers;
-    const aiRounds = (s.aiChat || []).filter(m => m.role === 'user').length;
-    const checkedLabels = C.selfCheckItems.filter(it => snap.selfChecks?.[it.id]).map(it => it.label);
-
-    const tabContent = reviewTab === 'compare'
-      ? renderCompareTab()
-      : reviewTab === 'graph'
-        ? `<div class="end-graph-wrap">
-            <div class="end-svg-frame">${s.submission.diagram}</div>
-            <div class="end-graph-notes">
-              <div>
-                <h3>个人核查结论 · 已封存</h3>
-                <div class="answer">${esc(snap.conclusion)}</div>
-              </div>
-              <div>
-                <h3>自评反思（20%）· 已锁定</h3>
-                ${checkedLabels.length ? `<p class="meta" style="margin:0 0 6px;">自评勾选：${esc(checkedLabels.join(' · '))}</p>` : ''}
-                <div class="answer">${esc(snap.reflection)}</div>
-              </div>
-            </div>
-            <div class="action-row">${btn('download-svg', '下载封存知识图谱 SVG', 'secondary')}</div>
-          </div>`
-        : `<div class="trace-panel">
-            <div class="trace-grid">
-              <div class="trace-card"><span>门槛资质状态</span><strong>${s.qualPassed ? '已通过 · 法器与老猴子启封' : '未达启封门槛 · 独立核查通关'}</strong></div>
-              <div class="trace-card"><span>老猴子思辨互动</span><strong>${aiRounds} 轮（教学演示离线网关）</strong></div>
-              <div class="trace-card"><span>三主体评阅状态</span><strong>自评 20% 已封存 · 双师 60% 待评 · AI 20% 待评（未生成总分）</strong></div>
-              <div class="trace-card"><span>正式呈卷时间</span><strong>${esc(new Date(s.submission.at).toLocaleString('zh-CN'))}</strong></div>
-            </div>
-            <div class="trace-log">
-              <h3>过程修习留痕</h3>
-              <p>${s.log.map(item => esc(`${new Date(item.at).toLocaleTimeString('zh-CN')} · ${item.event}`)).join('<br>')}</p>
-            </div>
-          </div>`;
-
-    return `<div class="eyebrow">终 · 辨伪归真</div>
-      <h2>镜明心定</h2>
-      <p class="lead">你已完成卷三个人核查与知识图谱呈卷。现统一展开门槛原答、四条宣传语三阶追问对照与封存图谱。</p>
-      <div class="root-award">
-        <img src="../assets/root_03_nose.png" alt="根器鼻嗅爱">
-        <div>
-          <h3>根器 · 鼻嗅爱</h3>
-          <p class="meta">个人成果已钤印呈卷 · 卷四《把脉通衢》已解锁${host.isPreview() ? '（仅教师备课预览隔离存档）' : ''}</p>
-        </div>
-      </div>
-      <div class="tabs review-tabs" role="tablist" aria-label="终幕回顾页签">
-        ${[['compare', '原答与参考'], ['graph', '个人知识图谱'], ['trace', '修习留痕']].map(([id, name]) =>
-          `<button type="button" role="tab" class="tab" data-review="${id}" aria-selected="${reviewTab === id}">${name}</button>`).join('')}
-      </div>
-      ${tabContent}
-      <div class="action-row end-actions">
-        ${btn('next', '启程卷四 · 把脉通衢 →', 'btnScrollOrder')}
-        ${btn('home', '返回六境首页', 'secondary')}
-        ${btn('export', '导出完整个人卷宗', 'secondary')}
-        ${btn('restart-now', '重开本关', 'secondary')}
-      </div>
-      <p class="pending">本章使用虚构教学演示样本，参考解析仅作课程辨析示范，不作为真实车型性能、法规条文或事故责任依据。</p>`;
-  }
-
-  /* ======== Floating In-Game Old Monkey Bot + Right-Side AI Drawer ======== */
-  function renderMonkeyDock(aiState = host.ai?.getState()) {
-    if (!monkeyDock || !aiState) return;
-    const unlocked = !!aiState.unlocked;
-    if (!unlocked) monkeyOpen = false;
-    const ctxLine = aiState.context.claimTitle
-      ? `当前感知：${aiState.context.sceneLabel} · 正在看「${aiState.context.claimTitle}」`
-      : `当前感知：${aiState.context.sceneLabel}`;
-    const welcome = aiState.messages.length ? '' : `<div class="md-msg is-assistant"><span class="md-who">老猴子 · 思辨推演</span>门槛已过，法器同启！不用离开当前画面，遇到拿不准的宣传语、ODD 边界或知识图谱分类，随时点我聊两句——我只给查证方向，绝不提前泄题落印。</div>`;
-    const listHtml = aiState.messages.map(m => `<div class="md-msg ${m.role === 'user' ? 'is-user' : 'is-assistant'}"><span class="md-who">${m.role === 'user' ? `天命人 · ${esc(m.source || '右侧老猴子')}` : '老猴子 · 思辨推演'}</span>${esc(m.text)}</div>`).join('');
-
-    monkeyDock.classList.toggle('is-open', monkeyOpen && unlocked);
-    monkeyDock.classList.toggle('is-unlocked', unlocked);
-    monkeyDock.innerHTML = `
-      <button type="button" class="monkey-fab ${unlocked ? 'is-unlocked' : 'is-locked'}" data-monkey="toggle" aria-expanded="${monkeyOpen && unlocked}" aria-label="${unlocked ? '呼出老猴子思辨对话' : '老猴子尚未启封，须通过门槛资质'}">
-        <span class="monkey-fab-ring">
-          <img src="../ch1-guanlan/assets/old-monkey-avatar.jpg" alt="老猴子头像">
-          ${unlocked ? '<span class="monkey-fab-dot" aria-hidden="true"></span>' : '<span class="monkey-fab-lock" aria-hidden="true">锁</span>'}
-        </span>
-        <span class="monkey-fab-label">${unlocked ? '老猴子' : '未启封'}</span>
-      </button>
-      <section class="monkey-drawer ${monkeyOpen && unlocked ? 'is-open' : ''}" role="dialog" aria-label="老猴子思辨推演右侧抽屉" aria-hidden="${!(monkeyOpen && unlocked)}">
-        <header class="md-head">
-          <img class="md-avatar" src="../ch1-guanlan/assets/old-monkey-avatar.jpg" alt="老猴子">
-          <div class="md-head-info">
-            <div class="md-title">老猴子 · 思辨推演</div>
-            <div class="md-sub">与行囊「法器」实时共享会话 · 已用 ${aiState.quotaUsed}/${aiState.quotaMax}</div>
-          </div>
-          <button type="button" class="md-close" data-monkey="close" aria-label="收起老猴子对话">关闭 ✕</button>
+          <button type="button" class="lightbox-close" data-action="closeLightbox" aria-label="关闭大图预览">× 关闭</button>
         </header>
-        <div class="md-ctx">${esc(ctxLine)}</div>
-        <div class="md-log" id="mdLog" role="log" aria-live="polite">${welcome}${listHtml}</div>
-        <div class="md-chips">
-          ${aiState.quickPrompts.map((p, i) => `<button type="button" class="md-chip" data-monkey-chip="${i}">${esc(p)}</button>`).join('')}
+        <div class="lightbox-body">
+          <img src="${lightboxItem.dataUrl}" alt="${esc(lightboxItem.name)}">
         </div>
-        <form class="md-form" id="mdForm">
-          <textarea class="md-input" id="mdInput" rows="2" placeholder="边看题目边向老猴子发问…（Enter 发送）">${esc(monkeyDraft)}</textarea>
-          <button type="submit" class="md-send" ${aiState.quotaUsed >= aiState.quotaMax ? 'disabled' : ''}>发问</button>
-        </form>
-        <div class="md-foot">${esc(aiState.gatewayLabel)}</div>
-      </section>`;
+      </div>
+    `;
+  }
 
-    const log = monkeyDock.querySelector('#mdLog');
-    if (log) log.scrollTop = log.scrollHeight;
+  function renderToolsModal() {
+    if (!toolsModalRoot) return;
+    if (!toolsModalOpen) {
+      toolsModalRoot.hidden = true;
+      toolsModalRoot.innerHTML = '';
+      return;
+    }
+    toolsModalRoot.hidden = false;
+    toolsModalRoot.innerHTML = `
+      <div class="modal-backdrop" data-action="closeTools"></div>
+      <div class="tools-dialog" role="dialog" aria-modal="true" aria-label="卷三教师演示工具">
+        <header class="tools-head">
+          <div>
+            <div class="tools-kicker">卷三 · 智行合一 · 课堂演示辅助</div>
+            <h3>教师演示与体验工具</h3>
+          </div>
+          <button type="button" class="lightbox-close" data-action="closeTools" aria-label="关闭演示工具">×</button>
+        </header>
+        <div class="tools-body">
+          <button type="button" class="tool-action-row" data-action="demoPassGate">
+            <strong>一键通过 5 题资质门槛</strong>
+            <span>即时解锁顶栏、行囊与右下角老猴子（DeepSeek），方便课堂演示 AI 调研助手。</span>
+          </button>
+          <button type="button" class="tool-action-row" data-action="demoFillSample">
+            <strong>填入演示思维导图与自评</strong>
+            <span>自动生成整体 ADAS 思维导图、AEB 细节图与自评示例，快速体验统一上传与呈卷。</span>
+          </button>
+          <button type="button" class="tool-action-row is-danger" data-action="demoReset">
+            <strong>重置本关全部进度</strong>
+            <span>清空卷三本机答题、已传文件与呈卷记录，回到「序 · 任务书」。</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ======== Live Submit Hint Update (without disrupting textarea focus) ======== */
+  function updateLiveUploadMeta() {
+    if (s.scene !== 'upload') return;
+    const ready = isReadyToSubmit();
+    const hint = document.getElementById('submitHintText');
+    if (hint) {
+      hint.textContent = getSubmitHintText();
+      hint.classList.toggle('is-ready', ready);
+    }
+    const btn = document.getElementById('submitSealBtn');
+    if (btn) btn.classList.toggle('is-ready', ready);
   }
 
   /* ======== Main Render ======== */
-  function render() {
-    if (wireResizeObserver) { wireResizeObserver.disconnect(); wireResizeObserver = null; }
-    document.body.className = `scene-${s.scene} ${s.scene === 0 ? 'opening' : ''}`;
-    document.documentElement.classList.toggle('paused', paused);
-    main.classList.toggle('msCanvas', s.scene === 5);
+  function bindUploadInputs() {
+    const fileInput = document.getElementById('unifiedFilesInput');
+    fileInput?.addEventListener('change', e => {
+      handleUploadFiles(e.target.files);
+      e.target.value = '';
+    });
 
-    const renderers = [
-      renderOpening,
-      renderThreshold,
-      renderClaimsScene,
-      renderGraphScene,
-      renderSubmitScene,
-      renderEndScene
-    ];
-    main.innerHTML = renderers[s.scene]();
-    if (lastRenderedScene !== s.scene) {
-      lastRenderedScene = s.scene;
-      main.classList.remove('arriving');
-      void main.offsetWidth;
-      main.classList.add('arriving');
-    }
-
-    document.querySelector('#edition').textContent = C.badge;
-
-    if (s.scene === 3) {
-      requestAnimationFrame(() => {
-        drawGraphWires();
-        const board = main.querySelector('#kgBoard');
-        if (board && typeof ResizeObserver !== 'undefined') {
-          wireResizeObserver = new ResizeObserver(() => drawGraphWires());
-          wireResizeObserver.observe(board);
-        }
+    // Drag-and-drop handler on the single unified dropzone
+    const zone = document.getElementById('unifiedDropZone');
+    if (zone) {
+      zone.addEventListener('dragover', e => {
+        if (s.submission) return;
+        e.preventDefault();
+        zone.classList.add('is-dragover');
+      });
+      zone.addEventListener('dragleave', e => {
+        if (!zone.contains(e.relatedTarget)) zone.classList.remove('is-dragover');
+      });
+      zone.addEventListener('drop', e => {
+        zone.classList.remove('is-dragover');
+        if (s.submission) return;
+        e.preventDefault();
+        const files = e.dataTransfer?.files;
+        if (files && files.length) handleUploadFiles(files);
       });
     }
-    publish();
-    syncAiContext();
-    renderMonkeyDock();
+
+    const reflInput = document.getElementById('reflectionInput');
+    reflInput?.addEventListener('input', e => {
+      s.reflection = e.target.value;
+      save();
+      updateLiveUploadMeta();
+    });
   }
 
-  function download(name, text, mime) {
+  function exportDraftJson() {
+    const payload = {
+      exportedAt: formatTime(Date.now()),
+      chapter: `${C.vol} · ${C.title}`,
+      owner: host.owner(),
+      projectTopic: C.projectTopic,
+      gatePassed: gatePassed(),
+      files: s.files.map(f => ({ name: f.name, size: f.size, ext: f.ext, uploadedAt: f.uploadedAt })),
+      reflection: s.reflection,
+      submission: s.submission
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
     const a = document.createElement('a');
-    const url = URL.createObjectURL(new Blob([text], { type: mime }));
-    a.href = url;
-    a.download = name;
+    a.href = URL.createObjectURL(blob);
+    a.download = `daoan-ch3-adas-mindmap-${Date.now()}.json`;
     a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-  }
-
-  function assignCardToBranch(cardId, branchId) {
-    if (s.submission) return;
-    if (!C.graphBranches.some(b => b.id === branchId)) return;
-    s.graphPlacements[cardId] = branchId;
-    selectedCardId = null;
-    if (mountedNodesCount() >= 4) s.reached = Math.max(s.reached, 4);
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     sound('playConfirm');
-    save(`知识卡挂入「${C.graphBranches.find(b => b.id === branchId).label}」`);
-    render();
+    toast('已导出卷三思维导图卷宗 JSON');
   }
 
-  function handle(action) {
-    if (paused) return;
-    sound();
+  function render() {
+    document.body.className = `scene-${s.scene}${paused ? ' is-paused' : ''}`;
+    if (s.scene === 'intro') main.innerHTML = renderIntro();
+    else if (s.scene === 'gate') main.innerHTML = renderGate();
+    else if (s.scene === 'upload') main.innerHTML = renderUpload();
+    else main.innerHTML = renderEnd();
 
-    if (action === 'home') return host.home();
-    if (action === 'next') return s.submission && host.nextChapter();
-    if (action === 'export') return download('智行合一-个人卷宗.json', JSON.stringify(s, null, 2), 'application/json');
-    if (action === 'download-svg') return download('智行合一-个人知识图谱.svg', s.submission?.diagram || buildGraphSvg(s, { preview: false }), 'image/svg+xml');
+    if (s.scene === 'upload') bindUploadInputs();
+    if (saveStatusEl) {
+      saveStatusEl.textContent = s.submission ? '已落印封存 · 自评 20% 已锁' : '本机自动存档';
+    }
+    parent.DaoanMonkeyAgent?.setContext?.(ch3Context());
+    syncFloatingMonkey();
+    renderLightbox();
+    renderToolsModal();
+    notifyHost();
+  }
 
-    if (action === 'restart-now') {
-      if (!restartPending) {
-        restartPending = true;
-        updateRestartBtn();
-        notify('再次点击「确认重开」将从「序 · 雨夜受命」重新开始本关。');
-        clearTimeout(restartTimer);
-        restartTimer = setTimeout(() => { restartPending = false; updateRestartBtn(); }, 4500);
-        return;
-      }
-      resetStage();
+  /* ======== Delegated Click Actions ======== */
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+
+    if (action === 'enterFromIntro') {
+      introUnfurl = false;
+      if (s.submission) go('end');
+      else if (gatePassed() || gateBypassed()) go('upload');
+      else go('gate');
       return;
     }
 
-    if (action === 'open-order') { orderOpen = true; render(); return; }
-    if (action === 'claim') {
-      s.claimed ||= Date.now();
-      save('领取个人审计令');
-      return go(1, true);
-    }
-
-    if (action === 'quiz-prev') {
-      if (quizIdx > 0) { quizIdx--; render(); }
-      return;
-    }
-    if (action === 'quiz-next') {
-      if (s.quiz[quizIdx] === '') return notify('请先选择当前题目的答案。');
-      if (quizIdx < C.thresholdQuestions.length - 1) { quizIdx++; render(); }
-      return;
-    }
-
-    if (action === 'submit-quiz') {
-      if (s.quiz.some(v => v === '')) return notify('请完成全部 4 道 ADAS 门槛题后再封存初答。');
-      const correctCount = C.thresholdQuestions.reduce((acc, q, i) => acc + (Number(s.quiz[i]) === q.answer ? 1 : 0), 0);
-      s.quizAt = Date.now();
-      s.qualPassed = correctCount >= C.thresholdPassMin;
-      s.reached = Math.max(s.reached, 2);
-      sound(s.qualPassed ? 'playConfirm' : 'playSeal');
-      save(s.qualPassed ? 'ADAS 门槛资质验明通过 · 法器与老猴子启封' : 'ADAS 门槛资质封存 · 未达启封门槛');
+    if (action === 'gateJump') {
+      gateIdx = Number(btn.dataset.idx) || 0;
+      sound('playNavClick');
       render();
       return;
     }
 
-    if (action === 'open-monkey') {
-      if (!s.qualPassed) return notify('须通过 ADAS 门槛资质后启封');
-      monkeyOpen = true;
-      renderMonkeyDock();
-      return;
-    }
-
-    if (action === 'go-claims') return go(2, true);
-
-    if (action === 'advance-step1') {
-      if (!s.activeClaimId) return;
-      const claim = C.claims.find(c => c.id === s.activeClaimId);
-      const rec = s.claims[claim.id];
-      if (!rec.step1.trim()) {
-        return notify('请先写下或点选「一阶 · 追依据」的追问要点，再追问显影。');
-      }
-      const newlyRevealed = rec.revealedLevel < 1;
-      rec.revealedLevel = Math.max(rec.revealedLevel, 1);
-      justRevealedLevel = newlyRevealed ? 1 : 0;
-      s.claimStep = 2;
-      sound('playConfirm');
-      save(newlyRevealed ? `一阶追问显影（依据照见）：${claim.title}` : undefined);
-      render();
-      return;
-    }
-
-    if (action === 'advance-step2') {
-      if (!s.activeClaimId) return;
-      const claim = C.claims.find(c => c.id === s.activeClaimId);
-      const rec = s.claims[claim.id];
-      if (!rec.step2.trim()) {
-        return notify('请先写下或点选「二阶 · 追边界」的追问要点，再追问显影。');
-      }
-      const newlyRevealed = rec.revealedLevel < 2;
-      rec.revealedLevel = Math.max(rec.revealedLevel, 2);
-      justRevealedLevel = newlyRevealed ? 2 : 0;
-      s.claimStep = 3;
-      sound('playConfirm');
-      save(newlyRevealed ? `二阶追问显影（边界照见）：${claim.title}` : undefined);
-      render();
-      return;
-    }
-
-    if (action === 'reveal-layer3') {
-      if (!s.activeClaimId) return;
-      const claim = C.claims.find(c => c.id === s.activeClaimId);
-      const rec = s.claims[claim.id];
-      if (rec.revealedLevel < 2) {
-        return notify('请先完成前两阶追问，再显影第三层来源要点。');
-      }
-      rec.revealedLevel = 3;
-      justRevealedLevel = 3;
-      sound('playConfirm');
-      save(`三阶来源核验显影：${claim.title}`);
-      render();
-      return;
-    }
-
-    if (action === 'finish-claim') {
-      if (!s.activeClaimId || s.submission) return;
-      const claim = C.claims.find(c => c.id === s.activeClaimId);
-      const rec = s.claims[claim.id];
-      if (!rec.step1.trim()) { s.claimStep = 1; justRevealedLevel = 0; render(); return notify('请完成「一阶 · 追依据」并点击「追问显影 · 进二阶 →」。'); }
-      if (!rec.step2.trim()) { s.claimStep = 2; justRevealedLevel = 0; render(); return notify('请完成「二阶 · 追边界」并点击「追问显影 · 进三阶 →」。'); }
-      if (!rec.seal) return notify('请亲手盖下一枚辨伪印章。');
-      rec.revealedLevel = 3;
-      rec.done = true;
-      rec.doneAt = Date.now();
-      justRevealedLevel = 0;
-      sound('playSeal');
-      const nextUndone = C.claims.find(c => !s.claims[c.id].done);
-      if (nextUndone) {
-        const nextRec = s.claims[nextUndone.id];
-        s.activeClaimId = nextUndone.id;
-        s.claimStep = nextRec.revealedLevel >= 2 ? 3 : nextRec.revealedLevel === 1 ? 2 : 1;
-        save(`宣传语结案盖印：${claim.title}`);
+    if (action === 'gatePick') {
+      const idx = Number(btn.dataset.idx);
+      const key = btn.dataset.key;
+      if (!Number.isNaN(idx) && key) {
+        s.gate.answers[idx] = key;
+        sound('playNavClick');
+        save();
         render();
-        notify(`「${claim.shortTitle}」已结案沉淀知识卡，已切至「${nextUndone.shortTitle}」。`);
-      } else {
-        s.reached = Math.max(s.reached, 3);
-        save(`宣传语结案盖印：${claim.title}`);
-        go(3, true);
       }
       return;
     }
 
-    if (action === 'go-graph') {
-      if (completedClaimsCount() < C.claims.length) {
-        return notify(`还有 ${C.claims.length - completedClaimsCount()} 条宣传语未结案，请先完成盖印。`);
-      }
-      return go(3, true);
-    }
-
-    if (action === 'back-graph') return go(3);
-
-    if (action === 'toggle-custom') {
-      customFormOpen = !customFormOpen;
-      render();
-      return;
-    }
-
-    if (action === 'add-custom-node') {
-      if (s.submission) return;
-      if (!customTitle.trim()) return notify('请先填写补充节点标题。');
-      s.customNodes.push({
-        id: 'custom-' + Date.now(),
-        branchId: customBranch,
-        title: customTitle.trim(),
-        note: customNote.trim()
-      });
-      customTitle = '';
-      customNote = '';
-      customFormOpen = false;
-      if (mountedNodesCount() >= 4) s.reached = Math.max(s.reached, 4);
-      sound('playConfirm');
-      save('新增个人知识图谱节点');
-      render();
-      return;
-    }
-
-    if (action === 'go-submit') {
-      if (mountedNodesCount() < 4) {
-        return notify(`请至少将 4 个节点挂入知识图谱分支（当前已挂 ${mountedNodesCount()} 个）。`);
-      }
-      return go(4, true);
-    }
-
-    if (action === 'submit') {
-      if (s.submission) return go(5);
-      if (!s.claimed || !s.quizAt || completedClaimsCount() < C.claims.length) {
-        return notify('请先完成前序门槛与 4 条宣传语三阶追问，再正式呈卷。');
-      }
-      if (mountedNodesCount() < 4) {
-        return notify(`请至少挂入 4 个知识图谱节点（当前已挂 ${mountedNodesCount()} 个）。`);
-      }
-      if (!s.conclusion.trim() || !s.reflection.trim()) {
-        return notify('请补齐「个人核查结论」与「自评反思（20%）」后再钤印呈卷。');
-      }
-      const answers = structuredClone({
-        quiz: s.quiz,
-        qualPassed: s.qualPassed,
-        claims: s.claims,
-        graphPlacements: s.graphPlacements,
-        customNodes: s.customNodes,
-        conclusion: s.conclusion,
-        selfChecks: s.selfChecks,
-        reflection: s.reflection
-      });
-      s.submission = {
-        status: 'SUBMITTED',
-        at: Date.now(),
-        version: C.version,
-        answers,
-        diagram: buildGraphSvg(s, { preview: false }),
-        rubric: '待配置',
-        evaluation: { self: null, dualTeacher: null, ai: null, total: null }
-      };
-      if (!save('正式钤印呈卷 · 原答与知识图谱锁定')) {
-        s.submission = null;
-        publish();
-        return;
-      }
-      sound('playSeal');
-      main.classList.add('ritual');
-      go(5, true);
-    }
-  }
-
-  /* ======== Stage Events ======== */
-  main.addEventListener('click', e => {
-    if (paused) return;
-
-    const jumpDot = e.target.closest('[data-quiz-jump]');
-    if (jumpDot && !jumpDot.disabled && !s.quizAt) {
-      quizIdx = Number(jumpDot.dataset.quizJump);
-      sound();
-      render();
-      return;
-    }
-
-    const removeBtn = e.target.closest('[data-remove-node]');
-    if (removeBtn && !s.submission) {
-      const id = removeBtn.dataset.removeNode;
-      if (removeBtn.dataset.removeCustom === '1') {
-        s.customNodes = s.customNodes.filter(n => n.id !== id);
-        save('移除个人补充节点');
-      } else {
-        delete s.graphPlacements[id];
-        save('知识卡撤回卡槽');
-      }
-      sound();
-      render();
-      return;
-    }
-
-    const quickBranchBtn = e.target.closest('[data-quick-branch]');
-    if (quickBranchBtn && !s.submission) {
-      assignCardToBranch(quickBranchBtn.dataset.quickCard, quickBranchBtn.dataset.quickBranch);
-      return;
-    }
-
-    const poolCard = e.target.closest('[data-pool-card]');
-    if (poolCard && !s.submission) {
-      const cid = poolCard.dataset.poolCard;
-      selectedCardId = selectedCardId === cid ? null : cid;
-      sound();
-      render();
-      return;
-    }
-
-    const branchTarget = e.target.closest('[data-branch-target]');
-    if (branchTarget && selectedCardId && !s.submission) {
-      assignCardToBranch(selectedCardId, branchTarget.dataset.branchTarget);
-      return;
-    }
-
-    const b = e.target.closest('button');
-    if (!b || b.disabled) return;
-
-    if (b.dataset.action) return handle(b.dataset.action);
-
-    if (b.dataset.openClaim) {
-      const nextId = b.dataset.openClaim;
-      const nextRec = s.claims[nextId];
-      s.activeClaimId = nextId;
-      s.claimStep = nextRec.revealedLevel >= 2 ? 3 : nextRec.revealedLevel === 1 ? 2 : 1;
-      justRevealedLevel = 0;
-      sound();
-      save();
-      render();
-      return;
-    }
-
-    if (b.dataset.claimStep) {
-      const targetStep = Number(b.dataset.claimStep);
-      const rec = s.claims[s.activeClaimId];
-      if (targetStep === 2 && rec.revealedLevel < 1) {
-        if (rec.step1.trim()) return handle('advance-step1');
-        return notify('请先完成「一阶 · 追依据」并点击「追问显影 · 进二阶 →」。');
-      }
-      if (targetStep === 3 && rec.revealedLevel < 2) {
-        if (rec.revealedLevel >= 1 && rec.step2.trim()) return handle('advance-step2');
-        return notify('请先完成「二阶 · 追边界」并点击「追问显影 · 进三阶 →」。');
-      }
-      s.claimStep = targetStep;
-      justRevealedLevel = 0;
-      sound();
-      save();
-      render();
-      return;
-    }
-
-    if (b.dataset.chipField && s.activeClaimId && !s.submission) {
-      const claim = C.claims.find(c => c.id === s.activeClaimId);
-      const fieldKey = b.dataset.chipField;
-      const chipArr = fieldKey === 'step1' ? claim.step1Chips : fieldKey === 'step2' ? claim.step2Chips : claim.step3Chips;
-      const snippet = chipArr[Number(b.dataset.chipIndex)];
-      if (snippet) {
-        const rec = s.claims[claim.id];
-        const cur = rec[fieldKey] || '';
-        const changed = !cur.includes(snippet);
-        if (changed) {
-          rec[fieldKey] = cur.trim() ? `${cur.trim()}；${snippet}` : snippet;
-        }
-        if (fieldKey === 'step3Source' && rec.revealedLevel >= 2 && rec.revealedLevel < 3) {
-          rec.revealedLevel = 3;
-          justRevealedLevel = 3;
-          sound('playConfirm');
-          save(`三阶来源核验显影：${claim.title}`);
-          render();
-          return;
-        }
-        if (changed) {
-          justRevealedLevel = 0;
-          sound();
-          save();
-          render();
-        }
+    if (action === 'gatePrev') {
+      if (gateIdx > 0) {
+        gateIdx -= 1;
+        sound('playNavClick');
+        render();
       }
       return;
     }
 
-    if (b.dataset.pickSeal && s.activeClaimId && !s.submission) {
-      const rec = s.claims[s.activeClaimId];
-      const newlyL3 = rec.revealedLevel === 2;
-      rec.seal = b.dataset.pickSeal;
-      if (newlyL3) rec.revealedLevel = 3;
-      justRevealedLevel = newlyL3 ? 3 : 0;
-      sound('playSeal');
-      save();
-      render();
-      return;
-    }
-
-    if (b.dataset.review) {
-      reviewTab = b.dataset.review;
-      sound();
-      render();
-    }
-  });
-
-  main.addEventListener('input', e => {
-    const el = e.target;
-    if (paused || s.submission) return;
-    if (el.dataset.quiz !== undefined && !s.quizAt) {
-      const idx = Number(el.dataset.quiz);
-      s.quiz[idx] = el.value;
-      sound();
-      save();
-      render();
-      return;
-    }
-    if (el.dataset.selfCheck !== undefined) {
-      s.selfChecks[el.dataset.selfCheck] = !!el.checked;
-      el.closest('.self-check-chip')?.classList.toggle('is-checked', !!el.checked);
-      sound();
-      save();
-      return;
-    }
-    if (el.dataset.claimField && s.activeClaimId) {
-      const rec = s.claims[s.activeClaimId];
-      rec[el.dataset.claimField] = el.value;
-      if (el.dataset.claimField === 'step3Source' && el.value.trim() && rec.revealedLevel === 2) {
-        rec.revealedLevel = 3;
-        sound('playConfirm');
-        syncLayer3InPlace();
-        save(`三阶来源核验显影：${C.claims.find(c => c.id === s.activeClaimId)?.title || ''}`);
-        return;
+    if (action === 'gateNext') {
+      const qs = getGateQuestions();
+      if (gateIdx < qs.length - 1) {
+        gateIdx += 1;
+        sound('playNavClick');
+        render();
       }
-      save();
       return;
     }
-    if (el.dataset.customInput) {
-      if (el.dataset.customInput === 'branch') customBranch = el.value;
-      if (el.dataset.customInput === 'title') customTitle = el.value;
-      if (el.dataset.customInput === 'note') customNote = el.value;
+
+    if (action === 'gateSubmit') {
+      submitGateQuiz();
       return;
     }
-    if (el.dataset.field) {
-      s[el.dataset.field] = el.value;
-      save();
-    }
-  });
 
-  /* ======== HTML5 Drag & Drop for Radial Mind-Map Assembly ======== */
-  main.addEventListener('dragstart', e => {
-    if (paused || s.submission) return;
-    const card = e.target.closest('[data-pool-card], [data-mounted-id]');
-    if (!card) return;
-    draggingCardId = card.dataset.poolCard || card.dataset.mountedId;
-    e.dataTransfer?.setData('text/plain', draggingCardId);
-    e.dataTransfer.effectAllowed = 'move';
-    card.classList.add('is-dragging');
-  });
-
-  main.addEventListener('dragend', () => {
-    draggingCardId = null;
-    main.querySelectorAll('.is-dragging, .is-dragover').forEach(el => el.classList.remove('is-dragging', 'is-dragover'));
-  });
-
-  main.addEventListener('dragover', e => {
-    if (!draggingCardId || s.submission) return;
-    const zone = e.target.closest('[data-branch-zone]');
-    if (!zone) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    main.querySelectorAll('.is-dragover').forEach(el => { if (el !== zone) el.classList.remove('is-dragover'); });
-    zone.classList.add('is-dragover');
-  });
-
-  main.addEventListener('drop', e => {
-    if (!draggingCardId || s.submission) return;
-    const zone = e.target.closest('[data-branch-zone]');
-    if (!zone) return;
-    e.preventDefault();
-    const cid = draggingCardId;
-    draggingCardId = null;
-    zone.classList.remove('is-dragover');
-    assignCardToBranch(cid, zone.dataset.branchZone);
-  });
-
-  /* ======== Floating Old Monkey Drawer Events ======== */
-  monkeyDock.addEventListener('click', e => {
-    if (paused) return;
-    const toggle = e.target.closest('[data-monkey="toggle"]');
-    if (toggle) {
-      const st = host.ai?.getState();
-      if (!st?.unlocked) {
+    if (action === 'gateRetryOrSubmit') {
+      const qs = getGateQuestions();
+      const unanswered = qs.findIndex((_, i) => !s.gate.answers[i]);
+      if (unanswered >= 0) {
+        gateIdx = unanswered;
         sound('playSeal');
-        notify(st?.lockedReason || '须通过 ADAS 门槛资质后启封');
+        toast(`请先完成第 ${unanswered + 1} 题再核验。`);
+        render();
         return;
       }
-      sound();
-      monkeyOpen = !monkeyOpen;
-      renderMonkeyDock(st);
-      if (monkeyOpen) monkeyDock.querySelector('#mdInput')?.focus();
-      return;
-    }
-    if (e.target.closest('[data-monkey="close"]')) {
-      sound();
-      monkeyOpen = false;
-      renderMonkeyDock();
-      return;
-    }
-    const chip = e.target.closest('[data-monkey-chip]');
-    if (chip) {
-      const st = host.ai?.getState();
-      const prompt = st?.quickPrompts?.[Number(chip.dataset.monkeyChip)];
-      if (prompt) {
-        const res = host.ai.sendMessage(prompt, '右侧老猴子');
-        if (!res.ok) notify(res.error);
+      if (s.gate.wrongIndices.length > 0 && !answersChangedSinceLastSubmit()) {
+        gateIdx = s.gate.wrongIndices[0];
+        sound('playNavClick');
+        toast(`已定位至待重审的第 ${gateIdx + 1} 题，请修改选项后再次点击核验。`);
+        render();
+        return;
       }
+      submitGateQuiz();
+      return;
+    }
+
+    if (action === 'gateBypassEnter') {
+      s.gate.bypassed = true;
+      s.gateBypassed = true;
+      s.gate.returnScene = '';
+      sound('playScrollTurn');
+      save('暂不解锁 AI，直接进入思维导图上传页');
+      go('upload', { silent: true });
+      toast('已进入上传页（老猴子暂保持铜锁，随时可点铜锁头像或门槛节点补考解锁）。');
+      return;
+    }
+
+    if (action === 'gateReturnPrev') {
+      const target = s.gate.returnScene || 'upload';
+      s.gate.returnScene = '';
+      if (!gatePassed()) {
+        s.gate.bypassed = true;
+        s.gateBypassed = true;
+      }
+      save('从资质门槛返回上传页');
+      go(target);
+      return;
+    }
+
+    if (action === 'goUpload') {
+      go('upload');
+      return;
+    }
+
+    if (action === 'goEnd') {
+      go('end');
+      return;
+    }
+
+    if (action === 'goGateRetest') {
+      openGateForRetest();
+      return;
+    }
+
+    if (action === 'openMonkeyFromGate') {
+      if (!gateLocked()) {
+        floatMonkeyOpen = true;
+        sound('playScrollTurn');
+        syncFloatingMonkey();
+        monkeyRoot.querySelector('#mfInput')?.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    if (action === 'triggerUploadPick') {
+      if (s.submission) return;
+      document.getElementById('unifiedFilesInput')?.click();
+      return;
+    }
+
+    if (action === 'removeFile') {
+      if (s.submission) return;
+      const idx = Number(btn.dataset.idx);
+      if (!Number.isNaN(idx) && s.files[idx]) {
+        const removed = s.files.splice(idx, 1)[0];
+        sound('playNavClick');
+        save(`移除文件：${removed.name}`);
+        render();
+        toast(`已移除：${removed.name}`);
+      }
+      return;
+    }
+
+    if (action === 'previewFile') {
+      const idx = Number(btn.dataset.idx);
+      const item = s.files[idx];
+      if (item?.isImage && item.dataUrl) {
+        lightboxItem = item;
+        sound('playScrollTurn');
+        renderLightbox();
+      }
+      return;
+    }
+
+    if (action === 'closeLightbox') {
+      lightboxItem = null;
+      sound('playNavClick');
+      renderLightbox();
+      return;
+    }
+
+    if (action === 'submitSeal') {
+      if (!hasFiles()) {
+        sound('playSeal');
+        toast('请先在左侧上传区上传至少 1 份文件（思维导图、细节图或参考资料）。');
+        document.getElementById('uploadZoneCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (!hasReflection()) {
+        sound('playSeal');
+        toast('请在右侧「自评（20%）」写下不少于 10 字的自评反思再落印呈卷。');
+        document.getElementById('reflectionInput')?.focus();
+        return;
+      }
+      const now = Date.now();
+      s.submission = {
+        at: formatTime(now),
+        ts: now,
+        fileCount: s.files.length,
+        fileNames: s.files.map(f => f.name),
+        reflectionLen: s.reflection.trim().length,
+        gatePassedAtSubmit: gatePassed()
+      };
+      s.scene = 'end';
+      sound('playSeal');
+      save('正式落印呈卷 · 解锁卷四');
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      toast('已落印呈卷！自评（20%）已锁定，卷四「把脉通衢」已即时解锁。');
+      return;
+    }
+
+    if (action === 'nextChapter') {
+      sound('playConfirm');
+      host.nextChapter();
+      return;
+    }
+
+    if (action === 'exportDraft') {
+      exportDraftJson();
+      return;
+    }
+
+    if (action === 'closeTools') {
+      toolsModalOpen = false;
+      renderToolsModal();
+      return;
+    }
+
+    if (action === 'demoPassGate') {
+      const qs = getGateQuestions();
+      qs.forEach((q, i) => { s.gate.answers[i] = q.answer; });
+      s.gate.passed = true;
+      s.gate.bypassed = false;
+      s.gate.attempted = true;
+      s.gate.wrongIndices = [];
+      s.gate.passedAt = Date.now();
+      s.gate.demoBypass = true;
+      toolsModalOpen = false;
+      sound('playConfirm');
+      save('教师演示一键通过卷三资质门槛');
+      parent.DaoanMonkeyAgent?.notifyLockChange?.();
+      if (s.scene === 'intro' || s.scene === 'gate') s.scene = 'upload';
+      render();
+      toast('已开启演示资质：三端老猴子（DeepSeek）已同步解锁！');
+      return;
+    }
+
+    if (action === 'demoFillSample') {
+      if (s.submission) {
+        toast('当前已封存呈卷，如需重新体验请先点击「重置本关全部进度」。');
+        return;
+      }
+      const mainUrl = createDemoMindmapDataUrl(
+        '最新电动汽车 ADAS 智驾技术组成与路线总览',
+        '感知层 · 决策规划（端到端 / VLA / 世界模型）· 执行控制 · 国内车企动态对比',
+        [
+          { head: '一、感知层传感器融合', items: ['毫米波雷达：测距测速抗雨雾', '前视/环视摄像头：语义识别', '激光雷达：高精度三维点云', '超声波雷达：低速近距泊车'] },
+          { head: '二、决策与算法演进', items: ['BEV + OCC 占用网络构建空间', '传统模块化 → 一段式端到端', 'VLA 视觉-语言-动作统一建模', '世界模型推演长尾风险工况'] },
+          { head: '三、主动安全与控制执行', items: ['主动干预：AEB / ACC / LKA / NOA', '线控底盘：EHB/EMB + SBW 协同', 'GB/T 40429—2021 L2 责任边界', 'ODD 边界与 DMS 接管冗余'] },
+          { head: '四、国内主流车企动态对比', items: ['华为乾崑 ADS：多传感器 + WEWA', '小鹏 / 理想：端到端 + VLA 架构', '比亚迪天神之眼：全系智驾普及', 'L3 有条件自动驾驶试点推进'] }
+        ]
+      );
+      const detailUrl = createDemoMindmapDataUrl(
+        '细节图：AEB 自动紧急制动原理与边界拆解',
+        '基于 GB/T 39901—2021 与多传感器融合触发策略',
+        [
+          { head: '目标检测与融合', items: ['摄像头识别行人/两轮/尾车', '毫米波雷达测相对速度与距离'] },
+          { head: '碰撞时间 TTC 评估', items: ['TTC 分级预警与制动力分配', '静态异形目标与低附着路面挑战'] },
+          { head: '执行与法规标准', items: ['线控制动建压响应 <150ms', 'GB/T 39901 试验工况与 ODD'] },
+          { head: '前沿演进方向', items: ['端到端通用障碍物识别（GOD）', '雨雾夜间多源冗余提升置信度'] }
+        ]
+      );
+      s.files = [
+        {
+          id: 'demo-main-' + Date.now(),
+          name: '电动汽车ADAS智驾技术架构思维导图_演示.png',
+          size: 186420,
+          ext: 'png',
+          mime: 'image/png',
+          isImage: true,
+          dataUrl: mainUrl,
+          uploadedAt: formatTime(Date.now())
+        },
+        {
+          id: 'demo-detail-' + Date.now(),
+          name: '细节图_AEB原理与边界拆解_演示.png',
+          size: 142800,
+          ext: 'png',
+          mime: 'image/png',
+          isImage: true,
+          dataUrl: detailUrl,
+          uploadedAt: formatTime(Date.now())
+        }
+      ];
+      s.reflection = '本次个人独立调研系统阅读了国标 GB/T 40429—2021、GB/T 39901—2021 及国内主流车企 2025—2026 智驾技术公开报告，将 ADAS 按“感知—决策—执行—车企路线”四维结构化绘入思维导图，并重点补充了 AEB 原理与 ODD 边界细节图。';
+      if (!canEnterUpload()) {
+        s.gate.bypassed = true;
+        s.gateBypassed = true;
+      }
+      s.scene = 'upload';
+      toolsModalOpen = false;
+      sound('playConfirm');
+      save('填入演示思维导图与自评');
+      render();
+      toast('已填入演示思维导图与自评！');
+      return;
+    }
+
+    if (action === 'demoReset') {
+      s = fresh();
+      gateIdx = 0;
+      gateLastSubmittedAnswers = null;
+      floatMonkeyOpen = false;
+      monkeyGatePopOpen = false;
+      lightboxItem = null;
+      toolsModalOpen = false;
+      introUnfurl = true;
+      sound('playScrollTurn');
+      save('重置卷三本关进度');
+      parent.DaoanMonkeyAgent?.notifyLockChange?.();
+      render();
+      toast('已重置卷三进度，回到「序 · 任务书」。');
+      return;
     }
   });
 
-  monkeyDock.addEventListener('input', e => {
-    if (e.target.id === 'mdInput') monkeyDraft = e.target.value;
+  // Footer controls
+  document.getElementById('openToolsBtn')?.addEventListener('click', () => {
+    toolsModalOpen = true;
+    sound('playNavClick');
+    renderToolsModal();
   });
+  document.getElementById('exportDraft')?.addEventListener('click', () => exportDraftJson());
 
-  monkeyDock.addEventListener('submit', e => {
-    if (e.target.id !== 'mdForm') return;
-    e.preventDefault();
-    const text = monkeyDraft.trim();
-    if (!text) return;
-    monkeyDraft = '';
-    const res = host.ai.sendMessage(text, '右侧老猴子');
-    if (!res.ok) notify(res.error);
-  });
-
-  monkeyDock.addEventListener('keydown', e => {
-    if (e.target.id === 'mdInput' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-      e.preventDefault();
-      monkeyDock.querySelector('#mdForm')?.requestSubmit();
-    }
-  });
-
-  /* ======== Global Keyboard & Footer Buttons ======== */
+  // Escape closes modals / drawers cleanly
   document.addEventListener('keydown', e => {
-    const pack = parent.DaoanChapterPack;
-    if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.target.closest('input,textarea,select,[contenteditable]')) {
-      e.preventDefault();
-      pack.setCurtain(!pack.getState()?.curtainOpen);
-    }
-    if (e.key === 'Escape') {
-      if (monkeyOpen) { e.preventDefault(); monkeyOpen = false; renderMonkeyDock(); return; }
-      if (pack.getState()?.curtainOpen) { e.preventDefault(); pack.setCurtain(false); }
+    if (e.key !== 'Escape') return;
+    if (lightboxItem) {
+      lightboxItem = null;
+      renderLightbox();
+    } else if (toolsModalOpen) {
+      toolsModalOpen = false;
+      renderToolsModal();
+    } else if (floatMonkeyOpen || monkeyGatePopOpen) {
+      floatMonkeyOpen = false;
+      monkeyGatePopOpen = false;
+      syncFloatingMonkey();
     }
   });
 
-  window.addEventListener('resize', () => {
-    if (s.scene === 3) drawGraphWires();
+  // Subscribe to global Old Monkey Agent for real-time 3-end sync
+  const unsubMonkey = parent.DaoanMonkeyAgent?.subscribe?.((_snap, evt) => {
+    if (evt === 'message' || evt === 'clear' || evt === 'lock' || evt === 'blocked' || evt === 'status') {
+      syncFloatingMonkey();
+    }
   });
+  window.addEventListener('pagehide', () => { unsubMonkey?.(); });
 
-  document.querySelector('#exportDraft').addEventListener('click', () => handle('export'));
-  document.querySelector('#restartStage').addEventListener('click', () => handle('restart-now'));
-
+  // Expose stage API to host adapter and verification harness
   window.ZhixingStage = {
-    go: id => go(Number(id)),
-    pause: value => { paused = !!value; document.documentElement.classList.toggle('paused', paused); },
-    snapshot: () => structuredClone(s),
-    export: () => handle('export'),
-    reset: () => resetStage(),
-    syncAi: aiState => renderMonkeyDock(aiState),
-    applyAiHistory: (history, eventLabel) => {
-      s.aiChat = structuredClone(history);
-      save(eventLabel);
-      renderMonkeyDock();
+    go,
+    openGateForRetest,
+    openTools: () => {
+      toolsModalOpen = true;
+      sound('playNavClick');
+      renderToolsModal();
+    },
+    pause: value => {
+      paused = !!value;
+      document.body.classList.toggle('is-paused', paused);
+    },
+    snapshot: () => JSON.parse(JSON.stringify({
+      ...s,
+      gatePassed: gatePassed(),
+      gateBypassed: gateBypassed(),
+      gateLocked: gateLocked(),
+      questionCount: getGateQuestions().length
+    })),
+    monkey: {
+      isOpen: () => floatMonkeyOpen || monkeyGatePopOpen,
+      isGateLocked: () => gateLocked(),
+      open: () => {
+        if (gateLocked()) return false;
+        floatMonkeyOpen = true;
+        syncFloatingMonkey();
+        return true;
+      },
+      close: () => {
+        floatMonkeyOpen = false;
+        monkeyGatePopOpen = false;
+        syncFloatingMonkey();
+      },
+      sync: syncFloatingMonkey
     }
   };
 
   render();
-  save();
 })();

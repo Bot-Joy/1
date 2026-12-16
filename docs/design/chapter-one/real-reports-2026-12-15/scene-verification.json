@@ -1,0 +1,59 @@
+{
+  "scale": {
+    "scene": "scale",
+    "rows": 1,
+    "frameSame": true,
+    "stateSame": true,
+    "width": 1305,
+    "scrollWidth": 1305
+  },
+  "atlas": {
+    "scene": "atlas",
+    "rows": 46,
+    "frameSame": true,
+    "stateSame": true,
+    "width": 1305,
+    "scrollWidth": 1305
+  },
+  "report": {
+    "scene": "report",
+    "rows": 1,
+    "frameSame": true,
+    "stateSame": true,
+    "width": 1305,
+    "scrollWidth": 1305
+  },
+  "missingCountry": {
+    "count": 12,
+    "note": "本批未含该国单国 PDF，可在 ITF 跨国年报与 WHO 全球报告中查找相关章节。",
+    "active": "intl"
+  },
+  "mobilePack": {
+    "width": 390,
+    "scrollWidth": 390,
+    "libraryWidth": 328,
+    "libraryClient": 328,
+    "drawerWidth": 364,
+    "drawerClient": 364
+  },
+  "endBeforeSubmission": {
+    "done": null,
+    "hasAnswers": false,
+    "text": "终幕预览 · 尚未钤印呈卷\n画卷半卷 · 待补全并呈卷\n\n当前尚未完成正式个人呈卷，仅回放已有修习留痕。完成五符、附笺与自评并钤印呈卷后，方可展开通关长卷。\n\n签\n领国符\n个人随机领签：德国（Germany）\n已入匣\n译\n译云印\n德国四符已摘 · 透雾镜照雾 0 次 · 请教老猴子 0 次 · 本国四符落印 4 / 4 · 五洲嵌图 1 / 6\n已入匣\n衡\n归一尺\n已称衡 1 次 · 原答：3.36 人 / 10万人（分母：常住人口）\n已入匣\n香\n静思香\n足时 300 秒打坐 · 预判 美国\n已入匣\n图\n拼图符\n五洲嵌图 1 / 6 块（已达 ≥1 块通行要求） · 神州单列未点亮（可选）\n已"
+  },
+  "steps": [
+    "intro",
+    "proof",
+    "scale",
+    "sit",
+    "atlas",
+    "report",
+    "end"
+  ],
+  "frameErrors": [],
+  "console": {
+    "entries": [],
+    "truncated": false
+  },
+  "allPassed": true
+}

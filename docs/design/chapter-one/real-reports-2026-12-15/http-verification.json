@@ -1,0 +1,451 @@
+{
+  "count": 46,
+  "totalBytes": 202022477,
+  "allPassed": true,
+  "routes": [
+    {
+      "url": "http://127.0.0.1:8906/platform-v2/student-login.html",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8906/platform-v2/student.html",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8906/platform-v2/ch1-guanlan/index.html",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/manifest.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8906/platform-v2/ch1-reports-data.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8906/platform-v2/ch1-reports.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8906/platform-v2/ch1-reports.css",
+      "status": 200
+    }
+  ],
+  "reports": [
+    {
+      "id": "de-1970-2022",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/de/de-1970-2022.pdf",
+      "status": 200,
+      "bytes": 326390,
+      "sha256": "6b90740cd2786e0d960d3f9b5bbf256194f0ed0a1371dd3b9fd19d5adc3d8f74",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "dk-2020",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/dk/dk-2020.pdf",
+      "status": 200,
+      "bytes": 302798,
+      "sha256": "bf2a19241e2ad7eb69840eb65b392d3e45d695755df8ac152d9e946a5244829c",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "dk-2019",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/dk/dk-2019.pdf",
+      "status": 200,
+      "bytes": 302563,
+      "sha256": "5e7f6ca72f4e244fb9d0ac68d46b344cd48b49c996eb9feb7c4290dddbdad121",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "dk-2018",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/dk/dk-2018.pdf",
+      "status": 200,
+      "bytes": 302563,
+      "sha256": "5d56a29607fef65c5c82bc3caa235be939e1f7b598d655cf13e4abe79d0ab79d",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "dk-2017",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/dk/dk-2017.pdf",
+      "status": 200,
+      "bytes": 306708,
+      "sha256": "9299ced3d561c4dbb28e1fb7d8f638b573f319de8f4339383ce4649b8fc24cfb",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "dk-2015",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/dk/dk-2015.pdf",
+      "status": 200,
+      "bytes": 306730,
+      "sha256": "cc2059da9528b2cd944aa0a1e33b048a1bca9b39a8eba0dc3784fdcc4d4d64ec",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "dk-2014",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/dk/dk-2014.pdf",
+      "status": 200,
+      "bytes": 306726,
+      "sha256": "3933e5b8aaa7abff0c13c9ffab0906b71609ad211bb4203da1a0c3ceddb6b7a8",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "dk-2013",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/dk/dk-2013.pdf",
+      "status": 200,
+      "bytes": 306616,
+      "sha256": "362436f060d20aed7a3d6e66b252585f5f985be677dbbec24c29ba0232ad720b",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "uk-2019",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/uk/uk-2019.pdf",
+      "status": 200,
+      "bytes": 1012895,
+      "sha256": "821af7cc6802a3aa0c44572c17af98fb5afb1b7d8b467e3d0213a74cadb4e53c",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "uk-2018",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/uk/uk-2018.pdf",
+      "status": 200,
+      "bytes": 667357,
+      "sha256": "53868029806ea50bb87a763c36b4f307d0bf87ce400e107b9676164aa50cc725",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "uk-2017",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/uk/uk-2017.pdf",
+      "status": 200,
+      "bytes": 902098,
+      "sha256": "73e54e887d9c43956abffdec388e571ce565d7d4698727b33c61f455f74b0af0",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "uk-2016",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/uk/uk-2016.pdf",
+      "status": 200,
+      "bytes": 12223454,
+      "sha256": "1c1340f8779d827faba2663731de59f89d379a5ab700a10420db8d82205339e9",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "uk-2015",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/uk/uk-2015.pdf",
+      "status": 200,
+      "bytes": 658015,
+      "sha256": "4ec739c8067ece90f3ce1a8babdeaf120a9b1f49d920f3e07415b09f85e7044f",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "uk-2014",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/uk/uk-2014.pdf",
+      "status": 200,
+      "bytes": 544934,
+      "sha256": "346dc1c477b75ff0eb65c15c01fc51f2a0b54520c43ae2539e4ef72aa8a3b56c",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "uk-2013",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/uk/uk-2013.pdf",
+      "status": 200,
+      "bytes": 474887,
+      "sha256": "181ac286347d48b9e1e858eb6c3142762a6e53b33955e982de53968480ef607b",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "us-2021",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/us/us-2021.pdf",
+      "status": 200,
+      "bytes": 6283550,
+      "sha256": "a18bd4ea813de1d24bdedb239dd08adf064dfecae044a63fca14ea67f913f2a7",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "us-2020",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/us/us-2020.pdf",
+      "status": 200,
+      "bytes": 5457541,
+      "sha256": "a6e67a31f760f7bd013bd79c3de1b7206b0653a71880a2af12471d995eef26f4",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "us-2019",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/us/us-2019.pdf",
+      "status": 200,
+      "bytes": 5130466,
+      "sha256": "47d937d6bf39fab988ebc6bd8a643288ded84b24d2fed9e9ce46bd5d2f1a3a5e",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "us-2018",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/us/us-2018.pdf",
+      "status": 200,
+      "bytes": 6609850,
+      "sha256": "6f3911bec58efc65eb50bda0db479161cdd6a82342f29e524e7077d032f319c9",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "us-2017",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/us/us-2017.pdf",
+      "status": 200,
+      "bytes": 3889561,
+      "sha256": "e99c811c1676a2efa09644f02ed7cfed85bb5762e8ae5311dd97a2abcc3ba90b",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "us-2016",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/us/us-2016.pdf",
+      "status": 200,
+      "bytes": 2862950,
+      "sha256": "9023f36c6bae91459af6e07b597dc0f01e267247376e6b4c6c538bee30d1a376",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "us-2015",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/us/us-2015.pdf",
+      "status": 200,
+      "bytes": 4846687,
+      "sha256": "e1de27b2d873804ff3c1b18353d28599e1b46e76bb4fe458913a3ba32fe4d659",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "us-2014",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/us/us-2014.pdf",
+      "status": 200,
+      "bytes": 3812283,
+      "sha256": "eeefbd5131b724bce34a644f75941a2706030101ef197205b70eeedf88573868",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "us-2013",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/us/us-2013.pdf",
+      "status": 200,
+      "bytes": 6037771,
+      "sha256": "bcb532dcdd1b8e82c69c1688b0b8a73deddcf44b55c35b1379abb1fbcc71d595",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "fr-2023",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/fr/fr-2023.pdf",
+      "status": 200,
+      "bytes": 3241207,
+      "sha256": "4ae2b609abb795d0092966137f4256dd5047000e77423f13f5311cc21f603ea8",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "fr-2022",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/fr/fr-2022.pdf",
+      "status": 200,
+      "bytes": 23236425,
+      "sha256": "c997628e8ffd676c091f6c196d88583d2e7bf35b6759c8d9724568ee93285af8",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "fr-2021",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/fr/fr-2021.pdf",
+      "status": 200,
+      "bytes": 33101519,
+      "sha256": "f033f4093691db4a8503bfb2b6663012be40a3279b389b6041ca930bc69a0beb",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "fr-2020",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/fr/fr-2020.pdf",
+      "status": 200,
+      "bytes": 1967963,
+      "sha256": "271a4b220bd87694725b2000ad13025eacea8a7426c6f2bbb941136947b428f3",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "fr-2019",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/fr/fr-2019.pdf",
+      "status": 200,
+      "bytes": 2158346,
+      "sha256": "01a9fcf781b54ef915201488fef51749e2d95c0186bde732854e110de07c5681",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "fr-2018",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/fr/fr-2018.pdf",
+      "status": 200,
+      "bytes": 2033875,
+      "sha256": "cd02f0155bc5d88a1977b0bc2034be91964aab698c075e706e02bf0edeb44101",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "fr-2017",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/fr/fr-2017.pdf",
+      "status": 200,
+      "bytes": 1171147,
+      "sha256": "023e32c93e5098308987d308e5af455116d26d0a80e66e54741fe60bfe5a91ed",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "fr-2016",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/fr/fr-2016.pdf",
+      "status": 200,
+      "bytes": 1769437,
+      "sha256": "d12e5dd6b7333c8c3d46d80f5b1035dfa38ce333e54d9047b810ef71f4c7271c",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "fr-2015",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/fr/fr-2015.pdf",
+      "status": 200,
+      "bytes": 1505140,
+      "sha256": "f9093df6abae9357cbf4cc145530c3e483c6057b8d983b04d0121f2c789787c4",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "fr-2014",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/fr/fr-2014.pdf",
+      "status": 200,
+      "bytes": 1129957,
+      "sha256": "9f4d56095906c6a16f788a058cec46c81c68f44634f495ceddab03125bc7f957",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "itf-2023",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/intl/itf-2023.pdf",
+      "status": 200,
+      "bytes": 3564931,
+      "sha256": "9028401626925bdbdf73742cd12de5f59014ec9fac60f5b413a1329897fd532e",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "who-2023",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/intl/who-2023.pdf",
+      "status": 200,
+      "bytes": 221382,
+      "sha256": "8c0015cbe2d8800c9393af5aab9807fe9405ba5f47ca69958b65af5b9619c3b1",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "itf-2022",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/intl/itf-2022.pdf",
+      "status": 200,
+      "bytes": 3139491,
+      "sha256": "d7c40c72a7903f907d32cbeffe6cd010ab92c4e088899643587891b1c627a245",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "itf-2021",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/intl/itf-2021.pdf",
+      "status": 200,
+      "bytes": 3117913,
+      "sha256": "674beb5627aa1643c32312d560876c8085882ecc386a8ebeaf451e84d38a6c8b",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "itf-2020",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/intl/itf-2020.pdf",
+      "status": 200,
+      "bytes": 1652164,
+      "sha256": "97060887a71835caefa4c9bad010d896f9a8cc33bf902d94f0263d8565aa4e50",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "itf-2019",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/intl/itf-2019.pdf",
+      "status": 200,
+      "bytes": 2282608,
+      "sha256": "c21949633b1e34b06303199348d3210f80ffe8322643305baf8f58cc30f2c2ee",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "itf-2018",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/intl/itf-2018.pdf",
+      "status": 200,
+      "bytes": 6925114,
+      "sha256": "14b85aee70bf862bd8fb46a641ae7e218021e3e41053ac53ebf59f8a01b22a1d",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "itf-2017",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/intl/itf-2017.pdf",
+      "status": 200,
+      "bytes": 7045579,
+      "sha256": "0f434f3caac5e84b49741b2b655b09f179147949985f3e4da4321399b0d7b1cf",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "itf-2016",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/intl/itf-2016.pdf",
+      "status": 200,
+      "bytes": 13893256,
+      "sha256": "940df82dfa8c673c980850082c74c10a20bd147a463c34ebfd453e69117b860a",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "itf-2015",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/intl/itf-2015.pdf",
+      "status": 200,
+      "bytes": 7290597,
+      "sha256": "e61bf5b6642dba82c129efd3036c1faa74c554afef18d4b039abb232c45a390e",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "itf-2014",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/intl/itf-2014.pdf",
+      "status": 200,
+      "bytes": 8946733,
+      "sha256": "04f9d0577123a064566775fdaa8e72b9416889254eeccc4f4dbaf1cd60a28300",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    },
+    {
+      "id": "itf-2013",
+      "url": "http://127.0.0.1:8906/platform-v2/assets/ch1-reports/intl/itf-2013.pdf",
+      "status": 200,
+      "bytes": 8752300,
+      "sha256": "94c11723c4fd84689a55c21d918fd9b05c0e08b19e741737fb5b16b097365015",
+      "contentType": "application/pdf",
+      "matchesOriginal": true
+    }
+  ]
+}

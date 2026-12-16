@@ -92,7 +92,7 @@ window.DAOAN_DATA = {
       id: 1, vol: "卷一", volClassical: "第一回", title: "五洲观澜", titleArt: "assets/title_ch1_wuzhou.png", root: "眼", rootIcon: "assets/root_01_eye.png", rootFull: "眼看喜",
       topic: "全球道路交通安全蓝图概览",
       gameIdea: "世界地图「散云」图鉴收集（译云 → 归一 → 打坐 5 分钟 → 个人拼图）",
-      gameStatus: "可玩原型（演示数据）",
+      gameStatus: "七幕沉浸舞台（43国真实原典）",
       status: "in_progress", statusLabel: "散云可玩",
       access: "已解锁", deadline: "2026-10-12",
       shrineBlossom: true,
@@ -100,10 +100,10 @@ window.DAOAN_DATA = {
       scrollImg: "../wukong-ui-refs/06_six_chapters_scrolls/scroll_ch1_火照黑云.jpg",
       cutsceneImg: "../wukong-ui-refs/06_six_chapters_scrolls/cutscene_ch1_看见.png",
       score: { self: null, selfLocked: false, dualTeacherLead: null, dualTeacherIndustry: null, dualTeacher: null, ai: null, total: null, state: "待评价", pass: false, rubricPending: true },
-      personalTask: "个人抽签领取 1 国交通统计报告（演示数据），依次完成译云、归一、300 秒打坐（禁字诀）无 AI 静思、个人散云拼图与中国数据对比，最终提交个人完整分析成果。",
+      personalTask: "先过入关 5 题资质门槛唤醒老猴子法器（答错可重来），再摇签或按五洲自选 1 国真实国际交通事故报告（全量覆盖 43 国近十年实证数据，46 份原件 PDF 存材料典籍库），依次完成译云、归一换算统一尺子、300 秒打坐无 AI 静思、43 国五洲星图探索（国内对照待定），最终上传完整项目专题报告（Word / PDF）并呈卷。",
       meditationPrompt: "现在 AI 暂退。请写下：你负责的国家近年事故有什么特点？为什么？请问你预判事故率最高的国家是哪个？",
-      qualPassed: true,
-      noQualRequired: true,
+      qualPassed: false,
+      noQualRequired: false,
       requiredMeditations: 1,
       doneMeditations: 0,
       noAiPassed: false
@@ -129,18 +129,18 @@ window.DAOAN_DATA = {
     },
     {
       id: 3, vol: "卷三", volClassical: "第三回", title: "智行合一", titleArt: "assets/title_ch3_zhixing.png", root: "鼻", rootIcon: "assets/root_03_nose.png", rootFull: "鼻嗅爱",
-      topic: "汽车主动安全技术前沿",
-      gameIdea: "以三阶追问为鉴 · 逐层显影辨伪与辐射知识图谱",
-      gameStatus: "六幕照妖辨伪（教学演示）",
-      status: "in_progress", statusLabel: "进行中",
+      topic: "汽车安全保障技术发展趋势——最新汽车主动安全技术概述",
+      gameIdea: "5 题 ADAS 资质门槛 + 电动汽车 ADAS 思维导图呈卷（整体导图、细节图与参考资料）",
+      gameStatus: "四幕直通 · ADAS 思维导图呈卷",
+      status: "in_progress", statusLabel: "智驾可玩",
       access: "已解锁", deadline: "2026-12-18",
       shrineBlossom: false,
       mapPos: { x: 46, y: 45 },
       scrollImg: "../wukong-ui-refs/06_six_chapters_scrolls/scroll_ch3_夜生白露.jpg",
       cutsceneImg: "../wukong-ui-refs/06_six_chapters_scrolls/cutscene_ch3_屁.png",
-      score: { self: 86, selfLocked: true, dualTeacherLead: 88, dualTeacherIndustry: null, dualTeacher: null, ai: 83, total: null, state: "待评价", pass: false, isDemo: true, rubricPending: false },
-      personalTask: "雨夜施工路段：先过 ADAS 门槛资质启封法器，以三阶追问为鉴逐层照出四条智驾宣传语背后的真实边界，并拼装个人辐射知识图谱。",
-      meditationPrompt: "技术宣传将 L2 辅助驾驶包装为“全场景接管”时，认知错位会如何演变为致命事故？",
+      score: { self: null, selfLocked: false, dualTeacherLead: null, dualTeacherIndustry: null, dualTeacher: null, ai: null, total: null, state: "待评价", pass: false, rubricPending: true },
+      personalTask: "个人独立完成：总结最新电动汽车 ADAS 智驾技术组成及原理（如综合总结 ADAS 组成部分及功能、对比国内车企 ADAS 最新动态与发展进程、或选择单个 ADAS 功能拆解原理、核心算法与技术路线），绘制整体思维导图（可附细节图）并附上参考资料。",
+      meditationPrompt: "",
       qualPassed: false,
       requiredMeditations: 0,
       doneMeditations: 0,
@@ -210,15 +210,15 @@ window.DAOAN_DATA = {
   tools: [
     {
       id: "deepseek",
-      name: "DeepSeek 思辨推演",
-      category: "唯一 AI 网关",
-      mode: "平台代理调用（老猴子边界网关 · 完整留痕）",
+      name: "老猴子 · DeepSeek 思辨推演",
+      category: "唯一 AI 法器",
+      mode: "平台代理调用（老猴子边界契约 · 全站实时互通留痕）",
       platformEnabled: true,
       restrictedInNoAi: true,
       requiresQual: true,
       quotaUsed: 5,
-      quotaMax: 12,
-      desc: "学生端唯一 AI 入口，受「老猴子契约」约束：仅可梳理背景、指引规范检索方向、提供思路支架，严禁生成最终审计结论或替代质证；凡涉及打坐（禁字诀）无 AI 环节均由服务端跨页硬拦截。"
+      quotaMax: 24,
+      desc: "全站唯一 AI 法器，由「老猴子 · DeepSeek」承接：可助你翻译外文长难句、解释交通专业术语与统计口径、指引原件 PDF 检索与换算公式；严禁代写作业报告或直接替你下结论，打坐（禁字诀）期间全站封缄。"
     }
   ],
   standards: [
@@ -229,7 +229,8 @@ window.DAOAN_DATA = {
     { code: "TPL-AEB-03", name: "智驾宣传话术“照妖镜”核查表", version: "v1.4 教学模板", type: "分析模板", chapter: "卷三", recommended: true, excerpt: "对照「宣传宣称—实测工况—免责小字—国标阈值」四栏拆解主动安全系统认知风险。" }
   ],
   materials: [
-    { id: "M-301", name: "卷三项目任务书：智驾主动安全边界核查.pdf", type: "任务书", chapter: "卷三", scope: "全班教学包可见", version: "v2.1", size: "1.8 MB", artifactImg: "assets/artifact_blueprint_tube.png", artifactCap: "古铜乌木卷筒 · 课程任务书与玉印" },
+    { id: "CH1-REPORTS", name: "五洲观澜：真实国际交通事故报告", type: "46 份 PDF", chapter: "卷一", scope: "卷一正式原典资料库", version: "原始资料", size: "192.66 MiB" },
+    { id: "M-301", name: "卷三项目任务书：最新电动汽车 ADAS 智驾技术思维导图要求.pdf", type: "任务书", chapter: "卷三", scope: "全班教学包可见", version: "v2.1", size: "1.8 MB", artifactImg: "assets/artifact_blueprint_tube.png", artifactCap: "古铜乌木卷筒 · 项目3任务书与玉印" },
     { id: "M-302", name: "个人样本 #C07 暴雨夜高速锥桶碰撞行车记录与参数包.zip", type: "个人专属样本", chapter: "卷三", scope: "仅陆青川本人可见（个人账号隔离）", version: "v2.1", size: "14.2 MB", exclusive: true, artifactImg: "assets/artifact_bronze_mirror.jpg", artifactCap: "道安照妖鉴 · 个人隔离样本包" },
     { id: "M-303", name: "华村立交互通区平面线形与纵断面 CAD 图纸（节选）.dwg", type: "工程图纸", chapter: "卷六 / 预习", scope: "教学包个人授权（随节点开放）", version: "v2.1", size: "22.6 MB", artifactImg: "assets/artifact_blueprint_tube.png", artifactCap: "乌木图纸筒 · 华村立交线形图卷" },
     { id: "M-304", name: "大连湾海底隧道入口段照度实测与运营审计报告.pdf", type: "案例报告", chapter: "卷一 / 卷二", scope: "全班教学包可见", version: "v2.1", size: "6.4 MB", artifactImg: "assets/artifact_blueprint_tube.png", artifactCap: "审计案卷 · 超级工程实测报告" }

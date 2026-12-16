@@ -1,0 +1,302 @@
+{
+  "securityAndApi": {
+    "studentHtmlStatus": 200,
+    "gateScrollCssStatus": 200,
+    "envLocalStatus": 404,
+    "frontendSkLeakCount": 0,
+    "apiStatus": {
+      "ok": true,
+      "configured": true,
+      "provider": "deepseek",
+      "model": "deepseek-chat"
+    },
+    "ch1GateLocked403": {
+      "httpStatus": 403,
+      "ok": false,
+      "error": "GATE_LOCKED",
+      "message": "资质门槛未通过，老猴子法器尚未启封。"
+    },
+    "ch3GateLocked403": {
+      "httpStatus": 403,
+      "ok": false,
+      "error": "GATE_LOCKED",
+      "message": "资质门槛未通过，老猴子法器尚未启封。"
+    }
+  },
+  "screenshots": [
+    "01-ch1-gate-initial-1305.png",
+    "02-ch1-gate-initial-1500.png",
+    "03-ch1-gate-initial-390.png",
+    "04-ch1-gate-wrong-dual-1305.png",
+    "05-ch1-gate-wrong-dual-1500.png",
+    "06-ch1-gate-passed-1305.png",
+    "07-ch3-gate-initial-1305.png",
+    "08-ch3-gate-wrong-dual-1305.png",
+    "09-ch3-gate-wrong-dual-390.png",
+    "10-ch3-gate-passed-1305.png"
+  ],
+  "metrics": {
+    "ch1-initial-1305": {
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameH": 803,
+      "frameScrollW": 1305,
+      "frameScrollH": 803,
+      "scrollTop": 153,
+      "scrollBottom": 582,
+      "scrollHeight": 429,
+      "scrollWidth": 1040,
+      "footerTop": 765,
+      "submitInView": false,
+      "bypassInView": null,
+      "zeroVerticalScroll": true,
+      "scrollAboveFooter": true
+    },
+    "ch1-initial-1500": {
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500,
+      "frameW": 1500,
+      "frameH": 803,
+      "frameScrollW": 1500,
+      "frameScrollH": 803,
+      "scrollTop": 153,
+      "scrollBottom": 582,
+      "scrollHeight": 429,
+      "scrollWidth": 1040,
+      "footerTop": 765,
+      "submitInView": false,
+      "bypassInView": null,
+      "zeroVerticalScroll": true,
+      "scrollAboveFooter": true
+    },
+    "ch1-initial-390": {
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390,
+      "frameW": 390,
+      "frameH": 784,
+      "frameScrollW": 390,
+      "frameScrollH": 872,
+      "scrollTop": 12,
+      "scrollBottom": 709,
+      "scrollHeight": 697,
+      "scrollWidth": 367,
+      "footerTop": 797,
+      "submitInView": false,
+      "bypassInView": null,
+      "zeroVerticalScroll": false,
+      "scrollAboveFooter": true
+    },
+    "ch1-wrong-dual-1305": {
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameH": 803,
+      "frameScrollW": 1305,
+      "frameScrollH": 803,
+      "scrollTop": 51,
+      "scrollBottom": 684,
+      "scrollHeight": 633,
+      "scrollWidth": 1040,
+      "footerTop": 765,
+      "submitInView": true,
+      "bypassInView": true,
+      "zeroVerticalScroll": true,
+      "scrollAboveFooter": true
+    },
+    "ch1-wrong-dual-1500": {
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500,
+      "frameW": 1500,
+      "frameH": 803,
+      "frameScrollW": 1500,
+      "frameScrollH": 803,
+      "scrollTop": 51,
+      "scrollBottom": 684,
+      "scrollHeight": 633,
+      "scrollWidth": 1040,
+      "footerTop": 765,
+      "submitInView": true,
+      "bypassInView": true,
+      "zeroVerticalScroll": true,
+      "scrollAboveFooter": true
+    },
+    "ch1-passed-1305": {
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameH": 803,
+      "frameScrollW": 1305,
+      "frameScrollH": 803,
+      "scrollTop": 209,
+      "scrollBottom": 526,
+      "scrollHeight": 317,
+      "scrollWidth": 1040,
+      "footerTop": 765,
+      "submitInView": false,
+      "bypassInView": null,
+      "zeroVerticalScroll": true,
+      "scrollAboveFooter": true
+    },
+    "ch3-initial-1305": {
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameH": 803,
+      "frameScrollW": 1305,
+      "frameScrollH": 803,
+      "scrollTop": 152,
+      "scrollBottom": 583,
+      "scrollHeight": 431,
+      "scrollWidth": 1040,
+      "footerTop": 771,
+      "submitInView": false,
+      "bypassInView": null,
+      "zeroVerticalScroll": true,
+      "scrollAboveFooter": true
+    },
+    "ch3-wrong-dual-1305": {
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameH": 803,
+      "frameScrollW": 1305,
+      "frameScrollH": 803,
+      "scrollTop": 56,
+      "scrollBottom": 679,
+      "scrollHeight": 623,
+      "scrollWidth": 1040,
+      "footerTop": 771,
+      "submitInView": true,
+      "bypassInView": true,
+      "zeroVerticalScroll": true,
+      "scrollAboveFooter": true
+    },
+    "ch3-wrong-dual-1500": {
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500,
+      "frameW": 1500,
+      "frameH": 803,
+      "frameScrollW": 1500,
+      "frameScrollH": 803,
+      "scrollTop": 56,
+      "scrollBottom": 679,
+      "scrollHeight": 623,
+      "scrollWidth": 1040,
+      "footerTop": 771,
+      "submitInView": true,
+      "bypassInView": true,
+      "zeroVerticalScroll": true,
+      "scrollAboveFooter": true
+    },
+    "ch3-wrong-dual-390": {
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390,
+      "frameW": 390,
+      "frameH": 784,
+      "frameScrollW": 390,
+      "frameScrollH": 1158,
+      "scrollTop": 12,
+      "scrollBottom": 1070,
+      "scrollHeight": 1058,
+      "scrollWidth": 367,
+      "footerTop": 750,
+      "submitInView": false,
+      "bypassInView": false,
+      "zeroVerticalScroll": false,
+      "scrollAboveFooter": false
+    },
+    "ch3-passed-1305": {
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameH": 803,
+      "frameScrollW": 1305,
+      "frameScrollH": 803,
+      "scrollTop": 218,
+      "scrollBottom": 517,
+      "scrollHeight": 299,
+      "scrollWidth": 1040,
+      "footerTop": 771,
+      "submitInView": false,
+      "bypassInView": null,
+      "zeroVerticalScroll": true,
+      "scrollAboveFooter": true
+    }
+  },
+  "checks": {
+    "ch1WrongDual": {
+      "scene": "gate",
+      "wrongIndices": [
+        1
+      ],
+      "passed": false,
+      "hasHint": true,
+      "retryText": "验\n重新作答 · 解锁老猴子\n→",
+      "bypassText": "暂不解锁 AI，直接入关",
+      "zeroSpoiler": true
+    },
+    "ch1BypassCopperLock": {
+      "frameScene": "draw",
+      "ch1Locked": true,
+      "packLocked": true,
+      "agentLocked": true,
+      "monkeyLocked": true
+    },
+    "ch1PassUnlock": {
+      "ch1Passed": true,
+      "ch1Locked": false,
+      "packLocked": false,
+      "agentLocked": false,
+      "stampText": "准予启法",
+      "hasReturnBtn": true
+    },
+    "ch1RealDeepSeek": {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "replyPreview": "道安天命人，五个英文维度可概括为：**Engineering（工程）、Education（教育）、Enforcement（执法）、Emergency respo"
+    },
+    "ch3WrongDual": {
+      "scene": "gate",
+      "wrongIndices": [
+        4
+      ],
+      "passed": false,
+      "hasHint": true,
+      "retryText": "验\n重新作答 · 解锁老猴子\n→",
+      "bypassText": "暂不解锁 AI，直接进入上传页",
+      "zeroSpoiler": true
+    },
+    "ch3BypassCopperLock": {
+      "frameScene": "upload",
+      "ch3Locked": true,
+      "packLocked": true,
+      "agentLocked": true
+    },
+    "ch3PassUnlock": {
+      "ch3Passed": true,
+      "ch3Locked": false,
+      "packLocked": false,
+      "agentLocked": false,
+      "stampText": "准予启法",
+      "hasReturnBtn": true
+    },
+    "ch3RealDeepSeek": {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "replyPreview": "道安天命人，一句话记牢：**FCW 只“喊”，AEB 会“动手”**——FCW 通过雷达/摄像头识别前车距离与相对速度，在碰撞风险升高时以声光或震动**预警提醒"
+    }
+  },
+  "jsErrors": []
+}

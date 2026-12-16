@@ -5,6 +5,7 @@ wukong-ui-refs.zip
 *.tmp
 *.bak
 .env
+.env.local
 .env.*
 *.key
 *.pem

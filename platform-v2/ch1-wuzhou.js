@@ -1,9 +1,63 @@
 /* 精修版七幕舞台 adapter. Loaded on demand, kept mounted across pack tools. */
 (function (global) {
   'use strict';
-  const aliases = { brief: 'intro', translate: 'proof', normalize: 'scale', meditate: 'sit', puzzle: 'atlas', submit: 'report', scroll: 'end' };
-  let frame, latest, accountKey, lastStored, memory, previousDone, reloadTimer, stale;
+  const aliases = { brief: 'intro', qual: 'gate', gate: 'gate', draw: 'draw', translate: 'proof', normalize: 'scale', meditate: 'sit', puzzle: 'atlas', submit: 'report', scroll: 'end' };
+  let frame, latest, accountKey, lastStored, memory, previousDone, previousGatePassed, reloadTimer, stale, pendingStep;
   let otherMeditation = false;
+  function isGatePassed(saved = read()) {
+    if (!saved || typeof saved !== 'object') return false;
+    if (saved.gatePassed === true || saved.gate?.passed === true) return true;
+    if (saved.gateBypassed === true || saved.gate?.bypassed === true) return false;
+    if (saved.gatePassed === false || (saved.gate && typeof saved.gate === 'object')) return false;
+    // 旧存档平滑兼容：无 gate 元数据且已领签/推进到摇签之后的任意环节，自动视同已过门槛，绝不踢回老用户
+    if (saved.done || saved.sealed || saved.id) return true;
+    if (Array.isArray(saved.weighings) && saved.weighings.length > 0) return true;
+    if (typeof saved.weighings === 'number' && saved.weighings > 0) return true;
+    if (saved.scene && !['home', 'gate'].includes(saved.scene)) return true;
+    return false;
+  }
+  function isGateBypassed(saved = read()) {
+    if (!saved || typeof saved !== 'object') return false;
+    if (isGatePassed(saved)) return false;
+    return !!(saved.gateBypassed === true || saved.gate?.bypassed === true);
+  }
+  function isGateLocked(saved = read()) {
+    return !isGatePassed(saved);
+  }
+  function openGateRetest() {
+    if (global.state?.noAiActive) {
+      global.DaoanSFX?.playSeal?.();
+      global.toast?.('打坐（禁字诀）无 AI 环节 · 封禁中', '请先完成当前无 AI 静思与火漆封签。');
+      return false;
+    }
+    if (global.DaoanChapterPack) {
+      global.DaoanChapterPack.closeTool({ focus: false, audible: false });
+      global.DaoanChapterPack.setCurtain(false, false, false);
+    }
+    if (global.state?.view === 'project' && global.state?.activeChapterId === 1) {
+      if (frame?.contentWindow?.GuanlanStage?.openGateForRetest) {
+        return frame.contentWindow.GuanlanStage.openGateForRetest();
+      }
+      goStep('gate');
+      return true;
+    }
+    global.openProject?.(1, 'gate');
+    return true;
+  }
+  function syncGateLock(saved = read()) {
+    if (!global.DaoanChapterPack) return;
+    if (global.state?.view !== 'project' || global.state?.activeChapterId !== 1) return;
+    const locked = isGateLocked(saved);
+    const bypassed = isGateBypassed(saved);
+    global.DaoanChapterPack.setGateLock(locked, {
+      message: bypassed
+        ? '尚未通过卷一 5 题资质门槛，老猴子（DeepSeek）仍处于铜锁状态；不靠 AI 也可继续做题，随时可补考解锁（当前领国与笔记完整保留）。'
+        : '资质未启 · 请通过卷一入关 5 题资质门槛解锁老猴子法器（DeepSeek）；首次未过亦可选择暂不解锁 AI 直接入关。',
+      tag: bypassed ? 'AI 铜锁中 · 可随时补考' : '资质未启 · 需过 5 题门槛',
+      actionLabel: '去补考资质门槛（解锁老猴子）',
+      onAction: () => openGateRetest()
+    });
+  }
   function key() {
     if (accountKey) return accountKey;
     const auth = global.__DAOAN_AUTH__;
@@ -52,9 +106,12 @@
     const done = !!saved.done;
     ch.status = done ? 'completed' : 'in_progress';
     ch.statusLabel = done ? '已结案 · 成绩待评' : '散云可玩';
-    ch.gameStatus = '精修版七幕沉浸舞台（演示数据）';
+    ch.gameStatus = '七幕沉浸舞台 · 43国近十年实证';
     ch.doneMeditations = saved.sealed ? 1 : 0;
     ch.noAiPassed = !!saved.sealed; ch.fastDemo = !!saved.skip; ch.rootLit = done;
+    ch.noQualRequired = false;
+    const gatePassed = isGatePassed(saved);
+    ch.qualPassed = gatePassed;
     ch.score = { self: null, selfLocked: done, selfSubmitted: done,
       dualTeacherLead: null, dualTeacherIndustry: null, dualTeacher: null,
       ai: null, total: null, state: '成绩待评', pass: false, rubricPending: true };
@@ -71,10 +128,20 @@
     }
     const state = global.state;
     if (state.noAiMode !== 'ch1_meditate') otherMeditation = state.noAiActive;
+    const prevNoAi = !!state.noAiActive;
+    const prevGate = previousGatePassed;
+    previousGatePassed = gatePassed;
     const locked = !!(saved.started && !saved.sealed);
     state.noAiActive = locked || otherMeditation;
     state.noAiMode = locked ? 'ch1_meditate' : 'jinzifa';
+    state.ch1GateLocked = !gatePassed;
     global.DaoanChapterPack?.setNoAiLock(state.noAiActive);
+    syncGateLock(saved);
+    if (prevNoAi !== !!state.noAiActive || prevGate !== gatePassed) {
+      global.updateChrome?.();
+      global.DaoanMonkeyAgent?.notifyLockChange?.();
+      if (global.isPlatformModuleVisible?.('faqi')) global.renderFaqi?.();
+    }
   }
   function receive(info) {
     if (stale) return;
@@ -90,17 +157,29 @@
     if (!frame) {
       frame = document.createElement('iframe');
       frame.id = 'guanlanStage'; frame.title = '卷一 · 五洲观澜 · 散云图鉴精修版';
-      frame.src = 'ch1-guanlan/index.html';
+      frame.src = 'ch1-guanlan/index.html?v=19';
       frame.addEventListener('load', () => {
         const pack = global.DaoanChapterPack.getState();
         pause(!pack.active || pack.curtainOpen || !!pack.activeTool);
+        if (pendingStep) {
+          const step = pendingStep;
+          pendingStep = null;
+          frame.contentWindow?.GuanlanStage?.go(aliases[step] || step);
+        }
       });
     }
     if (frame.parentElement !== body) body.replaceChildren(frame);
-    syncProgress(); global.DaoanChapterPack.setActive(true); pause(false);
+    syncProgress(); global.DaoanChapterPack.setActive(true); syncGateLock(); pause(false);
     if (latest) global.DaoanChapterPack.update(latest);
   }
-  function goStep(id) { frame?.contentWindow?.GuanlanStage?.go(aliases[id] || id); }
+  function goStep(id) {
+    const target = aliases[id] || id;
+    if (frame?.contentWindow?.GuanlanStage) {
+      frame.contentWindow.GuanlanStage.go(target);
+    } else {
+      pendingStep = target;
+    }
+  }
   function pause(value) {
     if (!frame?.isConnected) return;
     frame.inert = value;
@@ -111,14 +190,23 @@
     syncProgress(); global.openProject(2, 'brief');
   }
   global.DaoanCh1 = { renderProject, goStep, receive, nextChapter, pause, persist, owner,
-    storageKey: key, syncProgress, getState: () => read(), loadForStage: () => read(true), getHeader: () => latest,
+    storageKey: key, syncProgress, syncGateLock, isGateLocked, isGatePassed, isGateBypassed, openGateRetest, getState: () => read(), loadForStage: () => read(true), getHeader: () => latest,
     openTools: () => frame?.contentWindow?.GuanlanStage?.tools(),
+    openReports: country => {
+      global.DaoanCh1Reports.selectCountry(country);
+      global.state.selectedMatId = 'CH1-REPORTS';
+      global.DaoanChapterPack.openTool('cailiao');
+    },
+    openFaqi: () => {
+      global.DaoanChapterPack.openTool('faqi');
+    },
     syncSound: () => frame?.contentWindow?.GuanlanStage?.sound() };
   function refresh() {
     stale = true;
     memory = null;
     const saved = read();
     const changed = previousDone !== !!saved.done ||
+      previousGatePassed !== isGatePassed(saved) ||
       (global.state.noAiMode === 'ch1_meditate') !== !!(saved.started && !saved.sealed);
     syncProgress(saved);
     if (changed) {

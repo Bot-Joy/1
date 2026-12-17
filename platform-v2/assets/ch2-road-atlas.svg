@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <linearGradient id="ground" x2="1200" y2="720" gradientUnits="userSpaceOnUse"><stop stop-color="#122e31"/><stop offset=".52" stop-color="#183b3b"/><stop offset="1" stop-color="#0c2025"/></linearGradient>
+    <linearGradient id="river" x1="110" x2="1110" y2="720" gradientUnits="userSpaceOnUse"><stop stop-color="#335f60"/><stop offset="1" stop-color="#153c48"/></linearGradient>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" stroke="#97b7a7" stroke-opacity=".1"/><path d="M30 0V60M0 30H60" stroke="#97b7a7" stroke-opacity=".045"/></pattern>
+    <pattern id="paper" width="7" height="11" patternUnits="userSpaceOnUse"><path d="M1 2h1m2 6h1M1 10h1" stroke="#dabd7b" stroke-opacity=".12"/></pattern>
+    <pattern id="ripples" width="66" height="32" patternUnits="userSpaceOnUse"><path d="M4 8c12-5 22-5 36 0m-22 16c13-4 26-4 38 0" stroke="#aac3a8" stroke-opacity=".26"/></pattern>
+    <g id="house"><path d="M0 12 29 0l29 12-29 13Z" fill="#597268" fill-opacity=".24" stroke="#c7bb87" stroke-opacity=".4"/><path d="M5 15v22l24 11 24-11V15M29 25v23M12 13 29 5l17 8M37 34l7-3v9m-31-9 7 3v9" stroke="#c7bb87" stroke-opacity=".32"/></g>
+    <g id="tree"><path d="M0 19V3m0 10-8-7m8 2 7-7" stroke="#a2b596" stroke-opacity=".4"/><path d="M-12 2c-7-3-5-11 0-12-2-9 10-13 15-7 8-3 14 5 9 10 9 6 2 14-5 11-3 7-16 6-19-2Z" fill="#627f63" fill-opacity=".3" stroke="#b4c39c" stroke-opacity=".34"/></g>
+    <g id="car"><rect x="-14" y="-26" width="28" height="52" rx="7" fill="#a69c69" fill-opacity=".2" stroke="#e7ca83"/><path d="m-10-10 3-9H7l3 9Zm0 20 3 8H7l3-8ZM-10-6V7M10-6V7" stroke="#d9c180" stroke-opacity=".75"/></g>
+    <g id="bike"><circle cx="0" cy="-13" r="10" stroke="#d4c18a"/><circle cx="0" cy="17" r="10" stroke="#d4c18a"/><path d="m0-13-5 17 12-4-7-13V-23m-8 0H8M0 17 7 0l6-5" stroke="#d4c18a"/></g>
+    <g id="walker"><circle cy="-18" r="4" fill="#e1d3a7"/><path d="m0-12-2 17-8 12M-2 5l9 12M-1-8l-9 9M0-8 9-1" stroke="#dfcea1" stroke-width="3" stroke-linecap="round"/></g>
+    <g id="compass"><circle r="39" stroke="#c4ab6e" stroke-opacity=".5"/><circle r="31" stroke="#c4ab6e" stroke-opacity=".3"/><path d="M0-46V46M-46 0H46M-29-29 29 29m-58 0 58-58" stroke="#c4ab6e" stroke-opacity=".28"/><path d="M0-32 7-7 32 0 7 7 0 32-7 7-32 0-7-7Z" fill="#bfa369" fill-opacity=".2" stroke="#dbc38a" stroke-opacity=".7"/><path d="M0-32 0 0 7-7ZM32 0H0l7 7ZM0 32V0l-7 7ZM-32 0H0l-7-7Z" fill="#d6bd7c" fill-opacity=".4"/></g>
+  </defs>
+  <path fill="url(#ground)" d="M0 0h1200v720H0z"/>
+  <path fill="url(#grid)" d="M0 0h1200v720H0z"/>
+  <!-- A fictional town plan for visual atmosphere, never a reconstruction of the case. -->
+  <path d="M-20 510C164 356 157 336 239 307c82-29 162 6 230-35 112-68 106-167 234-203 148-42 191 99 334 57 100-29 132-80 183-96v115c-107 24-116 80-230 80-131 0-168-101-270-60-83 34-117 149-215 185-93 34-134-2-229 44-108 52-158 147-296 207Z" fill="url(#river)" stroke="#a6b391" stroke-opacity=".46" stroke-width="2"/>
+  <path d="M-20 510C164 356 157 336 239 307c82-29 162 6 230-35 112-68 106-167 234-203 148-42 191 99 334 57 100-29 132-80 183-96v115c-107 24-116 80-230 80-131 0-168-101-270-60-83 34-117 149-215 185-93 34-134-2-229 44-108 52-158 147-296 207Z" fill="url(#ripples)"/>
+  <g stroke="#9eaa86" stroke-opacity=".26" stroke-width="1.3">
+    <path d="M80 45h320v165H80zM98 63h284v128H98zM106 454h244v188H106zM126 476h204v145H126zM797 288h294v160H797zM816 307h255v122H816zM800 532h290v152H800zM820 551h250v114H820zM485 535h215v148H485z"/>
+    <path d="M90 90h300M90 145h300M143 55v145m80-145v145m80-145v145m544 97v139m86-139v139m88-139v139M835 540v136m84-136v136m90-136v136M116 523h224m-224 63h224m-151-120v170m80-170v170M496 587h192m-147-42v124m92-124v124"/>
+  </g>
+  <g opacity=".65"><use href="#house" x="123" y="81"/><use href="#house" x="214" y="81"/><use href="#house" x="305" y="81"/><use href="#house" x="123" y="145"/><use href="#house" x="305" y="145"/><use href="#house" x="841" y="320"/><use href="#house" x="936" y="320"/><use href="#house" x="1024" y="379"/><use href="#house" x="139" y="489"/><use href="#house" x="251" y="558"/><use href="#house" x="865" y="573"/><use href="#house" x="973" y="620"/><use href="#house" x="515" y="588"/></g>
+  <g stroke="#d8b16a" stroke-opacity=".7" fill="#101f21">
+    <path d="M-30 223h582V-20h78v243h600v82H630v187h600v78H630v180h-78V570H-20v-78h572V305H-30Z"/>
+    <path d="M-30 238h597V-20m48 0v258h615M-30 290h597v217H-20m1250-217H615v217h615M-20 555h587v195m48 0V555h615" stroke-opacity=".22"/>
+  </g>
+  <g stroke="#b8ac77" stroke-width="1.2" stroke-dasharray="11 11" opacity=".55"><path d="M0 264H539m103 0h558M590 0v211m0 109v160m0 100v140M0 531h539m103 0h558"/></g>
+  <g fill="#c7b887" opacity=".7">
+    <path d="M515 228h5v72h-5zM502 228h5v72h-5zM489 228h5v72h-5zM476 228h5v72h-5zM657 228h5v72h-5zM670 228h5v72h-5zM683 228h5v72h-5zM696 228h5v72h-5z"/>
+    <path d="M556 193h70v5h-70zM556 180h70v5h-70zM556 167h70v5h-70zM556 154h70v5h-70zM556 330h70v5h-70zM556 343h70v5h-70zM556 356h70v5h-70z"/>
+  </g>
+  <g stroke="#bdaa78" stroke-opacity=".3"><path d="M515 218v-67h-54m184 0h69v67M472 310v42h55m122 0h65v-42M541 489v-32h-54m159 0h45v32M487 578h54v40m105 0v-40h44"/><circle cx="457" cy="151" r="4"/><circle cx="715" cy="152" r="4"/><circle cx="472" cy="351" r="4"/><circle cx="714" cy="351" r="4"/></g>
+  <g><use href="#car" transform="translate(580 402)"/><use href="#car" transform="translate(400 255) rotate(90)" opacity=".65"/><use href="#car" transform="translate(917 276) rotate(-90)" opacity=".4"/><use href="#bike" transform="translate(655 414) scale(.8)"/><use href="#walker" transform="translate(714 278) scale(.8)"/><use href="#walker" transform="translate(697 320) scale(.65)" opacity=".6"/></g>
+  <g opacity=".6"><use href="#tree" x="74" y="416"/><use href="#tree" x="101" y="399"/><use href="#tree" x="125" y="382"/><use href="#tree" x="745" y="630"/><use href="#tree" x="751" y="585"/><use href="#tree" x="758" y="540"/><use href="#tree" x="1090" y="247"/><use href="#tree" x="1130" y="247"/><use href="#tree" x="1170" y="247"/><use href="#tree" x="349" y="442"/><use href="#tree" x="384" y="424"/></g>
+  <g stroke="#a8b391" stroke-opacity=".3"><path d="M42 668c75-17 98-56 142-36s102 10 140-8 84-15 130 13M831 57c60 12 77 30 129 19s113-33 171-43"/><path d="M31 681c75-17 104-54 149-34s106 14 150-7 76-11 130 12M824 45c65 11 89 29 140 18s114-35 170-42"/></g>
+  <use href="#compass" transform="translate(1084 621)"/>
+  <path fill="url(#paper)" d="M0 0h1200v720H0z"/>
+</svg>

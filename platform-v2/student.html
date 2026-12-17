@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>道安天命人 · 交通安全审计师成长计划</title>
 <link rel="stylesheet" href="ch2-shouwang.css" />
+<link rel="stylesheet" href="qualification.css?v=9f76e0509a46" />
+<link rel="stylesheet" href="ch4-bamai.css" />
+<link rel="stylesheet" href="ch6-shenhuan.css?v=ec8617f1ee46" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23a83226'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23f8efe4' font-family='serif' font-size='18'%3E道%3C/text%3E%3C/svg%3E" />
 <script>
 (function () {
@@ -192,6 +195,9 @@
     background: none; border: none; color: inherit; cursor: pointer; text-align: left;
   }
   .brand-title { font-family: var(--kaiti); font-size: 24px; color: var(--gold-bright); letter-spacing: 0.14em; text-shadow: 0 2px 12px #000; }
+  .brand-wordmark { display:flex; flex-direction:column; align-items:flex-start; gap:3px; }
+  .brand-subtitle { font:11px/1.4 var(--sans); color:var(--gold-soft); letter-spacing:.06em; white-space:nowrap; }
+  @media(max-width:600px) { .brand-subtitle { font-size:9px; letter-spacing:0; } }
 
   .nav-six { display: flex; align-items: center; gap: 6px; }
   .nav-tab {
@@ -3173,7 +3179,7 @@
 <header class="topbar">
   <button class="brand-home" onclick="openView('home')" title="返回取经地图主页">
     <span class="seal-v">道安</span>
-    <span class="brand-title">道安天命人</span>
+    <span class="brand-wordmark"><span class="brand-title">道安天命人</span><span class="brand-subtitle">游戏化项目式教学智能体</span></span>
   </button>
 
   <nav class="nav-six" aria-label="六大固定模块">
@@ -3332,21 +3338,27 @@
     <div class="wukong-divider"><img src="../wukong-ui-refs/08_ui_ornaments_icons/ui_divider_circle.png" alt=""/></div>
     <div class="sans" style="font-size:13.5px;color:var(--ink-2);display:flex;flex-direction:column;gap:10px;line-height:1.72;">
       <div><strong style="color:var(--gold-bright);">独立课程账号与全程个人项目：</strong>采用后台统一配置发放的独立课程账号（全程个人独立推进，按班级与个人账号隔离）；顶栏常驻「修养（成长与评价）、法器（单一 DeepSeek 思辨推演）、装备（国标与模板）、材料（个人证据包）、影神图（案例图鉴）、设置」，点击「← 返回主页」或左上标识可随时回到六境地图。</div>
-      <div><strong style="color:var(--gold-bright);">单一法器与打坐（禁字诀）无 AI 环节：</strong>卷一译云案前的老猴子提供离线概念提示。行囊中的「法器」是全站统一的 DeepSeek 思辨推演入口。打坐期间跨页封禁，香尽后仍须火漆封签方可恢复。</div>
+      <div><strong style="color:var(--gold-bright);">单一法器与打坐（禁字诀）无 AI 环节：</strong>卷一译云案前的老猴子提供离线概念提示。行囊中的「法器」是全站统一的 DeepSeek 思辨推演入口。打坐期间跨页封禁，完成必答内容即可提前火漆封签并恢复。</div>
       <div><strong style="color:var(--gold-bright);">提交即通与三主体评价：</strong>每人按本关流程提交个人完整成果（平台内记录/表单 + 附件上传），提交即解锁下一章、不等评分且不退回锁关；评价严格执行<strong>自评 20%（交卷同步锁定不可修改）+ 双师 60%（任课教师与行业双师双席独立评分取均值，缺一方待评）+ AI 20%（自动计入不可手改）</strong>，已整体取消生生互评与四层问题链，未配置正式量表的试跑班不补算正式总分，缺项保持「待评价」绝不计 0 分。</div>
-      <div><strong style="color:var(--gold-bright);">摘箍自动达标与当前演示：</strong>全部六卷关卡提交完成且章节配置的全部必做打坐点均足时完成即自动达标摘箍（按各卷实际配置逐点动态计算，单卷可为 0，不设总分门槛或教师人工审批）。卷一「五洲观澜 · 散云图鉴」已开放全流程个人演示（内置演示数据，待配置真实教学报告与客户正式评分量表）。</div>
+      <div><strong style="color:var(--gold-bright);">摘箍自动达标与当前演示：</strong>全部六卷关卡提交完成且章节配置的全部必做打坐点均完成独立作答并封签即自动达标摘箍（按各卷实际配置逐点动态计算，单卷可为 0，不设总分门槛或教师人工审批）。卷一「五洲观澜 · 散云图鉴」已开放全流程个人演示（内置演示数据，待配置真实教学报告与客户正式评分量表）。</div>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toastBox"></div>
 
-<script src="data.js?v=6"></script>
+<script src="data.js?v=dae29e46f702"></script>
 <script src="sfx.js?v=3.0-guanlan"></script>
 <script src="ch1-wuzhou.js?v=8"></script>
 <script src="chapter-pack.js?v=2"></script>
 <script src="submission-store.js"></script>
-<script src="ch2-shouwang.js"></script>
+<script src="qualification-data.js?v=08354ab8a853"></script>
+<script src="qualification.js?v=fc2ac1415235"></script>
+<script src="ch2-shouwang.js?v=4cc34eb636a5"></script>
+<script src="ch4-bamai.js?v=a51601477e67"></script>
+<script src="ch6-shenhuan-legacy-data.js?v=cf0f78153e98"></script>
+<script src="ch6-shenhuan-data.js?v=6b737b16c164"></script>
+<script src="ch6-shenhuan.js?v=2f7e6b7d7f05"></script>
 <script>
 const D = window.DAOAN_DATA;
 const SFX = window.DaoanSFX;
@@ -3452,8 +3464,12 @@ function toast(title, desc) {
 function updateChrome() {
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === state.view));
   const ribbon = document.getElementById('noaiRibbon');
-  if (state.noAiActive && state.noAiMode === 'ch2_meditate' && ribbon) {
+  if (state.noAiActive && state.noAiMode.startsWith('ch6_') && ribbon) {
+    ribbon.innerHTML = `<span class="seal-h">卷六 · 独立审计</span><span>独立环节进行中 · AI法器已封缄</span><button class="brush-ink-btn" onclick="openProject(6,DaoanCh6.resumeStep())">返回独立环节</button>`;
+  } else if (state.noAiActive && state.noAiMode === 'ch2_meditate' && ribbon) {
     ribbon.innerHTML = `<span class="seal-h">卷二 · 禁字诀</span><span>独立首判进行中 · DeepSeek 法器已封缄</span><button class="brush-ink-btn" onclick="openProject(2,'meditate')">返回卷二首判</button>`;
+  } else if (state.noAiActive && state.noAiMode === 'ch4_meditate' && ribbon) {
+    ribbon.innerHTML = `<span class="seal-h">卷四 · 禁字诀</span><span>独立诊断推演中 · DeepSeek 法器已封缄</span><button class="brush-ink-btn" onclick="openProject(4,'meditate')">返回静思</button>`;
   } else if (ribbon) {
     ribbon.innerHTML = `
       <span class="seal-h">打坐 · 禁字诀</span>
@@ -3536,7 +3552,7 @@ function renderHome() {
       }
     </div>
     <div class="hero-foot-meta">${sel.id===1
-      ? `截止 <span class="tabular">${sel.deadline}</span> · 个人独立成图 · 打坐（禁字诀）300 秒无 AI · 成绩待评`
+      ? `截止 <span class="tabular">${sel.deadline}</span> · 个人独立成图 · 打坐（禁字诀）建议五分钟，可提前交答 · 成绩待评`
       : `截止 <span class="tabular">${sel.deadline}</span> · 资质${sel.qualPassed?'已通':'待测'} · 打坐（禁字诀）${(sel.requiredMeditations || 0) === 0 ? '本卷配 0 点' : (sel.noAiPassed?'已完成':'待静思')}`}</div>`;
 
   const r = D.student.resources;
@@ -3552,8 +3568,16 @@ function renderHome() {
 }
 
 function openProject(id, sub='brief') {
+  if (state.noAiActive && state.noAiMode.startsWith('ch6_') && id !== 6) {
+    toast('卷六独立环节尚未完成', '请先回到卷六完成当前静思、肃穆或独立结语。');
+    return;
+  }
   if (state.noAiActive && state.noAiMode === 'ch2_meditate' && id !== 2) {
     toast('卷二首判尚未封存', '请先回到卷二完成独立判断，再启程其他关卡。');
+    return;
+  }
+  if (state.noAiActive && state.noAiMode === 'ch4_meditate' && id !== 4) {
+    toast('卷四独立诊断尚未封签', '独立作答封签前，请留在卷四静思环节。');
     return;
   }
   const ch = getChapter(id);
@@ -3568,8 +3592,13 @@ function openProject(id, sub='brief') {
     const ch1Tabs = ['brief','translate','normalize','meditate','puzzle','submit','scroll'];
     state.projTab = ch1Tabs.includes(sub) ? sub : 'brief';
   } else if (id === 2 && window.DaoanCh2) {
-    const mappedSub = ({game:'evidence',worksheet:'submit',workshop:'submit',jinzifa:'meditate'})[sub] || sub;
+    const mappedSub = ({game:'evidence',worksheet:'submit',workshop:'submit',jinzifa:'meditate',qualify:'qual'})[sub] || sub;
     state.projTab = DaoanCh2.STEPS.some(s => s[0] === mappedSub) ? mappedSub : 'brief';
+  } else if (id === 6 && window.DaoanCh6) {
+    state.projTab = DaoanCh6.STEPS.some(s => s[0] === sub) ? sub : 'brief';
+  } else if (id === 4 && window.DaoanCh4) {
+    const mappedSub = sub === 'qual' ? 'qualify' : sub;
+    state.projTab = DaoanCh4.STEPS.some(s => s[0] === mappedSub) ? mappedSub : 'brief';
   } else {
     const mappedSub = sub === 'jinzifa' ? 'meditate' : sub;
     const stdTabs = ['brief','game','qual','meditate','worksheet'];
@@ -3578,8 +3607,16 @@ function openProject(id, sub='brief') {
   openView('project', { silent: true });
 }
 function switchProjTab(sub) {
+  if (state.activeChapterId === 6 && window.DaoanCh6) {
+    window.DaoanCh6.go(sub);
+    return;
+  }
   if (state.activeChapterId === 2 && window.DaoanCh2) {
     window.DaoanCh2.go(sub);
+    return;
+  }
+  if (state.activeChapterId === 4 && window.DaoanCh4) {
+    window.DaoanCh4.go(sub);
     return;
   }
   if (state.activeChapterId === 1 && window.DaoanCh1) {
@@ -3591,8 +3628,16 @@ function switchProjTab(sub) {
 
 /* ======== 2. 项目场景容器 ======== */
 function renderProject() {
+  if (state.activeChapterId === 6 && window.DaoanCh6) {
+    window.DaoanCh6.renderProject();
+    return;
+  }
   if (state.activeChapterId === 2 && window.DaoanCh2) {
     window.DaoanCh2.renderProject();
+    return;
+  }
+  if (state.activeChapterId === 4 && window.DaoanCh4) {
+    window.DaoanCh4.renderProject();
     return;
   }
   if (state.activeChapterId === 1 && window.DaoanCh1) {
@@ -3682,8 +3727,8 @@ function renderProject() {
             <span class="kaiti" style="color:var(--gold-bright);font-size:14px;letter-spacing:0.2em;">打坐即禁字诀 · 封禁神通，只凭真本事</span>
           </div>
           <div class="kaiti" style="font-size:25px;color:#f8f1e6;margin-bottom:12px;">「${ch.meditationPrompt}」</div>
-          <p class="sans" style="font-size:12.5px;color:var(--ink-3);margin-bottom:14px;">只要涉及打坐环节均属无 AI 环节；开启后服务端跨页锁禁 DeepSeek 法器（切页与刷新均不可解除），仍可往「装备」查阅原版国标与图纸。</p>
-          <textarea id="medInput" class="ink-textarea" placeholder="屏息静思，独立写下你的核心判断与规范依据……">${ch.noAiPassed || state.meditationSubmitted ? '宣传夸大导致驾驶人脱离监管回路，在 ODD 边界外失去黄金接管时间，本质是人机认知错位引发的系统性风险。' : ''}</textarea>
+          <p class="sans" style="font-size:12.5px;color:var(--ink-3);margin-bottom:14px;">建议静思五分钟，完成必答内容即可提前交答。只要涉及打坐环节均属无 AI 环节；开启后服务端跨页锁禁 DeepSeek 法器（切页与刷新均不可解除），仍可往「装备」查阅原版国标与图纸。</p>
+          <textarea id="medInput" class="ink-textarea" placeholder="屏息静思，独立写下你的核心判断与规范依据……">${escapeAttr(ch.meditationAnswer || '')}</textarea>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;">
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
               ${state.noAiActive
@@ -3740,8 +3785,10 @@ function submitMeditation() {
   renderProject();
 }
 function toggleNoAi(on) {
+  if (state.noAiMode.startsWith('ch6_')) return openProject(6, DaoanCh6.resumeStep());
   if (state.noAiMode === 'ch1_meditate') return openProject(1, 'meditate');
-  if (state.noAiActive && state.noAiMode === 'ch2_meditate') { openProject(2,'meditate'); return; }
+  if (state.noAiMode === 'ch2_meditate') { openProject(2,'meditate'); return; }
+  if (state.noAiMode === 'ch4_meditate') { openProject(4,'meditate'); return; }
   playSfx(on ? 'playSeal' : 'playNavClick');
   state.noAiActive = on;
   state.noAiMode = 'jinzifa';
@@ -3750,10 +3797,15 @@ function toggleNoAi(on) {
   renderProject();
 }
 function finishNoAi() {
+  if (state.noAiMode.startsWith('ch6_')) return openProject(6, DaoanCh6.resumeStep());
   if (state.noAiMode === 'ch1_meditate') return openProject(1, 'meditate');
-  if (state.noAiActive && state.noAiMode === 'ch2_meditate') { openProject(2,'meditate'); return; }
+  if (state.noAiMode === 'ch2_meditate') { openProject(2,'meditate'); return; }
+  if (state.noAiMode === 'ch4_meditate') { openProject(4,'meditate'); return; }
   playSfx('playConfirm');
   const ch = getChapter(state.activeChapterId);
+  const answer = document.getElementById('medInput')?.value.trim();
+  if(!answer){ toast('请完成独立作答','写下核心判断与依据后即可提前交答。'); return; }
+  ch.meditationAnswer=answer;
   ch.noAiPassed = true;
   if ((ch.requiredMeditations || 0) > 0) ch.doneMeditations = ch.requiredMeditations;
   if (!state.meditationSubmitted) {
@@ -4588,7 +4640,7 @@ function renderXiuyang() {
           <div class="root-detail-meta">
             <span>截止 <strong class="tabular">${sel.deadline}</strong></span>
             ${sel.id === 1
-              ? `<span>AI 协作 <strong>${state.noAiActive ? '禁字诀生效中' : '直接开放（无前置小测）'}</strong></span><span>打坐（禁字诀） <strong>${sel.noAiPassed ? (sel.fastDemo ? '快速试玩 · 已封签' : '300 秒已完成') : (state.noAiMode === 'ch1_meditate' ? '待封签' : '300 秒待静思')}</strong></span>`
+              ? `<span>AI 协作 <strong>${state.noAiActive ? '禁字诀生效中' : '直接开放（无前置小测）'}</strong></span><span>打坐（禁字诀） <strong>${sel.noAiPassed ? (sel.fastDemo ? '快速试玩 · 已封签' : '独立作答已封签') : (state.noAiMode === 'ch1_meditate' ? '待封签' : '待独立作答')}</strong></span>`
               : `<span>门槛资质 <strong>${sel.qualPassed ? '已通过' : '待核验'}</strong></span><span>打坐（禁字诀） <strong>${selReqMed === 0 ? '本卷配 0 点' : (sel.noAiPassed ? '已完成' : '待静思')}</strong></span>`}
           </div>
           ${sel.status !== 'locked'
@@ -4842,6 +4894,7 @@ function getStudentFaqiTool() {
   return D.tools.find(x => x.id === 'deepseek') || D.tools[0];
 }
 function renderFaqi() {
+  DaoanQualification.sync(state.activeChapterId);
   const ch = getChapter(state.activeChapterId);
   const t = getStudentFaqiTool();
   const sealedByNoAi = !!(state.noAiActive && t.restrictedInNoAi);
@@ -4861,7 +4914,7 @@ function renderFaqi() {
     gateCls = 'is-sealed';
   } else if (isCh1MedLock) {
     statusSealHtml = `<span class="faqi-status-seal is-sealed">打坐（禁字诀）· 无 AI 封禁</span>`;
-    gateLabel = '卷一打坐（禁字诀）300 秒无 AI 环节 · 切页不解除';
+    gateLabel = '卷一打坐（禁字诀）建议五分钟，可提前交答 环节 · 切页不解除';
     gateCls = 'is-sealed';
   } else if (sealedByNoAi) {
     statusSealHtml = `<span class="faqi-status-seal is-sealed">打坐（禁字诀）· 无 AI 封禁</span>`;
@@ -4915,7 +4968,7 @@ function renderFaqi() {
   const stageWatermark = sealedByNoAi ? '禁字' : '明辨';
   const stageCapMain = sealedByNoAi ? '打坐（禁字诀）封缄 · 青铜照妖鉴' : '老猴子契约 · 青铜照妖鉴';
   const stageCapSub = isCh1MedLock
-    ? '打坐（禁字诀）300 秒无 AI 环节 · 切页不解除'
+    ? '打坐（禁字诀）建议五分钟，可提前交答 环节 · 切页不解除'
     : (sealedByNoAi ? '打坐（禁字诀）无 AI 环节 · 切页不可解除' : '讲背景 · 指方向 · 不代作结论');
 
   document.getElementById('faqiBody').innerHTML = `
@@ -4984,6 +5037,8 @@ function renderFaqi() {
     </div>`;
 }
 function invokeTool(id) {
+  if ([2,4,6].includes(state.activeChapterId) && !state.noAiActive && !DaoanQualification.guard(state.activeChapterId)) return;
+  if (state.activeChapterId === 6 && window.DaoanCh6) { DaoanCh6.routeAi(); return; }
   const t = getStudentFaqiTool();
   const ch = getChapter(state.activeChapterId);
   if (!t || !t.platformEnabled) {
@@ -5380,10 +5435,12 @@ chapterPack = window.DaoanChapterPack.mount({
   onMap: () => { chapterPack.closeTool({ focus: false }); openView('home'); },
   isSoundEnabled: () => !!state.settings.soundFx,
   onSoundToggle: () => toggleSetting('soundFx', !state.settings.soundFx),
-  onPause: value => window.DaoanCh1?.pause(value),
+  onPause: value => { window.DaoanCh1?.pause(value); window.DaoanCh6?.pause(value); },
   onDemo: () => { if (state.activeChapterId === 1) window.DaoanCh1.openTools(); },
   onTool(id, host) {
     if (id === 'map') return renderPackMap(host);
+    if (id === 'faqi' && [2,4,6].includes(state.activeChapterId) && !DaoanQualification.passed(state.activeChapterId)) { host.innerHTML = DaoanQualification.render(state.activeChapterId); return; }
+    if (state.activeChapterId === 6 && ['faqi','cailiao','zhuangbei'].includes(id)) return DaoanCh6.renderTool(id,host);
     if (id === 'xiuyang') { state.xiuyangTab = 'roots'; state.selectedRootId = state.activeChapterId; }
     if (id === 'gongji') { id = 'xiuyang'; state.xiuyangTab = 'eval'; state.evalChapterId = state.activeChapterId; }
     const body = document.getElementById(id + 'Body');
@@ -5400,6 +5457,7 @@ window.addEventListener('daoan:soundchange', event => {
   state.settings.soundFx = event.detail.enabled;
   chapterPack.syncSound();
   window.DaoanCh1?.syncSound();
+  window.DaoanCh6?.syncSound();
   if (isPlatformModuleVisible('shezhi')) renderShezhi();
 });
 // Chapter one renders its own steps. Observe only the existing progress rail,
@@ -5411,8 +5469,15 @@ new MutationObserver(syncChapterPack).observe(document.getElementById('projSubta
 if (window.__DAOAN_AUTH__) {
   window.DaoanCh1.syncProgress();
   openView('home', { silent: true });
-  DaoanCh2.init().then(() => {
-    if (new URLSearchParams(location.search).get('chapter') === '2') openProject(2, 'brief');
+  DaoanQualification.init().then(() => DaoanCh2.init()).then(() => {
+  return DaoanCh4.init();
+}).then(() => {
+  return DaoanCh6.init();
+}).then(() => {
+  const chapter = new URLSearchParams(location.search).get('chapter');
+  if (chapter === '2') openProject(2, 'brief');
+  if (chapter === '4') openProject(4, 'brief');
+  if (chapter === '6') openProject(6, DaoanCh6.resumeStep());
   });
 }
 </script>

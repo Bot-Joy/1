@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none" role="img" aria-label="虚拟信号交叉口俯视示意图">
+<defs>
+ <linearGradient id="ground" y2="900" gradientUnits="userSpaceOnUse"><stop stop-color="#aaa58a"/><stop offset="1" stop-color="#6f7d68"/></linearGradient>
+ <linearGradient id="road" x1="0" y1="0" x2="0" y2="900" gradientUnits="userSpaceOnUse"><stop stop-color="#555b52"/><stop offset=".5" stop-color="#373f3b"/><stop offset="1" stop-color="#555b50"/></linearGradient>
+ <pattern id="grain" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".7" fill="#e5d3a7" opacity=".18"/><circle cx="9" cy="10" r=".7" fill="#e5d3a7" opacity=".12"/></pattern>
+ <pattern id="brick" width="36" height="22" patternUnits="userSpaceOnUse"><path d="M0 .5H36M0 11.5H36M0 21.5H36M18 .5v11M7 11.5v10M29 11.5v10" stroke="#5e523e" stroke-opacity=".3"/></pattern>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#171d19" flood-opacity=".4"/></filter>
+ <g id="tree"><circle r="23" fill="#51694e"/><circle cx="-7" cy="-5" r="16" fill="#6c7957"/><circle cx="8" cy="-6" r="15" fill="#73845d"/><path d="M0 18v18" stroke="#67523c" stroke-width="5"/></g>
+ <g id="car"><path d="M-39-18h78l12 14v29q-51 14-102 0V-4Z" fill="#ae9b6c" stroke="#e8dbb8" stroke-width="2"/><path d="M-26-15h51l10 13h-72Z" fill="#546762" stroke="#d9c89b" stroke-width="2"/><path d="M-26 6h52" stroke="#625d4d" stroke-width="2"/><path d="M-31 14h13m36 0h13" stroke="#eee2c3" stroke-width="4"/></g>
+ <g id="person"><circle cy="-15" r="5" fill="#e7dabc"/><path d="m0-9-2 18-10 13m12-13 10 13m-11-20-9 5m10-5 10 4" stroke="#e7dabc" stroke-width="4" stroke-linecap="round"/></g>
+ <g id="signal"><path d="M0 12v43" stroke="#252b26" stroke-width="6"/><rect x="-12" y="-42" width="24" height="55" rx="7" fill="#292f2a" stroke="#d1b775" stroke-width="2"/><circle cy="-29" r="5" fill="#a4543b"/><circle cy="-14" r="5" fill="#b39351"/><circle cy="0" r="5" fill="#668158"/></g>
+</defs>
+<path fill="url(#ground)" d="M0 0h1440v900H0z"/>
+<!-- Fixed classroom illustration. It is not a live map or a survey of a real junction. -->
+<g filter="url(#shadow)" stroke="#857650" stroke-width="3">
+ <path fill="#c8bb96" d="M28 42h260v142H28z"/><path fill="url(#brick)" d="M28 42h260v142H28z"/><path fill="#8b704b" d="M15 43 154-12l147 55Z"/><path fill="#96794f" d="M59 87h64v97H59zm103-25h91v58h-91z"/>
+ <path fill="#bdaf89" d="M348 19h247v153H348z"/><path fill="url(#brick)" d="M348 19h247v153H348z"/><path fill="#89704d" d="M330 20 472-39 612 20Z"/><path fill="#88704c" d="M382 75h68v97h-68zm94-30h88v61h-88z"/>
+ <path fill="#c9bb94" d="M1092 26h265v158h-265z"/><path fill="url(#brick)" d="M1092 26h265v158h-265z"/><path fill="#8b704b" d="m1074 27 143-66 159 66Z"/><path fill="#89714c" d="M1130 76h67v108h-67zm99-23h87v62h-87z"/>
+ <path fill="#c6b88e" d="M48 727h259v128H48z"/><path fill="url(#brick)" d="M48 727h259v128H48z"/><path fill="#8e744e" d="m28 728 148-60 151 60Z"/>
+ <path fill="#bbae8c" d="M1090 717h278v145h-278z"/><path fill="url(#brick)" d="M1090 717h278v145h-278z"/><path fill="#8b704b" d="m1070 718 151-61 166 61Z"/>
+</g>
+<g opacity=".75" stroke="#73826d" stroke-width="4"><path d="M0 230q150-86 303 0m-303 24q155-83 306 0m828-22q162-83 306-2m-303 25q145-72 303 0M0 665q133-72 294 2m847-1q174-83 299-3"/></g>
+<!-- Curbs and the four static approaches -->
+<path d="M0 301q178-38 393 0h654q203-38 393 0v297q-191 38-393 0H393Q191 636 0 598Z" fill="url(#road)" stroke="#e2d1aa" stroke-width="5"/>
+<path d="M523 0h394q-28 170 0 301v297q-34 163 0 302H523q35-161 0-302V301Q552 167 523 0Z" fill="url(#road)" stroke="#e2d1aa" stroke-width="5"/>
+<!-- waiting islands and curb returns -->
+<path d="M526 336q79-24 174 0v76q-83-22-174 2zm215 0q91-24 173 0v78q-83-24-173 0z" fill="#606d5c" stroke="#c4b487" stroke-width="3"/>
+<path d="M676 354h91l-13 37h-66Z" fill="#8e9871" stroke="#d7ca9c" stroke-width="2"/>
+<!-- crosswalk bars on every approach -->
+<g fill="#e9dfc6" opacity=".86">
+ <path d="M55 265h26v73H55zm47 0h26v73h-26zm47 0h26v73h-26zm47 0h26v73h-26zm47 0h26v73h-26zm47 0h26v73h-26zm47 0h26v73h-26zm47 0h26v73h-26zm47 0h26v73h-26zM55 562h26v73H55zm47 0h26v73h-26zm47 0h26v73h-26zm47 0h26v73h-26zm47 0h26v73h-26zm47 0h26v73h-26zm47 0h26v73h-26zm47 0h26v73h-26zm47 0h26v73h-26z"/>
+ <path d="M486 65h40v24h-40zm0 46h40v24h-40zm0 46h40v24h-40zm0 46h40v24h-40zm0 46h40v24h-40zm0 287h40v24h-40zm0 46h40v24h-40zm0 46h40v24h-40zm427-541h40v24h-40zm0 46h40v24h-40zm0 46h40v24h-40zm0 46h40v24h-40zm0 46h40v24h-40zm0 287h40v24h-40zm0 46h40v24h-40zm0 46h40v24h-40z"/>
+ <path d="m295 446 86-32v18h52l-112 49v-23l-26 8zm849 0-86-32v18h-52l112 49v-23l26 8z"/>
+</g>
+<!-- dashed center lines, stop bars and sample signal heads -->
+<g fill="none" stroke="#dfd0aa" stroke-width="4" stroke-dasharray="27 23" opacity=".68"><path d="M26 455h420m568 0h399M719 30v241m0 342v263M467 207h67m-67 48h67m405-48h67m-67 48h67M468 679h67m-67 48h67m406-48h67m-67 48h67"/></g>
+<g stroke="#ede1c5" stroke-width="6"><path d="M454 256v88m534-88v88M454 551v88m534-88v88"/></g>
+<use href="#signal" transform="translate(436 380)"/><use href="#signal" transform="translate(1010 563) rotate(180)"/><use href="#signal" transform="translate(659 281) rotate(90)"/><use href="#signal" transform="translate(786 618) rotate(-90)"/>
+<use href="#car" transform="translate(320 457) rotate(90)"/><use href="#car" transform="translate(1090 496) rotate(-90)"/><use href="#car" transform="translate(624 112)"/>
+<g><use href="#person" transform="translate(688 318)"/><use href="#person" transform="translate(714 318)"/><use href="#person" transform="translate(741 318)"/><use href="#person" transform="translate(754 603)"/><use href="#person" transform="translate(781 603)"/></g>
+<g fill="#edd49a" font-family="serif" font-size="16" opacity=".88"><text x="105" y="247">西进口 · 虚拟</text><text x="1115" y="247">东进口 · 虚拟</text><text x="543" y="36">北进口 · 虚拟</text><text x="538" y="862">南进口 · 虚拟</text></g>
+<g stroke="#dbc78f" stroke-opacity=".5" fill="#d6c69e"><circle cx="713" cy="451" r="45" fill-opacity=".08"/><circle cx="713" cy="451" r="31" fill-opacity=".08"/><path d="m713 417 8 25 26 9-26 8-8 26-8-26-26-8 26-9Z" fill-opacity=".65"/><text x="1305" y="80" fill="#e6d4a8" stroke="none" font-size="18">N ↑</text></g>
+<path fill="url(#grain)" d="M0 0h1440v900H0z"/>
+</svg>

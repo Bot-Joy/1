@@ -92,7 +92,9 @@
 
 <script>
 // A direct visit always goes through the student page's existing session guard.
-if (window.frameElement?.id !== 'guanlanStage' || !parent.__DAOAN_AUTH__ || !parent.DaoanCh1) {
+const isGuanlan = window.frameElement?.id === 'guanlanStage' && parent.DaoanCh1;
+const isCh6Meditation = window.frameElement?.id === 'ch6MeditationStage' && parent.DaoanCh6;
+if ((!isGuanlan && !isCh6Meditation) || !parent.__DAOAN_AUTH__) {
   location.replace('../student.html');
 } else {
   for (const file of ['data', 'sfx', 'fx', 'reports', 'play', 'bridge']) {

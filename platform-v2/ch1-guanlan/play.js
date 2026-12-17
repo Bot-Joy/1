@@ -1,4 +1,7 @@
 /* 五洲观澜 · 散云图鉴（精修版）主交互状态机 · V2.1 个人项目定案 */
+// The same snow, incense, timer and seal engine can host another chapter's questions.
+const MEDITATION_PROFILE = window.frameElement?.id === 'ch6MeditationStage' ? parent.DaoanCh6.getMeditationProfile() : null;
+const STAGE_HOST = MEDITATION_PROFILE ? parent.DaoanCh6.meditationHost : parent.DaoanCh1;
 const CONFIG = {
   // 全六章统一教学反馈红线：做题过程中彻底取消即时纠错，仅忠实记录学生原答，
   // 全部参考答案对照与解析统一于正式呈卷后的终幕回顾长卷揭晓。
@@ -42,7 +45,7 @@ const fresh = () => ({
 
 let s = fresh();
 try {
-  const saved = parent.DaoanCh1.loadForStage();
+  const saved = STAGE_HOST.loadForStage();
   if (saved && saved.v === 3) {
     const legacyMonkey = saved.aiUsage?.monkey || saved.aiUsage?.firefly || [];
     s = { ...fresh(), ...saved, aiUsage: { mirror: saved.aiUsage?.mirror || [], monkey: legacyMonkey } };
@@ -114,7 +117,7 @@ const MONKEY_QA = [
 const QUEST_META = [
   { num: '壹', name: '译云', desc: '执青铜透雾镜照破外文摘录，亲手摘取四证并盖石兽印' },
   { num: '贰', name: '归一', desc: '以青铜天平校准死亡率口径与分母，识破绝对数错觉' },
-  { num: '叁', name: '打坐五分', desc: '落禁字诀无 AI 独立静思 300 秒，写下洞见并预判最高国' },
+  { num: '叁', name: '打坐静思', desc: '落禁字诀无 AI 独立静思，建议五分钟，可提前交答，写下洞见并预判最高国' },
   { num: '肆', name: '散云拼图', desc: '暗漆经纬线框海图嵌拼五洲，嵌入一国，即可揭榜，余块自由收集并对照神州' }
 ];
 
@@ -122,7 +125,7 @@ const STEP_LIST = [
   { key: 'intro', label: '序 · 入卷领签', scenes: ['home', 'draw'], target: () => s.id ? 'draw' : 'home' },
   { key: 'proof', label: '一 · 译云', scenes: ['proof'], target: () => { resetProof(s.id); return 'proof'; } },
   { key: 'scale', label: '二 · 归一', scenes: ['scale'], target: () => 'scale' },
-  { key: 'sit', label: '三 · 打坐五分', scenes: ['sit'], target: () => 'sit' },
+  { key: 'sit', label: '三 · 打坐静思', scenes: ['sit'], target: () => 'sit' },
   { key: 'atlas', label: '四 · 散云拼图', scenes: ['atlas', 'rank'], target: () => s.revealed ? 'rank' : 'atlas' },
   { key: 'report', label: '五 · 个人提交', scenes: ['report'], target: () => 'report' },
   { key: 'end', label: '终 · 回顾长卷', scenes: ['end'], target: () => 'end' }
@@ -185,7 +188,7 @@ function getSentences(c) {
 
 function save(event) {
   if (event) s.log.push([new Date().toISOString(), event]);
-  const stored = parent.DaoanCh1.persist(s);
+  const stored = STAGE_HOST.persist(s);
   $('#saved').textContent = stored
     ? (s.done ? '本机已封存 · 自评已锁' : '本机已存档')
     : '未能存档 · 请导出卷宗';
@@ -302,7 +305,7 @@ const scenes = {
   draw: ['draw', '序 · 摇签领命', drawView],
   proof: ['desk', '一 · 译云', proofView],
   scale: ['scale', '二 · 归一', scaleView],
-  sit: ['snow', '三 · 打坐五分', sitView],
+  sit: ['snow', '三 · 打坐静思', sitView],
   atlas: ['opening', '四 · 散云拼图', atlasView],
   rank: ['opening', '四 · 破漆揭榜', rankView],
   report: ['desk', '五 · 个人提交', reportView],
@@ -310,8 +313,9 @@ const scenes = {
 };
 
 function jump(nextScene, event, useInk = true) {
+  if (MEDITATION_PROFILE && nextScene !== 'sit') { if(s.sealed)STAGE_HOST.next(); return; }
   if (quiet() && nextScene !== 'sit') {
-    toast('打坐即禁字诀 · 香未尽不可离席，请先独立完成三问。');
+    toast('打坐即禁字诀 · 请先完成独立作答并封签，请先独立完成三问。');
     return;
   }
   const doJump = () => {
@@ -1895,8 +1899,13 @@ function syncNotesFromDom(keys) {
   if (changed) save();
 }
 
+function meditationDurationLabel(){ return s.elapsedSeconds != null ? '独立静思 '+fmtTimer(s.elapsedSeconds) : '独立静思已封签'; }
+
 function sitMissingPrompt() {
-  if (waiting() > 0) return { msg: `长香尚余 ${fmtTimer(waiting())}，请待香尽后再火漆封签。`, focus: null };
+  if(MEDITATION_PROFILE){
+    const missing=MEDITATION_PROFILE.questions.find(q=>!notesComplete(q.key));
+    return missing?{msg:'请完成：'+missing.label,focus:'[data-note="'+missing.key+'"]'}:null;
+  }
   if (!notesComplete('what')) return { msg: '请先简述「一 · 本国近年事故有何特点？」。', focus: '[data-note="what"]' };
   if (!notesComplete('why')) return { msg: '请先简述「二 · 你认为可能的成因是什么？」。', focus: '[data-note="why"]' };
   if (!s.prediction) return { msg: '请先在「三 · 预判每十万人死亡率最高国」中择一国邦木牌。', focus: '.sitPickBtn' };
@@ -1905,16 +1914,14 @@ function sitMissingPrompt() {
 }
 
 function sitAnswersReady() {
-  return !!(s.prediction && notesComplete('what', 'why', 'reason'));
+  return MEDITATION_PROFILE ? MEDITATION_PROFILE.questions.every(q=>notesComplete(q.key)) : !!(s.prediction && notesComplete('what', 'why', 'reason'));
 }
 
 function sitSealBtnState(t) {
-  if (t > 0) return 'dormant';
   return sitAnswersReady() ? 'armed' : 'pending';
 }
 
 function sitSealBtnHtml(t) {
-  if (t > 0) return `<span>香尽可封签 · ${fmtTimer(t)}</span>`;
   if (!sitAnswersReady()) return '<span>答完三问 · 可火漆封签</span>';
   return '<span>火漆封签 · 出定</span><span class="inkArrow" aria-hidden="true">→</span>';
 }
@@ -1924,7 +1931,7 @@ function syncSitSealBtn() {
   if (!btn) return;
   const t = waiting();
   const state = sitSealBtnState(t);
-  btn.disabled = t > 0;
+  btn.disabled = !sitAnswersReady();
   btn.classList.toggle('dormant', state === 'dormant');
   btn.classList.toggle('pending', state === 'pending');
   btn.classList.toggle('armed', state === 'armed');
@@ -1973,7 +1980,7 @@ function sitTimerMeta() {
       timeText: '05:00',
       seal: '禁',
       badgeText: '禁字诀 · 待入定',
-      tip: '点炉入定后计五分钟，期间青铜透雾镜暂退'
+      tip: '五分钟为建议时长，完成必答内容即可提前封签'
     };
   }
   if (s.sealed) {
@@ -1981,8 +1988,8 @@ function sitTimerMeta() {
       phase: 'done',
       timeText: '00:00',
       seal: '解',
-      badgeText: '香尽出定 · 禁字已解',
-      tip: '已火漆封签出定，青铜透雾镜与散云图鉴已解封'
+      badgeText: '交答出定 · 禁字已解',
+      tip: MEDITATION_PROFILE ? '独立首判已封签，可前往四色取证' : '已火漆封签出定，青铜透雾镜与散云图鉴已解封'
     };
   }
   const t = waiting();
@@ -1992,7 +1999,7 @@ function sitTimerMeta() {
       timeText: '00:00',
       seal: '禁',
       badgeText: '香尽待封签 · 禁字仍封',
-      tip: '长香已尽，请完成三问并火漆封签后解封禁字诀'
+      tip: '建议时长已到，完成三问并封签后恢复AI'
     };
   }
   return {
@@ -2000,7 +2007,7 @@ function sitTimerMeta() {
     timeText: fmtTimer(t),
     seal: '禁',
     badgeText: '禁字诀 · AI 暂退',
-    tip: '香尽封签后青铜透雾镜自动解封'
+    tip: '写完必答内容即可提前封签，封签后恢复AI'
   };
 }
 
@@ -2043,11 +2050,12 @@ function sitView() {
 
   <section class="quiet" aria-label="听雪静思作答区">
     <header class="sitHeader">
-      <div class="sitCountryTag">本人领国 · ${own().name}</div>
+      <div class="sitCountryTag">${MEDITATION_PROFILE ? clean(MEDITATION_PROFILE.tag) : '本人领国 · '+own().name}</div>
       <h2 class="sitTitle">${locked ? '封签出定' : '听雪静思'}</h2>
     </header>
     ${active ? `
       <div class="sitForm">
+        ${MEDITATION_PROFILE ? MEDITATION_PROFILE.questions.map(q=>sitArea(q.key,q.label,q.placeholder,2,locked)).join('') : `
         ${sitArea('what', '一 · 本国近年事故有何特点？', '只据手中材料判断，慎推多年趋势', 2, locked)}
         ${sitArea('why', '二 · 你认为可能的成因是什么？', '区分材料证据与个人推测', 2, locked)}
         <div class="sitQ sitQPred">
@@ -2061,14 +2069,15 @@ function sitView() {
               value="${clean(s.notes.reason)}" placeholder="简述你的判断依据，封签后对照五洲卷宗" ${locked ? 'readonly' : ''}>
           </label>
         </div>
+        `}
         <div class="sitActionRow">
           ${locked
-            ? act('toAtlas', '<span>步入散云拼图</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD sitSealBtn armed', false, 'id="toAtlasBtn"')
-            : act('sealSit', sitSealBtnHtml(t), 'btnInkD sitSealBtn ' + sitSealBtnState(t), t > 0, 'id="sealSitBtn"')}
+            ? act('toAtlas', '<span>'+(MEDITATION_PROFILE?'步入个人四色取证':'步入散云拼图')+'</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD sitSealBtn armed', false, 'id="toAtlasBtn"')
+            : act('sealSit', sitSealBtnHtml(t), 'btnInkD sitSealBtn ' + sitSealBtnState(t), !sitAnswersReady(), 'id="sealSitBtn"')}
         </div>
       </div>
     ` : `
-      <p class="sitPrelude">点炉入定五分钟，青铜透雾镜落「禁」暂退。<br>留给你三道问，与一场雪。</p>
+      <p class="sitPrelude">点炉入定，青铜透雾镜落「禁」暂退。五分钟为建议时长，可提前交答。<br>留给你三道问，与一场雪。</p>
       <div class="sitActionRow">
         ${act('light', '<span>开始打坐 · 点炉入定</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD sitSealBtn armed')}
       </div>
@@ -2298,7 +2307,7 @@ function atlasView() {
   if (!s.sealed) {
     return `<section class="atlasStage atlasLocked">
       <div class="atlasTop">
-        <h2 class="atlasMinimalTitle">请先完成 300 秒打坐</h2>
+        <h2 class="atlasMinimalTitle">请先完成打坐作答并封签</h2>
         <div class="atlasDualMini">本人原答：<b>${clean(originalText())}</b>${s.done ? `<span class="dualDot">·</span>统一参考：<b>${rate(home)} 人 / 10万人</b>` : ''}</div>
       </div>
       <div class="atlasCanvasWrap">
@@ -2754,7 +2763,7 @@ function talismanList() {
     { key: 'lot', glyph: '签', name: '领国符', ok: !!s.id, fix: 'draw', sub: s.id ? own().name : '待摇签', detail: s.id ? `个人随机领签：${own().name}（${own().en}）` : '尚未摇签领国' },
     { key: 'proof', glyph: '译', name: '译云印', ok: proofComplete(s.id), fix: 'proof', sub: proofComplete(s.id) ? '四证已摘' : '待摘四证', detail: proofComplete(s.id) ? `${own().name}四符已摘 · ${aiSummaryText()}` : '尚有待摘证据符' },
     { key: 'scale', glyph: '衡', name: '归一尺', ok: s.weighings.length > 0, fix: 'scale', sub: s.weighings.length ? '已落砝' : '待称衡', detail: s.weighings.length ? `已称衡 ${s.weighings.length} 次 · 原答：${originalText()}` : '尚未落砝称衡' },
-    { key: 'sit', glyph: '香', name: '静思香', ok: !!s.sealed, fix: 'sit', sub: s.sealed ? (s.skip ? '试玩封签' : '香尽封签') : '待静思', detail: s.sealed ? `${s.skip ? '快速试玩（已跳过等待）' : '足时 300 秒打坐'} · 预判 ${C(s.prediction)?.name}` : '尚未完成打坐并封签' },
+    { key: 'sit', glyph: '香', name: '静思香', ok: !!s.sealed, fix: 'sit', sub: s.sealed ? (s.skip ? '试玩封签' : '交答封签') : '待静思', detail: s.sealed ? `${s.skip ? '快速试玩（已跳过等待）' : meditationDurationLabel()} · 预判 ${C(s.prediction)?.name}` : '尚未完成打坐并封签' },
     {
       key: 'atlas',
       glyph: '图',
@@ -2938,7 +2947,7 @@ function reportTraceHtml() {
     </div>
     <div class="traceBlock">
       <div class="traceBlockHead"><span class="traceRoman">肆</span><b>打坐静思与预判留痕</b></div>
-      <p>静思态：<strong>${s.sealed ? (s.skip ? '快速试玩（已跳过等待）' : '足时 300 秒打坐') : '尚未封签'}</strong> · 预判国：<strong>${C(s.prediction)?.name || '未选'}</strong></p>
+      <p>静思态：<strong>${s.sealed ? (s.skip ? '快速试玩（已跳过等待）' : meditationDurationLabel()) : '尚未封签'}</strong> · 预判国：<strong>${C(s.prediction)?.name || '未选'}</strong></p>
       <p>特点：${clean(s.notes.what || '—')}</p>
       <p>成因：${clean(s.notes.why || '—')}</p>
       <p>预判理由：${clean(s.notes.reason || '—')}</p>
@@ -3092,7 +3101,7 @@ function endStageDetailHtml(stageKey) {
     case 'scale':
       return `<span class="stageTraceTag">衡 · 归一尺</span><span class="stageTraceSep" aria-hidden="true">｜</span><span class="stageTraceText">双口径分列：原答 <strong>${clean(originalText())}</strong> ｜ 统一参考 <strong>${rate(c)} 人 / 10万人</strong>（称衡 ${s.weighings.length} 次）。</span>`;
     case 'sit':
-      return `<span class="stageTraceTag">香 · 静思香</span><span class="stageTraceSep" aria-hidden="true">｜</span><span class="stageTraceText">${s.skip ? '快速试玩' : '足时 300 秒'}封签 · 预判最高国 <strong>${C(s.prediction)?.name || '—'}</strong>（对照统一参考榜首：<strong>巴西 15.66</strong>）。</span>`;
+      return `<span class="stageTraceTag">香 · 静思香</span><span class="stageTraceSep" aria-hidden="true">｜</span><span class="stageTraceText">${s.skip ? '快速试玩' : meditationDurationLabel()}封签 · 预判最高国 <strong>${C(s.prediction)?.name || '—'}</strong>（对照统一参考榜首：<strong>巴西 15.66</strong>）。</span>`;
     case 'atlas':
     default: {
       const names = s.cleared.map(id => C(id)?.name).filter(Boolean).join('、') || '—';
@@ -3456,7 +3465,7 @@ function proofText(id) {
 
 function dossier() {
   const c = own();
-  const student = parent.DaoanCh1.owner();
+  const student = STAGE_HOST.owner();
   const ansReviewLines = (s.done && c) ? [
     '',
     '【本关参考答案对照与复盘（呈卷后解锁）】',
@@ -3482,7 +3491,7 @@ function dossier() {
     '【中外对比结论】',
     s.notes.analysis || '（待填写）',
     '',
-    `【打坐静思记录 · ${s.sealed ? (s.skip ? '快速试玩跳过等待' : '足时 300 秒') : '未完成'}】`,
+    `【打坐静思记录 · ${s.sealed ? (s.skip ? '快速试玩跳过等待' : meditationDurationLabel()) : '未完成'}】`,
     '特点：' + (s.notes.what || '—'),
     '成因：' + (s.notes.why || '—'),
     '预判：' + (C(s.prediction)?.name || '—') + ' ｜ 理由：' + (s.notes.reason || '—'),
@@ -3515,7 +3524,7 @@ function download(name, url) {
 }
 
 function exportJson() {
-  const record = { ...s, owner: parent.DaoanCh1.owner() };
+  const record = { ...s, owner: STAGE_HOST.owner() };
   download('五洲观澜-精修版卷宗.json', 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(record, null, 2)));
 }
 
@@ -3526,11 +3535,7 @@ function notesComplete(...keys) {
 function openTools() {
   const canSwitch = !s.done && !quiet();
   modal(title('主平台 · 精修版', '演示工具') + `<div class="toolset">
-    ${quiet() && waiting() > 0
-      ? act('skip', '快速试玩 · 跳过本次 300 秒等待', 'gold') + '<small>启用后本卷永久标记为「快速试玩」，三问与预判仍须独立填写。</small>'
-      : s.skip
-        ? '<small>本局已标记为快速试玩。</small>'
-        : '<small>点炉入定后可在此使用快速试玩跳过 300 秒等待。</small>'}
+    <small>打坐建议五分钟；独立完成必答内容即可提前火漆封签，无需跳过计时。</small>
     ${act('low', '低动效模式：' + (s.low ? '开' : '关'), 'plain')}
     ${canSwitch ? `<div class="demoSwitchGroup">
       <small>切换体验国（仅演示用 · 正式抽定后主界面保持本国锁定）：</small>
@@ -4277,7 +4282,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (a === 'nextChapter') {
-    if (s.done) parent.DaoanCh1.nextChapter();
+    if (s.done) STAGE_HOST.nextChapter();
     return;
   }
   if (a === 'inspect') {
@@ -4294,7 +4299,7 @@ document.addEventListener('click', e => {
   if (a === 'backSubmit') { SFX.play('tap'); jump('report'); return; }
   if (a === 'toEnd') { SFX.play('scrollUnroll'); jump('end'); return; }
   if (a === 'sealedMirrorTap') {
-    toast('打坐即禁字诀 · 青铜透雾镜已物理封缄，足时封签后方解封。');
+    toast('打坐即禁字诀 · 青铜透雾镜已物理封缄，完成作答并封签后解封。');
     return;
   }
 
@@ -4438,7 +4443,7 @@ document.addEventListener('click', e => {
   }
   if (a === 'toAtlas') {
     if (quiet()) {
-      toast('打坐即禁字诀 · 香未尽不可离席，请先独立完成三问并封签。');
+      toast('打坐即禁字诀 · 请先完成独立作答并封签，请先独立完成三问并封签。');
       return;
     }
     atlasDrawer = '';
@@ -4559,6 +4564,7 @@ document.addEventListener('click', e => {
       }
       break;
     case 'skip':
+      if(MEDITATION_PROFILE)return;
       if (quiet()) {
         s.skip = true;
         jinSealFresh = false;
@@ -4586,7 +4592,7 @@ document.addEventListener('click', e => {
         jump('atlas');
         return;
       }
-      syncNotesFromDom(['what', 'why', 'reason']);
+      syncNotesFromDom(MEDITATION_PROFILE?MEDITATION_PROFILE.questions.map(q=>q.key):['what', 'why', 'reason']);
       syncSitSealBtn();
       const missing = sitMissingPrompt();
       if (missing) {
@@ -4596,6 +4602,7 @@ document.addEventListener('click', e => {
       }
       b.disabled = true;
       b.classList.add('waxSealing');
+      s.elapsedSeconds = Math.max(0, Math.floor(((packPausedAt ?? Date.now()) - s.started) / 1000));
       s.sealed = Date.now();
       save('火漆封签出定 · 透雾镜解封');
       SFX.play('cinnabarSeal');
@@ -4713,6 +4720,7 @@ document.addEventListener('click', e => {
 });
 
 // 初始化启动
+if(MEDITATION_PROFILE){s.scene='sit';s.skip=false;document.querySelector('.demoBadge').textContent='卷六 · 个人独立首判 · 教学场景';}
 if (s.scene === 'proof') resetProof(s.exam || s.id);
 FX.init();
 paint();

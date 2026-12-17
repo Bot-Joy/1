@@ -1,0 +1,9 @@
+.qualification { max-width:980px; margin-inline:auto; min-width:0; }
+.qualification-question { min-width:0; border:1px solid rgba(207,169,104,.24); padding:16px 20px; margin:24px 0; }
+.qualification-question legend { color:var(--gold-bright); font:16px/1.8 var(--sans); padding:0 8px; max-width:100%; overflow-wrap:anywhere; }
+.qualification-option { display:flex; align-items:flex-start; gap:12px; color:var(--ink-2); font:14px/1.9 var(--sans); padding:10px 4px; cursor:pointer; }
+.qualification-option input { flex-shrink:0; margin-top:7px; accent-color:#c9a25e; }
+.qualification-option:has(input:checked) { color:var(--gold-bright); }
+.qualification-option:has(input:focus-visible) { outline:2px solid var(--gold-bright); outline-offset:3px; }
+.qualification-result { color:#a6cdb4; font:15px/1.8 var(--sans); margin:20px 0; }
+@media(max-width:640px) { .qualification-question { padding:12px; } .qualification-question legend { font-size:15px; } .qualification-option { font-size:13px; } }

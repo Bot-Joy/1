@@ -1635,9 +1635,11 @@ table .btn-primary {
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js"></script>
+<script src="data.js?v=dae29e46f702"></script>
 <script src="submission-store.js"></script>
-<script src="teacher-submissions.js"></script>
+<script src="qualification-data.js?v=08354ab8a853"></script>
+<script src="qualification.js?v=fc2ac1415235"></script>
+<script src="teacher-submissions.js?v=0a54fdbb1e52"></script>
 <script>
 const D = window.DAOAN_DATA,
   T = D.teacher;
@@ -2061,8 +2063,8 @@ function openSec(sec) {
 }
 window.teacherSubmissionContext = () => ({ sec: state.sec, classId: state.classId, role: state.role });
 function renderSubmissions() {
-  return head('接收卷二改善对策 PPT、音频讲解与个人过程记录。上传完成即可查看，无需等待 AI 评价。') +
-    card('卷二 · 个人成果匣', DaoanTeacherSubmissions.render());
+  return head('接收卷二改善对策与音频讲解，以及卷四四诊处方、卷六个人听证与裁决记录。教师查看学生原始记录及已有附件。') +
+    card('个人成果匣 · 卷二 / 卷四 / 卷六', DaoanTeacherSubmissions.render());
 }
 function renderAll() {
   document.querySelector('.section.active').innerHTML = views[state.sec]() +

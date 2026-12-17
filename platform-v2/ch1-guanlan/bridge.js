@@ -1,6 +1,7 @@
 /* Same-origin stage contract. Student state is owned by the host account. */
 let published;
 function publishChapter() {
+  if(MEDITATION_PROFILE){STAGE_HOST.receive(structuredClone(s));return;}
   const info = {
     started: !!s.started, sealed: s.sealed, skip: s.skip, done: s.done,
     steps: STEP_LIST.map(st => ({ id: st.key, label: st.label,
@@ -49,7 +50,7 @@ document.addEventListener('keydown', event => {
 addEventListener('pagehide', () => {
   if (packPausedAt === null || !quiet() || s.skip) return;
   s.started += Date.now() - packPausedAt;
-  parent.DaoanCh1.persist(s, true);
+  STAGE_HOST.persist(s, true);
 });
 GuanlanStage.sound();
 publishChapter();

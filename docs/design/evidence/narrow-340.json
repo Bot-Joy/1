@@ -1,0 +1,70 @@
+{
+  "viewport": [
+    340,
+    863
+  ],
+  "scope": "selected pages and actual tool drawer",
+  "audits": [
+    {
+      "viewport": [
+        340,
+        863
+      ],
+      "stage": [
+        340,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 0
+    },
+    {
+      "viewport": [
+        340,
+        863
+      ],
+      "stage": [
+        340,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 2
+    },
+    {
+      "viewport": [
+        340,
+        863
+      ],
+      "stage": [
+        340,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 5
+    },
+    {
+      "viewport": [
+        340,
+        863
+      ],
+      "stage": [
+        340,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": true,
+      "scene": 6
+    }
+  ],
+  "studentUnchanged": true
+}

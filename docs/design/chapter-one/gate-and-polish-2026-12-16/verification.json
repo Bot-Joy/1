@@ -1,0 +1,232 @@
+{
+  "quizBankVerbatim": {
+    "chapterCount": 6,
+    "totalQuestions": 30,
+    "verbatimParagraphCount": 217,
+    "verbatimMatched": true,
+    "ch1Answers": [
+      "B",
+      "B",
+      "B",
+      "C",
+      "D"
+    ]
+  },
+  "securityAndApi": {
+    "envLocalIgnoredAndUntracked": true,
+    "frontendSkLeakCount": 0,
+    "httpEnvLocalStatus": 404,
+    "apiStatus": {
+      "ok": true,
+      "configured": true,
+      "provider": "deepseek",
+      "model": "deepseek-chat"
+    },
+    "gateLockedApi403": {
+      "httpStatus": 403,
+      "ok": false,
+      "error": "GATE_LOCKED",
+      "message": "资质门槛未通过，老猴子法器尚未启封。"
+    },
+    "noAiApi403": {
+      "httpStatus": 403,
+      "ok": false,
+      "error": "NO_AI_LOCKED",
+      "message": "打坐禁字诀生效中，法器暂封。"
+    },
+    "pdfRange206": true
+  },
+  "screenshots": [
+    "01-topbar-faqi-gate-locked-1305.png",
+    "02-gate-quiz-initial-and-locked-monkey-1305.png",
+    "03-gate-quiz-wrong-retry-hint-1305.png",
+    "04-gate-quiz-passed-unlocked-1305.png",
+    "05-monkey-unlocked-real-deepseek-1305.png",
+    "06-scale-slim-weighed-1305.png",
+    "07-report-upload-hero-and-export-1305.png",
+    "08-end-review-43countries-1305.png",
+    "09-end-sealed-report-1305.png",
+    "10-gate-quiz-1500.png",
+    "11-scale-slim-1500.png",
+    "12-gate-quiz-390.png",
+    "13-report-upload-390.png"
+  ],
+  "checks": {
+    "preGateTopbarLocked": {
+      "isGateLocked": true,
+      "agentGateLocked": true,
+      "agentSendBlocked": true,
+      "stampText": "资质未启 · 需过 5 题门槛",
+      "hasChatInput": false,
+      "navHasLockStrip": true,
+      "navStripText": "锁"
+    },
+    "preGatePackAndMonkeyLocked": {
+      "packGateLocked": true,
+      "packOpenFaqiRes": false,
+      "packGateTagText": "资质未启 · 需过 5 题门槛",
+      "packGateTagVisible": true,
+      "ch1Scene": "gate",
+      "monkeyGateLocked": true,
+      "hasGatePop": true,
+      "hasNoSpoilerAns": true,
+      "questionStem1": "1. 关于\"道路交通安全\"的概念，下列说法正确的是（）"
+    },
+    "gateWrongRetry": {
+      "passed": false,
+      "attempts": 1,
+      "wrongIndices": [
+        1
+      ],
+      "hasRetryBanner": true,
+      "retryText": "尚有 1 题需再细审（答错不扣分，随时可重选重验）：",
+      "hintText": "温和方向提示\n            回想跨国横向对比时，用来消除人口与车辆体量差异的最常用两类相对率。",
+      "currentStem": "2. 在对比各国道路交通事故率高低时，教材指出衡量一个国家道路交通安全水平最常用的两个相对指标是（）",
+      "stillLocked": true,
+      "noScorePunishment": true
+    },
+    "gatePassedTripleUnlock": {
+      "ch1GatePassed": true,
+      "ch1GateLocked": false,
+      "packGateLocked": false,
+      "agentGateLocked": false,
+      "monkeyGateLocked": false,
+      "heading": "资质已核 · 老猴子法器已启",
+      "hasReviewToggle": true,
+      "hasToDrawBtn": true
+    },
+    "realDeepSeekAfterUnlock": {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "replyLen": 244,
+      "rawAsterisksInDom": false,
+      "quickCountAfterChat": 0,
+      "drawerWidth": 480,
+      "elapsedMs": 1592
+    },
+    "proofFullPdfPreserved": {
+      "scene": "proof",
+      "pdfSrc": "../assets/ch1-reports/de/de-1970-2022.pdf#navpanes=0&view=FitH",
+      "hasFitH": true
+    },
+    "scaleSlimAndWeighed": {
+      "scene": "scale",
+      "title": "换算统一尺子（每 10 万人死亡率）",
+      "subTabCount": 0,
+      "indicatorCardCount": 0,
+      "defMatchRowCount": 0,
+      "contrastText": "德国（2022）2,788 人\n          vs\n          挪威（2022）116 人\n          ——原始亡数悬殊，须换算至同一把尺子方可跨国比较",
+      "hasTrendChart": true,
+      "hasRawChips": 2,
+      "weighingsCount": 1,
+      "lastCalcValue": 4.4,
+      "bannerText": "已装入天平右盘（原样留痕）：统一尺子（每十万人口死亡率）· 亲手换算 4.40 人 / 10 万人；标准换算算式与误差核对将在正式呈卷后终幕长卷揭晓。",
+      "sitBtnArmed": true,
+      "sitBtnBottom": 729,
+      "frameInnerH": 803,
+      "sitBtnFullyInView": true,
+      "noModalOpen": true
+    },
+    "meditationLockPreserved": {
+      "noAiActive": true,
+      "packLocked": true,
+      "monkeyHidden": true
+    },
+    "reportUploadAndExport": {
+      "scene": "report",
+      "hasUploadHero": true,
+      "uploadedFileName": "德国与多国道路交通安全专题报告.pdf",
+      "formatBadge": "PDF",
+      "reqCount": 4,
+      "hasExportBtn": true,
+      "exportToast": "已导出「五洲观澜-德国-整理素材.md」（含译云笔记、归一算式、打坐静思与星图数据），可直接用于撰写 Word 专题报告。",
+      "canSubmitWithoutSummary": true,
+      "mdLength": 2113
+    },
+    "endReviewVerified": {
+      "scene": "end",
+      "hasFormulaVerify": true,
+      "has43TopList": true
+    },
+    "endSealedReportVerified": {
+      "hasFileBanner": true,
+      "fileBannerText": "PDF\n        \n          德国与多国道路交通安全专题报告.pdf\n          4.0 KB · 完整项目专题报告已随本卷正式封存\n        \n        下载专题报告",
+      "hasLockedBadge": true
+    },
+    "legacySaveCompat": {
+      "isGateLocked": false,
+      "scene": "proof",
+      "legacyCompat": true
+    },
+    "teacherDemoBypass": {
+      "isGateLocked": false,
+      "demoBypass": true
+    },
+    "consoleErrorCount": 0,
+    "consoleErrors": []
+  },
+  "viewports": [
+    {
+      "label": "topbar-faqi-locked-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305
+    },
+    {
+      "label": "gate-initial-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "scale-slim-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "report-upload-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "gate-1500",
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500,
+      "frameW": 1500,
+      "frameScrollW": 1500
+    },
+    {
+      "label": "scale-1500",
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500,
+      "frameW": 1500,
+      "frameScrollW": 1500
+    },
+    {
+      "label": "gate-390",
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390,
+      "frameW": 390,
+      "frameScrollW": 390
+    },
+    {
+      "label": "report-390",
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390,
+      "frameW": 390,
+      "frameScrollW": 390
+    }
+  ]
+}

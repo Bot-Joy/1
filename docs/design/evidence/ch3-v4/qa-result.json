@@ -1,0 +1,259 @@
+{
+  "status": "passed",
+  "pathA": {
+    "staleDraftResetToScene0": true,
+    "jadeBeads": [
+      "序 · 雨夜受命",
+      "一 · 门槛资质",
+      "二 · 宣传语追问",
+      "三 · 拼知识图谱",
+      "四 · 自评呈卷",
+      "终 · 辨伪归真"
+    ],
+    "oneQuestionAtATime": true,
+    "verdictFailVerified": true,
+    "scene2DirectNoOverview": true,
+    "completedWithoutAiAndUnlockedCh4": true
+  },
+  "pathB": {
+    "footerRestartVerified": true,
+    "dualAiSyncedAndAntiSpoiler": true,
+    "mirrorDragClipPath": {
+      "beforeClip": "circle(47px at 447px 204px)",
+      "afterClip": "circle(47px at 224px 195px)"
+    },
+    "noDuplicatePinnedTextAndFlipWorks": true,
+    "radialMindMapMetrics": {
+      "paths": 9,
+      "pills": 4,
+      "leaves": 5
+    },
+    "exportedSvg": "/Users/pm/orca/workspaces/daoan-tianmingren/ch3-game-and-design-specs/docs/design/evidence/ch3-v4/personal-knowledge-graph.svg",
+    "reloadScene4Ok": true,
+    "chapter4UnlockedAndOpened": true
+  },
+  "ch1Regression": {
+    "hasMission": true,
+    "overflow": false,
+    "broken": [],
+    "noAiTag": "打坐 · 禁字诀",
+    "sealText": "禁",
+    "gateLocked": false,
+    "ch1Overflow340": false,
+    "ch1StorageUnchanged": true
+  },
+  "totalAudits": 33,
+  "singleScreenDesktopChecks": [
+    {
+      "label": "00-opening@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 520,
+        "bottom": 564,
+        "right": 257,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "00-opening@1305",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 512,
+        "bottom": 557,
+        "right": 238,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "00-mission-scroll@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 553,
+        "bottom": 597,
+        "right": 1242,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "00-mission-scroll@1305",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 549,
+        "bottom": 593,
+        "right": 1139,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "01-threshold-fail@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 467,
+        "bottom": 512,
+        "right": 677,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "01-threshold-q1@1500",
+      "stageScrollH": 809,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 535,
+        "bottom": 579,
+        "right": 1062,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "01-threshold-q1@1305",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 535,
+        "bottom": 579,
+        "right": 965,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "01-threshold-pass@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 467,
+        "bottom": 512,
+        "right": 677,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "01-threshold-pass@1305",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 467,
+        "bottom": 512,
+        "right": 579,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "02-claim-step3-seal@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 579,
+        "bottom": 624,
+        "right": 1380,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "02-claim-step3-seal@1305",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 579,
+        "bottom": 624,
+        "right": 1195,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "03-radial-mindmap@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 704,
+        "bottom": 748,
+        "right": 1396,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "03-radial-mindmap@1305",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 704,
+        "bottom": 748,
+        "right": 1211,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "04-self-eval-submit@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 660,
+        "bottom": 716,
+        "right": 1383,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "04-self-eval-submit@1305",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 660,
+        "bottom": 716,
+        "right": 1198,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    }
+  ],
+  "allAuditsPassed": true
+}

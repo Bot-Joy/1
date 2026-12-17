@@ -1,0 +1,297 @@
+{
+  "static": {
+    "expectedCountries": 43,
+    "expectedIds": [
+      "ar",
+      "at",
+      "au",
+      "be",
+      "ca",
+      "ch",
+      "cl",
+      "co",
+      "cr",
+      "cz",
+      "de",
+      "dk",
+      "es",
+      "fi",
+      "fr",
+      "gr",
+      "hu",
+      "ie",
+      "il",
+      "is",
+      "it",
+      "jm",
+      "jp",
+      "kh",
+      "kr",
+      "lt",
+      "lu",
+      "ma",
+      "mx",
+      "my",
+      "ng",
+      "nl",
+      "no",
+      "nz",
+      "pl",
+      "pt",
+      "rs",
+      "se",
+      "si",
+      "uk",
+      "us",
+      "uy",
+      "za"
+    ],
+    "forbiddenViolations": [],
+    "httpChecks": [
+      {
+        "path": "/platform-v2/student.html",
+        "status": 200
+      },
+      {
+        "path": "/platform-v2/ch1-guanlan/index.html",
+        "status": 200
+      },
+      {
+        "path": "/platform-v2/ch1-guanlan/real-archives.js",
+        "status": 200
+      },
+      {
+        "path": "/platform-v2/assets/ch1-reports/country-archives.json",
+        "status": 200
+      },
+      {
+        "path": "/platform-v2/assets/ch1-reports/intl/itf-2023.pdf",
+        "status": 200
+      },
+      {
+        "path": "/platform-v2/assets/ch1-reports/de/de-1970-2022.pdf",
+        "status": 200
+      }
+    ]
+  },
+  "screenshots": [
+    "01-home-mission-1305x863.png",
+    "02-draw-picker-1305x863.png",
+    "03-draw-slip-de-1305x863.png",
+    "04-proof-mirror-de-1305x863.png",
+    "05-proof-de-390x844.png",
+    "06-scale-trend-de-1305x863.png",
+    "07-scale-trend-de-1500x863.png",
+    "08-sit-meditation-lock-pack-1305x863.png",
+    "09-sit-answered-1305x863.png",
+    "10-atlas-43-overview-1305x863.png",
+    "11-atlas-43-overview-1500x863.png",
+    "12-atlas-europe-24-1500x863.png",
+    "13-atlas-drawer-us-1500x863.png",
+    "14-atlas-drawer-za-1500x863.png",
+    "15-atlas-china-pending-1500x863.png",
+    "16-atlas-43-390x844.png",
+    "17-rank-43countries-1305x863.png",
+    "18-report-submit-1305x863.png",
+    "19-end-summary-1305x863.png",
+    "20-end-43review-1500x863.png",
+    "20b-end-43global-1500x863.png",
+    "21-end-43review-390x844.png"
+  ],
+  "dataAudit": {
+    "count": 43,
+    "ids": [
+      "ar",
+      "at",
+      "au",
+      "be",
+      "ca",
+      "ch",
+      "cl",
+      "co",
+      "cr",
+      "cz",
+      "de",
+      "dk",
+      "es",
+      "fi",
+      "fr",
+      "gr",
+      "hu",
+      "ie",
+      "il",
+      "is",
+      "it",
+      "jm",
+      "jp",
+      "kh",
+      "kr",
+      "lt",
+      "lu",
+      "ma",
+      "mx",
+      "my",
+      "ng",
+      "nl",
+      "no",
+      "nz",
+      "pl",
+      "pt",
+      "rs",
+      "se",
+      "si",
+      "uk",
+      "us",
+      "uy",
+      "za"
+    ],
+    "regionCounts": {
+      "all": 43,
+      "europe": 24,
+      "americas": 9,
+      "apac": 7,
+      "africa": 3
+    },
+    "badCoords": [],
+    "badEv": [],
+    "h1Leak": [],
+    "ng": {
+      "latestYear": 2012,
+      "deaths": 6092,
+      "proofCount": 3,
+      "ratePop": null
+    },
+    "de": {
+      "latestYear": 2022,
+      "deaths": 2788,
+      "h1": 1264,
+      "proofCount": 4,
+      "seriesLen": 10
+    },
+    "fr": {
+      "latestYear": 2023,
+      "deaths": 3167,
+      "rateMillion": "48",
+      "ratePop": "5.0"
+    },
+    "us": {
+      "latestYear": 2022,
+      "deaths": 42795,
+      "ratePop": "12.94",
+      "h1": 19515
+    }
+  },
+  "legacyCompatibility": {
+    "id": "de",
+    "legacyId": "br",
+    "cleared": [
+      "de"
+    ],
+    "legacyCleared": [
+      "br",
+      "in"
+    ],
+    "origTxt": "每十万人口率：4.3（口径：pop）",
+    "predTxt": "巴西（旧版演示档）",
+    "extra": "keep-ok",
+    "hasProofDesk": true
+  },
+  "scene0_1305": {
+    "hostW": 1305,
+    "hostH": 863,
+    "hostScrollW": 1305,
+    "frameW": 1305,
+    "frameScrollW": 1305
+  },
+  "pickerCounts": {
+    "single": 5,
+    "europe": 24,
+    "americas": 9,
+    "apac": 7,
+    "africa": 3
+  },
+  "multiContinentSpotChecks": [
+    {
+      "id": "us",
+      "runes": 4,
+      "verbatimBoxes": 9,
+      "pdfLinks": 10,
+      "trendDots": 10,
+      "hasH1": true,
+      "citeText": "2022 年完整年：42,795 人\nITF 2023 · p.15 ↗"
+    },
+    {
+      "id": "jp",
+      "runes": 4,
+      "verbatimBoxes": 9,
+      "pdfLinks": 10,
+      "trendDots": 10,
+      "hasH1": true,
+      "citeText": "2022 年完整年：3,216 人\nITF 2023 · p.15 ↗"
+    },
+    {
+      "id": "dk",
+      "runes": 4,
+      "verbatimBoxes": 9,
+      "pdfLinks": 10,
+      "trendDots": 10,
+      "hasH1": true,
+      "citeText": "2022 年完整年：154 人\nITF 2023 · p.15 ↗"
+    },
+    {
+      "id": "za",
+      "runes": 4,
+      "verbatimBoxes": 8,
+      "pdfLinks": 9,
+      "trendDots": 7,
+      "hasH1": false,
+      "citeText": "2019 年完整年：12,503 人\nITF 2022 · p.30 ↗"
+    },
+    {
+      "id": "ar",
+      "runes": 4,
+      "verbatimBoxes": 8,
+      "pdfLinks": 9,
+      "trendDots": 10,
+      "hasH1": false,
+      "citeText": "2022 年完整年：4,567 人\nITF 2023 · p.15 ↗"
+    },
+    {
+      "id": "ng",
+      "runes": 3,
+      "verbatimBoxes": 7,
+      "pdfLinks": 8,
+      "trendDots": 3,
+      "hasH1": false,
+      "citeText": "2012 年完整年：6,092 人\nITF 2014 · p.10 ↗"
+    }
+  ],
+  "meditationAiLock": {
+    "noAi": true,
+    "packLock": true,
+    "tryFaqi": false,
+    "activeTool": "cailiao"
+  },
+  "atlas43Check": {
+    "countrySlots": 43,
+    "hasCnSlot": true,
+    "regionBtns": 5,
+    "proceedDisabled": true
+  },
+  "europeZoom": {
+    "zoom": 3.1,
+    "isZoomed": true
+  },
+  "endReviewCheck": {
+    "cols": 4,
+    "pdfLinks": 19,
+    "hasPendingCn": true
+  },
+  "hostErrors": [],
+  "frameErrors": [],
+  "console": {
+    "entries": [],
+    "truncated": false
+  },
+  "allPassed": true
+}

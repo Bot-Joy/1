@@ -1,0 +1,113 @@
+{
+  "1500": {
+    "width": 1500,
+    "overflow": false,
+    "trigger": {
+      "x": 1365.9140625,
+      "y": 15.75,
+      "width": 74.0859375,
+      "height": 36,
+      "right": 1440,
+      "bottom": 51.75
+    },
+    "overlaps": [],
+    "cards": [
+      {
+        "key": "chart:12",
+        "card": {
+          "x": 61,
+          "y": 494.34375,
+          "width": 285,
+          "height": 246,
+          "right": 346,
+          "bottom": 740.34375
+        },
+        "body": {
+          "x": 72,
+          "y": 568.34375,
+          "width": 263,
+          "height": 124,
+          "right": 335,
+          "bottom": 692.34375
+        },
+        "footer": {
+          "x": 72,
+          "y": 697.34375,
+          "width": 263,
+          "height": 32,
+          "right": 335,
+          "bottom": 729.34375
+        }
+      },
+      {
+        "key": "05",
+        "card": {
+          "x": 1154,
+          "y": 494.34375,
+          "width": 285,
+          "height": 246,
+          "right": 1439,
+          "bottom": 740.34375
+        },
+        "body": {
+          "x": 1165,
+          "y": 568.34375,
+          "width": 263,
+          "height": 124,
+          "right": 1428,
+          "bottom": 692.34375
+        },
+        "footer": {
+          "x": 1165,
+          "y": 697.34375,
+          "width": 263,
+          "height": 32,
+          "right": 1428,
+          "bottom": 729.34375
+        }
+      }
+    ]
+  },
+  "1305-mist": {
+    "width": 1305,
+    "overflow": false,
+    "trigger": {
+      "x": 1178.71875,
+      "y": 15.75,
+      "width": 74.0859375,
+      "height": 36,
+      "right": 1252.8046875,
+      "bottom": 51.75
+    },
+    "overlaps": [],
+    "cards": []
+  },
+  "1500-mist": {
+    "width": 1500,
+    "overflow": false,
+    "trigger": {
+      "x": 1365.9140625,
+      "y": 15.75,
+      "width": 74.0859375,
+      "height": 36,
+      "right": 1440,
+      "bottom": 51.75
+    },
+    "overlaps": [],
+    "cards": []
+  },
+  "390-mist": {
+    "width": 390,
+    "overflow": false,
+    "trigger": {
+      "x": 308.234375,
+      "y": 17.5,
+      "width": 65.765625,
+      "height": 36,
+      "right": 374,
+      "bottom": 53.5
+    },
+    "overlaps": [],
+    "cards": []
+  }
+}

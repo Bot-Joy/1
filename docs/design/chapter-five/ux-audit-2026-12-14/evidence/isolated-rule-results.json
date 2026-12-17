@@ -1,0 +1,178 @@
+{
+  "method": "Existing rules, in-memory clone of sealed QA export; no UI completion asserted for these counterexamples.",
+  "duplicateSourceCharts": {
+    "numericReadPassed": true,
+    "individualCharts": [
+      {
+        "id": "chart-1",
+        "table": "01",
+        "qualified": true,
+        "passed": true
+      },
+      {
+        "id": "chart-2",
+        "table": "01",
+        "qualified": true,
+        "passed": true
+      }
+    ],
+    "readQualifiedCondition": true,
+    "allFourMetricsCovered": true,
+    "availableSourceIds": [
+      "01"
+    ],
+    "differentSourcePairExists": false,
+    "allChartsFrozenByUiCondition": true,
+    "uiOnlyHasSlots": [
+      0,
+      1
+    ]
+  },
+  "incompleteMetricCharts": {
+    "numericReadPassed": true,
+    "individualCharts": [
+      {
+        "id": "chart-1",
+        "table": "03",
+        "qualified": true,
+        "passed": true
+      },
+      {
+        "id": "chart-2",
+        "table": "01",
+        "qualified": true,
+        "passed": true
+      }
+    ],
+    "readQualifiedCondition": false,
+    "allFourMetricsCovered": false,
+    "availableSourceIds": [
+      "03",
+      "01"
+    ],
+    "differentSourcePairExists": true,
+    "allChartsFrozenByUiCondition": true,
+    "uiOnlyHasSlots": [
+      0,
+      1
+    ]
+  },
+  "nineteenSources": {
+    "qualifiedCount": 19,
+    "required01": false,
+    "required03": false,
+    "uiGate": "play.js:185 requires both 01 and 03"
+  },
+  "repeatedTableIds": [
+    "02",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21"
+  ],
+  "repeatedNumericGroups": [
+    [
+      "02",
+      "04",
+      "05",
+      "18",
+      "19",
+      "20",
+      "21"
+    ],
+    [
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12",
+      "14",
+      "15",
+      "16",
+      "17"
+    ]
+  ],
+  "table19": {
+    "title": "驾驶人驾龄",
+    "rows": [
+      {
+        "id": "sample",
+        "name": "该分类示例子集",
+        "values": {
+          "accidents": 22000,
+          "deaths": 2200,
+          "injuries": 33000,
+          "loss": 22000
+        }
+      },
+      {
+        "id": "remainder",
+        "name": "其余对象",
+        "values": {
+          "accidents": 58000,
+          "deaths": 5800,
+          "injuries": 87000,
+          "loss": 58000
+        }
+      }
+    ],
+    "meta": {
+      "source": "第五关替代原表 图19（内部教学构造）",
+      "year": 2025,
+      "region": "虚构教学区域",
+      "coverage": "全项",
+      "scope": "子集",
+      "population": "road-large",
+      "parentPopulation": "全部道路事故",
+      "object": "全部道路事故中的指定分类对象",
+      "denominator": {
+        "accidents": 100000,
+        "deaths": 10000,
+        "injuries": 150000,
+        "loss": 100000
+      },
+      "version": "six-stage-2026-12-14",
+      "comparability": "同年全项边际分布",
+      "grain": "边际汇总，无个案配对记录",
+      "units": {
+        "accidents": {
+          "label": "事故起数",
+          "unit": "起"
+        },
+        "deaths": {
+          "label": "死亡人数",
+          "unit": "人"
+        },
+        "injuries": {
+          "label": "受伤人数",
+          "unit": "人"
+        },
+        "loss": {
+          "label": "直接财产损失",
+          "unit": "万元"
+        }
+      }
+    }
+  },
+  "identityAuditCounts": {
+    "无误": 6,
+    "百分数换算": 5,
+    "统计口径混用": 5,
+    "子集冒充总体": 5
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "committed": false,
+  "pushed": false,
+  "published": false,
+  "scope": "chapter five only; student.html script version only",
+  "files": [
+    {
+      "path": "docs/design/chapter-five/README.md",
+      "sha256": "cf23e0ae5eced20681f54d83b53c7309f6a413b36c030c0220c51e0f3bf410b9"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang.js",
+      "sha256": "e8302dab07cfea76c24fb84f80269b605394defaed1248eb177a2da19986cf3d"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/assets/atlas-totem.svg",
+      "sha256": "4cabcfd5a7962c491c5b2e1d45600e9bd383e0f96c07448f6e937f05733f7db2"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/five-core.js",
+      "sha256": "f8fcf32f370606cebad806e12e476548d1c7c975392d975119890d228ab90dd9"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/five-data.js",
+      "sha256": "dbe6dbb28823a647e80ea070a9b95fd87b1ca3c927bc35f2313a71863af68d0a"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/five-demo.js",
+      "sha256": "962caf12b36be6cfdab24a5e4974590b8e2ad4350676b132d24d9978cd95b979"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/five-play.js",
+      "sha256": "e8ea28c732e9e30a2000a9c7baba600b58bd69573cb351bdf55184e39dd53d89"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/five.css",
+      "sha256": "201b58faa3adf3bcc87f30c80c737ab7321d0b51ebbe8f47c08466c5a7d9881a"
+    },
+    {
+      "path": "platform-v2/ch5-jianwang/index.html",
+      "sha256": "35335454af944b9de2fbcceb5ce230d982ab3da76c272b34293b82e8b7ac17d2"
+    },
+    {
+      "path": "platform-v2/student.html",
+      "sha256": "b7a04474972979112ed259e08038a7426a5e7b47dac46b6ed4025aac5d15b5d4"
+    },
+    {
+      "path": "tests/ch5-data.mjs",
+      "sha256": "580814100a5419ee3ed4eef8aafa6945c4a8dbd7711ca3615cded7672b76c569"
+    },
+    {
+      "path": "tests/ch5-demo.mjs",
+      "sha256": "f25638d67f0abbb727bd06f7dbb30bd5b2fb39c28b69f9e45664c8ce499f1474"
+    },
+    {
+      "path": "tests/ch5-five-all-doubt-ui.py",
+      "sha256": "37406b1620e992178c07404706be632fd02b43530174a00d74de2b610ebfa6b7"
+    },
+    {
+      "path": "tests/ch5-five-demo-ui.py",
+      "sha256": "402820004db32ab6eab0817409649006489aef485e2e6538b8d11af1fa9e6892"
+    },
+    {
+      "path": "tests/ch5-five-drag-evidence.py",
+      "sha256": "76fc926bba49edb6957199a6eb0c736acdc27a78b361a2075319a6cba0f3a30b"
+    },
+    {
+      "path": "tests/ch5-five-extra-ui.py",
+      "sha256": "39c502ca4534bb3b001923f71b10421c503b6e00c2b4b8e7f069acc3f7fad511"
+    },
+    {
+      "path": "tests/ch5-five-host.mjs",
+      "sha256": "4336ff5d5a414334e53017724c646a20504fed70d2eb88c44382a9e5521a2634"
+    },
+    {
+      "path": "tests/ch5-five-layout-ui.py",
+      "sha256": "f6f9b992c70c4ca4f7e4501204d6be78d4d8f82520dda2e1973bb85b9b63127c"
+    },
+    {
+      "path": "tests/ch5-five-step-ui.py",
+      "sha256": "50adaac152015ab03eda0eb036becfbd7453bd04c3a7bab7367e10cfc389e0d3"
+    },
+    {
+      "path": "tests/ch5-five-step.mjs",
+      "sha256": "21e758900a1984feeab971e74e4d5a431425305ac8cb6fae8e5ea9b198337380"
+    }
+  ],
+  "evidenceDirectory": "docs/design/chapter-five/five-step-2026-12-14",
+  "preservedUnchanged": [
+    "platform-v2/ch5-jianwang/inquiry.js",
+    "platform-v2/ch5-jianwang/play.js",
+    "platform-v2/ch5-jianwang/style.css",
+    "platform-v2/ch5-jianwang/demo.js",
+    "platform-v2/ch5-jianwang/data.js",
+    "platform-v2/ch5-jianwang/charts.js",
+    "platform-v2/ch5-jianwang/reference.json"
+  ],
+  "baselineStatus": " M docs/design/chapter-five/README.md\n M platform-v2/ch5-jianwang.js\n M platform-v2/ch5-jianwang/index.html\n M platform-v2/ch5-jianwang/inquiry.js\n M platform-v2/ch5-jianwang/play.js\n M platform-v2/ch5-jianwang/style.css\n M platform-v2/student.html\n M tests/ch5-data.mjs\n M tests/ch5-six-stage-ui.py\n?? docs/design/chapter-five/demo-no-points-2026-12-14/\n?? docs/design/chapter-five/unified-revision-2026-12-14.md\n?? docs/design/chapter-five/ux-audit-2026-12-14/\n?? platform-v2/ch5-jianwang/demo.js\n?? tests/ch5-demo-compat-ui.py\n?? tests/ch5-demo-ui.py\n?? tests/ch5-demo.mjs\n",
+  "report": {
+    "path": "docs/design/chapter-five/five-step-2026-12-14/REPORT.md",
+    "sha256": "bdeecef21702d4fae69b62a4addfea0644cfbb9ac8193e071d975d3cac3f3c24"
+  },
+  "validation": {
+    "fiveRuleGroups": 13,
+    "ordinaryTrial": "five-final-e2e-20261214",
+    "teacherSteps": 5,
+    "teacherEndingPreview": true,
+    "viewports": [
+      [
+        1500,
+        863
+      ],
+      [
+        1305,
+        863
+      ],
+      [
+        897,
+        771
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "originalScrollPhotographs": 42,
+    "actualAllDoubtRecovery": true,
+    "realAIConnected": false
+  }
+}

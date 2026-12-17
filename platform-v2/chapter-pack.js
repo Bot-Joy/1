@@ -3,7 +3,7 @@
   'use strict';
   const tools = [
     ['map', '地图', '六境', '<path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16M5 13l2-3m4 1 2 2m4-3 2-2"/>'],
-    ['faqi', '法器', 'DeepSeek', '<path d="M8 4h8l2 4-3 4 2 7H7l2-7-3-4zM8 8h8M9 12h6M10 4V2m4 2V2"/>'],
+    ['faqi', '法器', '老猴子', '<path d="M8 4h8l2 4-3 4 2 7H7l2-7-3-4zM8 8h8M9 12h6M10 4V2m4 2V2"/>'],
     ['cailiao', '材料', '典籍库', '<path d="M4 4h7l1 2 1-2h7v15h-7l-1 2-1-2H4zM12 6v15M7 8h2m6 0h2M7 12h2m6 0h2"/>'],
     ['zhuangbei', '装备', '审计尺', '<path d="M4 18.5 18.5 4l1.8 1.8L5.8 20.3zM9.5 13l1.6 1.6m1.4-4.6 1.6 1.6m1.4-4.6 1.6 1.6M5 5.5h5.5V11"/>'],
     ['yingshentu', '影神图', '案卷', '<rect x="4" y="4.5" width="16" height="15" rx="1"/><path d="m4.5 15.5 4.2-4.2 3.2 2.8 3.6-4.4 4 4.8"/><circle cx="9" cy="8" r="1"/>'],
@@ -23,7 +23,7 @@
     root.hidden = true;
     root.innerHTML = `
       <header class="dcp-topbar">
-        <div class="dcp-brand"><span class="dcp-brand-seal">道安<br>天命</span><span class="dcp-chapter-title"></span><span class="dcp-noai-tag" hidden>打坐 · 禁字诀</span></div>
+        <div class="dcp-brand"><span class="dcp-brand-seal">道安<br>天命</span><span class="dcp-chapter-title"></span><span class="dcp-noai-tag" hidden>打坐 · 禁字诀</span><span class="dcp-gate-tag" hidden>门槛未启 · 法器锁定</span></div>
         <nav class="dcp-jade-rail" aria-label="章节进度玉珠"></nav>
         <div class="dcp-top-right"><button type="button" class="dcp-pouch" aria-expanded="false" aria-controls="daoan-pack-curtain">${svg('<path d="M8 3h8l-2 4c6 4 7 12 1 14H9C3 19 4 11 10 7zM8 7h8M9 11l3 2 3-2"/>')}<span>行囊</span><kbd>Tab</kbd></button><button type="button" class="dcp-sound" aria-label="切换玄石音"></button></div>
       </header>
@@ -51,7 +51,7 @@
     find('.dcp-top-right').prepend(demoButton);
     const currentLabel = document.createElement('span'); currentLabel.className = 'dcp-current-label';
     find('.dcp-topbar').append(currentLabel);
-    let active = false, open = false, pinned = false, locked = false, activeTool = null;
+    let active = false, open = false, pinned = false, locked = false, gateLocked = false, gateMessage = '须通过 ADAS 门槛资质后启封', gateTagText = '门槛未启 · 法器锁定', gateActionLabel = '', gateOnAction = null, activeTool = null;
     let leaveTimer, noticeTimer, restoreContent, lastFocus, background = [];
     const listeners = new AbortController();
     const listen = (target, event, fn, opts = {}) => target.addEventListener(event, fn, { ...opts, signal: listeners.signal });
@@ -74,9 +74,31 @@
       if (!open && curtain.contains(document.activeElement)) find('.dcp-pouch').focus({ preventScroll: true });
       if (changed && !openingTool) config.onPause?.(open);
     }
-    function notice(message) {
-      const el = find('.dcp-notice'); el.textContent = message; el.classList.add('is-visible');
-      clearTimeout(noticeTimer); noticeTimer = setTimeout(() => el.classList.remove('is-visible'), 2600);
+    function hideNotice() {
+      clearTimeout(noticeTimer);
+      const el = find('.dcp-notice');
+      if (el) {
+        el.classList.remove('is-visible', 'has-action');
+      }
+    }
+    function notice(message, opts = null) {
+      const el = find('.dcp-notice');
+      const hasAction = !!(opts && opts.actionLabel && typeof opts.onAction === 'function');
+      el.classList.toggle('has-action', hasAction);
+      if (hasAction) {
+        el.innerHTML = `<div class="dcp-notice-head"><span class="dcp-notice-badge">法器铜锁中 · 资质未启</span><button type="button" class="dcp-notice-close" aria-label="关闭提示">×</button></div><p class="dcp-notice-text">${escape(message)}</p><div class="dcp-notice-actions"><button type="button" class="dcp-notice-action">${escape(opts.actionLabel)}</button></div>`;
+        el.querySelector('.dcp-notice-close')?.addEventListener('click', () => hideNotice());
+        el.querySelector('.dcp-notice-action')?.addEventListener('click', () => {
+          hideNotice();
+          setCurtain(false, false, false);
+          opts.onAction();
+        });
+      } else {
+        el.textContent = message;
+      }
+      el.classList.add('is-visible');
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => hideNotice(), hasAction ? 9000 : 2600);
       config.onBlocked?.(message);
     }
     function closeTool({ focus = true, audible = true } = {}) {
@@ -100,6 +122,16 @@
       if (!active) return false;
       const tool = tools.find(t => t[0] === id); if (!tool) return false;
       if (id === 'faqi' && locked) { sound('playSeal'); notice('打坐静思中 · AI 暂退'); return false; }
+      if (id === 'faqi' && gateLocked) {
+        sound('playSeal');
+        notice(
+          gateMessage || '须通过 ADAS 门槛资质后启封',
+          gateActionLabel && typeof gateOnAction === 'function'
+            ? { actionLabel: gateActionLabel, onAction: gateOnAction }
+            : null
+        );
+        return false;
+      }
       if (activeTool) closeTool({ focus: false, audible: false });
       lastFocus = document.activeElement;
       setCurtain(false, false, false, true); activeTool = id;
@@ -119,12 +151,60 @@
       } catch (error) { closeTool({ focus: true, audible: false }); throw error; }
       sound('playScrollTurn'); find('.dcp-return').focus({ preventScroll: true }); return true;
     }
-    function setNoAiLock(value) {
-      locked = !!value; root.classList.toggle('is-noai-locked', locked);
-      const faqi = find('[data-tool="faqi"]'); faqi.classList.toggle('is-sealed', locked);
-      faqi.setAttribute('aria-disabled', String(locked)); find('.dcp-seal-strip').hidden = !locked;
+    function syncFaqiLockUi() {
+      const sealed = locked || gateLocked;
+      root.classList.toggle('is-noai-locked', locked);
+      root.classList.toggle('is-gate-locked', !locked && gateLocked);
+      const faqi = find('[data-tool="faqi"]');
+      faqi.classList.toggle('is-sealed', sealed);
+      faqi.setAttribute('aria-disabled', String(sealed));
+      const strip = find('.dcp-seal-strip');
+      strip.hidden = !sealed;
+      const stripLabel = strip.querySelector('span');
+      if (stripLabel) stripLabel.textContent = locked ? '禁' : '锁';
       find('.dcp-noai-tag').hidden = !locked;
+      const gateTag = find('.dcp-gate-tag');
+      if (gateTag) {
+        gateTag.textContent = gateTagText || '门槛未启 · 法器锁定';
+        gateTag.hidden = locked || !gateLocked;
+      }
+    }
+    function setNoAiLock(value) {
+      locked = !!value;
+      syncFaqiLockUi();
       if (locked && activeTool === 'faqi') { closeTool(); notice('打坐静思中 · AI 暂退'); }
+      if (!locked) {
+        const el = find('.dcp-notice');
+        if (el && el.textContent.includes('AI 暂退')) { clearTimeout(noticeTimer); el.classList.remove('is-visible'); }
+      }
+    }
+    function setGateLock(value, options = {}) {
+      gateLocked = !!value;
+      if (typeof options === 'string') {
+        gateMessage = options;
+        gateActionLabel = '';
+        gateOnAction = null;
+      } else if (options && typeof options === 'object') {
+        if (options.message) gateMessage = options.message;
+        if (options.tag) gateTagText = options.tag;
+        gateActionLabel = typeof options.actionLabel === 'string' ? options.actionLabel : '';
+        gateOnAction = typeof options.onAction === 'function' ? options.onAction : null;
+      } else {
+        gateActionLabel = '';
+        gateOnAction = null;
+      }
+      syncFaqiLockUi();
+      if (gateLocked && !locked && activeTool === 'faqi') {
+        closeTool();
+        notice(
+          gateMessage || '须通过 ADAS 门槛资质后启封',
+          gateActionLabel && gateOnAction ? { actionLabel: gateActionLabel, onAction: gateOnAction } : null
+        );
+      }
+      if (!gateLocked) {
+        const el = find('.dcp-notice');
+        if (el && (el.classList.contains('has-action') || el.textContent === gateMessage)) { hideNotice(); }
+      }
     }
     function update(next = {}) {
       Object.assign(config, next);
@@ -136,6 +216,7 @@
         find('.dcp-jade-rail').innerHTML = steps.map((step, i) => `<button type="button" class="dcp-jade-node ${i === index ? 'is-active' : step.done ?? i < index ? 'is-done' : ''}" data-step="${escape(step.id)}" aria-label="${escape(step.label)}" ${i === index ? 'aria-current="step"' : ''} ${step.disabled ? 'disabled' : ''}><span class="dcp-jade-bead"></span><span class="dcp-jade-tip">${escape(step.label)}</span></button>`).join('');
       }
       if (Object.hasOwn(next, 'noAiLock')) setNoAiLock(next.noAiLock);
+      if (Object.hasOwn(next, 'gateLocked')) setGateLock(next.gateLocked, { message: next.gateLockMessage, tag: next.gateTag });
       syncSound();
     }
     function setActive(value) {
@@ -147,8 +228,8 @@
       if (active) syncSound();
       if (!active) config.onPause?.(true);
     }
-    const api = { root, update, setActive, setNoAiLock, syncSound, openTool, closeTool, setCurtain,
-      getState: () => ({ active, curtainOpen: open, noAiLock: locked, activeTool }),
+    const api = { root, update, setActive, setNoAiLock, setGateLock, syncSound, openTool, closeTool, setCurtain,
+      getState: () => ({ active, curtainOpen: open, noAiLock: locked, gateLocked, activeTool }),
       destroy() { setActive(false); listeners.abort(); clearTimeout(leaveTimer); clearTimeout(noticeTimer); root.remove(); if (current === api) current = null; }
     };
     listen(find('.dcp-pouch'), 'click', () => setCurtain(!open));
@@ -187,10 +268,11 @@
     return api;
   }
   global.DaoanChapterPack = {
-    version: '1.0.0', mount,
+    version: '1.1.0', mount,
     update: options => current?.update(options),
     setActive: value => current?.setActive(value),
     setNoAiLock: value => current?.setNoAiLock(value),
+    setGateLock: (value, opts) => current?.setGateLock(value, opts),
     setCurtain: value => current?.setCurtain(value),
     openTool: id => current?.openTool(id),
     closeTool: () => current?.closeTool(),

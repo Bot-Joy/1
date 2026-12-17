@@ -1,0 +1,128 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "materials": [
+    {
+      "initial": {
+        "id": "promo",
+        "title": "宣传卷",
+        "fullTextPresent": true,
+        "textLength": 126,
+        "height": 393,
+        "scrollHeight": 393,
+        "scrollTop": 0,
+        "stageScroll": 0,
+        "overscroll": "contain"
+      },
+      "scrolled": null
+    },
+    {
+      "initial": {
+        "id": "test",
+        "title": "试验卷",
+        "fullTextPresent": true,
+        "textLength": 203,
+        "height": 518,
+        "scrollHeight": 525,
+        "scrollTop": 0,
+        "stageScroll": 0,
+        "overscroll": "contain"
+      },
+      "scrolled": {
+        "id": "test",
+        "title": "试验卷",
+        "fullTextPresent": true,
+        "textLength": 203,
+        "height": 518,
+        "scrollHeight": 525,
+        "scrollTop": 7,
+        "stageScroll": 0,
+        "overscroll": "contain"
+      }
+    },
+    {
+      "initial": {
+        "id": "manual",
+        "title": "手册卷",
+        "fullTextPresent": true,
+        "textLength": 227,
+        "height": 518,
+        "scrollHeight": 525,
+        "scrollTop": 0,
+        "stageScroll": 0,
+        "overscroll": "contain"
+      },
+      "scrolled": {
+        "id": "manual",
+        "title": "手册卷",
+        "fullTextPresent": true,
+        "textLength": 227,
+        "height": 518,
+        "scrollHeight": 525,
+        "scrollTop": 7,
+        "stageScroll": 0,
+        "overscroll": "contain"
+      }
+    }
+  ],
+  "opened": {
+    "activeTool": "cailiao",
+    "opacity": "1",
+    "bodyScroll": 0,
+    "bodyHeight": 949,
+    "bodyScrollHeight": 949,
+    "paragraph": "三份虚构材料：宣传卷、试验卷、手册卷。请合卷回到照妖镜台阅读原文与摘录，材料版本 C07-demo-2026-12-13。真实车企宣传、手册与 ODD 实测包待客户补齐。",
+    "paragraphRect": {
+      "x": 976,
+      "y": 226,
+      "width": 700,
+      "height": 72,
+      "top": 226,
+      "right": 1676,
+      "bottom": 298,
+      "left": 976
+    },
+    "stageFrozen": true
+  },
+  "closing": {
+    "activeTool": null,
+    "opacity": "1",
+    "bodyChildren": 0
+  },
+  "frozenBefore": {
+    "stageY": 1129.5,
+    "readerY": 7,
+    "draft": "浮层复核：保留本人理由与卷内阅读位置。浮层复核：保留本人理由与卷内阅读位置。"
+  },
+  "restored": {
+    "stageY": 1129.5,
+    "readerY": 7,
+    "draft": "浮层复核：保留本人理由与卷内阅读位置。浮层复核：保留本人理由与卷内阅读位置。",
+    "opacity": "0",
+    "stageFrozen": false
+  },
+  "refreshed": {
+    "id": "test",
+    "title": "试验卷",
+    "fullTextPresent": true,
+    "textLength": 203,
+    "height": 518,
+    "scrollHeight": 525,
+    "scrollTop": 0,
+    "stageScroll": 0,
+    "overscroll": "contain"
+  },
+  "reentered": {
+    "id": "test",
+    "title": "试验卷",
+    "fullTextPresent": true,
+    "textLength": 203,
+    "height": 518,
+    "scrollHeight": 525,
+    "scrollTop": 0,
+    "stageScroll": 0,
+    "overscroll": "contain"
+  }
+}

@@ -1,0 +1,552 @@
+{
+  "status": "passed",
+  "input": "CDP real mouse and keyboard",
+  "results": [
+    {
+      "viewport": [
+        1500,
+        863
+      ],
+      "stage": [
+        1500,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 0
+    },
+    {
+      "viewport": [
+        1920,
+        863
+      ],
+      "stage": [
+        1920,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 0
+    },
+    {
+      "viewport": [
+        1305,
+        863
+      ],
+      "stage": [
+        1305,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 0
+    },
+    {
+      "viewport": [
+        340,
+        863
+      ],
+      "stage": [
+        340,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 0
+    },
+    {
+      "viewport": [
+        1500,
+        863
+      ],
+      "stage": [
+        1500,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 0
+    },
+    {
+      "viewport": [
+        1920,
+        863
+      ],
+      "stage": [
+        1920,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 0
+    },
+    {
+      "viewport": [
+        1305,
+        863
+      ],
+      "stage": [
+        1305,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 0
+    },
+    {
+      "viewport": [
+        340,
+        863
+      ],
+      "stage": [
+        340,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 0
+    },
+    {
+      "viewport": [
+        1500,
+        863
+      ],
+      "stage": [
+        1500,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 1
+    },
+    {
+      "viewport": [
+        1920,
+        863
+      ],
+      "stage": [
+        1920,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 1
+    },
+    {
+      "viewport": [
+        1305,
+        863
+      ],
+      "stage": [
+        1305,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 1
+    },
+    {
+      "viewport": [
+        340,
+        863
+      ],
+      "stage": [
+        340,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 1
+    },
+    {
+      "viewport": [
+        1500,
+        863
+      ],
+      "stage": [
+        1500,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 2
+    },
+    {
+      "viewport": [
+        1920,
+        863
+      ],
+      "stage": [
+        1920,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 2
+    },
+    {
+      "viewport": [
+        1305,
+        863
+      ],
+      "stage": [
+        1305,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 2
+    },
+    {
+      "viewport": [
+        340,
+        863
+      ],
+      "stage": [
+        340,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 2
+    },
+    {
+      "viewport": [
+        1500,
+        863
+      ],
+      "stage": [
+        1500,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 3
+    },
+    {
+      "viewport": [
+        1920,
+        863
+      ],
+      "stage": [
+        1920,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 3
+    },
+    {
+      "viewport": [
+        1305,
+        863
+      ],
+      "stage": [
+        1305,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 3
+    },
+    {
+      "viewport": [
+        340,
+        863
+      ],
+      "stage": [
+        340,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 3
+    },
+    {
+      "viewport": [
+        1500,
+        863
+      ],
+      "stage": [
+        1500,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 3
+    },
+    {
+      "viewport": [
+        1920,
+        863
+      ],
+      "stage": [
+        1920,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 3
+    },
+    {
+      "viewport": [
+        1305,
+        863
+      ],
+      "stage": [
+        1305,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 3
+    },
+    {
+      "viewport": [
+        340,
+        863
+      ],
+      "stage": [
+        340,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 3
+    },
+    {
+      "viewport": [
+        1500,
+        863
+      ],
+      "stage": [
+        1500,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 4
+    },
+    {
+      "viewport": [
+        1920,
+        863
+      ],
+      "stage": [
+        1920,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 4
+    },
+    {
+      "viewport": [
+        1305,
+        863
+      ],
+      "stage": [
+        1305,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 4
+    },
+    {
+      "viewport": [
+        340,
+        863
+      ],
+      "stage": [
+        340,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 4
+    },
+    {
+      "viewport": [
+        1500,
+        863
+      ],
+      "stage": [
+        1500,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 5
+    },
+    {
+      "viewport": [
+        1920,
+        863
+      ],
+      "stage": [
+        1920,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 5
+    },
+    {
+      "viewport": [
+        1305,
+        863
+      ],
+      "stage": [
+        1305,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 5
+    },
+    {
+      "viewport": [
+        340,
+        863
+      ],
+      "stage": [
+        340,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": false,
+      "scene": 5
+    },
+    {
+      "viewport": [
+        1500,
+        863
+      ],
+      "stage": [
+        1500,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": true,
+      "scene": 6
+    },
+    {
+      "viewport": [
+        1920,
+        863
+      ],
+      "stage": [
+        1920,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": true,
+      "scene": 6
+    },
+    {
+      "viewport": [
+        1305,
+        863
+      ],
+      "stage": [
+        1305,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": true,
+      "scene": 6
+    },
+    {
+      "viewport": [
+        340,
+        863
+      ],
+      "stage": [
+        340,
+        803
+      ],
+      "overflow": false,
+      "stageOverflow": false,
+      "broken": [],
+      "referenceShown": true,
+      "scene": 6
+    }
+  ],
+  "rawAnswersRetained": true,
+  "refreshRestore": true,
+  "noAiRefresh": true,
+  "download": "personal-map.svg",
+  "referenceAfterSubmission": true,
+  "chapter4": true
+}

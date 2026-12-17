@@ -1,0 +1,150 @@
+{
+  "syntax": {
+    "passed": true,
+    "files": [
+      "ch1-reports-data.js",
+      "ch1-reports.js",
+      "ch1-wuzhou.js",
+      "ch1-guanlan/play.js",
+      "ch1-guanlan/bridge.js"
+    ]
+  },
+  "groups": [
+    {
+      "group": "all",
+      "count": 46,
+      "pressed": "true"
+    },
+    {
+      "group": "de",
+      "count": 1,
+      "pressed": "true"
+    },
+    {
+      "group": "dk",
+      "count": 7,
+      "pressed": "true"
+    },
+    {
+      "group": "uk",
+      "count": 7,
+      "pressed": "true"
+    },
+    {
+      "group": "us",
+      "count": 9,
+      "pressed": "true"
+    },
+    {
+      "group": "fr",
+      "count": 10,
+      "pressed": "true"
+    },
+    {
+      "group": "intl",
+      "count": 12,
+      "pressed": "true"
+    }
+  ],
+  "links": {
+    "preview": 46,
+    "download": 46,
+    "unsafe": 0
+  },
+  "filters": {
+    "year2023": 2,
+    "who": 1,
+    "empty": true,
+    "firstAscending": "2013",
+    "firstDescending": "2023"
+  },
+  "libraryViewports": [
+    {
+      "width": 1305,
+      "height": 863,
+      "scrollWidth": 1305,
+      "rows": 46,
+      "screenshot": "library-1305x863.png"
+    },
+    {
+      "width": 1500,
+      "height": 863,
+      "scrollWidth": 1500,
+      "rows": 46,
+      "screenshot": "library-1500x863.png"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "rows": 46,
+      "screenshot": "library-390x844.png"
+    }
+  ],
+  "largeFileScreenshot": "library-france-2021-search-1500x863.png",
+  "chapterViewports": [
+    {
+      "width": 1305,
+      "height": 863,
+      "scrollWidth": 1305,
+      "frameWidth": 1305,
+      "frameViewport": 1305,
+      "sourceLinks": 1,
+      "screenshot": "chapter-intro-1305x863.png"
+    },
+    {
+      "width": 1500,
+      "height": 863,
+      "scrollWidth": 1500,
+      "frameWidth": 1500,
+      "frameViewport": 1500,
+      "sourceLinks": 1,
+      "screenshot": "chapter-intro-1500x863.png"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "frameWidth": 390,
+      "frameViewport": 390,
+      "sourceLinks": 1,
+      "screenshot": "chapter-intro-390x844.png"
+    }
+  ],
+  "introBridge": {
+    "rows": 46,
+    "view": "project",
+    "tool": "cailiao",
+    "inert": true,
+    "frameSame": true,
+    "rawSame": true,
+    "scene": "home"
+  },
+  "packScreenshot": "chapter-pack-us-reports-1305x863.png",
+  "oldArchive": {
+    "scene": "proof",
+    "id": "de",
+    "analysis": "旧档正文 · 原答保留",
+    "legacyExtra": "retain-me",
+    "rows": 1,
+    "frameSame": true,
+    "nodeSame": true,
+    "rawSame": true,
+    "migratedMonkey": true
+  },
+  "proofScreenshot": "chapter-proof-germany-1305x863.png",
+  "meditationLock": {
+    "locked": true,
+    "packLocked": true,
+    "frameInert": true,
+    "paused": true,
+    "aiOpen": false,
+    "tool": "cailiao"
+  },
+  "lockScreenshot": "chapter-meditation-ai-lock-1305x863.png",
+  "console": {
+    "entries": [],
+    "truncated": false
+  },
+  "allPassed": true
+}

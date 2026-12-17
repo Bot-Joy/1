@@ -1,0 +1,60 @@
+{
+  "timeout": {
+    "state": {
+      "schemaVersion": 3,
+      "version": "five-step-2026-12-14",
+      "claimed": true,
+      "seed": 2246403114,
+      "step": 1,
+      "started": 1797247765265,
+      "prediction": {
+        "angle": "事故频数",
+        "causes": [
+          "疲劳驾驶"
+        ],
+        "text": "香尽后仍可写下并保存的个人预判，刷新后应完整保留。"
+      },
+      "audits": {},
+      "charts": {},
+      "links": [],
+      "reasoning": "",
+      "yoy": {},
+      "mistakes": {},
+      "interpretation": "",
+      "reflection": "",
+      "suggestion": "",
+      "torn": false,
+      "aiChat": [],
+      "reached": 1
+    },
+    "clock": "00:00\n静思余时",
+    "hint": "香尽，原答已保留。可继续编辑，准备好后再封存；空白不会强交。",
+    "ai": false,
+    "dataRequested": false
+  },
+  "student": {
+    "mode": "student",
+    "demo": false,
+    "frame": false,
+    "keys": []
+  },
+  "legacyHashes": {
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Aordinary-no-points-20261214": "342ff1cfb44702bcc6fa2f47aac8fa32760fec2c51918977fdb7022149c6456e",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Aux-audit-footer-20261214": "89cf8affb19c257cdee5efb9189b2152171b919f587518f36599319ce16b5663",
+    "daoan.jianwang.platform.v1:preview%3AT202601": "c74e0ac66d36e704b8bc22a759a7b6d9e7f522df0a19f33af7aa1eecfc2c4868",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Aux-audit-20261214-root": "5563256ae886f20501a1dd80f69c4950f459b42b4f5d823b26e14ef1cfbf2cd2",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Asixstage-qa-20261214": "d40efec8ea7dc4315b79c2d9d04e9acd89376b7f76f3bb43ba86196b9c9b8faf",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Ademo-review-20261214": "462d81eb1149fb8b499814c59abb6d6a1afe317642942cb19eafa653ff108f48",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Asixstage-play-20261214": "8943b8c52061b483aa459fef19d7287043ebca2b2dca6847b4ecdb85dbfc9164",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Aux-audit-short-20261214": "8b2f4d61c44965b159db8162a13c5312635adb2a7629367250c6b4ed346cfe89",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Aux-audit-worker-20261214": "c7a24e0e9403eb7170b1b055db6835826aac8496f10430b539a6ccbb74d3cc72",
+    "daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Asixstage-exhaust-20261214": "f5ae1ed1b89d8ddec57726662e9a2d7e7bfc488ce5b858d2f9ca5790cb05cd09"
+  },
+  "legacySubmission": true,
+  "unitsColor": "rgb(105, 85, 58)",
+  "calculatorActualInputAndOutput": {
+    "input": "80÷(1－20÷100)",
+    "output": "100"
+  },
+  "legacyDemoOpenedNewFiveAndReturnedUnchanged": true
+}

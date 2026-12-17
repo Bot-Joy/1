@@ -1,0 +1,324 @@
+[
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247862.563039,
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1500",
+      "--height",
+      "863"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247862.8522198,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter(k=>/^daoan\\.jianwang\\.(platform\\.v[12]|teacher-demo\\.v1):/.test(k)).map(k=>[k,localStorage.getItem(k)])))"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247863.203318,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247863.4940119,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247863.77518,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{const d=document.querySelector(\"#jianwangStage\").contentDocument;return !!d.defaultView.JW5Data})())"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247864.0556748,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(state.noAiActive)"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247864.34449,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{const d=document.querySelector(\"#jianwangStage\").contentDocument;return d.defaultView.performance.getEntriesByType(\"resource\").some(r=>r.name.includes(\"five-data\"))})())"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247864.630403,
+    "effects": {}
+  },
+  {
+    "args": [
+      "check",
+      "--element",
+      "@e14"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247865.455601,
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "          - checkbox \"超速\" [checked=true, ref=e14]"
+        ],
+        "removedLines": 1,
+        "full": false,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "fill",
+      "--element",
+      "@e19",
+      "--value",
+      "我猜超速更容易造成严重事故；以死亡人数/事故起数为角度，先留自己的判断。"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247865.941668,
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "            - StaticText \"03:25\"",
+          "          - StaticText \"静思余时\"",
+          "        - image \"老猴子\"",
+          "        - StaticText \"「道安天命人，且凭所知下判：最常发生，与后果最重，可是同一回事？」\"",
+          "        - paragraph",
+          "          - StaticText \"先留下自己的判断。封存后才可查数据，终局再拆。\"",
+          "      - generic",
+          "        - paragraph",
+          "          - StaticText \"开局预判卡\"",
+          "        - group \"我判断的角度\"",
+          "          - Legend",
+          "            - StaticText \"我判断的角度\"",
+          "          - LabelText",
+          "            - radio \"事故频数\" [checked=true, ref=e20]",
+          "            - StaticText \"事故频数\"",
+          "          - LabelText",
+          "            - radio \"致死风险（死亡/起）\" [checked=false, ref=e21]",
+          "            - StaticText \"致死风险（死亡/起）\"",
+          "        - group \"我认为主要原因是（可多选）\"",
+          "          - Legend",
+          "            - StaticText \"我认为主要原因是（可多选）\"",
+          "          - checkbox \"超速\" [checked=true, ref=e14]",
+          "          - checkbox \"分心驾驶\" [checked=false, ref=e15]",
+          "          - checkbox \"疲劳驾驶\" [checked=false, ref=e16]",
+          "          - checkbox \"未按规定让行\" [checked=false, ref=e17]",
+          "          - checkbox \"其他主因\" [checked=false, ref=e18]",
+          "        - LabelText",
+          "          - StaticText \"简述判断依据\"",
+          "          - textbox \"简述判断依据\" [ref=e19]: 我猜超速更容易造成严重事故；以死亡人数/事故起数为角度，先留自己的判断。",
+          "            - StaticText \"我猜超速更容易造成严重事故；以死亡人数/事故起数为角度，先留自己的判断。\""
+        ],
+        "removedLines": 29,
+        "full": false,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "click",
+      "--element",
+      "@e21"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247866.457602,
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "            - radio \"事故频数\" [checked=false, ref=e20]",
+          "            - StaticText \"事故频数\"",
+          "          - LabelText",
+          "            - radio \"致死风险（死亡/起）\" [checked=true, ref=e21]"
+        ],
+        "removedLines": 4,
+        "full": false,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247866.7502122,
+    "effects": {}
+  },
+  {
+    "args": [
+      "reload"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247867.279264,
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- image",
+          "- Iframe \"卷五 · 数据侦探\" [ref=e22]",
+          "  - generic",
+          "    - main",
+          "      - button \"教师一键演示\" [ref=e32]",
+          "      - sectionheader",
+          "        - paragraph",
+          "          - StaticText \"卷五 · 鉴往知来　/　打坐点 · 无AI空间\"",
+          "        - heading \"案前预判\" [level=1, ref=e33]",
+          "        - StaticText \"影神图鉴点亮进度 \"",
+          "        - StaticText \"（0/21）\"",
+          "        - StaticText \"预判封存后开卷\"",
+          "      - generic",
+          "        - generic",
+          "          - strong",
+          "            - StaticText \"03:24\"",
+          "          - StaticText \"静思余时\"",
+          "        - StaticText \"「道安天命人，且凭所知下判：最常发生，与后果最重，可是同一回事？」\"",
+          "        - paragraph",
+          "          - StaticText \"先留下自己的判断。封存后才可查数据，终局再拆。\"",
+          "      - generic",
+          "        - paragraph",
+          "          - StaticText \"开局预判卡\"",
+          "        - group \"我判断的角度\"",
+          "          - Legend",
+          "            - StaticText \"我判断的角度\"",
+          "          - LabelText",
+          "            - radio \"事故频数\" [checked=false, ref=e41]",
+          "            - StaticText \"事故频数\"",
+          "          - LabelText",
+          "            - radio \"致死风险（死亡/起）\" [checked=true, ref=e42]",
+          "            - StaticText \"致死风险（死亡/起）\"",
+          "        - group \"我认为主要原因是（可多选）\"",
+          "          - Legend",
+          "            - StaticText \"我认为主要原因是（可多选）\"",
+          "          - checkbox \"超速\" [checked=true, ref=e35]",
+          "          - checkbox \"分心驾驶\" [checked=false, ref=e36]",
+          "          - checkbox \"疲劳驾驶\" [checked=false, ref=e37]",
+          "          - checkbox \"未按规定让行\" [checked=false, ref=e38]",
+          "          - checkbox \"其他主因\" [checked=false, ref=e39]",
+          "        - LabelText",
+          "          - StaticText \"简述判断依据\"",
+          "          - textbox \"简述判断依据\" [ref=e40]: 我猜超速更容易造成严重事故；以死亡人数/事故起数为角度，先留自己的判断。",
+          "            - StaticText \"我猜超速更容易造成严重事故；以死亡人数/事故起数为角度，先留自己的判断。\"",
+          "        - paragraph",
+          "          - StaticText \"可随时编辑，完成即可提前交卷。\"",
+          "        - button \"朱砂封存 · 开卷验图 →\" [ref=e34]",
+          "- generic",
+          "  - banner",
+          "    - StaticText \"道安\"",
+          "    - LineBreak \"\\n\"",
+          "    - StaticText \"天命\"",
+          "    - StaticText \"卷五 · 鉴往知来\"",
+          "    - button \"← 首页\" [ref=e23]",
+          "    - navigation \"章节进度玉珠\" [ref=e24]",
+          "      - button \"案前预判\" [ref=e27]",
+          "        - StaticText \"案前预判\"",
+          "      - button \"验图绘卷\" [disabled, ref=e28]",
+          "        - StaticText \"验图绘卷\"",
+          "      - button \"线索串联\" [disabled, ref=e29]",
+          "        - StaticText \"线索串联\"",
+          "      - button \"残卷拨雾\" [disabled, ref=e30]",
+          "        - StaticText \"残卷拨雾\"",
+          "      - button \"定案复盘\" [disabled, ref=e31]",
+          "        - StaticText \"定案复盘\"",
+          "    - button \"行囊 Tab\" [expanded=false, ref=e25]",
+          "      - StaticText \"行囊\"",
+          "      - StaticText \"Tab\"",
+          "    - button \"切换玄石音\" [ref=e26]",
+          "      - StaticText \"玄石音\"",
+          "    - StaticText \"案前预判\"",
+          "  - status"
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247867.5863528,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247867.871753,
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247869.016424,
+    "effects": {}
+  },
+  {
+    "args": [
+      "click",
+      "--element",
+      "@e34"
+    ],
+    "page": "cd397e60-b7bf-45fc-ac3b-ad06f1847b02",
+    "at": 1797247870.041273,
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "      - StaticText \"开局预判卡 封存\"",
+          "  - StaticText \"开局预判卡 封存\""
+        ],
+        "removedLines": 0,
+        "full": false,
+        "truncated": false
+      }
+    }
+  }
+]

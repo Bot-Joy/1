@@ -1,0 +1,790 @@
+{
+  "at": 1797163542747,
+  "schemaVersion": 1,
+  "packageVersion": "demo-1.0",
+  "packageSnapshot": {
+    "schemaVersion": 1,
+    "version": "demo-1.0",
+    "status": "DEMO",
+    "label": "演示数据·非真实事故统计",
+    "years": [
+      2022,
+      2023,
+      2024
+    ],
+    "metrics": {
+      "accidents": {
+        "label": "事故起数",
+        "unit": "起"
+      },
+      "deaths": {
+        "label": "死亡人数",
+        "unit": "人"
+      },
+      "injuries": {
+        "label": "受伤人数",
+        "unit": "人"
+      }
+    },
+    "tables": [
+      {
+        "id": "D01",
+        "title": "年度事故总览",
+        "dimension": "区域合计",
+        "years": [
+          2022,
+          2023,
+          2024
+        ],
+        "metrics": [
+          "accidents",
+          "deaths",
+          "injuries"
+        ],
+        "unit": {
+          "accidents": {
+            "label": "事故起数",
+            "unit": "起"
+          },
+          "deaths": {
+            "label": "死亡人数",
+            "unit": "人"
+          },
+          "injuries": {
+            "label": "受伤人数",
+            "unit": "人"
+          }
+        },
+        "grain": "年度 × 区域合计",
+        "scope": "虚构教学区域·全部已登记事故",
+        "source": "课程组内部构造，demo-1.0；非外部统计来源",
+        "note": "事故为登记起数，伤亡为人数；无人口、里程或交通量暴露量。 各类别互斥；同表类别可加总；各表是同一总量的边际汇总，不含个案或联合分布。",
+        "rows": [
+          {
+            "category": "全部事故",
+            "values": {
+              "2022": {
+                "accidents": 100,
+                "deaths": 10,
+                "injuries": 80
+              },
+              "2023": {
+                "accidents": 120,
+                "deaths": 12,
+                "injuries": 96
+              },
+              "2024": {
+                "accidents": 108,
+                "deaths": 9,
+                "injuries": 81
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "D02",
+        "title": "天气分类汇总",
+        "dimension": "天气",
+        "years": [
+          2022,
+          2023,
+          2024
+        ],
+        "metrics": [
+          "accidents",
+          "deaths",
+          "injuries"
+        ],
+        "unit": {
+          "accidents": {
+            "label": "事故起数",
+            "unit": "起"
+          },
+          "deaths": {
+            "label": "死亡人数",
+            "unit": "人"
+          },
+          "injuries": {
+            "label": "受伤人数",
+            "unit": "人"
+          }
+        },
+        "grain": "年度 × 天气",
+        "scope": "虚构教学区域·全部已登记事故",
+        "source": "课程组内部构造，demo-1.0；非外部统计来源",
+        "note": "天气按事故登记主天气分类；2022年雪类事故确为0，不能用作同比分母。 各类别互斥；同表类别可加总；各表是同一总量的边际汇总，不含个案或联合分布。",
+        "rows": [
+          {
+            "category": "晴",
+            "values": {
+              "2022": {
+                "accidents": 60,
+                "deaths": 6,
+                "injuries": 46
+              },
+              "2023": {
+                "accidents": 66,
+                "deaths": 6,
+                "injuries": 50
+              },
+              "2024": {
+                "accidents": 54,
+                "deaths": 4,
+                "injuries": 39
+              }
+            }
+          },
+          {
+            "category": "雨",
+            "values": {
+              "2022": {
+                "accidents": 40,
+                "deaths": 4,
+                "injuries": 34
+              },
+              "2023": {
+                "accidents": 48,
+                "deaths": 5,
+                "injuries": 40
+              },
+              "2024": {
+                "accidents": 48,
+                "deaths": 4,
+                "injuries": 38
+              }
+            }
+          },
+          {
+            "category": "雪",
+            "values": {
+              "2022": {
+                "accidents": 0,
+                "deaths": 0,
+                "injuries": 0
+              },
+              "2023": {
+                "accidents": 6,
+                "deaths": 1,
+                "injuries": 6
+              },
+              "2024": {
+                "accidents": 6,
+                "deaths": 1,
+                "injuries": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "D03",
+        "title": "道路分类汇总",
+        "dimension": "道路",
+        "years": [
+          2022,
+          2023,
+          2024
+        ],
+        "metrics": [
+          "accidents",
+          "deaths",
+          "injuries"
+        ],
+        "unit": {
+          "accidents": {
+            "label": "事故起数",
+            "unit": "起"
+          },
+          "deaths": {
+            "label": "死亡人数",
+            "unit": "人"
+          },
+          "injuries": {
+            "label": "受伤人数",
+            "unit": "人"
+          }
+        },
+        "grain": "年度 × 道路",
+        "scope": "虚构教学区域·全部已登记事故",
+        "source": "课程组内部构造，demo-1.0；非外部统计来源",
+        "note": "按事故发生道路分类，未提供道路长度或车流量。 各类别互斥；同表类别可加总；各表是同一总量的边际汇总，不含个案或联合分布。",
+        "rows": [
+          {
+            "category": "城市道路",
+            "values": {
+              "2022": {
+                "accidents": 70,
+                "deaths": 6,
+                "injuries": 55
+              },
+              "2023": {
+                "accidents": 78,
+                "deaths": 7,
+                "injuries": 60
+              },
+              "2024": {
+                "accidents": 68,
+                "deaths": 5,
+                "injuries": 50
+              }
+            }
+          },
+          {
+            "category": "公路",
+            "values": {
+              "2022": {
+                "accidents": 30,
+                "deaths": 4,
+                "injuries": 25
+              },
+              "2023": {
+                "accidents": 42,
+                "deaths": 5,
+                "injuries": 36
+              },
+              "2024": {
+                "accidents": 40,
+                "deaths": 4,
+                "injuries": 31
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "D04",
+        "title": "车辆类型汇总",
+        "dimension": "主责车辆类型",
+        "years": [
+          2022,
+          2023,
+          2024
+        ],
+        "metrics": [
+          "accidents",
+          "deaths",
+          "injuries"
+        ],
+        "unit": {
+          "accidents": {
+            "label": "事故起数",
+            "unit": "起"
+          },
+          "deaths": {
+            "label": "死亡人数",
+            "unit": "人"
+          },
+          "injuries": {
+            "label": "受伤人数",
+            "unit": "人"
+          }
+        },
+        "grain": "年度 × 主责车辆类型",
+        "scope": "虚构教学区域·全部已登记事故",
+        "source": "课程组内部构造，demo-1.0；非外部统计来源",
+        "note": "以主责车辆单一分类计数，多车事故只计一次；2023年货车受伤人数原单元缺失，以“—”呈现，不能当0。 各类别互斥；同表类别可加总；各表是同一总量的边际汇总，不含个案或联合分布。",
+        "rows": [
+          {
+            "category": "小客车",
+            "values": {
+              "2022": {
+                "accidents": 72,
+                "deaths": 6,
+                "injuries": 55
+              },
+              "2023": {
+                "accidents": 82,
+                "deaths": 7,
+                "injuries": 61
+              },
+              "2024": {
+                "accidents": 72,
+                "deaths": 5,
+                "injuries": 55
+              }
+            }
+          },
+          {
+            "category": "货车",
+            "values": {
+              "2022": {
+                "accidents": 28,
+                "deaths": 4,
+                "injuries": 25
+              },
+              "2023": {
+                "accidents": 38,
+                "deaths": 5,
+                "injuries": null
+              },
+              "2024": {
+                "accidents": 36,
+                "deaths": 4,
+                "injuries": 26
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "dataBoundary": "演示数据·非真实事故统计",
+  "owner": {
+    "account": "T202601",
+    "name": "陈明远",
+    "role": "teacher",
+    "defaultHash": "#classes",
+    "loggedInAt": "2026-12-13T11:55:53.096Z",
+    "remember": true
+  },
+  "initialSeal": {
+    "at": 1797163316917,
+    "durationMs": 300000,
+    "answers": {
+      "claim": "我预判雨类登记事故起数逐年增加。",
+      "reason": "这是生活经验猜想，需要原表验证。",
+      "need": "需要天气分类各年事故数、总数与口径说明，并补充交通暴露量。"
+    }
+  },
+  "evidence": [
+    {
+      "table": "D01",
+      "row": 0,
+      "year": 2023,
+      "metric": "accidents",
+      "value": 120,
+      "note": "年度登记事故总计，单位起；没有人口或交通量分母。",
+      "packageVersion": "demo-1.0",
+      "scope": "虚构教学区域·全部已登记事故",
+      "source": "课程组内部构造，demo-1.0；非外部统计来源",
+      "at": 1797163373676
+    },
+    {
+      "table": "D02",
+      "row": 1,
+      "year": 2024,
+      "metric": "accidents",
+      "value": 48,
+      "note": "登记主天气为雨的事故48起，是108起全部事故的一部分。",
+      "packageVersion": "demo-1.0",
+      "scope": "虚构教学区域·全部已登记事故",
+      "source": "课程组内部构造，demo-1.0；非外部统计来源",
+      "at": 1797163375070
+    }
+  ],
+  "charts": [
+    {
+      "id": "chart-1797163415623",
+      "config": {
+        "table": "D02",
+        "year": "*",
+        "category": "雨",
+        "metric": "accidents",
+        "measure": "count",
+        "type": "line",
+        "title": "雨类事故年度变化"
+      },
+      "data": {
+        "table": {
+          "id": "D02",
+          "title": "天气分类汇总",
+          "dimension": "天气",
+          "years": [
+            2022,
+            2023,
+            2024
+          ],
+          "metrics": [
+            "accidents",
+            "deaths",
+            "injuries"
+          ],
+          "unit": {
+            "accidents": {
+              "label": "事故起数",
+              "unit": "起"
+            },
+            "deaths": {
+              "label": "死亡人数",
+              "unit": "人"
+            },
+            "injuries": {
+              "label": "受伤人数",
+              "unit": "人"
+            }
+          },
+          "grain": "年度 × 天气",
+          "scope": "虚构教学区域·全部已登记事故",
+          "source": "课程组内部构造，demo-1.0；非外部统计来源",
+          "note": "天气按事故登记主天气分类；2022年雪类事故确为0，不能用作同比分母。 各类别互斥；同表类别可加总；各表是同一总量的边际汇总，不含个案或联合分布。",
+          "rows": [
+            {
+              "category": "晴",
+              "values": {
+                "2022": {
+                  "accidents": 60,
+                  "deaths": 6,
+                  "injuries": 46
+                },
+                "2023": {
+                  "accidents": 66,
+                  "deaths": 6,
+                  "injuries": 50
+                },
+                "2024": {
+                  "accidents": 54,
+                  "deaths": 4,
+                  "injuries": 39
+                }
+              }
+            },
+            {
+              "category": "雨",
+              "values": {
+                "2022": {
+                  "accidents": 40,
+                  "deaths": 4,
+                  "injuries": 34
+                },
+                "2023": {
+                  "accidents": 48,
+                  "deaths": 5,
+                  "injuries": 40
+                },
+                "2024": {
+                  "accidents": 48,
+                  "deaths": 4,
+                  "injuries": 38
+                }
+              }
+            },
+            {
+              "category": "雪",
+              "values": {
+                "2022": {
+                  "accidents": 0,
+                  "deaths": 0,
+                  "injuries": 0
+                },
+                "2023": {
+                  "accidents": 6,
+                  "deaths": 1,
+                  "injuries": 6
+                },
+                "2024": {
+                  "accidents": 6,
+                  "deaths": 1,
+                  "injuries": 4
+                }
+              }
+            }
+          ]
+        },
+        "values": [
+          {
+            "year": 2022,
+            "category": "雨",
+            "label": "2022 雨",
+            "raw": 40,
+            "value": 40
+          },
+          {
+            "year": 2023,
+            "category": "雨",
+            "label": "2023 雨",
+            "raw": 48,
+            "value": 48
+          },
+          {
+            "year": 2024,
+            "category": "雨",
+            "label": "2024 雨",
+            "raw": 48,
+            "value": 48
+          }
+        ],
+        "unit": "起"
+      },
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 350\" role=\"img\" aria-label=\"雨类事故年度变化\" style=\"background:#111b1b;color:#f2e5cd;font-family:sans-serif\"><title>雨类事故年度变化</title><g fill=\"currentColor\"><text x=\"58\" y=\"18\" font-size=\"13\">事故起数（起）</text><path d=\"M58 270H780\" stroke=\"#bca16d\" opacity=\".25\"/><text x=\"50\" y=\"274\" text-anchor=\"end\" font-size=\"11\">0</text><path d=\"M58 153H780\" stroke=\"#bca16d\" opacity=\".25\"/><text x=\"50\" y=\"157\" text-anchor=\"end\" font-size=\"11\">24</text><path d=\"M58 36H780\" stroke=\"#bca16d\" opacity=\".25\"/><text x=\"50\" y=\"40\" text-anchor=\"end\" font-size=\"11\">48</text><polyline points=\"178.33333333333331,75 419,36 659.6666666666666,36\" fill=\"none\" stroke=\"#e7c68c\" stroke-width=\"2\"/><circle cx=\"178.33333333333331\" cy=\"75\" r=\"4\" fill=\"#a4b9b2\"/><text x=\"178.33333333333331\" y=\"68\" text-anchor=\"middle\" font-size=\"13\">40</text><text x=\"178.33333333333331\" y=\"294\" text-anchor=\"middle\" font-size=\"11\">2022</text><text x=\"178.33333333333331\" y=\"311\" text-anchor=\"middle\" font-size=\"11\">雨</text><circle cx=\"419\" cy=\"36\" r=\"4\" fill=\"#a4b9b2\"/><text x=\"419\" y=\"29\" text-anchor=\"middle\" font-size=\"13\">48</text><text x=\"419\" y=\"294\" text-anchor=\"middle\" font-size=\"11\">2023</text><text x=\"419\" y=\"311\" text-anchor=\"middle\" font-size=\"11\">雨</text><circle cx=\"659.6666666666666\" cy=\"36\" r=\"4\" fill=\"#a4b9b2\"/><text x=\"659.6666666666666\" y=\"29\" text-anchor=\"middle\" font-size=\"13\">48</text><text x=\"659.6666666666666\" y=\"294\" text-anchor=\"middle\" font-size=\"11\">2024</text><text x=\"659.6666666666666\" y=\"311\" text-anchor=\"middle\" font-size=\"11\">雨</text><text x=\"780\" y=\"337\" font-size=\"11\" text-anchor=\"end\">年份 / 类别 · D02 demo-1.0 · 演示数据·非真实事故统计</text></g></svg>",
+      "observation": "2022—2024年雨类事故40、48、48起，末年数量持平。",
+      "at": 1797163415623,
+      "packageVersion": "demo-1.0",
+      "source": "课程组内部构造，demo-1.0；非外部统计来源"
+    },
+    {
+      "id": "chart-1797163417312",
+      "config": {
+        "table": "D02",
+        "year": "2024",
+        "category": "*",
+        "metric": "accidents",
+        "measure": "share",
+        "type": "bar",
+        "title": "2024年天气事故构成"
+      },
+      "data": {
+        "table": {
+          "id": "D02",
+          "title": "天气分类汇总",
+          "dimension": "天气",
+          "years": [
+            2022,
+            2023,
+            2024
+          ],
+          "metrics": [
+            "accidents",
+            "deaths",
+            "injuries"
+          ],
+          "unit": {
+            "accidents": {
+              "label": "事故起数",
+              "unit": "起"
+            },
+            "deaths": {
+              "label": "死亡人数",
+              "unit": "人"
+            },
+            "injuries": {
+              "label": "受伤人数",
+              "unit": "人"
+            }
+          },
+          "grain": "年度 × 天气",
+          "scope": "虚构教学区域·全部已登记事故",
+          "source": "课程组内部构造，demo-1.0；非外部统计来源",
+          "note": "天气按事故登记主天气分类；2022年雪类事故确为0，不能用作同比分母。 各类别互斥；同表类别可加总；各表是同一总量的边际汇总，不含个案或联合分布。",
+          "rows": [
+            {
+              "category": "晴",
+              "values": {
+                "2022": {
+                  "accidents": 60,
+                  "deaths": 6,
+                  "injuries": 46
+                },
+                "2023": {
+                  "accidents": 66,
+                  "deaths": 6,
+                  "injuries": 50
+                },
+                "2024": {
+                  "accidents": 54,
+                  "deaths": 4,
+                  "injuries": 39
+                }
+              }
+            },
+            {
+              "category": "雨",
+              "values": {
+                "2022": {
+                  "accidents": 40,
+                  "deaths": 4,
+                  "injuries": 34
+                },
+                "2023": {
+                  "accidents": 48,
+                  "deaths": 5,
+                  "injuries": 40
+                },
+                "2024": {
+                  "accidents": 48,
+                  "deaths": 4,
+                  "injuries": 38
+                }
+              }
+            },
+            {
+              "category": "雪",
+              "values": {
+                "2022": {
+                  "accidents": 0,
+                  "deaths": 0,
+                  "injuries": 0
+                },
+                "2023": {
+                  "accidents": 6,
+                  "deaths": 1,
+                  "injuries": 6
+                },
+                "2024": {
+                  "accidents": 6,
+                  "deaths": 1,
+                  "injuries": 4
+                }
+              }
+            }
+          ]
+        },
+        "values": [
+          {
+            "year": 2024,
+            "category": "晴",
+            "label": "2024 晴",
+            "raw": 54,
+            "value": 50
+          },
+          {
+            "year": 2024,
+            "category": "雨",
+            "label": "2024 雨",
+            "raw": 48,
+            "value": 44.44444444444444
+          },
+          {
+            "year": 2024,
+            "category": "雪",
+            "label": "2024 雪",
+            "raw": 6,
+            "value": 5.555555555555555
+          }
+        ],
+        "unit": "%"
+      },
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 350\" role=\"img\" aria-label=\"2024年天气事故构成\" style=\"background:#111b1b;color:#f2e5cd;font-family:sans-serif\"><title>2024年天气事故构成</title><g fill=\"currentColor\"><text x=\"58\" y=\"18\" font-size=\"13\">事故起数（%） · 分母为同表同年全部类别合计</text><path d=\"M58 270H780\" stroke=\"#bca16d\" opacity=\".25\"/><text x=\"50\" y=\"274\" text-anchor=\"end\" font-size=\"11\">0</text><path d=\"M58 153H780\" stroke=\"#bca16d\" opacity=\".25\"/><text x=\"50\" y=\"157\" text-anchor=\"end\" font-size=\"11\">25</text><path d=\"M58 36H780\" stroke=\"#bca16d\" opacity=\".25\"/><text x=\"50\" y=\"40\" text-anchor=\"end\" font-size=\"11\">50</text><rect x=\"110.94666666666664\" y=\"36\" width=\"134.77333333333334\" height=\"234\" fill=\"#e7c68c\" opacity=\".85\"/><text x=\"178.33333333333331\" y=\"29\" text-anchor=\"middle\" font-size=\"13\">50</text><text x=\"178.33333333333331\" y=\"294\" text-anchor=\"middle\" font-size=\"11\">2024</text><text x=\"178.33333333333331\" y=\"311\" text-anchor=\"middle\" font-size=\"11\">晴</text><rect x=\"351.61333333333334\" y=\"62\" width=\"134.77333333333334\" height=\"208\" fill=\"#a4b9b2\" opacity=\".85\"/><text x=\"419\" y=\"55\" text-anchor=\"middle\" font-size=\"13\">44.44</text><text x=\"419\" y=\"294\" text-anchor=\"middle\" font-size=\"11\">2024</text><text x=\"419\" y=\"311\" text-anchor=\"middle\" font-size=\"11\">雨</text><rect x=\"592.28\" y=\"244\" width=\"134.77333333333334\" height=\"26\" fill=\"#bda5a0\" opacity=\".85\"/><text x=\"659.6666666666666\" y=\"237\" text-anchor=\"middle\" font-size=\"13\">5.56</text><text x=\"659.6666666666666\" y=\"294\" text-anchor=\"middle\" font-size=\"11\">2024</text><text x=\"659.6666666666666\" y=\"311\" text-anchor=\"middle\" font-size=\"11\">雪</text><text x=\"780\" y=\"337\" font-size=\"11\" text-anchor=\"end\">年份 / 类别 · D02 demo-1.0 · 演示数据·非真实事故统计</text></g></svg>",
+      "observation": "晴类50%、雨类44.44%、雪类5.56%，描述构成而非个体风险。",
+      "at": 1797163417313,
+      "packageVersion": "demo-1.0",
+      "source": "课程组内部构造，demo-1.0；非外部统计来源"
+    }
+  ],
+  "chain": {
+    "tableA": "D02",
+    "tableB": "D03",
+    "comparison": {
+      "table": "D02",
+      "category": "雨",
+      "metric": "accidents",
+      "year": 2024,
+      "previousYear": 2023,
+      "previous": 48,
+      "current": 48,
+      "value": 0,
+      "text": "0.00%",
+      "unit": "起",
+      "packageVersion": "demo-1.0"
+    },
+    "observation": "雨类事故48起持平，道路分类合计减少；两表总量可核对。",
+    "explanation": "可能涉及交通暴露、天气分布、治理或登记方式变化，不能据此确定原因。",
+    "limitation": "边际表不能合成雨天公路事故数，没有暴露量不能算个体风险。",
+    "further": "需要个案交叉资料、交通量与登记口径变更说明。",
+    "at": 1797163506052,
+    "packageVersion": "demo-1.0"
+  },
+  "notes": {
+    "chartObservation": "晴类50%、雨类44.44%、雪类5.56%，描述构成而非个体风险。",
+    "observation": "雨类事故48起持平，道路分类合计减少；两表总量可核对。",
+    "explanation": "可能涉及交通暴露、天气分布、治理或登记方式变化，不能据此确定原因。",
+    "limitation": "边际表不能合成雨天公路事故数，没有暴露量不能算个体风险。",
+    "further": "需要个案交叉资料、交通量与登记口径变更说明。",
+    "decision": "修正",
+    "decisionReason": "雨类40、48、48起，末年没有继续增加，原来的持续增长判断不成立。",
+    "conclusion": "D02雨类2024年事故48起与2023年相同，同比为0%；构成比约44.44%，全体事故由120降至108。数量与构成的变化不能等同天气条件下的个体风险。现有边际表不足以确定原因。",
+    "suggestion": "核对登记口径，补充天气与道路的个案交叉表及交通暴露量，再评估治理方向。",
+    "summary": "用原表、两图与同比修正生活印象，明确登记数量、构成和风险的区别。",
+    "selfRating": "基本完成",
+    "reflection": "折线上的48与48让我重新核对持续增长的说法，下一步需要真实暴露量和交叉记录。"
+  },
+  "attachment": {
+    "name": "sample-personal-report.txt",
+    "size": 2477,
+    "type": "text/plain",
+    "sha256": "97017e54346fda07d44c64da74fb86885cae49f699fb6302140d4616a4f6dd73",
+    "contentBase64": "5ryU56S65pWw5o2uwrfpnZ7nnJ/lrp7kuovmlYXnu5/orqEKCuS4quS6uuiwg+afpeWNtyDCtyDpmYjmmI7ov5wKCuaVsOaNruWMhe+8mmRlbW8tMS4wCgrliJ3liKTvvJrmiJHpooTliKTpm6jnsbvnmbvorrDkuovmlYXotbfmlbDpgJDlubTlop7liqDjgIIKCuWIneWIpOeQhueUse+8mui/meaYr+eUn+a0u+e7j+mqjOeMnOaDs++8jOmcgOimgeWOn+ihqOmqjOivgeOAggoK5omA6ZyA6K+B5o2u77ya6ZyA6KaB5aSp5rCU5YiG57G75ZCE5bm05LqL5pWF5pWw44CB5oC75pWw5LiO5Y+j5b6E6K+05piO77yM5bm26KGl5YWF5Lqk6YCa5pq06Zyy6YeP44CCCgrlpITnkIbvvJrkv67mraPvvJvpm6jnsbs0MOOAgTQ444CBNDjotbfvvIzmnKvlubTmsqHmnInnu6fnu63lop7liqDvvIzljp/mnaXnmoTmjIHnu63lop7plb/liKTmlq3kuI3miJDnq4vjgIIKCue7k+iuuu+8mkQwMumbqOexuzIwMjTlubTkuovmlYU0OOi1t+S4jjIwMjPlubTnm7jlkIzvvIzlkIzmr5TkuLowJe+8m+aehOaIkOavlOe6pjQ0LjQ0Je+8jOWFqOS9k+S6i+aVheeUsTEyMOmZjeiHszEwOOOAguaVsOmHj+S4juaehOaIkOeahOWPmOWMluS4jeiDveetieWQjOWkqeawlOadoeS7tuS4i+eahOS4quS9k+mjjumZqeOAgueOsOaciei+uemZheihqOS4jei2s+S7peehruWumuWOn+WboOOAggoK5bu66K6u77ya5qC45a+555m76K6w5Y+j5b6E77yM6KGl5YWF5aSp5rCU5LiO6YGT6Lev55qE5Liq5qGI5Lqk5Y+J6KGo5Y+K5Lqk6YCa5pq06Zyy6YeP77yM5YaN6K+E5Lyw5rK755CG5pa55ZCR44CCCgrmgLvnu5PvvJrnlKjljp/ooajjgIHkuKTlm77kuI7lkIzmr5Tkv67mraPnlJ/mtLvljbDosaHvvIzmmI7noa7nmbvorrDmlbDph4/jgIHmnoTmiJDlkozpo47pmannmoTljLrliKvjgIIKCkQwMSAvIGRlbW8tMS4wIC8g5YWo6YOo5LqL5pWFIC8gMjAyM+W5tCAvIOS6i+aVhei1t+aVsCAxMjDotbfvvJvlubTluqbnmbvorrDkuovmlYXmgLvorqHvvIzljZXkvY3otbfvvJvmsqHmnInkurrlj6PmiJbkuqTpgJrph4/liIbmr43jgILvvJvmnaXmupDvvJror77nqIvnu4TlhoXpg6jmnoTpgKDvvIxkZW1vLTEuMO+8m+mdnuWklumDqOe7n+iuoeadpea6kAoKRDAyIC8gZGVtby0xLjAgLyDpm6ggLyAyMDI05bm0IC8g5LqL5pWF6LW35pWwIDQ46LW377yb55m76K6w5Li75aSp5rCU5Li66Zuo55qE5LqL5pWFNDjotbfvvIzmmK8xMDjotbflhajpg6jkuovmlYXnmoTkuIDpg6jliIbjgILvvJvmnaXmupDvvJror77nqIvnu4TlhoXpg6jmnoTpgKDvvIxkZW1vLTEuMO+8m+mdnuWklumDqOe7n+iuoeadpea6kAoK6Zuo57G75LqL5pWF5bm05bqm5Y+Y5YyW77yaMjAyMiDpm6ggNDDotbfvvJsyMDIzIOmbqCA0OOi1t++8mzIwMjQg6ZuoIDQ46LW377yb6KeC5a+f77yaMjAyMuKAlDIwMjTlubTpm6jnsbvkuovmlYU0MOOAgTQ444CBNDjotbfvvIzmnKvlubTmlbDph4/mjIHlubPjgIIKCjIwMjTlubTlpKnmsJTkuovmlYXmnoTmiJDvvJoyMDI0IOaZtCA1MCXvvJsyMDI0IOmbqCA0NC40NCXvvJsyMDI0IOmbqiA1LjU2Je+8m+inguWvn++8muaZtOexuzUwJeOAgembqOexuzQ0LjQ0JeOAgembquexuzUuNTYl77yM5o+P6L+w5p6E5oiQ6ICM6Z2e5Liq5L2T6aOO6Zmp44CCCgror4Hmja7pk77vvJp7InRhYmxlQSI6IkQwMiIsInRhYmxlQiI6IkQwMyIsImNvbXBhcmlzb24iOnsidGFibGUiOiJEMDIiLCJjYXRlZ29yeSI6IumbqCIsIm1ldHJpYyI6ImFjY2lkZW50cyIsInllYXIiOjIwMjQsInByZXZpb3VzWWVhciI6MjAyMywicHJldmlvdXMiOjQ4LCJjdXJyZW50Ijo0OCwidmFsdWUiOjAsInRleHQiOiIwLjAwJSIsInVuaXQiOiLotbciLCJwYWNrYWdlVmVyc2lvbiI6ImRlbW8tMS4wIn0sIm9ic2VydmF0aW9uIjoi6Zuo57G75LqL5pWFNDjotbfmjIHlubPvvIzpgZPot6/liIbnsbvlkIjorqHlh4/lsJHvvJvkuKTooajmgLvph4/lj6/moLjlr7njgIIiLCJleHBsYW5hdGlvbiI6IuWPr+iDvea2ieWPiuS6pOmAmuaatOmcsuOAgeWkqeawlOWIhuW4g+OAgeayu+eQhuaIlueZu+iusOaWueW8j+WPmOWMlu+8jOS4jeiDveaNruatpOehruWumuWOn+WboOOAgiIsImxpbWl0YXRpb24iOiLovrnpmYXooajkuI3og73lkIjmiJDpm6jlpKnlhazot6/kuovmlYXmlbDvvIzmsqHmnInmmrTpnLLph4/kuI3og73nrpfkuKrkvZPpo47pmanjgIIiLCJmdXJ0aGVyIjoi6ZyA6KaB5Liq5qGI5Lqk5Y+J6LWE5paZ44CB5Lqk6YCa6YeP5LiO55m76K6w5Y+j5b6E5Y+Y5pu06K+05piO44CCIiwiYXQiOjE3OTcxNjM1MDYwNTIsInBhY2thZ2VWZXJzaW9uIjoiZGVtby0xLjAifQoK6Ieq6K+E77ya5Z+65pys5a6M5oiQ77yb5oqY57q/5LiK55qENDjkuI40OOiuqeaIkemHjeaWsOaguOWvueaMgee7reWinumVv+eahOivtOazle+8jOS4i+S4gOatpemcgOimgeecn+WunuaatOmcsumHj+WSjOS6pOWPieiusOW9leOAggoK6Ieq6K+EMjAl77yL5Y+M5biINjAl77yLQUkyMCXvvJvmraPlvI/ph4/ooajlvoXooaXvvIzliIbmlbDlvoXor4TjgII=",
+    "at": 1797163542052
+  },
+  "aiChat": [
+    {
+      "role": "user",
+      "text": "同比遇到上期为0应如何表示？",
+      "at": 1797163412763
+    },
+    {
+      "role": "assistant",
+      "text": "同比 =（本期数－上期数）÷上期数×100%。先核对对象、范围、单位和年份。上期为0时百分比不定义；任一期缺失时保留缺失。",
+      "at": 1797163412763,
+      "gateway": "offline-method-demo"
+    }
+  ],
+  "log": [
+    {
+      "event": "一 · 落笔初判",
+      "at": 1797162972738
+    },
+    {
+      "event": "点炉入定 · 300秒无AI",
+      "at": 1797162985810
+    },
+    {
+      "event": "初判封存",
+      "at": 1797163316917
+    },
+    {
+      "event": "二 · 开卷核数",
+      "at": 1797163316917
+    },
+    {
+      "event": "摘录：D01 / demo-1.0 / 全部事故 / 2023年 / 事故起数 120起",
+      "at": 1797163373676
+    },
+    {
+      "event": "摘录：D02 / demo-1.0 / 雨 / 2024年 / 事故起数 48起",
+      "at": 1797163375070
+    },
+    {
+      "event": "三 · 落图见势",
+      "at": 1797163377657
+    },
+    {
+      "event": "保存证据图：雨类事故年度变化",
+      "at": 1797163415623
+    },
+    {
+      "event": "保存证据图：2024年天气事故构成",
+      "at": 1797163417313
+    },
+    {
+      "event": "四 · 联卷追因",
+      "at": 1797163441000
+    },
+    {
+      "event": "记录跨表与同比证据链",
+      "at": 1797163443827
+    },
+    {
+      "event": "记录跨表与同比证据链",
+      "at": 1797163506052
+    },
+    {
+      "event": "五 · 归案立论",
+      "at": 1797163506059
+    },
+    {
+      "event": "六 · 自评呈卷",
+      "at": 1797163508579
+    },
+    {
+      "event": "报告附卷：鉴往知来-个人报告.txt",
+      "at": 1797163509719
+    },
+    {
+      "event": "报告附卷：sample-personal-report.txt",
+      "at": 1797163542052
+    }
+  ],
+  "scores": {
+    "self": null,
+    "dualTeacher": null,
+    "ai": null,
+    "total": null,
+    "weights": [
+      20,
+      60,
+      20
+    ],
+    "rubricPending": true
+  }
+}

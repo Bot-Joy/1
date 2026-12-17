@@ -1,0 +1,4 @@
+{
+  "result": "{\"options\":[{\"value\":\"\",\"label\":\"请选择\"},{\"value\":\"01\",\"label\":\"图01 事故主要原因\"},{\"value\":\"03\",\"label\":\"图03 事故形态\"}],\"purposeReadonly\":true,\"mapping\":\"\",\"checks\":[\"数据范围与Excel范围一致\",\"标题与比较目的对应\",\"坐标及不同量纲分图\",\"图例与对象对应\",\"单位与分母清楚\",\"至少两点回到原表逐格核对\"]}",
+  "origin": "http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=5&trial=sixstage-qa-20261214"
+}

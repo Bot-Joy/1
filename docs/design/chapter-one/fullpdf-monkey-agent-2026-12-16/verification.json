@@ -1,0 +1,245 @@
+{
+  "httpChecks": [
+    {
+      "path": "/platform-v2/student.html",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/monkey-agent.js",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/data.js",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/chapter-pack.js",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/ch1-wuzhou.js",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/ch1-guanlan/index.html",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/ch1-guanlan/real-archives.js",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/ch1-guanlan/reports.js",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/ch1-guanlan/play.js",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/ch1-guanlan/embedded.css",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/ch1-guanlan/bridge.js",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/ch1-guanlan/assets/old-monkey-avatar.jpg",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/assets/ch1-reports/de/de-1970-2022.pdf",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/assets/ch1-reports/uk/uk-2016.pdf",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/assets/ch1-reports/us/us-2019.pdf",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/assets/ch1-reports/fr/fr-2021.pdf",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/assets/ch1-reports/intl/itf-2023.pdf",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/assets/ch1-reports/intl/itf-2017.pdf",
+      "status": 200
+    },
+    {
+      "path": "/platform-v2/assets/ch1-reports/intl/who-2023.pdf",
+      "status": 200
+    }
+  ],
+  "screenshots": [
+    "01-faqi-topbar-1305.png",
+    "02-faqi-topbar-1500.png",
+    "03-ch1-proof-de-1305.png",
+    "04-ch1-proof-de-1500.png",
+    "05-ch1-proof-de-itf2023-1305.png",
+    "06-ch1-proof-de-monkey-drawer-1305.png",
+    "07-ch1-proof-jp-1305.png",
+    "08-ch1-scale-1305.png",
+    "09-ch1-sit-noai-locked-1305.png",
+    "10-ch1-sit-pack-sealed-1305.png",
+    "11-home-topbar-faqi-sealed-1305.png",
+    "12-ch1-atlas-1305.png",
+    "15-ch1-pack-faqi-drawer-1305.png",
+    "13-ch1-report-1305.png",
+    "14-ch1-end-review-1305.png",
+    "16-faqi-mobile-390.png",
+    "17-ch1-proof-de-mobile-390.png",
+    "18-ch1-monkey-drawer-mobile-390.png"
+  ],
+  "checks": {
+    "legacyV3Compat": {
+      "scene": "proof",
+      "id": "de",
+      "legacyId": "br",
+      "hasDocs": true,
+      "mirrorKept": 1
+    },
+    "topbarFaqiChat": {
+      "msgCount": 4,
+      "logTop": "[顶栏法器] Road fatalities (killed wi…",
+      "quickCount": 4
+    },
+    "countryDocCounts": {
+      "totalCountries": 43,
+      "de": 12,
+      "deFirst": "de-1970-2022",
+      "deHasPageHash": false,
+      "dk": 19,
+      "uk": 18,
+      "us": 20,
+      "fr": 21,
+      "jp": 11,
+      "jpFirst": "itf-2023",
+      "se": 11,
+      "au": 11,
+      "za": 9
+    },
+    "deProof1305": {
+      "tabCount": 12,
+      "firstTab": "单国 1970—2022",
+      "secondTab": "ITF 2023",
+      "iframeSrc": "../assets/ch1-reports/de/de-1970-2022.pdf",
+      "hasPageHash": false,
+      "hasMirrorLens": false,
+      "hasSentenceBlock": false,
+      "hasDeskToolsBar": false,
+      "hasFullscreenLink": true,
+      "hasDownloadLink": true,
+      "gentleTip": "可用 Ctrl/Cmd+F 在整份 PDF 内搜索「Germany」定位章节，看不懂的外文可直接点右下角老猴子翻译",
+      "wbRatio": 0.628,
+      "wbHeight": 755,
+      "sideWidth": 439,
+      "fabVisible": true,
+      "sealAndFabOverlap": false
+    },
+    "floatingMonkeySync": {
+      "open": true,
+      "syncedMsgsFromTopbar": 4,
+      "drawerLeft": 899,
+      "pdfRight": 836,
+      "doesNotObscurePdf": true,
+      "afterFloatSendMsgs": 6
+    },
+    "jpProof1305": {
+      "tabCount": 11,
+      "first": "ITF 2023",
+      "last": "ITF 2013"
+    },
+    "meditationNoAiLock": {
+      "noAiActive": true,
+      "noAiMode": "ch1_meditate",
+      "topbarSealed": true,
+      "topbarAriaDisabled": "true",
+      "topbarSealStripVisible": true,
+      "packFaqiSealed": true,
+      "packOpenFaqiAttempt": false,
+      "agentSendBlocked": true,
+      "frameMonkeyHidden": true,
+      "frameMonkeyBtnCount": 0,
+      "frameMonkeyDrawerCount": 0
+    },
+    "postSealRestored": {
+      "noAiActive": false,
+      "topbarSealed": false,
+      "frameMonkeyRestored": true
+    },
+    "packFaqiSynced": {
+      "activeTool": "faqi",
+      "hasForm": true,
+      "msgCount": 6
+    },
+    "endReviewClean": {
+      "scene": "end",
+      "done": true,
+      "hasOldMirrorText": false,
+      "fabVisible": true
+    },
+    "consoleErrorCount": 0,
+    "pageErrorCount": 0,
+    "consoleErrors": [],
+    "pageErrors": []
+  },
+  "viewports": [
+    {
+      "label": "faqi-topbar-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305
+    },
+    {
+      "label": "faqi-topbar-1500",
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500
+    },
+    {
+      "label": "ch1-proof-de-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "ch1-proof-de-1500",
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500,
+      "frameW": 1500,
+      "frameScrollW": 1500
+    },
+    {
+      "label": "faqi-mobile-390",
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390
+    },
+    {
+      "label": "ch1-proof-de-mobile-390",
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390,
+      "frameW": 390,
+      "frameScrollW": 390
+    },
+    {
+      "label": "ch1-monkey-drawer-mobile-390",
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390,
+      "frameW": 390,
+      "frameScrollW": 390
+    }
+  ]
+}

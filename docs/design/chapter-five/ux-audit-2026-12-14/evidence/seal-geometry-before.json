@@ -1,0 +1,11 @@
+{
+  "id": "3c6b8433-5629-41b5-8e27-af4a6f011ab7",
+  "ok": true,
+  "result": {
+    "result": "{\"frame\":{\"x\":0,\"y\":60,\"width\":897,\"height\":730,\"top\":60,\"right\":897,\"bottom\":790,\"left\":0},\"win\":[897,790],\"frameWin\":[897,730],\"scroll\":[0,0],\"hit\":null,\"scrollables\":[{\"tag\":\"NAV\",\"cls\":\"cabinet\",\"h\":589,\"sh\":1352}]}",
+    "origin": "http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=5&trial=ux-audit-worker-20261214"
+  },
+  "_meta": {
+    "runtimeId": "baee9dc6-2a74-4fac-8657-414847a1eff5"
+  }
+}

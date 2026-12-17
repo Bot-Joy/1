@@ -1,0 +1,236 @@
+{
+  "securityAndApi": {
+    "studentHtmlStatus": 200,
+    "envLocalStatus": 404,
+    "frontendSkLeakCount": 0,
+    "apiStatus": {
+      "ok": true,
+      "configured": true,
+      "provider": "deepseek",
+      "model": "deepseek-chat"
+    },
+    "gateLockedApi403": {
+      "httpStatus": 403,
+      "ok": false,
+      "error": "GATE_LOCKED",
+      "message": "资质门槛未通过，老猴子法器尚未启封。"
+    }
+  },
+  "screenshots": [
+    "01-intro-mission-1305.png",
+    "02-intro-mission-1500.png",
+    "03-intro-mission-390.png",
+    "04-gate-wrong-dual-buttons-1305.png",
+    "05-gate-wrong-390.png",
+    "06-topbar-faqi-copper-locked-1305.png",
+    "07-upload-monkey-copper-popover-1305.png",
+    "08-upload-lightbox-preview-1305.png",
+    "09-upload-workbench-1305.png",
+    "10-upload-workbench-1500.png",
+    "11-upload-workbench-390.png",
+    "12-gate-passed-unlocked-1305.png",
+    "13-monkey-drawer-empty-adas-1305.png",
+    "14-monkey-drawer-deepseek-reply-1305.png",
+    "15-review-scroll-top-1305.png",
+    "16-review-scroll-quiz-explanations-1305.png",
+    "17-review-scroll-1500.png",
+    "18-review-scroll-390.png",
+    "19-ch1-spotcheck-1305.png"
+  ],
+  "viewports": [
+    {
+      "label": "intro-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "intro-1500",
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500,
+      "frameW": 1500,
+      "frameScrollW": 1500
+    },
+    {
+      "label": "intro-390",
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390,
+      "frameW": 390,
+      "frameScrollW": 390
+    },
+    {
+      "label": "gate-wrong-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "gate-wrong-390",
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390,
+      "frameW": 390,
+      "frameScrollW": 390
+    },
+    {
+      "label": "upload-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "upload-1500",
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500,
+      "frameW": 1500,
+      "frameScrollW": 1500
+    },
+    {
+      "label": "upload-390",
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390,
+      "frameW": 390,
+      "frameScrollW": 390
+    },
+    {
+      "label": "review-1305",
+      "hostW": 1305,
+      "hostH": 863,
+      "hostScrollW": 1305,
+      "frameW": 1305,
+      "frameScrollW": 1305
+    },
+    {
+      "label": "review-1500",
+      "hostW": 1500,
+      "hostH": 863,
+      "hostScrollW": 1500,
+      "frameW": 1500,
+      "frameScrollW": 1500
+    },
+    {
+      "label": "review-390",
+      "hostW": 390,
+      "hostH": 844,
+      "hostScrollW": 390,
+      "frameW": 390,
+      "frameScrollW": 390
+    }
+  ],
+  "checks": {
+    "homeEntry": {
+      "status": "in_progress",
+      "hasProject3Topic": true
+    },
+    "introScroll": {
+      "allProject3SpecPresent": true,
+      "zeroOldCopy": true
+    },
+    "gateWrongDualButtons": {
+      "scene": "gate",
+      "questionCount": 5,
+      "gatePassed": false,
+      "gateBypassed": false,
+      "wrongIndices": [
+        1
+      ],
+      "hasHint": true,
+      "retryText": "重新作答 · 解锁老猴子\n→",
+      "bypassText": "暂不解锁 AI，直接进入上传页",
+      "retryInView": true,
+      "bypassInView": true,
+      "zeroSpoiler": true
+    },
+    "threeEndCopperLock": {
+      "ch3GateLocked": true,
+      "ch3GateBypassed": true,
+      "monkeyGateLocked": true,
+      "packGateLocked": true,
+      "packOpenFaqi": false,
+      "topbarFaqiLocked": {
+        "navLocked": true,
+        "btnText": "去补考资质门槛（解锁老猴子）"
+      }
+    },
+    "uploadPreview": {
+      "mainName": "电动汽车ADAS总体思维导图.png",
+      "mainImgOk": true,
+      "detailCount": 2,
+      "detailImgsOk": true,
+      "refCount": 2,
+      "bulkLen": 85,
+      "reflLen": 134
+    },
+    "reloadPersistenceBypassed": {
+      "scene": "upload",
+      "gatePassed": false,
+      "gateBypassed": true,
+      "mainName": "电动汽车ADAS总体思维导图.png",
+      "detailCount": 2,
+      "refCount": 2,
+      "bulkLen": 85,
+      "reflLen": 134,
+      "monkeyLocked": true
+    },
+    "gateRetestPassUnlock": {
+      "gatePassed": true,
+      "gateBypassed": false,
+      "returnScene": "upload",
+      "returnBtnText": "返回上传页继续\n→",
+      "monkeyLocked": false,
+      "ch3Locked": false,
+      "packLocked": false
+    },
+    "returnUploadPreserved": {
+      "scene": "upload",
+      "mainName": "电动汽车ADAS总体思维导图.png",
+      "detailCount": 2,
+      "refCount": 2,
+      "reflLen": 134,
+      "monkeyLocked": false
+    },
+    "liveDeepSeekAdas": {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "latencyMs": 3680,
+      "replyPreview": "道安天命人，且看这「感知—决策—执行」三层，老朽为你拆解清楚。\n\n## 一、感知层（Perception）——「眼耳鼻舌」\n负责采集车内外环境信息，输出原始信号或目标列表：\n- **传感器**：摄像头（视觉/车道线/交通标志）、毫米波雷达（测距测速）、激光雷达 LiDAR（3D 点云）、超声波雷达（近距泊车）、GNSS",
+      "quickPromptsHiddenAfterChat": true
+    },
+    "packFaqiSync": {
+      "msgs": 2,
+      "opened": true
+    },
+    "reviewScrollAndUnlockCh4": {
+      "scene": "end",
+      "submitted": true,
+      "mainImgOk": true,
+      "detailCards": 2,
+      "quizExplanationCount": 5,
+      "hasStdAnswer": true,
+      "hasNextBtn": true,
+      "ch3Status": "completed",
+      "ch4Status": "unlocked"
+    },
+    "legacyV5Compat": {
+      "migratedSchema": 6,
+      "preservedReflection": true
+    },
+    "chapter1SpotCheck": {
+      "scene": "home",
+      "hasTitle": true
+    },
+    "consoleErrorCount": 0,
+    "consoleErrors": [],
+    "final8906HttpStatus": 200
+  }
+}

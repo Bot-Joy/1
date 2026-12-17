@@ -1,0 +1,274 @@
+{
+  "status": "passed",
+  "schemaVersion": 5,
+  "pathA": {
+    "staleV4ResetToV5Scene0": true,
+    "jadeBeads": [
+      "序 · 雨夜受命",
+      "一 · 门槛资质",
+      "二 · 宣传语追问",
+      "三 · 拼知识图谱",
+      "四 · 自评呈卷",
+      "终 · 辨伪归真"
+    ],
+    "verdictFailVerified": true,
+    "completedWithoutAiAndUnlockedCh4": true
+  },
+  "pathB": {
+    "footerRestartVerified": true,
+    "dualAiSyncedAndAntiSpoiler": true,
+    "progressive3LayerRevealVerified": {
+      "st0": 0,
+      "st1": 1,
+      "st2": 2,
+      "st3": 3,
+      "revisitKeepsLayer": true,
+      "reloadPreservesLayers": true,
+      "zeroSealSpoilerInBoard": true
+    },
+    "radialMindMapMetrics": {
+      "paths": 9,
+      "pills": 4,
+      "leaves": 5
+    },
+    "chapter4UnlockedAndOpened": true
+  },
+  "ch1Regression": {
+    "hasMission": true,
+    "overflow": false,
+    "broken": [],
+    "noAiTag": "打坐 · 禁字诀",
+    "sealText": "禁",
+    "gateLocked": false,
+    "ch1Overflow340": false,
+    "ch1StorageUnchanged": true
+  },
+  "totalAudits": 23,
+  "singleScreenDesktopChecks": [
+    {
+      "label": "00-opening@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 520,
+        "bottom": 564,
+        "right": 257,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "00-opening@1305",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 512,
+        "bottom": 557,
+        "right": 238,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "00-mission-scroll@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 553,
+        "bottom": 597,
+        "right": 1242,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "00-mission-scroll@1305",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 549,
+        "bottom": 593,
+        "right": 1139,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "01-threshold-fail@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 467,
+        "bottom": 512,
+        "right": 677,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "01-threshold-q1@1500",
+      "stageScrollH": 808,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 535,
+        "bottom": 580,
+        "right": 1062,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "01-threshold-pass@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 467,
+        "bottom": 512,
+        "right": 677,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "02-initial-sealed@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 602,
+        "bottom": 646,
+        "right": 1380,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "02-after-step1-layer1@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 601,
+        "bottom": 646,
+        "right": 1380,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "02-after-step2-layer2@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 601,
+        "bottom": 646,
+        "right": 1380,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "02-step3-all-revealed-seal@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 601,
+        "bottom": 646,
+        "right": 1380,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "02-step3-all-revealed-seal@1305",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 601,
+        "bottom": 646,
+        "right": 1195,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "03-radial-mindmap@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 704,
+        "bottom": 748,
+        "right": 1396,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "03-radial-mindmap@1305",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 704,
+        "bottom": 748,
+        "right": 1211,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "04-self-eval-submit@1500",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 660,
+        "bottom": 716,
+        "right": 1383,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    },
+    {
+      "label": "04-self-eval-submit@1305",
+      "stageScrollH": 803,
+      "frameH": 803,
+      "primaryFit": {
+        "top": 660,
+        "bottom": 716,
+        "right": 1198,
+        "footerTop": 774,
+        "frameH": 803,
+        "visibleAboveFooter": true,
+        "overlapsFab": false
+      }
+    }
+  ],
+  "allAuditsPassed": true
+}

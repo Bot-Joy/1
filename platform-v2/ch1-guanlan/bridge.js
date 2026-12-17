@@ -4,8 +4,22 @@ function publishChapter() {
   if(MEDITATION_PROFILE){STAGE_HOST.receive(structuredClone(s));return;}
   const info = {
     started: !!s.started, sealed: s.sealed, skip: s.skip, done: s.done,
-    steps: STEP_LIST.map(st => ({ id: st.key, label: st.label,
-      disabled: !stepCanOpen(st.key), done: stepDoneStatus(st.key) })),
+    id: s.id, scene: s.scene, weighings: s.weighings.length,
+    gatePassed: gatePassed(),
+    gateAttempted: gateAttempted(),
+    gateBypassed: gateBypassed(),
+    gate: {
+      passed: gatePassed(),
+      attempted: gateAttempted(),
+      bypassed: gateBypassed(),
+      returnScene: getGateReturnScene()
+    },
+    steps: STEP_LIST.map(st => ({
+      id: st.key,
+      label: st.key === 'gate' && gateBypassed() ? '序 · 资质门槛（可补考解锁 AI）' : st.label,
+      disabled: !stepCanOpen(st.key),
+      done: stepDoneStatus(st.key)
+    })),
     currentStep: STEP_LIST.find(st => st.scenes.includes(s.scene))?.key,
     label: scenes[s.scene]?.[1]
   };
@@ -17,7 +31,15 @@ function publishChapter() {
 window.GuanlanStage = {
   go(key) {
     const st = STEP_LIST.find(item => item.key === key);
-    if (st && stepCanOpen(key)) jump(st.target());
+    if (!st || !stepCanOpen(key)) return;
+    if (key === 'gate') {
+      openGateFromScene(s.scene);
+      return;
+    }
+    jump(st.target());
+  },
+  openGateForRetest() {
+    return openGateFromScene(s.scene);
   },
   tools: openTools,
   pause(value) {
@@ -36,10 +58,17 @@ window.GuanlanStage = {
   snapshot: () => structuredClone(s)
 };
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && parent.DaoanChapterPack.getState()?.curtainOpen) {
-    event.preventDefault(); event.stopImmediatePropagation();
-    parent.DaoanChapterPack.setCurtain(false);
-    return;
+  if (event.key === 'Escape') {
+    if (window.GuanlanMonkey?.isOpen?.()) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      window.GuanlanMonkey.close();
+      return;
+    }
+    if (parent.DaoanChapterPack.getState()?.curtainOpen) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      parent.DaoanChapterPack.setCurtain(false);
+      return;
+    }
   }
   if (event.key === 'Tab' && !event.isComposing && !event.ctrlKey && !event.altKey && !event.metaKey &&
       !event.target.closest('input,textarea,select,[contenteditable]')) {
@@ -53,4 +82,9 @@ addEventListener('pagehide', () => {
   STAGE_HOST.persist(s, true);
 });
 GuanlanStage.sound();
+document.addEventListener('click', event => {
+  const link = event.target.closest('[data-report-country]');
+  if (!link) return;
+  parent.DaoanCh1.openReports(link.dataset.reportCountry);
+});
 publishChapter();

@@ -162,7 +162,7 @@
     document.getElementById('projSubtabs').innerHTML=STEPS.map(([id,label])=>`<button type="button" class="sub-btn ${step===id?'active':''}" data-sub="${id}" onclick="DaoanCh6.go('${id}')" ${!canOpen(id)||!!lockedStep()&&lockedStep()!==id?'disabled':''}>${label}</button>`).join('');
     const body=document.getElementById('projBody');
     if(step==='meditate'&&!game.submittedId&&!inspectReceipt){
-      if(!frame){frame=document.createElement('iframe');frame.id='ch6MeditationStage';frame.title='卷六个人首判 · 卷一雪夜打坐舞台';frame.className='ch6-meditation-frame';frame.src='ch1-guanlan/index.html';frame.addEventListener('load',()=>{frameReady=true;const p=global.DaoanChapterPack.getState();pause(!!p.curtainOpen||!!p.activeTool);});}
+      if(!frame){frame=document.createElement('iframe');frame.id='ch6MeditationStage';frame.title='卷六个人首判 · 卷一雪夜打坐舞台';frame.className='ch6-meditation-frame';frame.src='ch1-guanlan/index.html?v=20261217-merge';frame.addEventListener('load',()=>{frameReady=true;const p=global.DaoanChapterPack.getState();pause(!!p.curtainOpen||!!p.activeTool);});}
       if(frame.parentElement!==body)body.replaceChildren(frame);
     }else{if(frame?.isConnected){frame.remove();frame=null;frameReady=false;}body.innerHTML=`<div class="ch6-stage ch6-stage--${step}${game.submittedId||inspectReceipt?' ch6-stage--completed':step==='soul'&&!game.solemn.completed?' ch6-stage--solemn':''}">${loadError?note(esc(loadError)):(game.submittedId||inspectReceipt)&&step!=='qual'?receipt():({brief,qual:()=>global.DaoanQualification.render(6),evidence,standards,hearing,verdict,soul})[step]()}</div>`;}
     if(inspecting){

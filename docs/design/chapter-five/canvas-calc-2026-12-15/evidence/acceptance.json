@@ -1,0 +1,48 @@
+{
+  "canvas-teacher": {
+    "oldKeys": 35,
+    "console": {
+      "entries": [],
+      "truncated": false
+    },
+    "completed": true
+  },
+  "ordinary": {
+    "oldKeys": 35,
+    "console": {
+      "entries": [],
+      "truncated": false
+    },
+    "completed": true
+  },
+  "all-doubt": {
+    "oldKeys": 35,
+    "console": {
+      "entries": [],
+      "truncated": false
+    },
+    "completed": true
+  },
+  "final-build": {
+    "oldKeys": 35,
+    "console": {
+      "entries": [],
+      "truncated": false
+    },
+    "completed": true
+  },
+  "finalProjection": {
+    "rawLines": 3,
+    "submittedLines": 2,
+    "isolatedLines": 1,
+    "submitted03Card": false,
+    "submitted03Chart": false
+  },
+  "screenshots": 29,
+  "reportLinksExist": true,
+  "sourceHashMatches": true,
+  "completeTrend": {
+    "1305": true,
+    "1500": true
+  }
+}

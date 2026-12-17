@@ -24,6 +24,7 @@
     sync(id);
     if(global.state?.view==='project'&&global.state.activeChapterId===id)global.renderProject();
     global.updateChrome?.();
+    global.DaoanMonkeyAgent?.notifyLockChange?.();
   }
   function remember(id){
     if(inspecting(id))return Promise.resolve();

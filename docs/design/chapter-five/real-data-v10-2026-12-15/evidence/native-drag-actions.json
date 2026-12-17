@@ -1,0 +1,1217 @@
+[
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797329995.837662,
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1500",
+      "--height",
+      "863"
+    ],
+    "at": 1797329996.1578398,
+    "effects": {}
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797329996.79174,
+    "effects": {}
+  },
+  {
+    "args": [
+      "focus",
+      "--element",
+      "@e1063"
+    ],
+    "at": 1797329997.3073568,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Enter"
+    ],
+    "at": 1797329997.789706,
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- image",
+          "- Iframe \"卷五 · 数据侦探\" [ref=e712]",
+          "  - generic",
+          "    - generic",
+          "      - StaticText \"影神图鉴点亮进度 \"",
+          "      - StaticText \"（21/21）\"",
+          "      - StaticText \"已验 21 · 存疑 0 · 未验 0\"",
+          "      - button \"勘数算盘\" [expanded=false, ref=e1131]",
+          "    - main",
+          "      - generic",
+          "        - StaticText \"教师独立样例 · 不计入学生存档\"",
+          "        - button \"1 案前预判\" [ref=e1132]",
+          "        - button \"2 验图绘卷\" [ref=e1133]",
+          "        - button \"3 线索串联\" [ref=e1134]",
+          "        - button \"4 残卷拨雾\" [ref=e1135]",
+          "        - button \"5 定案复盘\" [ref=e1136]",
+          "        - button \"结局预览\" [ref=e1137]",
+          "        - button \"重置演示\" [ref=e1138]",
+          "        - button \"退出演示\" [ref=e1139]",
+          "      - sectionheader",
+          "        - paragraph",
+          "          - StaticText \"卷五 · 鉴往知来　/　一案一画布 · 自主取证\"",
+          "        - heading \"线索串联\" [level=1, ref=e1140]",
+          "      - navigation \"四案自由案板\" [ref=e1125]",
+          "        - button \"一 · 频数与致死背离 未探\" [ref=e1141]",
+          "          - StaticText \"一 · 频数与致死背离\"",
+          "          - StaticText \"未探\"",
+          "        - button \"二 · 初查与认定为何差5起 未探\" [ref=e1142]",
+          "          - StaticText \"二 · 初查与认定为何差5起\"",
+          "          - StaticText \"未探\"",
+          "        - button \"三 · 消失的36起去哪了 未探\" [ref=e1143]",
+          "          - StaticText \"三 · 消失的36起去哪了\"",
+          "          - StaticText \"未探\"",
+          "        - button \"四 · 无隔离与重点人车画像 未探\" [ref=e1144]",
+          "          - StaticText \"四 · 无隔离与重点人车画像\"",
+          "          - StaticText \"未探\"",
+          "      - article",
+          "        - strong",
+          "          - StaticText \"一 · 频数与致死背离\"",
+          "        - StaticText \"正面相撞44起致11死；坠车仅10起却致14死。为什么少见形态单起后果更重？\"",
+          "        - StaticText \"选择其他维度继续追查，边际统计能证明哪些关系？\"",
+          "        - button \"查案情原卷\" [ref=e1145]",
+          "      - group",
+          "        - DisclosureTriangle \"已入链线索匣 原卷与本人绘卷 · 点击上板 / 按住拖入 · 灰锁可复核\" [expanded=true]",
+          "          - StaticText \"已入链线索匣 原卷与本人绘卷 · 点击上板 / 按住拖入 · 灰锁可复核\"",
+          "        - navigation \"线索匣筛选\" [ref=e1146]",
+          "          - button \"全部\" [ref=e1150]",
+          "          - button \"本人Excel图\" [ref=e1151]",
+          "          - button \"时序分布\" [ref=e1152]",
+          "          - button \"道路设施\" [ref=e1153]",
+          "          - button \"形态原因\" [ref=e1154]",
+          "          - button \"人车伤亡\" [ref=e1155]",
+          "        - generic",
+          "          - button \"已上板 Excel图缩略图 本人Excel图 12 · 事故形态\" [ref=e1156]",
+          "            - StaticText \"已上板\"",
+          "            - image \"Excel图缩略图\"",
+          "            - StaticText \"本人Excel图 12 · 事故形态\"",
+          "          - button \"朱砂 原卷 01 · 统计月\" [ref=e1157]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 01 · 统计月\"",
+          "          - button \"朱砂 原卷 02 · 星期\" [ref=e1158]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 02 · 星期\"",
+          "          - button \"朱砂 原卷 03 · 24时\" [ref=e1159]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 03 · 24时\"",
+          "          - button \"朱砂 原卷 04 · 道路类型\" [ref=e1160]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 04 · 道路类型\"",
+          "          - button \"已上板 原卷 05 · 道路线形\" [ref=e1161]",
+          "            - StaticText \"已上板\"",
+          "            - StaticText \"原卷 05 · 道路线形\"",
+          "          - button \"朱砂 原卷 06 · 国省道路\" [ref=e1162]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 06 · 国省道路\"",
+          "          - button \"朱砂 原卷 07 · 路口路段类型\" [ref=e1163]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 07 · 路口路段类型\"",
+          "          - button \"朱砂 原卷 08 · 在道路横断面位置\" [ref=e1164]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 08 · 在道路横断面位置\"",
+          "          - button \"朱砂 原卷 09 · 路面结构\" [ref=e1165]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 09 · 路面结构\"",
+          "          - button \"朱砂 原卷 10 · 路侧防护设施\" [ref=e1166]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 10 · 路侧防护设施\"",
+          "          - button \"朱砂 原卷 11 · 道路物理隔离\" [ref=e1167]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 11 · 道路物理隔离\"",
+          "          - button \"朱砂 原卷 12 · 事故形态\" [ref=e1168]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 12 · 事故形态\"",
+          "          - button \"朱砂 原卷 13 · 事故形态同期比较\" [ref=e1169]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 13 · 事故形态同期比较\"",
+          "          - button \"朱砂 原卷 14 · 事故初查原因\" [ref=e1170]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 14 · 事故初查原因\"",
+          "          - button \"朱砂 原卷 15 · 事故认定原因\" [ref=e1171]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 15 · 事故认定原因\"",
+          "          - button \"朱砂 原卷 16 · 驾驶证种类\" [ref=e1172]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 16 · 驾驶证种类\"",
+          "          - button \"朱砂 原卷 17 · 驾龄\" [ref=e1173]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 17 · 驾龄\"",
+          "          - button \"朱砂 原卷 18 · 责任者交通方式\" [ref=e1174]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 18 · 责任者交通方式\"",
+          "          - button \"朱砂 原卷 19 · 车辆使用性质\" [ref=e1175]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 19 · 车辆使用性质\"",
+          "          - button \"朱砂 原卷 20 · 伤亡人员类型\" [ref=e1176]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 20 · 伤亡人员类型\"",
+          "          - button \"朱砂 原卷 21 · 伤亡人员年龄\" [ref=e1177]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 21 · 伤亡人员年龄\"",
+          "      - button \"一键整理\" [ref=e1126]",
+          "      - button \"撤销最后一条线\" [ref=e1127]",
+          "      - button \"取消选取\" [ref=e1128]",
+          "      - status",
+          "        - StaticText \"拖动卡片摆位；锚点拖线或点选两卡\"",
+          "      - generic \"本案自由画布\"",
+          "        - article \"本人Excel图 12 · 事故形态，方向键移动，回车选中牵线\" [ref=e1147]",
+          "          - sectionheader",
+          "            - StaticText \"绘卷 12 · 朱砂入链\"",
+          "            - button \"撤回本人Excel图 12 · 事故形态\" [ref=e1180]",
+          "              - StaticText \"×\"",
+          "          - button \"选中本人Excel图 12 · 事故形态牵线\" [ref=e1178]",
+          "            - heading \"事故形态\" [level=3, ref=e1181]",
+          "          - figure",
+          "            - button \"看大图 原卷12\" [ref=e1182]",
+          "              - image \"教师演示样例图 · 事故形态\"",
+          "          - sectionfooter",
+          "            - button \"查原卷\" [ref=e1183] hint=\"in:绘卷 12 · 朱砂入链 × 事故形态 ◆\"",
+          "            - button \"从本人Excel图 12 · 事故形态牵线\" [ref=e1184]",
+          "              - StaticText \"◆\"",
+          "        - article \"原卷 05 · 道路线形，方向键移动，回车选中牵线\" [ref=e1148]",
+          "          - sectionheader",
+          "            - StaticText \"原卷 05 · 朱砂入链\"",
+          "            - button \"撤回原卷 05 · 道路线形\" [ref=e1185]",
+          "              - StaticText \"×\"",
+          "          - button \"选中原卷 05 · 道路线形牵线\" [ref=e1179]",
+          "            - heading \"道路线形\" [level=3, ref=e1186]",
+          "          - generic",
+          "            - StaticText \"平直\"",
+          "            - generic",
+          "              - StaticText \"事故次数 50\"",
+          "              - button \"带入50到算盘\" [ref=e1189]",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"起\"",
+          "            - generic",
+          "              - StaticText \"死亡人数 7\""
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": true
+      }
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "at": 1797329998.091251,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return !!d.querySelector(\"main h1\")})())"
+    ],
+    "at": 1797329998.3902872,
+    "effects": {}
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797329999.229002,
+    "effects": {}
+  },
+  {
+    "args": [
+      "focus",
+      "--element",
+      "@e1153"
+    ],
+    "at": 1797329999.73579,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Enter"
+    ],
+    "at": 1797330000.223309,
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- image",
+          "- Iframe \"卷五 · 数据侦探\" [ref=e712]",
+          "  - generic",
+          "    - generic",
+          "      - StaticText \"影神图鉴点亮进度 \"",
+          "      - StaticText \"（21/21）\"",
+          "      - StaticText \"已验 21 · 存疑 0 · 未验 0\"",
+          "      - button \"勘数算盘\" [expanded=false, ref=e1204]",
+          "    - main",
+          "      - generic",
+          "        - StaticText \"教师独立样例 · 不计入学生存档\"",
+          "        - button \"1 案前预判\" [ref=e1205]",
+          "        - button \"2 验图绘卷\" [ref=e1206]",
+          "        - button \"3 线索串联\" [ref=e1207]",
+          "        - button \"4 残卷拨雾\" [ref=e1208]",
+          "        - button \"5 定案复盘\" [ref=e1209]",
+          "        - button \"结局预览\" [ref=e1210]",
+          "        - button \"重置演示\" [ref=e1211]",
+          "        - button \"退出演示\" [ref=e1212]",
+          "      - sectionheader",
+          "        - paragraph",
+          "          - StaticText \"卷五 · 鉴往知来　/　一案一画布 · 自主取证\"",
+          "        - heading \"线索串联\" [level=1, ref=e1213]",
+          "      - navigation \"四案自由案板\" [ref=e1198]",
+          "        - button \"一 · 频数与致死背离 未探\" [ref=e1214]",
+          "          - StaticText \"一 · 频数与致死背离\"",
+          "          - StaticText \"未探\"",
+          "        - button \"二 · 初查与认定为何差5起 未探\" [ref=e1215]",
+          "          - StaticText \"二 · 初查与认定为何差5起\"",
+          "          - StaticText \"未探\"",
+          "        - button \"三 · 消失的36起去哪了 未探\" [ref=e1216]",
+          "          - StaticText \"三 · 消失的36起去哪了\"",
+          "          - StaticText \"未探\"",
+          "        - button \"四 · 无隔离与重点人车画像 未探\" [ref=e1217]",
+          "          - StaticText \"四 · 无隔离与重点人车画像\"",
+          "          - StaticText \"未探\"",
+          "      - article",
+          "        - strong",
+          "          - StaticText \"一 · 频数与致死背离\"",
+          "        - StaticText \"正面相撞44起致11死；坠车仅10起却致14死。为什么少见形态单起后果更重？\"",
+          "        - StaticText \"选择其他维度继续追查，边际统计能证明哪些关系？\"",
+          "        - button \"查案情原卷\" [ref=e1218]",
+          "      - group",
+          "        - DisclosureTriangle \"已入链线索匣 原卷与本人绘卷 · 点击上板 / 按住拖入 · 灰锁可复核\" [expanded=true]",
+          "          - StaticText \"已入链线索匣 原卷与本人绘卷 · 点击上板 / 按住拖入 · 灰锁可复核\"",
+          "        - navigation \"线索匣筛选\" [ref=e1219]",
+          "          - button \"全部\" [ref=e1223]",
+          "          - button \"本人Excel图\" [ref=e1224]",
+          "          - button \"时序分布\" [ref=e1225]",
+          "          - button \"道路设施\" [ref=e1226]",
+          "          - button \"形态原因\" [ref=e1227]",
+          "          - button \"人车伤亡\" [ref=e1228]",
+          "        - generic",
+          "          - button \"朱砂 原卷 04 · 道路类型\" [ref=e1229]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 04 · 道路类型\"",
+          "          - button \"已上板 原卷 05 · 道路线形\" [ref=e1230]",
+          "            - StaticText \"已上板\"",
+          "            - StaticText \"原卷 05 · 道路线形\"",
+          "          - button \"朱砂 原卷 06 · 国省道路\" [ref=e1231]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 06 · 国省道路\"",
+          "          - button \"朱砂 原卷 07 · 路口路段类型\" [ref=e1232]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 07 · 路口路段类型\"",
+          "          - button \"朱砂 原卷 08 · 在道路横断面位置\" [ref=e1233]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 08 · 在道路横断面位置\"",
+          "          - button \"朱砂 原卷 09 · 路面结构\" [ref=e1234]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 09 · 路面结构\"",
+          "          - button \"朱砂 原卷 10 · 路侧防护设施\" [ref=e1235]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 10 · 路侧防护设施\"",
+          "          - button \"朱砂 原卷 11 · 道路物理隔离\" [ref=e1236]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 11 · 道路物理隔离\"",
+          "      - button \"一键整理\" [ref=e1199]",
+          "      - button \"撤销最后一条线\" [ref=e1200]",
+          "      - button \"取消选取\" [ref=e1201]",
+          "      - status",
+          "        - StaticText \"拖动卡片摆位；锚点拖线或点选两卡\"",
+          "      - generic \"本案自由画布\"",
+          "        - article \"本人Excel图 12 · 事故形态，方向键移动，回车选中牵线\" [ref=e1220]",
+          "          - sectionheader",
+          "            - StaticText \"绘卷 12 · 朱砂入链\"",
+          "            - button \"撤回本人Excel图 12 · 事故形态\" [ref=e1239]",
+          "              - StaticText \"×\"",
+          "          - button \"选中本人Excel图 12 · 事故形态牵线\" [ref=e1237]",
+          "            - heading \"事故形态\" [level=3, ref=e1240]",
+          "          - figure",
+          "            - button \"看大图 原卷12\" [ref=e1241]",
+          "              - image \"教师演示样例图 · 事故形态\"",
+          "          - sectionfooter",
+          "            - button \"查原卷\" [ref=e1242] hint=\"in:绘卷 12 · 朱砂入链 × 事故形态 ◆\"",
+          "            - button \"从本人Excel图 12 · 事故形态牵线\" [ref=e1243]",
+          "              - StaticText \"◆\"",
+          "        - article \"原卷 05 · 道路线形，方向键移动，回车选中牵线\" [ref=e1221]",
+          "          - sectionheader",
+          "            - StaticText \"原卷 05 · 朱砂入链\"",
+          "            - button \"撤回原卷 05 · 道路线形\" [ref=e1244]",
+          "              - StaticText \"×\"",
+          "          - button \"选中原卷 05 · 道路线形牵线\" [ref=e1238]",
+          "            - heading \"道路线形\" [level=3, ref=e1245]",
+          "          - generic",
+          "            - StaticText \"平直\"",
+          "            - generic",
+          "              - StaticText \"事故次数 50\"",
+          "              - button \"带入50到算盘\" [ref=e1248]",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"起\"",
+          "            - generic",
+          "              - StaticText \"死亡人数 7\"",
+          "              - button \"带入7到算盘\" [ref=e1249] hint=\"in:原卷 05 · 朱砂入链 × 道路线形 平直 事故次数 50起死亡人数 7↗人 一般坡 事\"",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"人\"",
+          "            - StaticText \"一般坡\"",
+          "            - generic",
+          "              - StaticText \"事故次数 32\"",
+          "              - button \"带入32到算盘\" [ref=e1250]",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"起\"",
+          "            - generic",
+          "              - StaticText \"死亡人数 7\"",
+          "              - button \"带入7到算盘\" [ref=e1251] hint=\"in:原卷 05 · 朱砂入链 × 道路线形 平直 事故次数 50起死亡人数 7↗人 一般坡 事\"",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"人\"",
+          "            - StaticText \"分母 事故次数 144起 / 死亡人数 50人\"",
+          "          - sectionfooter",
+          "            - button \"查原卷\" [ref=e1246] hint=\"in:原卷 05 · 朱砂入链 × 道路线形 平直 事故次数 50↗起死亡人数 7↗人 一般坡 \"",
+          "            - button \"从原卷 05 · 道路线形牵线\" [ref=e1247]",
+          "              - StaticText \"◆\"",
+          "      - LabelText",
+          "        - StaticText \"本案独立推论\"",
+          "        - textbox \"本案独立推论\" [ref=e1222]",
+          "      - button \"留存并下一案\" [ref=e1202]",
+          "      - button \"前往残卷拨雾 →\" [ref=e1203]",
+          "      - StaticText \"真实交警21表 · 本人Excel成图 · AI教官为离线规则 · 对勘并置材料，不判推论对错\"",
+          "- generic",
+          "  - banner",
+          "    - StaticText \"道安\"",
+          "    - LineBreak \"\\n\"",
+          "    - StaticText \"天命\"",
+          "    - StaticText \"卷五 · 鉴往知来\"",
+          "    - button \"← 首页\" [ref=e713]",
+          "    - navigation \"章节进度玉珠\" [ref=e714]",
+          "      - button \"案前预判\" [disabled, ref=e1193]",
+          "        - StaticText \"案前预判\"",
+          "      - button \"验图绘卷\" [ref=e1194]",
+          "        - StaticText \"验图绘卷\"",
+          "      - button \"线索串联\" [ref=e1195]",
+          "        - StaticText \"线索串联\"",
+          "      - button \"残卷拨雾\" [disabled, ref=e1196]",
+          "        - StaticText \"残卷拨雾\"",
+          "      - button \"定案复盘\" [disabled, ref=e1197]",
+          "        - StaticText \"定案复盘\"",
+          "    - button \"行囊 Tab\" [expanded=false, ref=e715]",
+          "      - StaticText \"行囊\"",
+          "      - StaticText \"Tab\"",
+          "    - button \"切换玄石音\" [ref=e716]",
+          "      - StaticText \"玄石音\""
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": true
+      }
+    }
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797330000.555285,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let e=d.querySelector(\"[data-chest=\\\"04\\\"]\"),r=e.getBoundingClientRect(),p=parent.document.querySelector(\"#jianwangStage\").getBoundingClientRect();return {x:r.x+r.width/2+p.x,y:r.y+r.height/2+p.y}})()})())"
+    ],
+    "at": 1797330000.855812,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let r=d.querySelector(\"#board\").getBoundingClientRect(),f=parent.document.querySelector(\"#jianwangStage\").getBoundingClientRect();return {x:r.x+r.width*.5+f.x,y:r.y+45+f.y}})()})())"
+    ],
+    "at": 1797330001.194892,
+    "effects": {}
+  },
+  {
+    "args": [
+      "mouse",
+      "move",
+      "--x",
+      "147.5",
+      "--y",
+      "469.34375"
+    ],
+    "at": 1797330001.701353,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "down",
+      "--x",
+      "147.5",
+      "--y",
+      "469.34375"
+    ],
+    "at": 1797330002.182396,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "move",
+      "--x",
+      "268.0",
+      "--y",
+      "494.94375"
+    ],
+    "at": 1797330002.668948,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "move",
+      "--x",
+      "388.5",
+      "--y",
+      "520.54375"
+    ],
+    "at": 1797330003.152183,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "move",
+      "--x",
+      "569.25",
+      "--y",
+      "558.94375"
+    ],
+    "at": 1797330003.6454809,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "move",
+      "--x",
+      "750.0",
+      "--y",
+      "597.34375"
+    ],
+    "at": 1797330004.125556,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "up",
+      "--x",
+      "750",
+      "--y",
+      "597.34375"
+    ],
+    "at": 1797330004.617602,
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- image",
+          "- Iframe \"卷五 · 数据侦探\" [ref=e712]",
+          "  - generic",
+          "    - generic",
+          "      - StaticText \"影神图鉴点亮进度 \"",
+          "      - StaticText \"（21/21）\"",
+          "      - StaticText \"已验 21 · 存疑 0 · 未验 0\"",
+          "      - button \"勘数算盘\" [expanded=false, ref=e1263]",
+          "    - main",
+          "      - generic",
+          "        - StaticText \"教师独立样例 · 不计入学生存档\"",
+          "        - button \"1 案前预判\" [ref=e1264]",
+          "        - button \"2 验图绘卷\" [ref=e1265]",
+          "        - button \"3 线索串联\" [ref=e1266]",
+          "        - button \"4 残卷拨雾\" [ref=e1267]",
+          "        - button \"5 定案复盘\" [ref=e1268]",
+          "        - button \"结局预览\" [ref=e1269]",
+          "        - button \"重置演示\" [ref=e1270]",
+          "        - button \"退出演示\" [ref=e1271]",
+          "      - sectionheader",
+          "        - paragraph",
+          "          - StaticText \"卷五 · 鉴往知来　/　一案一画布 · 自主取证\"",
+          "        - heading \"线索串联\" [level=1, ref=e1272]",
+          "      - navigation \"四案自由案板\" [ref=e1257]",
+          "        - button \"一 · 频数与致死背离 未探\" [ref=e1273]",
+          "          - StaticText \"一 · 频数与致死背离\"",
+          "          - StaticText \"未探\"",
+          "        - button \"二 · 初查与认定为何差5起 未探\" [ref=e1274]",
+          "          - StaticText \"二 · 初查与认定为何差5起\"",
+          "          - StaticText \"未探\"",
+          "        - button \"三 · 消失的36起去哪了 未探\" [ref=e1275]",
+          "          - StaticText \"三 · 消失的36起去哪了\"",
+          "          - StaticText \"未探\"",
+          "        - button \"四 · 无隔离与重点人车画像 未探\" [ref=e1276]",
+          "          - StaticText \"四 · 无隔离与重点人车画像\"",
+          "          - StaticText \"未探\"",
+          "      - article",
+          "        - strong",
+          "          - StaticText \"一 · 频数与致死背离\"",
+          "        - StaticText \"正面相撞44起致11死；坠车仅10起却致14死。为什么少见形态单起后果更重？\"",
+          "        - StaticText \"选择其他维度继续追查，边际统计能证明哪些关系？\"",
+          "        - button \"查案情原卷\" [ref=e1277]",
+          "      - group",
+          "        - DisclosureTriangle \"已入链线索匣 原卷与本人绘卷 · 点击上板 / 按住拖入 · 灰锁可复核\" [expanded=true]",
+          "          - StaticText \"已入链线索匣 原卷与本人绘卷 · 点击上板 / 按住拖入 · 灰锁可复核\"",
+          "        - navigation \"线索匣筛选\" [ref=e1278]",
+          "          - button \"全部\" [ref=e1283]",
+          "          - button \"本人Excel图\" [ref=e1284]",
+          "          - button \"时序分布\" [ref=e1285]",
+          "          - button \"道路设施\" [ref=e1286]",
+          "          - button \"形态原因\" [ref=e1287]",
+          "          - button \"人车伤亡\" [ref=e1288]",
+          "        - generic",
+          "          - button \"已上板 原卷 04 · 道路类型\" [ref=e1289]",
+          "            - StaticText \"已上板\"",
+          "            - StaticText \"原卷 04 · 道路类型\"",
+          "          - button \"已上板 原卷 05 · 道路线形\" [ref=e1290]",
+          "            - StaticText \"已上板\"",
+          "            - StaticText \"原卷 05 · 道路线形\"",
+          "          - button \"朱砂 原卷 06 · 国省道路\" [ref=e1291]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 06 · 国省道路\"",
+          "          - button \"朱砂 原卷 07 · 路口路段类型\" [ref=e1292]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 07 · 路口路段类型\"",
+          "          - button \"朱砂 原卷 08 · 在道路横断面位置\" [ref=e1293]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 08 · 在道路横断面位置\"",
+          "          - button \"朱砂 原卷 09 · 路面结构\" [ref=e1294]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 09 · 路面结构\"",
+          "          - button \"朱砂 原卷 10 · 路侧防护设施\" [ref=e1295]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 10 · 路侧防护设施\"",
+          "          - button \"朱砂 原卷 11 · 道路物理隔离\" [ref=e1296]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 11 · 道路物理隔离\"",
+          "      - button \"一键整理\" [ref=e1258]",
+          "      - button \"撤销最后一条线\" [ref=e1259]",
+          "      - button \"取消选取\" [ref=e1260]",
+          "      - status",
+          "        - StaticText \"拖动卡片摆位；锚点拖线或点选两卡\"",
+          "      - generic \"本案自由画布\"",
+          "        - article \"本人Excel图 12 · 事故形态，方向键移动，回车选中牵线\" [ref=e1279]",
+          "          - sectionheader",
+          "            - StaticText \"绘卷 12 · 朱砂入链\"",
+          "            - button \"撤回本人Excel图 12 · 事故形态\" [ref=e1300]",
+          "              - StaticText \"×\"",
+          "          - button \"选中本人Excel图 12 · 事故形态牵线\" [ref=e1297]",
+          "            - heading \"事故形态\" [level=3, ref=e1301]",
+          "          - figure",
+          "            - button \"看大图 原卷12\" [ref=e1302]",
+          "              - image \"教师演示样例图 · 事故形态\"",
+          "          - sectionfooter",
+          "            - button \"查原卷\" [ref=e1303] hint=\"in:绘卷 12 · 朱砂入链 × 事故形态 ◆\"",
+          "            - button \"从本人Excel图 12 · 事故形态牵线\" [ref=e1304]",
+          "              - StaticText \"◆\"",
+          "        - article \"原卷 05 · 道路线形，方向键移动，回车选中牵线\" [ref=e1280]",
+          "          - sectionheader",
+          "            - StaticText \"原卷 05 · 朱砂入链\"",
+          "            - button \"撤回原卷 05 · 道路线形\" [ref=e1305]",
+          "              - StaticText \"×\"",
+          "          - button \"选中原卷 05 · 道路线形牵线\" [ref=e1298]",
+          "            - heading \"道路线形\" [level=3, ref=e1306]",
+          "          - generic",
+          "            - StaticText \"平直\"",
+          "            - generic",
+          "              - StaticText \"事故次数 50\"",
+          "              - button \"带入50到算盘\" [ref=e1313]",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"起\"",
+          "            - generic",
+          "              - StaticText \"死亡人数 7\"",
+          "              - button \"带入7到算盘\" [ref=e1314] hint=\"in:原卷 05 · 朱砂入链 × 道路线形 平直 事故次数 50起死亡人数 7↗人 一般坡 事\"",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"人\"",
+          "            - StaticText \"一般坡\"",
+          "            - generic",
+          "              - StaticText \"事故次数 32\"",
+          "              - button \"带入32到算盘\" [ref=e1315] hint=\"in:原卷 05 · 朱砂入链 × 道路线形 平直 事故次数 50起死亡人数 7↗人 一般坡 事\"",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"起\"",
+          "            - generic",
+          "              - StaticText \"死亡人数 7\"",
+          "              - button \"带入7到算盘\" [ref=e1316] hint=\"in:原卷 05 · 朱砂入链 × 道路线形 平直 事故次数 50起死亡人数 7↗人 一般坡 事\"",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"人\"",
+          "            - StaticText \"分母 事故次数 144起 / 死亡人数 50人\"",
+          "          - sectionfooter",
+          "            - button \"查原卷\" [ref=e1307] hint=\"in:原卷 05 · 朱砂入链 × 道路线形 平直 事故次数 50↗起死亡人数 7↗人 一般坡 \"",
+          "            - button \"从原卷 05 · 道路线形牵线\" [ref=e1308]",
+          "              - StaticText \"◆\"",
+          "        - article \"原卷 04 · 道路类型，方向键移动，回车选中牵线\" [ref=e1281]",
+          "          - sectionheader",
+          "            - StaticText \"原卷 04 · 朱砂入链\"",
+          "            - button \"撤回原卷 04 · 道路类型\" [ref=e1309]",
+          "              - StaticText \"×\"",
+          "          - button \"选中原卷 04 · 道路类型牵线\" [ref=e1299]",
+          "            - heading \"道路类型\" [level=3, ref=e1310]",
+          "          - generic",
+          "            - StaticText \"其他路\"",
+          "            - generic",
+          "              - StaticText \"事故次数 51\"",
+          "              - button \"带入51到算盘\" [ref=e1317]",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"起\"",
+          "            - generic",
+          "              - StaticText \"死亡人数 32\"",
+          "              - button \"带入32到算盘\" [ref=e1318] hint=\"in:原卷 04 · 朱砂入链 × 道路类型 其他路 事故次数 51起死亡人数 32↗人 三级 \"",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"人\"",
+          "            - StaticText \"三级\"",
+          "            - generic",
+          "              - StaticText \"事故次数 35\""
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": true
+      }
+    }
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797330004.934696,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "at": 1797330005.226254,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "at": 1797330005.52999,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let e=d.querySelector(\"[data-card=\\\"04\\\"] .card-handle span\"),r=e.getBoundingClientRect(),p=parent.document.querySelector(\"#jianwangStage\").getBoundingClientRect();return {x:r.x+r.width/2+p.x,y:r.y+r.height/2+p.y}})()})())"
+    ],
+    "at": 1797330005.824576,
+    "effects": {}
+  },
+  {
+    "args": [
+      "mouse",
+      "move",
+      "--x",
+      "661.99609375",
+      "--y",
+      "601.546875"
+    ],
+    "at": 1797330006.33678,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "down",
+      "--x",
+      "661.99609375",
+      "--y",
+      "601.546875"
+    ],
+    "at": 1797330006.8178,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "move",
+      "--x",
+      "625.99609375",
+      "--y",
+      "610.546875"
+    ],
+    "at": 1797330007.311123,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "move",
+      "--x",
+      "589.99609375",
+      "--y",
+      "619.546875"
+    ],
+    "at": 1797330007.799135,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "move",
+      "--x",
+      "541.99609375",
+      "--y",
+      "631.546875"
+    ],
+    "at": 1797330008.28497,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "up",
+      "--x",
+      "541.99609375",
+      "--y",
+      "631.546875"
+    ],
+    "at": 1797330008.7755089,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797330009.1069188,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "at": 1797330009.403782,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let e=d.querySelector(\"[data-card=\\\"chart:12\\\"] .line-anchor\"),r=e.getBoundingClientRect(),p=parent.document.querySelector(\"#jianwangStage\").getBoundingClientRect();return {x:r.x+r.width/2+p.x,y:r.y+r.height/2+p.y}})()})())"
+    ],
+    "at": 1797330009.6918452,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{let e=d.querySelector(\"[data-card=\\\"05\\\"] .card-handle span\"),r=e.getBoundingClientRect(),p=parent.document.querySelector(\"#jianwangStage\").getBoundingClientRect();return {x:r.x+r.width/2+p.x,y:r.y+r.height/2+p.y}})()})())"
+    ],
+    "at": 1797330009.9847791,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "at": 1797330010.282012,
+    "effects": {}
+  },
+  {
+    "args": [
+      "mouse",
+      "move",
+      "--x",
+      "321",
+      "--y",
+      "774.84375"
+    ],
+    "at": 1797330010.78294,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "down",
+      "--x",
+      "321",
+      "--y",
+      "774.84375"
+    ],
+    "at": 1797330011.269739,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "move",
+      "--x",
+      "498.49921875",
+      "--y",
+      "735.24375"
+    ],
+    "at": 1797330011.785475,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "move",
+      "--x",
+      "675.9984375",
+      "--y",
+      "695.64375"
+    ],
+    "at": 1797330012.265357,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "move",
+      "--x",
+      "897.8724609375",
+      "--y",
+      "646.14375"
+    ],
+    "at": 1797330012.745186,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "move",
+      "--x",
+      "1208.49609375",
+      "--y",
+      "576.84375"
+    ],
+    "at": 1797330013.234029,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "mouse",
+      "up",
+      "--x",
+      "1208.49609375",
+      "--y",
+      "576.84375"
+    ],
+    "at": 1797330013.737643,
+    "effects": {
+      "settled": true,
+      "page": {
+        "lines": [
+          "- image",
+          "- Iframe \"卷五 · 数据侦探\" [ref=e712]",
+          "  - generic",
+          "    - generic",
+          "      - StaticText \"影神图鉴点亮进度 \"",
+          "      - StaticText \"（21/21）\"",
+          "      - StaticText \"已验 21 · 存疑 0 · 未验 0\"",
+          "      - button \"勘数算盘\" [expanded=false, ref=e1332]",
+          "    - main",
+          "      - generic",
+          "        - StaticText \"教师独立样例 · 不计入学生存档\"",
+          "        - button \"1 案前预判\" [ref=e1333]",
+          "        - button \"2 验图绘卷\" [ref=e1334]",
+          "        - button \"3 线索串联\" [ref=e1335]",
+          "        - button \"4 残卷拨雾\" [ref=e1336]",
+          "        - button \"5 定案复盘\" [ref=e1337]",
+          "        - button \"结局预览\" [ref=e1338]",
+          "        - button \"重置演示\" [ref=e1339]",
+          "        - button \"退出演示\" [ref=e1340]",
+          "      - sectionheader",
+          "        - paragraph",
+          "          - StaticText \"卷五 · 鉴往知来　/　一案一画布 · 自主取证\"",
+          "        - heading \"线索串联\" [level=1, ref=e1341]",
+          "      - navigation \"四案自由案板\" [ref=e1326]",
+          "        - button \"一 · 频数与致死背离 已成链\" [ref=e1342]",
+          "          - StaticText \"一 · 频数与致死背离\"",
+          "          - StaticText \"已成链\"",
+          "        - button \"二 · 初查与认定为何差5起 未探\" [ref=e1343]",
+          "          - StaticText \"二 · 初查与认定为何差5起\"",
+          "          - StaticText \"未探\"",
+          "        - button \"三 · 消失的36起去哪了 未探\" [ref=e1344]",
+          "          - StaticText \"三 · 消失的36起去哪了\"",
+          "          - StaticText \"未探\"",
+          "        - button \"四 · 无隔离与重点人车画像 未探\" [ref=e1345]",
+          "          - StaticText \"四 · 无隔离与重点人车画像\"",
+          "          - StaticText \"未探\"",
+          "      - article",
+          "        - strong",
+          "          - StaticText \"一 · 频数与致死背离\"",
+          "        - StaticText \"正面相撞44起致11死；坠车仅10起却致14死。为什么少见形态单起后果更重？\"",
+          "        - StaticText \"选择其他维度继续追查，边际统计能证明哪些关系？\"",
+          "        - button \"查案情原卷\" [ref=e1346]",
+          "      - group",
+          "        - DisclosureTriangle \"已入链线索匣 原卷与本人绘卷 · 点击上板 / 按住拖入 · 灰锁可复核\" [expanded=true]",
+          "          - StaticText \"已入链线索匣 原卷与本人绘卷 · 点击上板 / 按住拖入 · 灰锁可复核\"",
+          "        - navigation \"线索匣筛选\" [ref=e1347]",
+          "          - button \"全部\" [ref=e1352]",
+          "          - button \"本人Excel图\" [ref=e1353]",
+          "          - button \"时序分布\" [ref=e1354]",
+          "          - button \"道路设施\" [ref=e1355]",
+          "          - button \"形态原因\" [ref=e1356]",
+          "          - button \"人车伤亡\" [ref=e1357]",
+          "        - generic",
+          "          - button \"已上板 原卷 04 · 道路类型\" [ref=e1358]",
+          "            - StaticText \"已上板\"",
+          "            - StaticText \"原卷 04 · 道路类型\"",
+          "          - button \"已上板 原卷 05 · 道路线形\" [ref=e1359]",
+          "            - StaticText \"已上板\"",
+          "            - StaticText \"原卷 05 · 道路线形\"",
+          "          - button \"朱砂 原卷 06 · 国省道路\" [ref=e1360]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 06 · 国省道路\"",
+          "          - button \"朱砂 原卷 07 · 路口路段类型\" [ref=e1361]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 07 · 路口路段类型\"",
+          "          - button \"朱砂 原卷 08 · 在道路横断面位置\" [ref=e1362]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 08 · 在道路横断面位置\"",
+          "          - button \"朱砂 原卷 09 · 路面结构\" [ref=e1363]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 09 · 路面结构\"",
+          "          - button \"朱砂 原卷 10 · 路侧防护设施\" [ref=e1364]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 10 · 路侧防护设施\"",
+          "          - button \"朱砂 原卷 11 · 道路物理隔离\" [ref=e1365]",
+          "            - StaticText \"朱砂\"",
+          "            - StaticText \"原卷 11 · 道路物理隔离\"",
+          "      - button \"一键整理\" [ref=e1327]",
+          "      - button \"撤销最后一条线\" [ref=e1328]",
+          "      - button \"取消选取\" [ref=e1329]",
+          "      - status",
+          "        - StaticText \"拖动卡片摆位；锚点拖线或点选两卡\"",
+          "      - generic \"本案自由画布\"",
+          "        - button \"对勘本人Excel图 12 · 事故形态与原卷 05 · 道路线形\" [ref=e1366]",
+          "          - StaticText \"对勘印\"",
+          "        - article \"本人Excel图 12 · 事故形态，方向键移动，回车选中牵线\" [ref=e1348]",
+          "          - sectionheader",
+          "            - StaticText \"绘卷 12 · 朱砂入链\"",
+          "            - button \"撤回本人Excel图 12 · 事故形态\" [ref=e1370]",
+          "              - StaticText \"×\"",
+          "          - button \"选中本人Excel图 12 · 事故形态牵线\" [ref=e1367]",
+          "            - heading \"事故形态\" [level=3, ref=e1371]",
+          "          - figure",
+          "            - button \"看大图 原卷12\" [ref=e1372]",
+          "              - image \"教师演示样例图 · 事故形态\"",
+          "          - sectionfooter",
+          "            - button \"查原卷\" [ref=e1373] hint=\"in:绘卷 12 · 朱砂入链 × 事故形态 ◆\"",
+          "            - button \"从本人Excel图 12 · 事故形态牵线\" [ref=e1374]",
+          "              - StaticText \"◆\"",
+          "        - article \"原卷 05 · 道路线形，方向键移动，回车选中牵线\" [ref=e1349]",
+          "          - sectionheader",
+          "            - StaticText \"原卷 05 · 朱砂入链\"",
+          "            - button \"撤回原卷 05 · 道路线形\" [ref=e1375]",
+          "              - StaticText \"×\"",
+          "          - button \"选中原卷 05 · 道路线形牵线\" [ref=e1368]",
+          "            - heading \"道路线形\" [level=3, ref=e1376]",
+          "          - generic",
+          "            - StaticText \"平直\"",
+          "            - generic",
+          "              - StaticText \"事故次数 50\"",
+          "              - button \"带入50到算盘\" [ref=e1383]",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"起\"",
+          "            - generic",
+          "              - StaticText \"死亡人数 7\"",
+          "              - button \"带入7到算盘\" [ref=e1384] hint=\"in:原卷 05 · 朱砂入链 × 道路线形 平直 事故次数 50起死亡人数 7↗人 一般坡 事\"",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"人\"",
+          "            - StaticText \"一般坡\"",
+          "            - generic",
+          "              - StaticText \"事故次数 32\"",
+          "              - button \"带入32到算盘\" [ref=e1385] hint=\"in:原卷 05 · 朱砂入链 × 道路线形 平直 事故次数 50起死亡人数 7↗人 一般坡 事\"",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"起\"",
+          "            - generic",
+          "              - StaticText \"死亡人数 7\"",
+          "              - button \"带入7到算盘\" [ref=e1386] hint=\"in:原卷 05 · 朱砂入链 × 道路线形 平直 事故次数 50起死亡人数 7↗人 一般坡 事\"",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"人\"",
+          "            - StaticText \"分母 事故次数 144起 / 死亡人数 50人\"",
+          "          - sectionfooter",
+          "            - button \"查原卷\" [ref=e1377] hint=\"in:原卷 05 · 朱砂入链 × 道路线形 平直 事故次数 50↗起死亡人数 7↗人 一般坡 \"",
+          "            - button \"从原卷 05 · 道路线形牵线\" [ref=e1378]",
+          "              - StaticText \"◆\"",
+          "        - article \"原卷 04 · 道路类型，方向键移动，回车选中牵线\" [ref=e1350]",
+          "          - sectionheader",
+          "            - StaticText \"原卷 04 · 朱砂入链\"",
+          "            - button \"撤回原卷 04 · 道路类型\" [ref=e1379]",
+          "              - StaticText \"×\"",
+          "          - button \"选中原卷 04 · 道路类型牵线\" [ref=e1369]",
+          "            - heading \"道路类型\" [level=3, ref=e1380]",
+          "          - generic",
+          "            - StaticText \"其他路\"",
+          "            - generic",
+          "              - StaticText \"事故次数 51\"",
+          "              - button \"带入51到算盘\" [ref=e1387]",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"起\"",
+          "            - generic",
+          "              - StaticText \"死亡人数 32\"",
+          "              - button \"带入32到算盘\" [ref=e1388] hint=\"in:原卷 04 · 朱砂入链 × 道路类型 其他路 事故次数 51起死亡人数 32↗人 三级 \"",
+          "                - StaticText \"↗\"",
+          "              - StaticText \"人\""
+        ],
+        "removedLines": 0,
+        "full": true,
+        "truncated": true
+      }
+    }
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "at": 1797330014.058273,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "at": 1797330014.358851,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "at": 1797330014.6577978,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{const w=d.defaultView,r=n=>{const b=n.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height,right:b.right,bottom:b.bottom}},trigger=d.querySelector('.counting-trigger'),tr=trigger&&r(trigger),overlap=(a,b)=>a.x<b.right&&a.right>b.x&&a.y<b.bottom&&a.bottom>b.y;return {width:w.innerWidth,overflow:d.documentElement.scrollWidth>w.innerWidth+1,trigger:tr,overlaps:tr?[...d.querySelectorAll('button,.case-guide,.canvas-empty,#lineStatus')].filter(n=>n!==trigger&&!n.closest('.atlas-progress')&&!n.closest('#countingPanel')).map(n=>({text:n.innerText,r:r(n)})).filter(n=>n.r.height&&n.r.bottom>d.querySelector('main').getBoundingClientRect().top&&n.r.y<d.querySelector('main').getBoundingClientRect().bottom).map(n=>({...n,r:{...n.r,y:Math.max(n.r.y,d.querySelector('main').getBoundingClientRect().top)}})).filter(n=>overlap(tr,n.r)):[],cards:[...d.querySelectorAll('.canvas-card')].map(n=>({key:n.dataset.card,card:r(n),body:r(n.querySelector('.card-data')),footer:r(n.querySelector('footer'))}))}})()})())"
+    ],
+    "at": 1797330014.952203,
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "at": 1797330016.642189,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "at": 1797330016.9596858,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(DaoanCh5.getState())"
+    ],
+    "at": 1797330017.261217,
+    "effects": {}
+  }
+]

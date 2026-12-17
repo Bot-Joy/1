@@ -1,0 +1,46 @@
+[
+  {
+    "id": "bbf9f827-2769-42df-b088-bc2d9d53c6c9",
+    "ok": true,
+    "result": {
+      "result": "{\"chapter\":3,\"body\":\"\",\"keys\":[\"daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Asixstage-qa-20261214\",\"daoan.jianwang.platform.v1:preview%3AT202601\",\"daoan_teacher_session\"]}",
+      "origin": "http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=2&trial=ch5-regression-20261214"
+    },
+    "_meta": {
+      "runtimeId": "baee9dc6-2a74-4fac-8657-414847a1eff5"
+    }
+  },
+  {
+    "id": "46ecb218-7ea2-4274-b2ca-58e909fb1a1c",
+    "ok": true,
+    "result": {
+      "result": "{\"chapter\":3,\"frame\":\"卷三 · 智行合一 · 六幕照妖辨伪舞台\",\"body\":\"\",\"keys\":[\"daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Asixstage-qa-20261214\",\"daoan.jianwang.platform.v1:preview%3AT202601\",\"daoan_teacher_session\",\"daoan.zhixing.platform.v1:preview%3AT202601\"]}",
+      "origin": "http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=3&trial=ch5-regression-20261214"
+    },
+    "_meta": {
+      "runtimeId": "baee9dc6-2a74-4fac-8657-414847a1eff5"
+    }
+  },
+  {
+    "id": "77e23955-39b3-4b03-96e1-f7b1e036b041",
+    "ok": true,
+    "result": {
+      "result": "{\"chapter\":3,\"body\":\"\",\"keys\":[\"daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Asixstage-qa-20261214\",\"daoan.jianwang.platform.v1:preview%3AT202601\",\"daoan_teacher_session\",\"daoan.zhixing.platform.v1:preview%3AT202601\"]}",
+      "origin": "http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=4&trial=ch5-regression-20261214"
+    },
+    "_meta": {
+      "runtimeId": "baee9dc6-2a74-4fac-8657-414847a1eff5"
+    }
+  },
+  {
+    "id": "0c6f7754-2e4a-46be-9e73-8f101d3020f9",
+    "ok": true,
+    "result": {
+      "result": "{\"chapter\":3,\"body\":\"\",\"keys\":[\"daoan.jianwang.platform.v2:preview%3AT202601%3Atrial%3Asixstage-qa-20261214\",\"daoan.jianwang.platform.v1:preview%3AT202601\",\"daoan_teacher_session\",\"daoan.zhixing.platform.v1:preview%3AT202601\"]}",
+      "origin": "http://127.0.0.1:8905/platform-v2/student.html?preview=teacher&chapter=6&trial=ch5-regression-20261214"
+    },
+    "_meta": {
+      "runtimeId": "baee9dc6-2a74-4fac-8657-414847a1eff5"
+    }
+  }
+]

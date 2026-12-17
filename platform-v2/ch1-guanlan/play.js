@@ -1,4 +1,4 @@
-/* 五洲观澜 · 散云图鉴（精修版）主交互状态机 · V2.1 个人项目定案 */
+/* 五洲观澜 · 散云图鉴（精修版）主交互状态机 · 43 国真实国际原典全量版 */
 // The same snow, incense, timer and seal engine can host another chapter's questions.
 const MEDITATION_PROFILE = window.frameElement?.id === 'ch6MeditationStage' ? parent.DaoanCh6.getMeditationProfile() : null;
 const STAGE_HOST = MEDITATION_PROFILE ? parent.DaoanCh6.meditationHost : parent.DaoanCh1;
@@ -6,7 +6,6 @@ const CONFIG = {
   // 全六章统一教学反馈红线：做题过程中彻底取消即时纠错，仅忠实记录学生原答，
   // 全部参考答案对照与解析统一于正式呈卷后的终幕回顾长卷揭晓。
   instantErrorHint: false,
-  // 长报告段落扩展挂点（供未来导入 1500+ 字真实官方报告直接注入左卷）
   extraReportSentences: []
 };
 window.GUANLAN_CONFIG = CONFIG;
@@ -15,16 +14,45 @@ const main = $('main');
 const dlg = $('#modal');
 const M = $('#modalBody');
 const C = id => COUNTRIES.find(c => c.id === id);
-const num = n => Number(n).toLocaleString('en-US');
-const rate = c => (c.deaths / c.pop * 1e5).toFixed(2);
+const num = n => (n === null || n === undefined || !Number.isFinite(Number(n))) ? '—' : Number(n).toLocaleString('en-US');
+const rate = c => (c?.ratePop && Number.isFinite(c.ratePop.value)) ? String(c.ratePop.raw) : '—';
 const clean = v => String(v ?? '').replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
+const realReportLink = (id = '', label = '进材料典籍库查原件 ↗') => `<button type="button" class="realReportLink" data-report-country="${id}">${label}</button>`;
+const pdfDirectLink = (ev, label) => ev?.href
+  ? `<a class="realReportLink pdfPageLink" href="${clean(ev.href)}" target="_blank" rel="noopener">${clean(label || `查原 PDF 第 ${ev.page} 页 ↗`)}</a>`
+  : '';
 
 const fresh = () => ({
   v: 3,
   scene: 'home',
   id: null,
+  gateAttempted: false,
+  gateBypassed: false,
+  gatePassed: false,
+  gate: {
+    answers: {},
+    wrongIndices: [],
+    attempts: 0,
+    attempted: false,
+    bypassed: false,
+    bypassedAt: null,
+    passed: false,
+    passedAt: null,
+    demoBypass: false,
+    returnScene: null
+  },
   proof: {},
-  aiUsage: { mirror: [], monkey: [] },
+  proofWork: {},
+  scaleWork: {
+    selectedMetric: 'pop100k',
+    defMatches: {},
+    numInput: '',
+    denInput: '',
+    factorInput: '',
+    calcInput: '',
+    weighedAt: null
+  },
+  aiUsage: { mirror: [], monkey: [], docs: [] },
   metric: null,
   den: null,
   weighings: [],
@@ -48,39 +76,102 @@ try {
   const saved = STAGE_HOST.loadForStage();
   if (saved && saved.v === 3) {
     const legacyMonkey = saved.aiUsage?.monkey || saved.aiUsage?.firefly || [];
-    s = { ...fresh(), ...saved, aiUsage: { mirror: saved.aiUsage?.mirror || [], monkey: legacyMonkey } };
+    const base = fresh();
+    const hasGateMeta = !!(
+      (saved.gate && typeof saved.gate === 'object') ||
+      typeof saved.gatePassed === 'boolean' ||
+      typeof saved.gateBypassed === 'boolean' ||
+      typeof saved.gateAttempted === 'boolean'
+    );
+    const isLegacyProgressed = !hasGateMeta && !!(
+      saved.done || saved.sealed || saved.id ||
+      (Array.isArray(saved.weighings) && saved.weighings.length > 0) ||
+      (saved.scene && !['home', 'gate'].includes(saved.scene))
+    );
+    const merged = {
+      ...base,
+      ...saved,
+      gate: {
+        ...base.gate,
+        ...(saved.gate && typeof saved.gate === 'object' ? saved.gate : {}),
+        answers: { ...(saved.gate?.answers || {}) },
+        wrongIndices: Array.isArray(saved.gate?.wrongIndices) ? saved.gate.wrongIndices.slice() : []
+      },
+      proofWork: saved.proofWork && typeof saved.proofWork === 'object' ? saved.proofWork : {},
+      scaleWork: {
+        ...base.scaleWork,
+        ...(saved.scaleWork && typeof saved.scaleWork === 'object' ? saved.scaleWork : {}),
+        defMatches: { ...(saved.scaleWork?.defMatches || {}) }
+      },
+      aiUsage: {
+        mirror: saved.aiUsage?.mirror || [],
+        monkey: legacyMonkey,
+        docs: Array.isArray(saved.aiUsage?.docs) ? saved.aiUsage.docs : []
+      }
+    };
+    if (saved.gatePassed === true) merged.gate.passed = true;
+    if (saved.gateAttempted === true || (merged.gate.attempts || 0) > 0) merged.gate.attempted = true;
+    if (saved.gateBypassed === true && !merged.gate.passed) merged.gate.bypassed = true;
+    if (merged.gate.passed) merged.gate.bypassed = false;
+    if (isLegacyProgressed && !merged.gate.passed) {
+      merged.gate.passed = true;
+      merged.gate.bypassed = false;
+      merged.gate.legacyCompat = true;
+    }
+    merged.gatePassed = !!merged.gate.passed;
+    merged.gateAttempted = !!(merged.gate.attempted || (merged.gate.attempts || 0) > 0);
+    merged.gateBypassed = !!(merged.gate.bypassed && !merged.gate.passed);
+    // 旧 v3 存档平滑兼容：若旧档抽中已清理的巴西/印度等无原表国家，保留旧档字段不毁坏，界面安全回退到有效真实国家
+    if (merged.id && !C(merged.id)) {
+      merged.legacyId = merged.legacyId || merged.id;
+      merged.id = ['home', 'draw'].includes(merged.scene) ? null : (COUNTRIES[0]?.id || 'de');
+    }
+    if (Array.isArray(merged.cleared)) {
+      const removed = merged.cleared.filter(cid => !C(cid));
+      if (removed.length) merged.legacyCleared = [...new Set([...(merged.legacyCleared || []), ...removed])];
+      merged.cleared = merged.cleared.filter(cid => !!C(cid));
+    }
+    if (merged.exam && !C(merged.exam)) merged.exam = merged.id;
+    s = merged;
   }
 } catch (_) {}
 
 // 瞬态 UI 状态（不污染存档）
 let packPausedAt = null;
 let toastTimer = null;
-let focusField = 0;
-let selection = -1;
-let monkeyOpen = false;
-let monkeyTopic = -1;
-let monkeyWhisper = '';
+let activeProofDocId = '';
+let floatMonkeyOpen = false;
+let monkeyGatePopOpen = false;
+let gateIdx = 0;
+let gateReviewOpen = false;
+let gateLastSubmittedAnswers = null;
+let proofStampNotice = '';
 let countryId = '';
 let lastCleared = '';
-let mirrorActive = false;
-let snapSentence = -1;
-let proofSection = 'all';
-let scrollSpyLockUntil = 0;
 let lastPointer = { x: 520, y: 380 };
 let scrollFresh = true;
+let gateScrollFresh = true;
 let slipFresh = false;
 let drawLock = false;
-let byCount = false;
+let pickerOpen = false;
+let pickerRegion = 'single';
+let scaleSubTab = 'define'; // 'define' | 'convert'
+let abacusOpen = false;
+let abacusExpr = '';
+let abacusResult = '';
+let scaleTrendIdx = -1;
+let rankMode = 'rate'; // 'rate' | 'count' | 'trend10y'
+let rankRegion = 'all';
 let uploading = false;
 let chimePlayed = false;
 let jinSealFresh = false;
 let jinSealTimer = null;
-let dragState = null;
 let lastScaleDrop = '';
 let scaleDropTimer = null;
 let tubeHold = null;
 let tubeSparkTimer = null;
 let tubeChargeRaf = null;
+let atlasRegion = 'all';
 let atlasDrawer = '';
 let atlasJustLocked = '';
 let atlasLockTimer = null;
@@ -90,81 +181,212 @@ let atlasCam = { scale: 1, tx: 0, ty: 0 };
 let atlasPan = null;
 let reportTab = 'body';
 let reportInlineTip = '';
+let reportExportNotice = '';
+let sessionFileBlobUrl = '';
 let endActiveStage = 'lot';
 let endScrollTab = 'summary';
 
 const own = () => C(s.id);
 const quiet = () => !!(s.started && !s.sealed);
 const waiting = () => s.skip ? 0 : Math.max(0, 300 - Math.floor(((packPausedAt ?? Date.now()) - (s.started || Date.now())) / 1000));
-const proofComplete = id => !!(id && [0, 1, 2, 3].every(i => s.proof[id]?.[i]));
+const proofFieldsFor = id => C(id)?.proofFields || [];
+
+function getCh1GateQuestions() {
+  const bank = window.DAOAN_GATE_QUIZ_BANK || parent.DAOAN_GATE_QUIZ_BANK;
+  return bank?.getChapter?.(1)?.questions || [];
+}
+
+function ensureGateState() {
+  if (!s.gate || typeof s.gate !== 'object') {
+    s.gate = {
+      answers: {},
+      wrongIndices: [],
+      attempts: 0,
+      attempted: false,
+      bypassed: false,
+      bypassedAt: null,
+      passed: false,
+      passedAt: null,
+      demoBypass: false,
+      returnScene: null
+    };
+  }
+  s.gate.answers = s.gate.answers && typeof s.gate.answers === 'object' ? s.gate.answers : {};
+  s.gate.wrongIndices = Array.isArray(s.gate.wrongIndices) ? s.gate.wrongIndices : [];
+  return s.gate;
+}
+
+function gatePassed() {
+  return !!s.gate?.passed;
+}
+
+function gateAttempted() {
+  return !!(s.gate?.attempted || (s.gate?.attempts || 0) > 0 || s.gateAttempted);
+}
+
+function gateBypassed() {
+  return !!(s.gate?.bypassed && !s.gate?.passed);
+}
+
+function gateCanEnterChapter() {
+  return gatePassed() || gateBypassed();
+}
+
+function getGateReturnScene() {
+  const rs = s.gate?.returnScene;
+  if (!rs || ['home', 'gate'].includes(rs)) return null;
+  if (rs === 'draw') return 'draw';
+  if (['proof', 'scale', 'sit', 'atlas', 'rank', 'report', 'end'].includes(rs)) {
+    return s.id ? rs : 'draw';
+  }
+  return null;
+}
+
+function getSceneLabel(sceneKey) {
+  return scenes[sceneKey]?.[1] || '刚才环节';
+}
+
+function gateAnswersDirtySinceSubmit() {
+  if (!gateLastSubmittedAnswers) return true;
+  const cur = s.gate?.answers || {};
+  const qs = getCh1GateQuestions();
+  return qs.some((_, i) => (cur[i] || '') !== (gateLastSubmittedAnswers[i] || ''));
+}
+
+function syncGateTopLevelFields() {
+  const g = ensureGateState();
+  if (g.passed) g.bypassed = false;
+  if ((g.attempts || 0) > 0) g.attempted = true;
+  s.gatePassed = !!g.passed;
+  s.gateAttempted = !!g.attempted;
+  s.gateBypassed = !!(g.bypassed && !g.passed);
+}
+
+function openGateFromScene(fromScene = s.scene) {
+  if (quiet()) {
+    toast('打坐即禁字诀 · 香未尽不可离席，请先独立完成三问。');
+    return false;
+  }
+  if (s.scene === 'proof') syncProofWorkFromDom();
+  const g = ensureGateState();
+  if (!gatePassed() && fromScene && !['home', 'gate'].includes(fromScene)) {
+    g.returnScene = fromScene;
+  }
+  monkeyGatePopOpen = false;
+  if (Array.isArray(g.wrongIndices) && g.wrongIndices.length > 0) {
+    gateIdx = g.wrongIndices[0];
+  }
+  if (s.scene === 'gate') {
+    redraw();
+    toast('当前已在资质门槛答题页，全对即可立即解锁老猴子。');
+    return true;
+  }
+  jump('gate', null);
+  return true;
+}
+
+function getProofWork(id) {
+  if (!id) return { trendStart: '', trendEnd: '', trendDir: '', trendSource: '', scopeNote: '', featuresNote: '', stampedAt: null };
+  s.proofWork = s.proofWork || {};
+  if (!s.proofWork[id]) {
+    s.proofWork[id] = { trendStart: '', trendEnd: '', trendDir: '', trendSource: '', scopeNote: '', featuresNote: '', stampedAt: null };
+  }
+  return s.proofWork[id];
+}
+
+function proofNoteFilledCount(id) {
+  const pw = s.proofWork?.[id];
+  if (!pw) return 0;
+  const hasTrend = !!((pw.trendStart?.trim() || pw.trendEnd?.trim()) && pw.trendDir);
+  const hasScope = !!(pw.scopeNote?.trim());
+  const hasFeat = !!(pw.featuresNote?.trim());
+  return (hasTrend ? 1 : 0) + (hasScope ? 1 : 0) + (hasFeat ? 1 : 0);
+}
+
+function proofNotesReady(id) {
+  return proofNoteFilledCount(id) === 3;
+}
+
+const proofComplete = id => {
+  if (!id) return false;
+  if (s.proofWork?.[id]?.stampedAt) return true;
+  // 向后兼容旧 v3 存档（曾用旧 4 玉符落印者仍可通行与复盘）
+  const fields = proofFieldsFor(id);
+  return !!(fields.length > 0 && fields.every((_, i) => s.proof[id]?.[i]));
+};
+
 const chosenWeigh = () => s.weighings.at(-1) || null;
 
-const fieldNames = ['统计年份', '死亡人数', '死亡定义', '人口分母'];
-const MONKEY_QA = [
-  {
-    q: '「30-day 口径是何意？」',
-    a: '30 日口径，指道路交通事故发生后三十日内因伤亡故者皆计入亡数。各国追踪界限有当场、七日、三十日之别——尺子长短不一，跨国对比前必先明口径，万不可盲目并榜。'
-  },
-  {
-    q: '「为何不可只看死亡总数？」',
-    a: '大国人众车繁，小国地狭人稀。单看死亡总数往往只见人口体量，不见出行险易；须以常住人口、车队规模或行驶里程作暴露分母，方能称出真实风险轻重。'
-  },
-  {
-    q: '「四证该如何自查？」',
-    a: '年份定其时，亡数定其果，口径定其界，分母定其基。四者各司其职、互不混代。老朽只解惑、不代笔，真数须由天命人亲手自左卷摘取。'
+function scalePartADone() {
+  return true;
+}
+
+function calcScaleTiltFromValue(val, mode = 'pop_div') {
+  const v = Number(val);
+  if (!Number.isFinite(v) || v <= 0) return -6.5;
+  if (mode === 'rate_to_million') {
+    const norm = v / 10;
+    return Number(Math.max(-5.8, Math.min(5.8, (norm - 6) * 0.42)).toFixed(2));
   }
-];
+  // 真实物理倾角映射（不暗示对错，仅按数值大小令天平呈不同倾斜角度）
+  return Number(Math.max(-5.8, Math.min(5.8, (v - 6) * 0.42)).toFixed(2));
+}
+
+function trendDirLabel(key) {
+  return TREND_DIRECTION_CHOICES.find(x => x.key === key)?.label || (key || '未选');
+}
+
+function indicatorLabel(key) {
+  return CORE_INDICATORS.find(x => x.key === key)?.title || (LEGACY_UNIT_LABELS[key] || key || '未选');
+}
+
+function indicatorDefOptionLabel(key) {
+  return INDICATOR_DEF_OPTIONS.find(x => x.key === key)?.label || '未选';
+}
+
+function predictionLabel(pred) {
+  if (!pred) return '未选';
+  const hit = PRED_CHOICES.find(x => x.key === pred);
+  if (hit) return hit.label;
+  if (C(pred)) return C(pred).name;
+  return LEGACY_COUNTRY_NAMES[pred] || pred;
+}
+
 const QUEST_META = [
-  { num: '壹', name: '译云', desc: '执青铜透雾镜照破外文摘录，亲手摘取四证并盖石兽印' },
-  { num: '贰', name: '归一', desc: '以青铜天平校准死亡率口径与分母，识破绝对数错觉' },
-  { num: '叁', name: '打坐静思', desc: '落禁字诀无 AI 独立静思，建议五分钟，可提前交答，写下洞见并预判最高国' },
-  { num: '肆', name: '散云拼图', desc: '暗漆经纬线框海图嵌拼五洲，嵌入一国，即可揭榜，余块自由收集并对照神州' }
+  { num: '序', name: '资质门槛 · 5 题启法', desc: '先完成 5 道基础题解锁老猴子（DeepSeek）辅助；首次未过可重考，也可暂不解锁 AI 直接入关并随时补考。' },
+  { num: '壹', name: '译云 · 原版 PDF 研读', desc: '抽取或自选 1 国翻阅完整原版 PDF，梳理近十年死亡人数趋势、统计口径与主要事故特点。' },
+  { num: '贰', name: '归一 · 统一尺子换算', desc: '用原件原始亡数与人口亲手换算「每 10 万人死亡率」，消除体量差异后再做跨国对比。' },
+  { num: '叁', name: '打坐 · 星图 · 呈交专题报告', desc: '无 AI 独立预判 → 43 国五洲星图横向对比 → 一键导出素材并上传 ≥5000 字项目专题报告。' }
 ];
 
 const STEP_LIST = [
-  { key: 'intro', label: '序 · 入卷领签', scenes: ['home', 'draw'], target: () => s.id ? 'draw' : 'home' },
+  { key: 'intro', label: '序 · 任务书', scenes: ['home'], target: () => 'home' },
+  { key: 'gate', label: '序 · 资质门槛', scenes: ['gate'], target: () => 'gate' },
+  { key: 'draw', label: '序 · 摇签', scenes: ['draw'], target: () => 'draw' },
   { key: 'proof', label: '一 · 译云', scenes: ['proof'], target: () => { resetProof(s.id); return 'proof'; } },
   { key: 'scale', label: '二 · 归一', scenes: ['scale'], target: () => 'scale' },
   { key: 'sit', label: '三 · 打坐静思', scenes: ['sit'], target: () => 'sit' },
   { key: 'atlas', label: '四 · 散云拼图', scenes: ['atlas', 'rank'], target: () => s.revealed ? 'rank' : 'atlas' },
-  { key: 'report', label: '五 · 个人提交', scenes: ['report'], target: () => 'report' },
+  { key: 'report', label: '五 · 个人呈卷', scenes: ['report'], target: () => 'report' },
   { key: 'end', label: '终 · 回顾长卷', scenes: ['end'], target: () => 'end' }
 ];
 
 function getBits(c) {
-  return [
-    '2023',
-    num(c.deaths) + ' deaths',
-    'within 30 days',
-    num(c.pop) + ' residents',
-    num(c.vehicles) + ' vehicles',
-    (c.vkm / 1e9).toFixed(c.vkm % 1e9 ? 1 : 0) + ' billion vehicle-km'
-  ];
+  return (c?.proofTokens || []).map(t => t.text);
 }
 
-function shortRuneVal(txt) {
+function shortRuneVal(txt, c = null) {
   if (!txt) return '';
+  if (c?.proofTokens) {
+    const tok = c.proofTokens.find(t => t.text === txt);
+    if (tok?.short) return tok.short;
+  }
   const sTxt = String(txt).trim();
-  if (/^\d{4}$/.test(sTxt)) return sTxt;
-  const dm = sTxt.match(/^([\d,]+)\s+deaths?$/i);
+  const yr = sTxt.match(/^(\d{4})\b/);
+  if (yr && sTxt.includes('full year')) return yr[1];
+  const dm = sTxt.match(/^([\d,]+)\s+fatalit/i);
   if (dm) return dm[1];
-  if (/within\s+30\s+days/i.test(sTxt)) return '30 days';
-  const pm = sTxt.match(/^([\d,]+)\s+residents?$/i);
-  if (pm) {
-    const val = Number(pm[1].replace(/,/g, ''));
-    if (val >= 1e9) return (val / 1e9).toFixed(2).replace(/\.00$/, '') + 'B';
-    if (val >= 1e6) return (val / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
-    return pm[1];
-  }
-  const vm = sTxt.match(/^([\d,]+)\s+vehicles?$/i);
-  if (vm) {
-    const val = Number(vm[1].replace(/,/g, ''));
-    if (val >= 1e6) return (val / 1e6).toFixed(1).replace(/\.0$/, '') + 'M车';
-    return vm[1];
-  }
-  const km = sTxt.match(/^([\d.]+)\s+billion\s+vehicle-km$/i);
-  if (km) return km[1] + 'B km';
-  return sTxt.length > 10 ? sTxt.slice(0, 9) + '…' : sTxt;
+  return sTxt.length > 11 ? sTxt.slice(0, 10) + '…' : sTxt;
 }
 
 function getSentences(c) {
@@ -178,15 +400,97 @@ function getSentences(c) {
       base.push({
         sec,
         en: typeof item.en === 'function' ? item.en : () => clean(item.en || ''),
-        zh: item.zh || '补充段落译注：供长篇官方报告阅读与核验使用。',
-        term: item.term || '长文背景段落：核对数据时请区分核心四证与背景说明。'
+        zh: item.zh || '补充段落译注：供官方报告阅读与核验使用。',
+        term: item.term || '长文背景段落：核对数据时请区分核心实证指标与背景说明。'
       });
     });
   }
   return base;
 }
 
+function getScopeTablets(c) {
+  const firstYr = c?.series?.[0]?.year || c?.latestYear || '';
+  const endYr = c?.latestYear || '';
+  return [
+    { key: 'scope30', title: '30天死亡口径', sub: '国际跨国可比基准', desc: '事故后 30 日内因伤死亡统一界限' },
+    { key: 'boundary', title: c?.scopeMeta?.boundaryTitle || '地域与版次边界', sub: '核查原表脚注口径', desc: c?.scopeMeta?.boundaryDesc || '核对终值、暂定值与地域范围' },
+    { key: 'series', title: `${firstYr}–${endYr} 纵轴`, sub: `${c?.series?.length || 0} 个完整自然年`, desc: c?.h1_2023 ? '完整年连线，2023 上半年暂定单列不混连' : '仅连接完整自然年，零估算插值' }
+  ];
+}
+
+function getScaleReading(c, metricKey, denKey) {
+  if (!c) return { valueText: '—', unitText: '待定尺度', sourceEv: null, note: '' };
+  const tab = getScopeTablets(c).find(x => x.key === denKey);
+  const scopeTag = tab ? tab.title : (LEGACY_UNIT_LABELS[denKey] || denKey || '');
+  if (metricKey === 'pop') {
+    if (c.ratePop) {
+      return {
+        valueText: c.ratePop.raw,
+        unitText: `${c.ratePop.unit}（${c.ratePop.year} 年实证）`,
+        sourceEv: c.ratePop.evidence,
+        note: `结合「${scopeTag}」核验：${c.name}最新完整年死亡 ${num(c.deaths)} 人（${c.latestYear} 年），原件披露每十万人口死亡率为 ${c.ratePop.raw}（${c.ratePop.year} 年）。`
+      };
+    }
+    if (c.rateMillion) {
+      return {
+        valueText: c.rateMillion.raw,
+        unitText: `${c.rateMillion.unit}（${c.rateMillion.year} 年实证）`,
+        sourceEv: c.rateMillion.evidence,
+        note: `结合「${scopeTag}」核验：${c.name}原件以每百万人口披露为 ${c.rateMillion.raw}（${c.rateMillion.year} 年）。`
+      };
+    }
+    return {
+      valueText: '原件未单列',
+      unitText: '零估算 · 不补数',
+      sourceEv: c.deathsEvidence,
+      note: `本批 46 份真实原件未单列${c.name}的每十万人口死亡率，仅保留 ${c.latestYear} 年死亡 ${num(c.deaths)} 人与「${scopeTag}」边界说明。`
+    };
+  }
+  if (metricKey === 'veh') {
+    if (c.rateVeh) {
+      return {
+        valueText: c.rateVeh.raw,
+        unitText: `${c.rateVeh.unit}（${c.rateVeh.year} 年实证）`,
+        sourceEv: c.rateVeh.evidence,
+        note: `结合「${scopeTag}」核验：${c.name}原件披露车辆风险率为 ${c.rateVeh.raw}（${c.rateVeh.unit}，${c.rateVeh.year} 年）；跨国比较时须留意「每万辆」与「每十万辆」量纲。`
+      };
+    }
+    return {
+      valueText: '原件未单列',
+      unitText: '该国未列车辆率表',
+      sourceEv: c.deathsEvidence,
+      note: `本批原件未单列${c.name}的注册机动车死亡率，恪守零估算原则不予补数。`
+    };
+  }
+  // dist: 里程风险率或近十年真实降幅
+  if (c.rateVkt) {
+    const chTxt = c.change10y ? `；${c.change10y.fromYear}→${c.change10y.toYear} 累计 ${c.change10y.pct > 0 ? '+' : ''}${c.change10y.pct}%` : '';
+    return {
+      valueText: c.rateVkt.raw,
+      unitText: `${c.rateVkt.unit}（${c.rateVkt.year} 年实证）`,
+      sourceEv: c.rateVkt.evidence,
+      note: `结合「${scopeTag}」核验：${c.name}里程风险率为 ${c.rateVkt.raw}（${c.rateVkt.unit}）${chTxt}。`
+    };
+  }
+  if (c.change10y) {
+    const sign = c.change10y.pct > 0 ? '+' : '';
+    return {
+      valueText: `${sign}${c.change10y.pct}%`,
+      unitText: `${c.change10y.fromYear}→${c.change10y.toYear} 完整年亡数变化`,
+      sourceEv: c.deathsEvidence,
+      note: `原件未单列${c.name}车公里风险率；按实证完整年序列（${c.change10y.fromYear} 年 ${num(c.change10y.fromVal)} 人 → ${c.change10y.toYear} 年 ${num(c.change10y.toVal)} 人）累计变化 ${sign}${c.change10y.pct}%。`
+    };
+  }
+  return {
+    valueText: num(c.deaths),
+    unitText: `${c.latestYear} 年全年死亡人数`,
+    sourceEv: c.deathsEvidence,
+    note: `已结合「${scopeTag}」记录该国实证基线。`
+  };
+}
+
 function save(event) {
+  syncGateTopLevelFields();
   if (event) s.log.push([new Date().toISOString(), event]);
   const stored = STAGE_HOST.persist(s);
   $('#saved').textContent = stored
@@ -217,66 +521,81 @@ function modal(html) {
 
 function originalText() {
   const w = chosenWeigh();
-  if (!w) return '尚未落砝称衡';
-  return `${w.value.toFixed(2)} ${UNITS[w.metric].label}（分母：${UNITS[w.den].den}）`;
+  if (!w) return '尚未换算称衡';
+  if (w.summary) return w.summary;
+  if (SCALE_METRICS[w.metric]) {
+    const rd = getScaleReading(own(), w.metric, w.den);
+    return `${SCALE_METRICS[w.metric].title}：${rd.valueText}（口径：${w.denLabel || w.den}）`;
+  }
+  const mLbl = LEGACY_UNIT_LABELS[w.metric] || w.metric || '自选尺度';
+  const vTxt = Number.isFinite(w.value) ? w.value.toFixed(2) : String(w.value ?? '—');
+  return `${vTxt} ${mLbl}（旧档保留）`;
+}
+
+function ownRefText(c = own()) {
+  if (!c) return '—';
+  if (c.ratePop) return `${c.ratePop.raw} 人/十万人口（${c.ratePop.year}）`;
+  if (c.rateMillion) return `${c.rateMillion.raw} 人/百万人口（${c.rateMillion.year}）`;
+  return `${num(c.deaths)} 人（${c.latestYear} 全年 · 无人口率原表）`;
 }
 
 function trackBar() {
   if (!own()) return '';
   return s.done
-    ? `<div class="trace">我的归一原答：<b>${clean(originalText())}</b><br>统一参考（另列）：<b>${rate(own())} 人 / 10万人</b></div>`
+    ? `<div class="trace">我的归一原答：<b>${clean(originalText())}</b><br>本国实证参考：<b>${clean(ownRefText())}</b></div>`
     : `<div class="trace">我的归一原答：<b>${clean(originalText())}</b></div>`;
 }
 
 let scrollFreshTimer = null;
 
+function getMonkeyTurnCount() {
+  const agentTurns = parent.DaoanMonkeyAgent?.getState?.()?.messages?.filter(m => m.role === 'user').length || 0;
+  return Math.max(s.aiUsage?.monkey?.length || 0, agentTurns);
+}
+
+function getOpenedDocCount() {
+  return Array.isArray(s.aiUsage?.docs) ? s.aiUsage.docs.length : 0;
+}
+
 function aiSummaryText() {
-  const m = s.aiUsage.mirror.length;
-  const k = s.aiUsage.monkey.length;
-  const ownSeals = s.id ? Object.keys(s.proof[s.id] || {}).length : 0;
+  const docsN = getOpenedDocCount();
+  const k = getMonkeyTurnCount();
+  const filled = s.id ? proofNoteFilledCount(s.id) : 0;
   const clearedCount = new Set(s.cleared).size;
-  return `透雾镜照雾 ${m} 次 · 请教老猴子 ${k} 次 · 本国四符落印 ${ownSeals} / 4 · 五洲嵌图 ${clearedCount} / 6`;
+  return `查阅原件 ${docsN} 份 · 老猴子对话 ${k} 次 · 译证归纳 ${filled}/3 项 · 五洲星图 ${clearedCount}/${COUNTRIES.length}`;
 }
 
 function syncProofTraceText() {
   const tr = $('.proofTrace');
-  if (tr) tr.textContent = `透雾镜照雾 ${s.aiUsage.mirror.length} 次 · 请教老猴子 ${s.aiUsage.monkey.length} 次`;
+  if (tr) tr.textContent = `已阅原件 ${getOpenedDocCount()} 份 · 老猴子对话 ${getMonkeyTurnCount()} 次`;
 }
 
-function logAiMirror(id, lineIdx) {
-  if (quiet() || s.done) return;
-  const exists = s.aiUsage.mirror.some(v => v.id === id && v.line === lineIdx);
-  if (!exists) {
-    s.aiUsage.mirror.push({ id, line: lineIdx, at: Date.now() });
-    save(`${C(id).name} 第${lineIdx + 1}句 · 青铜透雾镜照雾`);
+function logOpenedPdf(docId) {
+  if (!docId || s.done) return;
+  s.aiUsage = s.aiUsage || { mirror: [], monkey: [], docs: [] };
+  s.aiUsage.docs = Array.isArray(s.aiUsage.docs) ? s.aiUsage.docs : [];
+  if (!s.aiUsage.docs.includes(docId)) {
+    s.aiUsage.docs.push(docId);
+    save();
     syncProofTraceText();
   }
 }
 
-function onMirrorHoverSentence(lineIdx) {
-  if (!mirrorActive || s.scene !== 'proof') return;
-  logAiMirror(countryId || s.id, lineIdx);
-}
-
-function logAiMonkey(id, topicIdx) {
+function logAiMonkeyChat(question) {
   if (quiet() || s.done) return;
-  s.aiUsage.monkey.push({ id, topic: topicIdx, q: MONKEY_QA[topicIdx]?.q || '', at: Date.now() });
-  save(`${C(id).name} · 请教老猴子（${MONKEY_QA[topicIdx]?.q || '解惑'}）`);
+  const id = countryId || s.id;
+  s.aiUsage = s.aiUsage || { mirror: [], monkey: [], docs: [] };
+  s.aiUsage.monkey = Array.isArray(s.aiUsage.monkey) ? s.aiUsage.monkey : [];
+  s.aiUsage.monkey.push({ id: id || '', q: String(question || '').slice(0, 60), at: Date.now() });
+  save(`${C(id)?.name || '卷一'} · 向老猴子（DeepSeek）提问`);
   syncProofTraceText();
-}
-
-function deactivateMirror(withSound = false) {
-  const was = mirrorActive;
-  mirrorActive = false;
-  snapSentence = -1;
-  document.body.classList.remove('holdingMirror');
-  FX.setMirror(false);
-  if (was && withSound) SFX.play('mirrorReturn');
 }
 
 function stepDoneStatus(key) {
   switch (key) {
-    case 'intro': return !!s.id;
+    case 'intro': return gateCanEnterChapter() || s.scene !== 'home';
+    case 'gate': return gatePassed();
+    case 'draw': return !!s.id;
     case 'proof': return proofComplete(s.id);
     case 'scale': return s.weighings.length > 0;
     case 'sit': return !!s.sealed;
@@ -289,7 +608,9 @@ function stepDoneStatus(key) {
 
 function stepCanOpen(key) {
   if (quiet()) return key === 'sit';
-  if (key === 'intro') return true;
+  if (key === 'intro' || key === 'gate') return true;
+  if (!gateCanEnterChapter()) return false;
+  if (key === 'draw') return true;
   if (!s.id) return false;
   if (key === 'proof') return true;
   if (key === 'scale') return proofComplete(s.id);
@@ -302,13 +623,14 @@ function stepCanOpen(key) {
 
 const scenes = {
   home: ['opening', '卷一 · 散云图鉴', homeView],
+  gate: ['opening', '序 · 资质门槛', gateView],
   draw: ['draw', '序 · 摇签领命', drawView],
   proof: ['desk', '一 · 译云', proofView],
   scale: ['scale', '二 · 归一', scaleView],
   sit: ['snow', '三 · 打坐静思', sitView],
   atlas: ['opening', '四 · 散云拼图', atlasView],
   rank: ['opening', '四 · 破漆揭榜', rankView],
-  report: ['desk', '五 · 个人提交', reportView],
+  report: ['desk', '五 · 个人呈卷', reportView],
   end: ['opening', '终 · 回顾长卷', endView]
 };
 
@@ -318,18 +640,27 @@ function jump(nextScene, event, useInk = true) {
     toast('打坐即禁字诀 · 请先完成独立作答并封签，请先独立完成三问。');
     return;
   }
+  if (!gateCanEnterChapter() && !['home', 'gate'].includes(nextScene)) {
+    toast('请先完成入关 5 题资质门槛测试（首次未过亦可暂不解锁 AI 直接入关）。');
+    nextScene = 'gate';
+  }
   const doJump = () => {
-    deactivateMirror();
     FX.AtlasClouds.unmount();
     if (nextScene !== 'atlas') atlasDrawer = '';
+    if (nextScene !== 'draw') pickerOpen = false;
+    if (nextScene === 'scale') scaleTrendIdx = -1;
+    if (nextScene === 'sit' && !s.sealed) floatMonkeyOpen = false;
+    if (nextScene === 'gate') monkeyGatePopOpen = false;
     if (nextScene === 'report') {
       reportTab = 'body';
       reportInlineTip = '';
+      reportExportNotice = '';
     }
     if (nextScene === 'end') {
       endScrollTab = 'summary';
     }
     scrollFresh = nextScene === 'home';
+    gateScrollFresh = nextScene === 'gate';
     if (nextScene !== 'draw') slipFresh = false;
     if (dlg.open) dlg.close();
     s.scene = nextScene;
@@ -345,34 +676,65 @@ function jump(nextScene, event, useInk = true) {
   }
 }
 
+function syncMonkeyContextToHost() {
+  if(MEDITATION_PROFILE)return;
+  const agent = parent.DaoanMonkeyAgent;
+  if (!agent) return;
+  const c = C(countryId || s.id);
+  const doc = c ? getActiveDocument(c, activeProofDocId) : null;
+  agent.setContext({
+    chapterId: 1,
+    chapterVol: '卷一',
+    chapterTitle: '五洲观澜',
+    countryId: c?.id || '',
+    countryName: c?.name || '',
+    countryEn: c?.en || '',
+    activeFile: doc?.filename || '',
+    sceneLabel: scenes[s.scene]?.[1] || ''
+  });
+}
+
 function paint() {
   main.classList.remove('interacting');
   const [artKey, , fn] = scenes[s.scene] || scenes.home;
-  document.body.className = `${s.scene}${s.scene === 'draw' && s.id ? ' hasSlip' : ''}${s.low ? ' low' : ''}${quiet() ? ' silent' : ''}${mirrorActive ? ' holdingMirror' : ''}`;
+  document.body.className = `${s.scene}${s.scene === 'draw' && s.id ? ' hasSlip' : ''}${s.low ? ' low' : ''}${quiet() ? ' silent' : ''}`;
   $('#scene').style.backgroundImage = `url(${art[artKey]})`;
   $('#mode').textContent = s.skip ? '快速试玩 · 已跳过等待' : '';
   if (window.GuanlanStage) publishChapter();
   main.innerHTML = fn();
   afterMount();
+  syncMonkeyContextToHost();
+  syncFloatingMonkey();
   tick();
 }
 
 function redraw(focusAction) {
   main.classList.add('interacting');
   const pos = scrollY;
-  const prevProofScroll = $('#scrollBody')?.scrollTop || 0;
   const prevReportScroll = $('#reportScrollBody')?.scrollTop || 0;
   const prevEndScroll = $('#endScrollBody')?.scrollTop || 0;
+  const prevNotebookScroll = $('#proofNotebook')?.scrollTop || 0;
+  // 保持当前整份 PDF iframe 实例不断链，切趋势按钮或落章时零闪烁不丢阅读位置
+  let preservedPdfFrame = null;
+  if (s.scene === 'proof') {
+    const existing = $('#fullPdfFrame');
+    if (existing && existing.dataset.docId === activeProofDocId) {
+      preservedPdfFrame = existing;
+      existing.remove();
+    }
+  }
   const [, , fn] = scenes[s.scene];
   if (window.GuanlanStage) publishChapter();
   main.innerHTML = fn();
-  afterMount();
-  const sb = $('#scrollBody');
-  if (sb && prevProofScroll > 0) {
-    sb.scrollTop = prevProofScroll;
-    syncProofScrollViewport();
-    positionActiveProofGlosses();
+  if (preservedPdfFrame && s.scene === 'proof') {
+    const placeholder = $('#fullPdfFrame');
+    if (placeholder && placeholder.dataset.docId === preservedPdfFrame.dataset.docId) {
+      placeholder.replaceWith(preservedPdfFrame);
+    }
   }
+  afterMount();
+  const nb = $('#proofNotebook');
+  if (nb && prevNotebookScroll > 0) nb.scrollTop = prevNotebookScroll;
   const rsb = $('#reportScrollBody');
   if (rsb && prevReportScroll > 0) {
     rsb.scrollTop = prevReportScroll;
@@ -384,6 +746,8 @@ function redraw(focusAction) {
     syncEndScrollViewport();
   }
   scrollTo(0, pos);
+  syncMonkeyContextToHost();
+  syncFloatingMonkey();
   if (focusAction) {
     const b = main.querySelector(`[data-a="${focusAction}"]`) || document.querySelector(`[data-a="${focusAction}"]`);
     b?.focus({ preventScroll: true });
@@ -392,137 +756,6 @@ function redraw(focusAction) {
       if (r.top < 80 || r.bottom > innerHeight - 40) b.scrollIntoView({ block: 'center', behavior: s.low ? 'instant' : 'smooth' });
     }
   }
-}
-
-function syncProofSectionTabs(activeKey) {
-  proofSection = activeKey;
-  $$('.scrollTab').forEach(btn => {
-    const key = btn.dataset.a?.split('-')[1];
-    const isAct = key === activeKey;
-    btn.classList.toggle('active', isAct);
-    btn.setAttribute('aria-selected', String(isAct));
-  });
-}
-
-function syncProofScrollViewport() {
-  const vp = $('#scrollViewport');
-  const sb = $('#scrollBody');
-  const hint = $('#scrollMoreHint');
-  const prog = $('#scrollProgressFill');
-  const progTrack = $('#scrollProgressTrack');
-  if (!vp || !sb) return;
-  if (window.innerWidth <= 760) {
-    vp.classList.remove('hasOverflow', 'canScrollUp', 'canScrollDown');
-    if (hint) {
-      hint.classList.add('isHidden');
-      hint.setAttribute('aria-hidden', 'true');
-    }
-    if (progTrack) progTrack.classList.remove('active');
-    return;
-  }
-  const over = sb.scrollHeight > sb.clientHeight + 6;
-  vp.classList.toggle('hasOverflow', over);
-  const canUp = over && sb.scrollTop > 8;
-  const canDown = over && (sb.scrollTop + sb.clientHeight < sb.scrollHeight - 10);
-  vp.classList.toggle('canScrollUp', canUp);
-  vp.classList.toggle('canScrollDown', canDown);
-  if (hint) {
-    hint.classList.toggle('isHidden', !canDown);
-    hint.setAttribute('aria-hidden', String(!canDown));
-  }
-  if (prog && progTrack) {
-    progTrack.classList.toggle('active', over);
-    if (over) {
-      const maxScroll = Math.max(1, sb.scrollHeight - sb.clientHeight);
-      const minRatio = Math.min(0.92, Math.max(0.14, sb.clientHeight / Math.max(1, sb.scrollHeight)));
-      const pct = (minRatio + (1 - minRatio) * Math.min(1, Math.max(0, sb.scrollTop / maxScroll))) * 100;
-      prog.style.width = pct.toFixed(1) + '%';
-    } else {
-      prog.style.width = '100%';
-    }
-  }
-  if (over && Date.now() >= scrollSpyLockUntil) {
-    let activeKey = 'all';
-    if (sb.scrollTop > 16) {
-      if (sb.scrollTop + sb.clientHeight >= sb.scrollHeight - 28) {
-        activeKey = 'exposure';
-      } else {
-        const headers = [...sb.querySelectorAll('.scrollSecHeader[data-sec-head]')];
-        activeKey = 'overview';
-        for (const h of headers) {
-          if (h.offsetTop - sb.scrollTop <= 72) {
-            activeKey = h.dataset.secHead;
-          }
-        }
-      }
-    }
-    if (activeKey !== proofSection) {
-      syncProofSectionTabs(activeKey);
-    }
-  }
-}
-
-function positionActiveProofGlosses() {
-  const sents = $$('.sentenceBlock');
-  if (!sents.length) return;
-  if (window.innerWidth <= 760) {
-    sents.forEach(sb => {
-      const g = sb.querySelector('.marginGloss');
-      if (g) {
-        g.style.left = '';
-        g.style.top = '';
-        g.style.width = '';
-        g.classList.remove('anchored');
-      }
-    });
-    return;
-  }
-  const vp = $('#scrollViewport');
-  if (!vp) return;
-  const vpRect = vp.getBoundingClientRect();
-  sents.forEach(sb => {
-    const g = sb.querySelector('.marginGloss');
-    if (!g) return;
-    const isActive = sb.classList.contains('mirrorLit') || sb.classList.contains('snapReveal');
-    if (!isActive) {
-      g.classList.remove('anchored');
-      return;
-    }
-    const r = sb.getBoundingClientRect();
-    if (r.bottom <= vpRect.top + 6 || r.top >= vpRect.bottom - 6) {
-      g.classList.remove('anchored');
-      return;
-    }
-    const left = Math.round(Math.max(vpRect.left + 20, r.left + 30));
-    const width = Math.round(Math.max(220, Math.min(vpRect.right - left - 12, r.width - 34)));
-    g.style.left = left + 'px';
-    g.style.width = width + 'px';
-    const gh = Math.ceil(g.getBoundingClientRect().height || g.offsetHeight || 88);
-    const visTop = Math.max(vpRect.top, r.top);
-    const visBot = Math.min(vpRect.bottom, r.bottom);
-    const padTop = 6;
-    const padBot = 8;
-    const gap = 8;
-    const spaceBelow = (vpRect.bottom - padBot) - (visBot + gap);
-    const spaceAbove = (visTop - gap) - (vpRect.top + padTop);
-    let top;
-    if (spaceBelow >= gh) {
-      top = visBot + gap;
-      g.classList.remove('above');
-    } else if (spaceAbove >= gh) {
-      top = visTop - gh - gap;
-      g.classList.add('above');
-    } else if (spaceBelow >= spaceAbove) {
-      top = vpRect.bottom - gh - padBot;
-      g.classList.remove('above');
-    } else {
-      top = vpRect.top + padTop;
-      g.classList.add('above');
-    }
-    top = Math.max(vpRect.top + padTop, Math.min(vpRect.bottom - gh - padBot, top));
-    g.style.top = Math.round(top) + 'px';
-    g.classList.add('anchored');
-  });
 }
 
 function afterMount() {
@@ -535,6 +768,14 @@ function afterMount() {
   } else if (s.scene === 'home') {
     scrollFresh = false;
   }
+  if (s.scene === 'gate' && gateScrollFresh && !s.low) {
+    scrollFreshTimer = setTimeout(() => {
+      gateScrollFresh = false;
+      $('.gsScroll')?.classList.remove('isUnfurling');
+    }, 680);
+  } else if (s.scene === 'gate') {
+    gateScrollFresh = false;
+  }
   const orderBtn = $('#acceptOrderBtn');
   if (orderBtn) {
     orderBtn.addEventListener('pointerenter', () => SFX.play('tap', { freq: 432 }), { passive: true });
@@ -545,20 +786,16 @@ function afterMount() {
     Draw25D.unmount();
   }
   if (s.scene === 'proof') {
-    const sb = $('#scrollBody');
-    if (sb) {
-      sb.addEventListener('scroll', () => {
-        syncProofScrollViewport();
-        positionActiveProofGlosses();
-      }, { passive: true });
-    }
-    syncProofScrollViewport();
-    positionActiveProofGlosses();
+    if (activeProofDocId) logOpenedPdf(activeProofDocId);
+    syncProofReadyState();
   }
   if (s.scene === 'scale') {
+    const c = own();
     const w = chosenWeigh();
-    const locked = !!(s.metric && s.den && w && w.metric === s.metric && w.den === s.den);
-    const targetDeg = locked ? 0 : (s.metric || s.den ? -4.2 : -8.5);
+    const hasWeighed = !!(w && (Number.isFinite(w.calcValue) || s.weighings.length > 0));
+    const targetDeg = hasWeighed
+      ? (Number.isFinite(w?.calcValue) ? calcScaleTiltFromValue(w.calcValue, c?.conversion?.mode) : 0)
+      : -6.2;
     FX.setScaleTarget(targetDeg, 0);
   }
   if (s.scene === 'atlas' && s.sealed) {
@@ -569,7 +806,7 @@ function afterMount() {
       avp.addEventListener('wheel', e => {
         e.preventDefault();
         const pt = clientToAtlasSvg(e.clientX, e.clientY);
-        const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+        const factor = e.deltaY < 0 ? 1.16 : 1 / 1.16;
         zoomAtlasAt(atlasCam.scale * factor, pt.x, pt.y);
       }, { passive: false });
     }
@@ -592,83 +829,314 @@ function afterMount() {
   }
 }
 
-/* ========== 01. 第一幕·入卷：实体横幅古卷任务书（双雕刻木轴 + 仿古宣纸绢帛 + 四步修行路线图） ========== */
-function homeView() {
-  return `<section class="missionScrollStage" aria-label="卷一任务书：五洲观澜">
-    <article class="missionScroll ${scrollFresh && !s.low ? 'unfurling' : ''}">
-      <div class="msRoller left" aria-hidden="true">
-        <span class="msRollerCap top"></span>
-        <span class="msRollerShaft"></span>
-        <span class="msRollerCap bot"></span>
+/* ========== 01. 第一幕·入卷：实体横幅古卷任务书 ========== */
+function assignmentBriefHtml(variant = 'mission') {
+  return `<section class="assignmentBriefBox is-${variant}" aria-label="本关最终作业要求">
+    <div class="abHead">
+      <span class="abTitle">最终作业要求</span>
+      <span class="abTag">≥ 5000 字 · 图文并茂 · 可借助 AI</span>
+    </div>
+    <dl class="abList">
+      <div class="abRow">
+        <dt>任务要求</dt>
+        <dd>根据附件资料翻译、归纳并总结全球各国近十年道路交通安全的现状及趋势，对比国内外交通事故率高低，阐述全球各国近年来交通安全发展趋势及事故特点。</dd>
       </div>
-      <div class="msCanvas">
-        <svg class="msFretSvg" viewBox="0 0 1000 540" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="msGoldLine" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#8b5d26" stop-opacity=".68"/>
-              <stop offset="50%" stop-color="#b4833e" stop-opacity=".46"/>
-              <stop offset="100%" stop-color="#7c4e1c" stop-opacity=".68"/>
-            </linearGradient>
-          </defs>
-          <rect x="14" y="14" width="972" height="512" fill="none" stroke="url(#msGoldLine)" stroke-width="1.35" vector-effect="non-scaling-stroke"/>
-          <rect x="21" y="21" width="958" height="498" fill="none" stroke="#996b30" stroke-width=".75" opacity=".52" vector-effect="non-scaling-stroke"/>
-          <!-- 四角细回纹折角 -->
-          <g fill="none" stroke="#8a5a24" stroke-width="1.2" opacity=".78" vector-effect="non-scaling-stroke">
-            <path d="M14 40 H31 V26 H24 V33 H28 M40 14 V31"/>
-            <path d="M986 40 H969 V26 H976 V33 H972 M960 14 V31"/>
-            <path d="M14 500 H31 V514 H24 V507 H28 M40 526 V509"/>
-            <path d="M986 500 H969 V514 H976 V507 H972 M960 526 V509"/>
-          </g>
-        </svg>
-        <div class="msInner">
-          <div class="msLeft">
-            <div class="msEyebrowRow">
-              <span class="msEyebrow">卷一 · 散云图鉴 · 眼看喜</span>
-              <span class="msSealStamp" aria-label="朱砂方印：任务书">任务书</span>
-            </div>
-            <h1 class="msTitle">五洲观澜</h1>
-            <blockquote class="msQuestion">「死亡人数更多的国家，道路一定更危险吗？」</blockquote>
-            <p class="msBrief">本关为全程个人独立修行。你将随机领取一国原始交通报告，借案头器物核验真数、校准尺度、于无 AI 静思中立下预判，最终拨开五洲迷雾，呈交属于你的中外对比长卷。</p>
-            <div class="msContract">
-              <span class="msContractLine">通关产出：五符验匣齐全 · 个人分析报告与自评呈卷</span>
-              <span class="msDemoStamp">演示数据 · 非真实官方统计</span>
-            </div>
+      <div class="abRow">
+        <dt>作业形式及要求</dt>
+        <dd>撰写项目专题报告，图文并茂，总字数不少于 <strong>5000 字</strong>，可以借助 AI 辅助工具完成。</dd>
+      </div>
+      <div class="abRow isNote">
+        <dt>国内数据提示</dt>
+        <dd>中国（国内）的交通事故数据请自行检索权威资料补充完成国内外对比，本平台仅展示已提供附件资料中涵盖的国家数据。</dd>
+      </div>
+    </dl>
+  </section>`;
+}
+
+function homeView() {
+  return DaoanRitual.mission({
+    unfurl: scrollFresh && !s.low,
+    label: '卷一任务书：五洲观澜',
+    left: `
+      <div class="msEyebrowRow">
+        <span class="msEyebrow">卷一 · 散云图鉴</span>
+        <span class="msSealStamp" aria-label="朱砂方印：任务书">任务书</span>
+      </div>
+      <h1 class="msTitle">五洲观澜</h1>
+      ${assignmentBriefHtml('mission')}
+      <div class="msSourceRow">
+        <span>附件资料：46 份真实国际年报（涵盖 ${COUNTRIES.length} 个国家近十年数据）</span>
+        ${realReportLink('', '查阅材料典籍库 ↗')}
+      </div>
+    `,
+    right: `
+      <div class="msRightHead">
+        <span class="msRightKicker">本关四步修习路线</span>
+        <span class="msRightRule" aria-hidden="true"></span>
+      </div>
+      <ol class="msRoadmap">
+        ${QUEST_META.map(q => `<li class="msStep">
+          <span class="msStepNode" aria-hidden="true"><em>${q.num}</em></span>
+          <div class="msStepBody">
+            <b>${q.num} · ${q.name}</b>
+            <p>${q.desc}</p>
           </div>
-          <div class="msDivider" aria-hidden="true"></div>
-          <div class="msRight">
-            <div class="msRightHead">
-              <span class="msRightKicker">本关四境修习路线</span>
-              <span class="msRightRule" aria-hidden="true"></span>
-            </div>
-            <ol class="msRoadmap">
-              ${QUEST_META.map(q => `<li class="msStep">
-                <span class="msStepNode" aria-hidden="true"><em>${q.num}</em></span>
-                <div class="msStepBody">
-                  <b>${q.num} · ${q.name}</b>
-                  <p>${q.desc}</p>
-                </div>
-              </li>`).join('')}
-            </ol>
-            <div class="msFooterAction">
-              ${act('open', '<span class="orderSeal" aria-hidden="true">令</span><span>领命 · 前往摇签</span><span class="orderArrow" aria-hidden="true">→</span>', 'btnInkD btnScrollOrder', false, 'id="acceptOrderBtn"')}
-            </div>
+        </li>`).join('')}
+      </ol>
+      <div class="msFooterAction">
+        ${act(
+          'open',
+          gatePassed()
+            ? `<span class="orderSeal" aria-hidden="true">令</span><span>${s.id ? '领命 · 继续本局研读' : '领命 · 前往摇签（43 国）'}</span><span class="orderArrow" aria-hidden="true">→</span>`
+            : gateBypassed()
+              ? `<span class="orderSeal" aria-hidden="true">令</span><span>${s.id ? '领命 · 返回关内继续（AI 待补考解锁）' : '领命 · 直接入关摇签（AI 待补考解锁）'}</span><span class="orderArrow" aria-hidden="true">→</span>`
+              : '<span class="orderSeal" aria-hidden="true">令</span><span>领命 · 开启 5 题资质门槛</span><span class="orderArrow" aria-hidden="true">→</span>',
+          'btnInkD btnScrollOrder',
+          false,
+          'id="acceptOrderBtn"'
+        )}
+      </div>`
+  });
+}
+
+/* ========== 01b. 序·资质门槛（5 题唤醒老猴子法器 · 双路径放行 · 随时补考 · 零剧透） ========== */
+function submitGateQuiz() {
+  const qs = getCh1GateQuestions();
+  if (!qs.length) return;
+  const g = ensureGateState();
+  const unanswered = qs.findIndex((_, i) => !g.answers[i]);
+  if (unanswered >= 0) {
+    gateIdx = unanswered;
+    SFX.play('stoneDull');
+    toast(`尚有第 ${unanswered + 1} 题未选，请先完成全部 ${qs.length} 题再递签核验。`);
+    redraw('gateJump-' + unanswered);
+    return;
+  }
+  const wrongIndices = [];
+  qs.forEach((q, i) => {
+    if (g.answers[i] !== q.answer) wrongIndices.push(i);
+  });
+  g.attempts = (g.attempts || 0) + 1;
+  g.attempted = true;
+  g.wrongIndices = wrongIndices;
+  gateLastSubmittedAnswers = { ...g.answers };
+
+  if (wrongIndices.length === 0) {
+    g.passed = true;
+    g.passedAt = Date.now();
+    g.bypassed = false;
+    monkeyGatePopOpen = false;
+    gateReviewOpen = false;
+    save('通过卷一 5 题资质门槛 · 老猴子法器已启');
+    SFX.play('cinnabarSeal');
+    setTimeout(() => SFX.play('balanceLevel'), 150);
+    if (!s.low) {
+      FX.goldBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 26);
+    }
+    const retScene = getGateReturnScene();
+    redraw(retScene ? 'gateReturnPrev' : 'gateToDraw');
+    toast('资质已核 · 老猴子法器（DeepSeek）已全站启封！');
+  } else {
+    gateIdx = wrongIndices[0];
+    save(`卷一资质门槛待重审（第 ${wrongIndices.map(i => i + 1).join('、')} 题）`);
+    SFX.play('stoneDull');
+    redraw('gateJump-' + gateIdx);
+  }
+}
+
+function gateView() {
+  const qs = getCh1GateQuestions();
+  const passed = gatePassed();
+  const g = ensureGateState();
+  const answers = g.answers || {};
+  const wrongSet = new Set(g.wrongIndices || []);
+  const returnScene = getGateReturnScene();
+  const returnLabel = returnScene ? getSceneLabel(returnScene) : '';
+
+  if (passed) {
+    const passInner = `
+      <header class="gsHead gateCardHead">
+        <div class="gsHeadLeft">
+          <span class="gsTitleSeal" aria-hidden="true">验讫</span>
+          <div class="gsTitleGroup">
+            <div class="gsEyebrow kicker">卷一 · 五洲观澜 · 资质试炼</div>
+            <h2 class="gsHeading gateHeading">资质已核 · 老猴子法器已启</h2>
           </div>
         </div>
+        <span class="gsPassStamp gateStatusSeal isUnlocked" aria-label="准予启法">准予启法</span>
+      </header>
+
+      <div class="gsUnlockHero gateUnlockHero">
+        <div class="gsMonkeyMirror gateMonkeyGlow">
+          <img src="${art.monkey}" alt="老猴子已唤醒" />
+        </div>
+        <div class="gsUnlockCopy gateUnlockCopy">
+          <p class="gsUnlockLead gateUnlockLead">${g.demoBypass
+            ? '已通过教师演示快捷通道启用本关资质，三端「老猴子 · DeepSeek」对话权限已同步启封。'
+            : g.legacyCompat
+              ? '已平滑兼容你的既有进度存档，三端「老猴子 · DeepSeek」对话权限保持启封状态。'
+              : `全部 ${qs.length} 道道路交通安全基础真题均已核验通过！顶栏「法器」、随身行囊「法器」与右下角「老猴子 · DeepSeek」悬浮抽屉已同步解锁。`}</p>
+          <p class="gsUnlockSub gateUnlockSub">${returnScene
+            ? `你先前的领国与「${clean(returnLabel)}」已填笔记均完整保留，点击下方按钮即可无缝返回继续；进入第三幕「三 · 打坐五分」开启禁字诀时 AI 仍将严格封缄。`
+            : '提醒：老猴子可随时助你直译外文原件 PDF、拆解专业术语与统计口径；进入第三幕「三 · 打坐五分」开启禁字诀时仍将严格封缄，出定恢复。'}</p>
+        </div>
       </div>
-      <div class="msRoller right" aria-hidden="true">
-        <span class="msRollerCap top"></span>
-        <span class="msRollerShaft"></span>
-        <span class="msRollerCap bot"></span>
+
+      <div class="gsPassActions gatePassActions">
+        ${returnScene
+          ? act('gateReturnPrev', `<span class="gsBtnSeal" aria-hidden="true">返</span><span>返回刚才环节继续（${clean(returnLabel)}）</span><span class="gsBtnArrow" aria-hidden="true">→</span>`, 'gsPrimaryBtn gatePrimaryBtn', false, 'id="gateReturnAfterPassBtn"')
+          : act('gateToDraw', `<span class="gsBtnSeal" aria-hidden="true">启</span><span>${s.id ? '前往摇签 / 继续本局研读' : '启程摇签 · 领取本局国别（43 国）'}</span><span class="gsBtnArrow" aria-hidden="true">→</span>`, 'gsPrimaryBtn gatePrimaryBtn', false, 'id="gateToDrawBtn"')}
+        ${act('gateOpenMonkey', '先唤醒老猴子聊聊', 'gsSecondaryBtn gateSecBtn')}
+        ${qs.length ? act('toggleGateReview', gateReviewOpen ? '收起 5 题原解析 ▴' : '查看 5 题原解析复盘 ▾', 'gsReviewToggle gateReviewToggle') : ''}
       </div>
-    </article>
-  </section>`;
+
+      ${gateReviewOpen && qs.length ? `
+        <div class="gsReviewList gateReviewList" role="region" aria-label="卷一门槛五题标准解析复盘">
+          ${qs.map(q => `<div class="gsReviewItem gateReviewItem">
+            <div class="gsReviewTop gateReviewTop">
+              <b>第 ${q.index} 题 · ${clean(q.stem)}</b>
+              <span class="gsReviewAns gateReviewAns">标准答案：${clean(q.answer)}</span>
+            </div>
+            <p class="gsReviewExp gateReviewExp">解析：${clean(q.explanation)}</p>
+          </div>`).join('')}
+        </div>
+      ` : ''}
+    `;
+    return window.DaoanRitual.gateScroll({
+      content: passInner,
+      passed: true,
+      unfurl: gateScrollFresh && !s.low,
+      stageClass: 'gateStage',
+      cardClass: 'gateCard',
+      ariaLabel: '卷一资质已核 · 老猴子法器已启',
+      role: 'status'
+    });
+  }
+
+  if (!qs.length) {
+    return window.DaoanRitual.gateScroll({
+      content: '<h2 class="gsHeading gateHeading">题库加载中…</h2>',
+      stageClass: 'gateStage',
+      cardClass: 'gateCard',
+      ariaLabel: '序 · 资质门槛'
+    });
+  }
+
+  if (gateIdx < 0 || gateIdx >= qs.length) gateIdx = 0;
+  const q = qs[gateIdx];
+  const picked = answers[gateIdx] || '';
+  const answeredCount = qs.filter((_, i) => !!answers[i]).length;
+  const allAnswered = answeredCount === qs.length;
+  const isWrongHere = wrongSet.has(gateIdx);
+  const wrongList = (g.wrongIndices || []).slice().sort((a, b) => a - b);
+  const hasAttempted = gateAttempted();
+  const isRetestReturn = !!returnScene;
+  const showDualActions = hasAttempted || isRetestReturn || gateBypassed();
+  const zhCaps = ['壹', '贰', '叁', '肆', '伍'];
+
+  const quizInner = `
+    <header class="gsHead gateCardHead">
+      <div class="gsHeadLeft">
+        <span class="gsTitleSeal" aria-hidden="true">启法</span>
+        <div class="gsTitleGroup">
+          <div class="gsEyebrow kicker">卷一 · 五洲观澜 · 资质试炼${isRetestReturn ? ` · 补考通道（来自 ${clean(returnLabel)}）` : ''}</div>
+          <h2 class="gsHeading gateHeading">五题启法 · 唤醒老猴子</h2>
+        </div>
+      </div>
+      <nav class="gsSteps gateStepBar" role="tablist" aria-label="五道资质门槛题进度">
+        ${qs.map((_, i) => {
+          const isCur = i === gateIdx;
+          const isAns = !!answers[i];
+          const isRev = wrongSet.has(i);
+          const cls = ['gsStepNode', 'gateStepNode', isCur ? 'isCurrent' : '', isAns ? 'isAnswered' : '', isRev ? 'isNeedsReview' : ''].filter(Boolean).join(' ');
+          return `<button type="button" class="${cls}" data-a="gateJump-${i}" role="tab" aria-selected="${isCur}" aria-label="第 ${i + 1} 题${isRev ? '（待重审）' : isAns ? '（已择）' : '（待答）'}">
+            <span class="gsStepNum gateStepIdx">${zhCaps[i] || (i + 1)}</span>
+            <span class="gsStepMark gateStepState">${isRev ? '待重审' : isAns ? `已择 ${clean(answers[i])}` : '待答'}</span>
+          </button>`;
+        }).join('')}
+      </nav>
+    </header>
+
+    ${wrongList.length > 0 ? `
+      <div class="gsAnnotation gateRetryBanner" role="status" aria-live="polite">
+        <div class="gsAnnotationText gateRetryTitle">朱批笺注 · 尚有 <strong>${wrongList.length}</strong> 题需再细审（零剧透、零扣分）：修改重验即刻解锁老猴子，亦可${isRetestReturn ? `先返回「${clean(returnLabel)}」继续` : '暂不解锁 AI 直接入关'}。</div>
+        <div class="gsRetryChips gateRetryChips">
+          ${wrongList.map(idx => `<button type="button" class="gsRetryChip gateRetryChip ${idx === gateIdx ? 'isActive' : ''}" data-a="gateJump-${idx}">重审第 ${idx + 1} 题 →</button>`).join('')}
+        </div>
+      </div>
+    ` : (isRetestReturn ? `
+      <div class="gsAnnotation isRetest gateRetestBanner" role="status" aria-live="polite">
+        <div class="gsAnnotationText">正在从「<strong>${clean(returnLabel)}</strong>」补考资质门槛 · 已有国别与笔记完整保留，全对即刻解锁三端老猴子。</div>
+      </div>
+    ` : '')}
+
+    <div class="gsQuestionBody gateQuestionBox">
+      <h3 class="gsStem gateStem" id="gateStem"><span class="gsStemNum gateStemNum">${q.index}.</span>${clean(q.stem)}</h3>
+      ${isWrongHere ? `
+        <div class="gsHint gateHintBox" role="note">
+          <span class="gsHintTag gateHintTag">朱批方向提示</span>
+          <span>${clean(q.hint)}</span>
+        </div>
+      ` : ''}
+      <div class="gsOptions gateOptions" role="radiogroup" aria-labelledby="gateStem">
+        ${q.options.map((opt, optIdx) => {
+          const isPicked = picked === opt.key;
+          return `<button type="button" class="gsOption gateOption ${isPicked ? 'isPicked' : ''}" data-a="gatePick-${gateIdx}_${opt.key}" id="gateOpt-${optIdx}" role="radio" aria-checked="${isPicked}">
+            <span class="gsOptKey gateOptKey">${clean(opt.key)}</span>
+            <span class="gsOptText gateOptText">${clean(opt.text)}</span>
+            <span class="gsOptPickedSeal" aria-hidden="true">已择</span>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <footer class="gsFoot gateFoot">
+      <button type="button" class="gsSecondaryBtn gateSecBtn" data-a="gatePrev" ${gateIdx === 0 ? 'disabled' : ''}>← 上一题</button>
+      <span class="gsProgressNote gateProgressNote">已答 ${answeredCount} / ${qs.length} 题<span class="gsProgressSub">${showDualActions ? '不靠 AI 亦可独立完成全卷' : '全对即启老猴子法器'}</span></span>
+      <div class="gsFootRight gateFootRight">
+        ${gateIdx < qs.length - 1 ? `<button type="button" class="${(allAnswered || showDualActions) ? 'gsSecondaryBtn gateSecBtn' : 'gsPrimaryBtn gateNextBtn'}" data-a="gateNext" ${!picked && !allAnswered ? 'disabled' : ''}><span>下一题</span><span class="gsBtnArrow" aria-hidden="true">→</span></button>` : ''}
+        ${(!showDualActions && (gateIdx === qs.length - 1 || allAnswered)) ? `<button type="button" id="gateSubmitBtn" class="gsPrimaryBtn gateSubmitBtn ${allAnswered ? 'armed' : 'dormant'}" data-a="gateSubmit" ${allAnswered ? '' : 'disabled'}><span class="gsBtnSeal" aria-hidden="true">呈</span><span>呈验五题 · 唤醒老猴子</span><span class="gsBtnArrow" aria-hidden="true">→</span></button>` : ''}
+      </div>
+    </footer>
+
+    ${showDualActions ? `
+      <div class="gsDualBar gateDualBar" role="group" aria-label="资质未过双路径操作">
+        <div class="gsDualButtons gateDualButtons">
+          <button type="button" id="gateSubmitBtn" class="gsPrimaryBtn gateSubmitBtn ${allAnswered ? 'armed' : 'dormant'}" data-a="gateRetryOrSubmit">
+            <span class="gsBtnSeal" aria-hidden="true">验</span>
+            <span>重新作答 · 解锁老猴子</span>
+            <span class="gsBtnArrow" aria-hidden="true">→</span>
+          </button>
+          ${isRetestReturn
+            ? `<button type="button" id="gateReturnPrevBtn" class="gsSecondaryBtn gsBypassBtn gateBypassBtn" data-a="gateReturnPrev">返回刚才环节继续（${clean(returnLabel)}）</button>`
+            : `<button type="button" id="gateBypassBtn" class="gsSecondaryBtn gsBypassBtn gateBypassBtn" data-a="gateBypassEnter">暂不解锁 AI，直接入关</button>`}
+        </div>
+        <p class="gsDualNote gateDualNote">${isRetestReturn
+          ? '修改待重审题目后点主钮即刻复验解锁；暂不解锁亦可随时返回原环节，进度零丢失。'
+          : '不靠老猴子亦可完成全卷；入关后随时可点右下角铜锁头像、顶栏「法器」或门槛节点补考解锁。'}</p>
+      </div>
+    ` : ''}
+  `;
+
+  return window.DaoanRitual.gateScroll({
+    content: quizInner,
+    passed: false,
+    unfurl: gateScrollFresh && !s.low,
+    stageClass: 'gateStage',
+    cardClass: 'gateCard',
+    ariaLabel: '序 · 资质门槛：5 题唤醒老猴子法器',
+    role: 'group',
+    labelledBy: 'gateStem'
+  });
 }
 
 /* ========== 02. 序·实体红头雕刻竹签弹射仪式 ========== */
 function bambooSlipSvg(c) {
   const chars = [...c.name];
-  const stepY = chars.length <= 2 ? 66 : 48;
-  const startY = chars.length <= 2 ? 186 : 168;
+  const n = chars.length;
+  const fontSize = n <= 2 ? 38 : n === 3 ? 32 : n === 4 ? 26 : 22;
+  const stepY = n <= 2 ? 66 : n === 3 ? 45 : n === 4 ? 33 : 27;
+  const startY = n <= 2 ? 186 : n === 3 ? 168 : n === 4 ? 160 : 155;
   const uid = 'bs_' + c.id;
   return `<svg class="bambooSlipSvg" viewBox="0 0 92 430" role="img" aria-label="红头雕刻竹签：${c.name}">
     <defs>
@@ -751,16 +1219,16 @@ function bambooSlipSvg(c) {
       <text x="46" y="124" text-anchor="middle" fill="#643c15" font-family="Songti SC,STSong,Noto Serif SC,serif" font-size="8.6" font-weight="700" letter-spacing="3.2" opacity=".88">天命国签</text>
       <line x1="31" y1="132" x2="61" y2="132" stroke="#7c4e1f" stroke-width=".7" opacity=".55"/>
 
-      <!-- 中央竖排阴刻浮雕国名（浅金受光边 + 深墨炭刻字） -->
+      <!-- 中央竖排阴刻浮雕国名（浅金受光边 + 深墨炭刻字，自适应 2–5 字国名） -->
       ${chars.map((ch, idx) => {
         const cy = startY + idx * stepY;
-        return `<text x="47.1" y="${cy + 1.1}" text-anchor="middle" fill="#ffedc0" opacity=".52" font-family="Songti SC,STSong,Noto Serif SC,serif" font-size="38" font-weight="700">${ch}</text>
-        <text x="46" y="${cy}" text-anchor="middle" fill="#281406" font-family="Songti SC,STSong,Noto Serif SC,serif" font-size="38" font-weight="700">${ch}</text>`;
+        return `<text x="47.1" y="${cy + 1.1}" text-anchor="middle" fill="#ffedc0" opacity=".52" font-family="Songti SC,STSong,Noto Serif SC,serif" font-size="${fontSize}" font-weight="700">${ch}</text>
+        <text x="46" y="${cy}" text-anchor="middle" fill="#281406" font-family="Songti SC,STSong,Noto Serif SC,serif" font-size="${fontSize}" font-weight="700">${ch}</text>`;
       }).join('')}
 
       <!-- 国别编号微刻 -->
       <line x1="33" y1="286" x2="59" y2="286" stroke="#7c4e1f" stroke-width=".65" opacity=".5"/>
-      <text x="46" y="303" text-anchor="middle" fill="#643c15" font-family="Georgia,serif" font-size="10" letter-spacing="2" opacity=".84">${c.id.toUpperCase()} · 01</text>
+      <text x="46" y="303" text-anchor="middle" fill="#643c15" font-family="Georgia,serif" font-size="10" letter-spacing="1.6" opacity=".84">${c.id.toUpperCase()} · ${c.latestYear}</text>
     </g>
 
     <!-- 外轮廓微金边 -->
@@ -1152,26 +1620,59 @@ const Draw25D = (() => {
   return { mount, unmount, syncSize, resetSticks, setParallax, setShaking, impulse, startEmerge, getMouthScreenPos };
 })();
 
+function pickerCountries(tabKey) {
+  if (tabKey === 'single') return COUNTRIES.filter(c => SINGLE_REPORT_IDS.includes(c.id));
+  return COUNTRIES.filter(c => c.region === tabKey);
+}
+
 function drawView() {
   const c = own();
   if (!c) {
-    return `<section class="drawReadyStage" aria-label="摇筒领命，随机抽取本局国签">
+    const tabs = [
+      { key: 'single', label: '单国原件 5 国' },
+      { key: 'europe', label: `欧洲 ${GLOBAL_43_STATS.regionCounts.europe} 国` },
+      { key: 'americas', label: `美洲 ${GLOBAL_43_STATS.regionCounts.americas} 国` },
+      { key: 'apac', label: `亚太 ${GLOBAL_43_STATS.regionCounts.apac} 国` },
+      { key: 'africa', label: `非洲 ${GLOBAL_43_STATS.regionCounts.africa} 国` }
+    ];
+    const list = pickerCountries(pickerRegion);
+    return `<section class="drawReadyStage" aria-label="摇筒领命，从 43 国真实原典抽取或自选国签">
       <header class="drawHeader">
         <h2 class="drawHeaderTitle">摇筒领命</h2>
-        <p class="drawHeaderSub">六国同源不同境 · 按住或轻击签筒，随机摇出本局专属国签</p>
+        <p class="drawHeaderSub">按住或轻击签筒随机抽取 1 国，或按五洲自选开局（共 ${COUNTRIES.length} 国）</p>
       </header>
-      <div id="tubeZone" class="tubeZone" role="button" tabindex="0" data-a="draw" aria-label="长按或轻击青铜签筒，随机摇出本局国签">
+      <div id="tubeZone" class="tubeZone" role="button" tabindex="0" data-a="draw" aria-label="长按或轻击青铜签筒，从 43 国中随机摇出本局国签">
         <div class="tubeRimGlow" aria-hidden="true"></div>
         <div class="tubeChargeRing" aria-hidden="true">
           <svg viewBox="0 0 86 86"><circle class="track" cx="43" cy="43" r="40"/><circle class="prog" cx="43" cy="43" r="40"/></svg>
         </div>
       </div>
-      <div class="tubeActionDock">
-        ${act('drawBtn', '<span>按住或轻击 · 摇筒出签</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD drawCylinderBtn', false, 'id="drawBtn"')}
+      <div class="tubeActionDock ${pickerOpen ? 'isHiddenByPicker' : ''}">
+        <div class="drawDockBtns">
+          ${act('drawBtn', '<span>按住或轻击 · 随机摇一签（43 国）</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD drawCylinderBtn', false, 'id="drawBtn"')}
+          ${act('togglePicker', pickerOpen ? '收起五洲自选 ✕' : '或按五洲自选开局（43 国）', 'drawPickerToggle ' + (pickerOpen ? 'active' : ''), false, `aria-expanded="${pickerOpen}"`)}
+        </div>
       </div>
+      ${pickerOpen ? `
+        <aside class="countryPickerPanel" role="region" aria-label="43 国五洲自选面板">
+          <div class="pickerHead">
+            <div class="pickerTabs" role="tablist" aria-label="按五洲或单国原件筛选">
+              ${tabs.map(tb => `<button type="button" class="pickerTab ${pickerRegion === tb.key ? 'active' : ''}" data-a="pickerTab-${tb.key}" role="tab" aria-selected="${pickerRegion === tb.key}">${tb.label}</button>`).join('')}
+            </div>
+            <button type="button" class="pickerCloseBtn" data-a="togglePicker" aria-label="关闭自选面板">×</button>
+          </div>
+          <div class="pickerGrid" role="list">
+            ${list.map(item => `<button type="button" class="pickerChip ${item.hasSingleReports ? 'hasSingle' : ''}" data-a="pickCountry-${item.id}" role="listitem" title="${clean(item.en)} · 最新完整年 ${item.latestYear}">
+              <b>${clean(item.name)}</b>
+              <small>${item.latestYear} · ${item.hasSingleReports ? '单国+ITF' : 'ITF实证'}</small>
+            </button>`).join('')}
+          </div>
+        </aside>
+      ` : ''}
     </section>`;
   }
 
+  const canRepick = !s.done && !quiet() && !proofComplete(c.id);
   return `<div class="slipStageBackdrop ${slipFresh ? 'fresh' : ''}" aria-hidden="true"></div>
   <section class="slipSpotlightStage" aria-live="polite" aria-label="天命国签已定：${c.name}">
     <div class="slipTopWhisper ${slipFresh ? 'fresh' : ''}">天 命 国 签　·　此 签 归 你</div>
@@ -1187,384 +1688,435 @@ function drawView() {
     </div>
     <div class="slipGuideDock ${slipFresh ? 'fresh' : ''}">
       <div class="slipMetaLine">
-        <strong class="slipCountryName">${c.name}</strong>
-        <span class="slipCountryEn">${c.en}</span>
+        <strong class="slipCountryName">${clean(c.name)}</strong>
+        <span class="slipCountryEn">${clean(c.en)}</span>
         <span class="slipDot" aria-hidden="true">·</span>
-        <span>观澜教学包 ${c.id.toUpperCase()}-01</span>
+        <span>${c.regionLabel}</span>
         <span class="slipDot" aria-hidden="true">·</span>
-        <span>2023 年演示摘录</span>
+        <span>最新完整年 ${c.latestYear}（${c.series.length} 年完整数据）</span>
       </div>
-      <p class="slipQuote">${c.zh}</p>
       <div class="slipCtaWrap">
         ${act('read', `<span>携此签 · 启程译云</span><span class="inkArrow" aria-hidden="true">→</span>`, 'btnInkD slipEnterBtn', false, 'id="enterProofBtn"')}
       </div>
-      <div class="slipMicroHint">点击发光竹签或按 Enter 键亦可直接入卷　·　正式领签已锁定本国</div>
+      <div class="slipMicroHint">
+        <span>点击竹签或按 Enter 键直入「一 · 译云」</span>
+        ${canRepick ? `<span class="slipDot" aria-hidden="true">·</span>${act('rePickLot', '重摇 / 换选他国（43 国）', 'slipRepickBtn')}` : ''}
+      </div>
     </div>
   </section>`;
 }
 
-/* ========== 03. 一·译云（干净古卷 + 游戏化青铜透雾镜 + 老猴子启发微对话 + 实体石兽古印落章） ========== */
+/* ========== 03. 一·译云（左宽幅整份原版 PDF 阅览案台 + 右清爽近十年译证归纳卡） ========== */
 function resetProof(id) {
   countryId = id || s.id;
-  focusField = FIELDS.findIndex((_, i) => !s.proof[countryId]?.[i]);
-  if (focusField < 0) focusField = 0;
-  selection = -1;
-  proofSection = 'all';
-  scrollSpyLockUntil = 0;
-  monkeyOpen = false;
-  monkeyTopic = -1;
-  monkeyWhisper = '';
-  snapSentence = -1;
-  deactivateMirror(false);
+  const c = C(countryId);
+  const docs = getCountryDocuments(c);
+  const defDoc = getActiveDocument(c, '');
+  activeProofDocId = defDoc?.sourceId || docs[0]?.sourceId || '';
+  proofStampNotice = '';
   s.exam = countryId;
 }
 
-function mirrorIconSvg() {
-  return `<svg viewBox="0 0 54 54" width="40" height="40" aria-hidden="true">
-    <defs>
-      <radialGradient id="miGlass" cx="42%" cy="38%" r="55%">
-        <stop offset="0%" stop-color="#fff4cc" stop-opacity=".45"/>
-        <stop offset="55%" stop-color="#c99546" stop-opacity=".28"/>
-        <stop offset="100%" stop-color="#4e3214" stop-opacity=".75"/>
-      </radialGradient>
-      <linearGradient id="miRim" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#5a3c19"/>
-        <stop offset="35%" stop-color="#f2d288"/>
-        <stop offset="70%" stop-color="#8b622b"/>
-        <stop offset="100%" stop-color="#3c260e"/>
-      </linearGradient>
-    </defs>
-    <path d="M35 35 L49 49" stroke="url(#miRim)" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="24" cy="24" r="18" fill="url(#miGlass)" stroke="url(#miRim)" stroke-width="3.2"/>
-    <circle cx="24" cy="24" r="13.5" fill="none" stroke="#f7dc9b" stroke-width=".9" stroke-dasharray="3 2.5" opacity=".78"/>
-    <path d="M14 17 A12 12 0 0 1 28 13" fill="none" stroke="#fff7df" stroke-width="1.6" stroke-linecap="round" opacity=".68"/>
-  </svg>`;
-}
-
-function bronzeMirrorPropSvg() {
-  return `<svg class="mirrorPropSvg" viewBox="0 0 112 112" width="84" height="84" aria-hidden="true">
-    <defs>
-      <radialGradient id="mpGlass" cx="40%" cy="36%" r="58%">
-        <stop offset="0%" stop-color="#fff5d4" stop-opacity=".44"/>
-        <stop offset="42%" stop-color="#d5a04b" stop-opacity=".22"/>
-        <stop offset="78%" stop-color="#5d3f19" stop-opacity=".42"/>
-        <stop offset="100%" stop-color="#221409" stop-opacity=".72"/>
-      </radialGradient>
-      <linearGradient id="mpBronze" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#4e3315"/>
-        <stop offset="26%" stop-color="#f4d68f"/>
-        <stop offset="52%" stop-color="#87612a"/>
-        <stop offset="78%" stop-color="#e3be70"/>
-        <stop offset="100%" stop-color="#34200c"/>
-      </linearGradient>
-      <linearGradient id="mpHandle" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#d8b062"/>
-        <stop offset="40%" stop-color="#563718"/>
-        <stop offset="75%" stop-color="#291709"/>
-        <stop offset="100%" stop-color="#9e7434"/>
-      </linearGradient>
-    </defs>
-    <!-- 雕花青铜手柄 -->
-    <path d="M72 68 L99 95 C103 99 102 104 98 107 C94 109 89 108 86 104 L65 75 Z" fill="url(#mpHandle)" stroke="#241307" stroke-width="1.2"/>
-    <path d="M68 75 L75 68 M77 86 L85 78 M88 97 L95 90" stroke="#f0cd80" stroke-width="1.6" stroke-linecap="round" opacity=".82"/>
-    <circle cx="95" cy="100" r="2.8" fill="#180e06" stroke="#e4be70" stroke-width="1.1"/>
-    <!-- 暖琥珀琉璃镜面与云雷纹铜圈 -->
-    <circle cx="48" cy="48" r="33" fill="url(#mpGlass)"/>
-    <circle cx="48" cy="48" r="34.5" fill="none" stroke="url(#mpBronze)" stroke-width="5.5"/>
-    <circle cx="48" cy="48" r="37.6" fill="none" stroke="#1f1207" stroke-width="1.2"/>
-    <circle cx="48" cy="48" r="34.5" fill="none" stroke="#fae0a0" stroke-width=".95" stroke-dasharray="4 3 1.5 3" opacity=".82"/>
-    <circle cx="48" cy="48" r="29.5" fill="none" stroke="#ffebb8" stroke-width=".75" opacity=".42"/>
-    <!-- 琉璃高光月牙 -->
-    <path d="M28 34 A23 23 0 0 1 56 26" fill="none" stroke="#fff8e0" stroke-width="2.4" stroke-linecap="round" opacity=".68"/>
-    <path d="M25 41 A24 24 0 0 1 28 36" fill="none" stroke="#fff8e0" stroke-width="1.8" stroke-linecap="round" opacity=".48"/>
-    <!-- 四方位云雷纹铆钉 -->
-    <g stroke="#fae0a0" stroke-width="1.2" fill="none" opacity=".9">
-      <path d="M46 11 L48 15 L50 11 M46 85 L48 81 L50 85 M11 46 L15 48 L11 50 M85 46 L81 48 L85 50"/>
-    </g>
-  </svg>`;
+function syncProofReadyState() {
+  if (s.scene !== 'proof') return;
+  const id = countryId || s.id;
+  const ready = proofNotesReady(id);
+  const filled = proofNoteFilledCount(id);
+  const stamped = proofComplete(id);
+  const sealBtn = $('#stoneSealBtn');
+  if (sealBtn) {
+    sealBtn.classList.toggle('ready', !s.done && ready && !stamped);
+    sealBtn.classList.toggle('settled', stamped);
+    sealBtn.disabled = !!s.done || !ready;
+    const tag = sealBtn.querySelector('.sealTag');
+    if (tag) tag.textContent = stamped ? '已落章留痕 · 可更新保存' : ready ? '轻按石兽古印 · 落章留痕' : `完成三项后落章（${filled}/3）`;
+  }
+  const cnt = $('#proofFilledCount');
+  if (cnt) cnt.textContent = `${filled} / 3 项`;
+  // 同步每张笔记卡的已填左边框反馈
+  const pw = getProofWork(id);
+  const c1 = $('#proofNoteCard1'), c2 = $('#proofNoteCard2'), c3 = $('#proofNoteCard3');
+  if (c1) c1.classList.toggle('isFilled', !!((pw.trendStart?.trim() || pw.trendEnd?.trim()) && pw.trendDir));
+  if (c2) c2.classList.toggle('isFilled', !!pw.scopeNote?.trim());
+  if (c3) c3.classList.toggle('isFilled', !!pw.featuresNote?.trim());
 }
 
 function proofView() {
   const id = countryId || s.id;
   const c = C(id);
-  const bits = getBits(c);
-  const p = s.proof[id] || {};
-  const n = Object.keys(p).length;
-  const allSents = getSentences(c).map((st, idx) => ({ ...st, idx }));
-  const totalWords = allSents
-    .map(st => st.en(i => bits[i]))
-    .join(' ')
-    .replace(/<[^>]+>/g, ' ')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
+  const docs = getCountryDocuments(c);
+  const activeDoc = getActiveDocument(c, activeProofDocId);
+  if (activeDoc && activeDoc.sourceId !== activeProofDocId) {
+    activeProofDocId = activeDoc.sourceId;
+  }
+  const pw = getProofWork(id);
+  const filled = proofNoteFilledCount(id);
+  const ready = proofNotesReady(id);
+  const stamped = proofComplete(id);
+  const locked = !!s.done;
+  const fullHref = getDocumentFullHref(activeDoc);
+  const viewerHref = getDocumentViewerHref(activeDoc);
 
-  const token = i => {
-    const isSel = i === selection;
-    const isAnyStamped = Object.values(p).some(a => a.i === i);
-    const wordBtn = act('frag-' + i, bits[i], 'word ' + (isSel ? 'selected' : isAnyStamped ? 'marked' : ''), !!s.done);
-    if (isSel) {
-      return `<span class="wordSelWrap">${wordBtn}<button type="button" class="quickStampPin" data-a="stamp" title="快捷落印（或按 Space / 轻按右下石兽印）" aria-label="快捷落印">印</button></span>`;
-    }
-    return wordBtn;
-  };
-
-  const drawerReply = monkeyTopic >= 0
-    ? MONKEY_QA[monkeyTopic].a
-    : '天命人且慢动手。老朽只讲概念口径、不评判对错，亦不替你点破真数——有哪处疑惑不妨发问。';
-
-  const sectionTabs = [
-    { key: 'all', label: '全文' },
-    ...REPORT_SECTIONS.map(sec => ({ key: sec.key, label: sec.tab }))
-  ];
-
-  let renderedSec = '';
-  const bodyHtml = allSents.map(st => {
-    const idx = st.idx;
-    const numLabel = String(idx + 1).padStart(2, '0');
-    let secHeaderHtml = '';
-    if (st.sec !== renderedSec) {
-      renderedSec = st.sec;
-      const meta = REPORT_SECTIONS.find(x => x.key === st.sec);
-      if (meta) {
-        secHeaderHtml = `
-          <div class="scrollSecHeader" data-sec-head="${meta.key}">
-            <span class="secRoman">${meta.roman}</span>
-            <span class="secEn" lang="en">${meta.en}</span>
-            <span class="secZh">${meta.zh}</span>
-          </div>`;
-      }
-    }
-    return `${secHeaderHtml}
-      <div class="sentenceBlock ${snapSentence === idx ? 'snapReveal' : ''}" data-sent="${idx}" data-sec="${st.sec}">
-        ${act('sent-' + idx, numLabel, 'sentIdx ' + (snapSentence === idx ? 'active' : ''), false, `title="点击展开或执青铜透雾镜照看第 ${idx + 1} 段眉批"`)}
-        <div class="enLine" lang="en">${st.en(token)}</div>
-        <aside class="marginGloss ${idx >= 3 ? 'above' : ''}" role="note" aria-label="第 ${idx + 1} 段古卷眉批译注">
-          <div class="glossMeta">古卷眉批 · 第 ${numLabel} 段</div>
-          <p><strong>译注：</strong>${clean(st.zh)}</p>
-          <p class="glossTerm"><strong>术语：</strong>${clean(st.term)}</p>
-        </aside>
-      </div>`;
+  const docTabsHtml = docs.map(d => {
+    const isAct = activeDoc && d.sourceId === activeDoc.sourceId;
+    const chipLabel = getDocumentChipLabel(d);
+    const metaTitle = `${d.filename}（${d.docRole}${d.pageCount ? ` · 共 ${d.pageCount} 页` : ''}）`;
+    return `<button type="button" class="pdfFileTab ${isAct ? 'active' : ''} ${d.isSingleCountry ? 'isSingle' : 'isIntl'}" data-a="pickDoc-${clean(d.sourceId)}" role="tab" aria-selected="${isAct}" title="${clean(metaTitle)}">${clean(chipLabel)}</button>`;
   }).join('');
 
-  return `<div class="proofDesk">
-    <section class="sheetRevealWrap" aria-label="${c.name}英文长篇演示报告">
-      <header class="scrollPaperHead">
-        <div class="scrollHeadRow">
-          <div class="source">观澜教学包 ／ ${id.toUpperCase()}-01 · 演示长报</div>
-          <nav class="scrollSectionTabs" role="tablist" aria-label="古籍折页小节签">
-            ${sectionTabs.map(tb => `<button type="button" class="scrollTab ${proofSection === tb.key ? 'active' : ''}" data-a="scrollSec-${tb.key}" role="tab" aria-selected="${proofSection === tb.key}">${tb.label}</button>`).join('')}
+  return `<div class="proofDesk proofDeskFullPdf">
+    <!-- 左侧主区（桌面占 66% 宽、约 94% 高度还给原版 PDF）：满宽无侧栏 PDF 阅览案台 -->
+    <section class="pdfWorkbench" aria-label="${clean(c.name)}完整原版 PDF 阅览案台">
+      <header class="pdfWorkbenchHead">
+        <div class="pdfCompactBar">
+          <span class="pdfCountryName" title="${clean(c.name)}（${clean(c.en)}）· 共 ${docs.length} 份完整原版 PDF">${clean(c.name)}<small>${clean(c.en)}</small></span>
+          <nav class="pdfFileTabs" role="tablist" aria-label="涉及${clean(c.name)}的全部完整原版 PDF 文件切换栏">
+            ${docTabsHtml}
           </nav>
-        </div>
-        <div class="scrollTitleRow">
-          <h3>${c.en}<small>Road Safety Digest</small></h3>
-          <span class="scrollWordMeta">共 ${allSents.length} 段 · 约 ${totalWords} 词 · 演示数据</span>
-        </div>
-        <div class="scrollProgressTrack" id="scrollProgressTrack" aria-hidden="true">
-          <span class="scrollProgressFill" id="scrollProgressFill"></span>
+          <div class="pdfTopActions">
+            ${activeDoc ? `<a class="pdfActionBtn isPrimary" href="${clean(viewerHref)}" target="_blank" rel="noopener" title="新标签全屏阅读：${clean(activeDoc.filename)}">全屏 ↗</a>` : ''}
+            ${activeDoc ? `<a class="pdfActionBtn" href="${clean(fullHref)}" download="${clean(activeDoc.filename)}" title="下载原件：${clean(activeDoc.filename)}">下载 ↓</a>` : ''}
+          </div>
         </div>
       </header>
-      <div class="scrollViewport" id="scrollViewport">
-        <div class="scrollFade top" aria-hidden="true"></div>
-        <div class="scrollBody" id="scrollBody" tabindex="0" aria-label="羊皮古卷正文阅读窗">
-          ${bodyHtml}
-          <div class="scrollColophon">— 卷末注：本卷为观澜教学包演示报告（非真实官方统计），年度行驶里程为虚拟练习数值。 —</div>
-        </div>
-        <div class="scrollFade bottom" aria-hidden="true"></div>
-        <button type="button" class="scrollMoreHint" id="scrollMoreHint" data-a="scrollMore" aria-label="下滑阅览余卷（共 ${allSents.length} 段）">↓ 下滑阅览余卷（共 ${allSents.length} 段）</button>
+
+      <div class="pdfReaderStage" id="pdfReaderStage">
+        ${activeDoc
+          ? `<iframe id="fullPdfFrame" class="fullPdfFrame" data-doc-id="${clean(activeDoc.sourceId)}" title="${clean(activeDoc.filename)}（完整原版 PDF）" src="${clean(viewerHref)}"></iframe>`
+          : `<div class="pdfEmptyState">当前国家暂未挂载原件 PDF，请前往顶部行囊「材料 · 典籍库」查阅全部 46 份原件。</div>`}
       </div>
     </section>
 
-    <section class="proofSide" aria-label="右案摘证落印台">
-      <div class="proofTierTop">
-        ${title((id === s.id ? '本人国签' : '五洲来卷') + ' ／ ' + c.name, '摘证落印')}
-        <div class="runes" role="group" aria-label="四枚验核玉符">
-          ${FIELDS.map((f, i) => {
-            const rec = p[i];
-            const isPreview = focusField === i && selection >= 0;
-            const echoText = isPreview
-              ? shortRuneVal(bits[selection])
-              : (rec ? shortRuneVal(rec.text) : '待摘');
-            const echoCls = isPreview ? 'preview' : (rec ? 'filled' : 'pending');
-            const runeCls = [
-              'rune',
-              focusField === i ? 'chosen' : '',
-              rec ? 'ink' : ''
-            ].filter(Boolean).join(' ');
-            return act(
-              'field-' + i,
-              `<span class="runeTitle">${f.slice(0, -1)}</span><span class="runeEcho ${echoCls}" title="${clean(isPreview ? bits[selection] : (rec ? rec.text : '待摘'))}">${clean(echoText)}</span>${rec ? '<span class="runeStamp">已摘</span>' : ''}`,
-              runeCls,
-              false,
-              `aria-pressed="${focusField === i}"`
-            );
-          }).join('')}
+    <!-- 右侧区（36% 宽，极简清爽）：近十年译证归纳（3 项）+ 石兽古印落章 -->
+    <section class="proofSide proofSideFullPdf" aria-label="右案近十年译证归纳台">
+      <header class="proofHeadCompact">
+        <div>
+          <h2>近十年译证归纳</h2>
+        </div>
+        <span class="proofCountChip" id="proofFilledCount">${filled} / 3 项</span>
+      </header>
+
+      <div class="proofNotebook" id="proofNotebook">
+        <!-- 整理项 1：近十年现状与趋势摘录 -->
+        <div id="proofNoteCard1" class="noteCard ${((pw.trendStart?.trim() || pw.trendEnd?.trim()) && pw.trendDir) ? 'isFilled' : ''}">
+          <div class="noteCardHead">
+            <b>壹 · 近十年现状与趋势</b>
+          </div>
+          <div class="notePairInputs">
+            <label>
+              <span>起点年 / 亡数</span>
+              <input type="text" class="inkInput" data-pnote="trendStart" value="${clean(pw.trendStart || '')}" placeholder="如：2013年 3,339人" ${locked ? 'readonly' : ''}>
+            </label>
+            <label>
+              <span>近年 / 亡数</span>
+              <input type="text" class="inkInput" data-pnote="trendEnd" value="${clean(pw.trendEnd || '')}" placeholder="如：2022年 2,788人" ${locked ? 'readonly' : ''}>
+            </label>
+          </div>
+          <div class="trendDirRow" role="group" aria-label="近十年总体走势判断">
+            ${TREND_DIRECTION_CHOICES.map(ch => `<button type="button" class="trendDirBtn ${pw.trendDir === ch.key ? 'active' : ''}" data-a="trendDir-${ch.key}" ${locked ? 'disabled' : ''} aria-pressed="${pw.trendDir === ch.key}" title="${clean(ch.sub)}">${clean(ch.label)}</button>`).join('')}
+          </div>
+          <div class="noteSourceRow">
+            <input type="text" class="inkInput" data-pnote="trendSource" value="${clean(pw.trendSource || '')}" placeholder="数据来源文件（可选）" ${locked ? 'readonly' : ''}>
+            ${!locked && activeDoc ? `<button type="button" class="fillDocBtn" data-a="fillCurDoc" title="填入左侧当前阅览的原件文件名">填入当前原件</button>` : ''}
+          </div>
+        </div>
+
+        <!-- 整理项 2：统计口径与定义笔记 -->
+        <div id="proofNoteCard2" class="noteCard ${pw.scopeNote?.trim() ? 'isFilled' : ''}">
+          <div class="noteCardHead">
+            <b>贰 · 统计口径与定义</b>
+          </div>
+          <textarea class="inkTextarea" rows="3" data-pnote="scopeNote" placeholder="记录原件采用的死亡定义（如 30 日口径）、地域范围或暂定值标注…" ${locked ? 'readonly' : ''}>${clean(pw.scopeNote || '')}</textarea>
+        </div>
+
+        <!-- 整理项 3：本国突出事故特点归纳 -->
+        <div id="proofNoteCard3" class="noteCard ${pw.featuresNote?.trim() ? 'isFilled' : ''}">
+          <div class="noteCardHead">
+            <b>叁 · 主要事故特点归纳</b>
+          </div>
+          <textarea class="inkTextarea" rows="3" data-pnote="featuresNote" placeholder="提炼 1～2 条突出事故特点（如高危人群、高发路段或主要致因）…" ${locked ? 'readonly' : ''}>${clean(pw.featuresNote || '')}</textarea>
         </div>
       </div>
 
-      <div class="proofTierMid">
-        <div class="deskArtifacts">
-          <button type="button" id="mirrorCradleBtn" class="artifactSlot mirrorCradleBtn ${mirrorActive ? 'empty' : 'resting'}" data-a="toggleMirror" aria-pressed="${mirrorActive}" title="${mirrorActive ? '点击空镜托归位青铜透雾镜（或右键 / Esc）' : '点击拾起青铜透雾镜照卷显译（快捷键 Q）'}">
-            <span class="cradleTray">
-              ${mirrorActive
-                ? `<span class="cradleEmptyGhost" aria-hidden="true"><span>镜位已空</span></span>`
-                : bronzeMirrorPropSvg()}
-            </span>
-            <span class="artifactLabel">
-              <b>${mirrorActive ? '已执镜' : '青铜透雾镜'}</b>
-              <small>${mirrorActive ? '右键 / Esc 归位' : '点击拾起 · 键 Q'}</small>
-            </span>
-          </button>
+      ${proofStampNotice ? `<div class="proofStampNotice" role="status" aria-live="polite">${clean(proofStampNotice)}</div>` : ''}
 
-          <button type="button" id="monkeyAvatarBtn" class="artifactSlot monkeyAvatarBtn ${monkeyOpen ? 'active' : ''}" data-a="toggleMonkey" aria-expanded="${monkeyOpen}" title="点击向老猴子请教概念与自查方法">
-            <span class="monkeyMedallion">
-              <span class="monkeyHalo" aria-hidden="true"></span>
-              <img src="${art.monkey}" alt="老猴子头像" class="monkeyAvatarImg">
-            </span>
-            <span class="artifactLabel">
-              <b>${monkeyOpen ? '收起解惑' : '请教老猴子'}</b>
-              <small>概念口径 · 启发解惑</small>
-            </span>
-          </button>
-        </div>
-
-        ${monkeyOpen ? `
-          <div class="monkeyDrawer" role="region" aria-label="老猴子启发式微对话">
-            <div class="monkeyDrawerHead">
-              <span class="mdWho"><img src="${art.monkey}" alt="" aria-hidden="true"><b>老猴子 · 案前解惑</b></span>
-              <button type="button" class="mdClose" data-a="toggleMonkey" aria-label="收起对话">×</button>
-            </div>
-            <p class="monkeyReply" aria-live="polite">${clean(drawerReply)}</p>
-            <div class="monkeyChips" role="group" aria-label="概念与方法启发提问">
-              ${MONKEY_QA.map((qa, idx) => act('askMonkey-' + idx, qa.q, 'monkeyChip ' + (monkeyTopic === idx ? 'asked' : ''))).join('')}
-            </div>
-          </div>
-        ` : (monkeyWhisper ? `
-          <div class="monkeyBubble" role="status" aria-live="polite">
-            <span class="mbTag">老猴子</span>${clean(monkeyWhisper)}
-          </div>
-        ` : '')}
-      </div>
-
-      <div class="proofTierBot">
-        <div class="evidenceStrip ${selection >= 0 ? 'hasSel' : ''}">
-          <span class="evField">${fieldNames[focusField]}</span>
-          <span class="evVal">
-            ${selection >= 0
-              ? `<strong>${clean(bits[selection])}</strong>`
-              : (p[focusField]
-                ? `<em class="evMarked">${clean(p[focusField].text)}</em>`
-                : `<em class="evPrompt">在左卷点选「${fieldNames[focusField]}」对应英文</em>`)}
-          </span>
-          <span class="evCount">${n} / 4</span>
-        </div>
-
-        <div class="mobileStampRow">
-          ${act('stamp', '轻按石兽印 · 落章', 'btnInkD mobileStampBtn', selection < 0)}
-        </div>
-
-        ${n === 4 && selection < 0 ? `
-          <div class="proofFinishWrap">
-            ${act('finishProof', `<span>${id === s.id ? '携四证 · 前往青铜天平' : '携四证 · 核验散云'}</span><span class="inkArrow" aria-hidden="true">→</span>`, 'btnInkD proofFinishBtn', false, 'id="finishProofBtn"')}
-          </div>
+      <footer class="proofActionDock">
+        <button type="button" id="stoneSealBtn" class="proofStampBtn ${!locked && ready && !stamped ? 'ready' : ''} ${stamped ? 'settled' : ''}" data-a="stampProof" ${locked || !ready ? 'disabled' : ''}>
+          <span class="proofSealMark" aria-hidden="true">印</span>
+          <span class="sealTag">${stamped ? '已落章留痕 · 可更新保存' : ready ? '轻按石兽古印 · 落章留痕' : `完成三项后落章（${filled}/3）`}</span>
+        </button>
+        ${stamped ? `
+          ${act('finishProof', `<span>${id === s.id ? '携译证 · 前往青铜天平' : '携译证 · 返回五洲星图'}</span><span class="inkArrow" aria-hidden="true">→</span>`, 'btnInkD proofFinishBtn', false, 'id="finishProofBtn"')}
         ` : ''}
-
-        <div class="proofFooterMeta">
-          <span class="proofTrace">透雾镜照雾 ${s.aiUsage.mirror.length} 次 · 请教老猴子 ${s.aiUsage.monkey.length} 次</span>
-          ${id === s.id ? '' : act('backAtlas', '暂收卷宗，返回海图', 'link')}
-        </div>
-      </div>
+        ${id === s.id ? '' : `<div class="proofFooterMeta">${act('backAtlas', '暂收卷宗，返回星图', 'link')}</div>`}
+      </footer>
     </section>
-  </div>
-  <button type="button" id="stoneSealBtn" class="stoneSealBtn ${selection >= 0 ? 'ready' : ''} ${n === 4 && selection < 0 ? 'settled' : ''}" data-a="stamp" ${selection < 0 ? 'disabled' : ''} aria-label="${selection >= 0 ? '轻按右下角石兽古印落章' : '请先在左卷点选对应英文证据，再按石兽古印落章'}">
-    <span class="sealAura" aria-hidden="true"></span>
-    <span class="sealLiftGhost" aria-hidden="true"></span>
-    <span class="sealTag">${selection >= 0 ? '轻按石兽印 · 落章' : '石兽古印'}</span>
-  </button>`;
+  </div>`;
 }
 
-function sealEvidence() {
-  if (selection < 0 || s.done) return;
-  const stamped = focusField;
+function syncProofWorkFromDom() {
+  if (s.done || s.scene !== 'proof') return;
   const id = countryId || s.id;
-  const txt = getBits(C(id))[selection];
+  if (!id) return;
+  const pw = getProofWork(id);
+  let changed = false;
+  $$('[data-pnote]').forEach(el => {
+    const k = el.dataset.pnote;
+    if (k && el.value !== (pw[k] ?? '')) {
+      pw[k] = el.value;
+      changed = true;
+    }
+  });
+  if (changed) save();
+}
 
-  s.proof[id] = s.proof[id] || {};
-  s.proof[id][focusField] = { i: selection, text: txt, at: Date.now() };
-  save(`${C(id).name} · ${FIELDS[focusField]} ← ${txt}（已摘）`);
+function stampProofNotes() {
+  if (s.done) return;
+  syncProofWorkFromDom();
+  const id = countryId || s.id;
+  const c = C(id);
+  if (!proofNotesReady(id)) {
+    toast('请先完成「近十年现状与趋势」「统计口径定义」「突出事故特点」三项整理，再落石兽古印。');
+    SFX.play('stoneDull');
+    return;
+  }
+  const pw = getProofWork(id);
+  pw.stampedAt = Date.now();
+  save(`${c.name} · 近十年译证归纳落章留痕（趋势：${trendDirLabel(pw.trendDir)}）`);
 
   SFX.play('cinnabarSeal');
   FX.shakeDesk();
+  const sealEl = $('#stoneSealBtn');
+  const sealRect = sealEl?.getBoundingClientRect();
 
-  const sealElPre = $('#stoneSealBtn');
-  const sealRect = sealElPre?.getBoundingClientRect();
-  const runeRect = $$('.rune')[stamped]?.getBoundingClientRect();
-
-  selection = -1;
-  const next = FIELDS.findIndex((_, i) => !s.proof[id][i]);
-  if (next >= 0) focusField = next;
-  monkeyWhisper = next < 0
-    ? '四符皆已落印留痕。天命人可携此四证步入下一境，最终参考答案将于呈卷后终幕长卷揭晓。'
-    : `「${FIELDS[stamped]}」朱砂已落，已忠实记录原答，请续摘「${FIELDS[focusField]}」。`;
-
-  const allDone = Object.keys(s.proof[id]).length === 4;
-  redraw(allDone ? 'finishProof' : 'field-' + focusField);
-  $$('.rune')[stamped]?.classList.add('just');
+  proofStampNotice = '三项原件译证归纳已忠实落章留痕（过程不作即时判错，呈卷后终幕长卷统一核对原件标准答案），可步入「二 · 归一」。';
+  redraw('finishProof');
 
   if (!s.low) {
-    const sealBtn = $('#stoneSealBtn');
-    if (sealBtn) {
-      sealBtn.classList.remove('slamming');
-      void sealBtn.offsetWidth;
-      sealBtn.classList.add('slamming');
+    const btn = $('#stoneSealBtn');
+    if (btn) {
+      btn.classList.remove('slamming');
+      void btn.offsetWidth;
+      btn.classList.add('slamming');
     }
     if (sealRect && sealRect.width > 0) {
-      FX.cinnabarBurst(sealRect.left + sealRect.width / 2, sealRect.top + sealRect.height / 2, 30);
-    }
-    if (runeRect) {
-      FX.cinnabarBurst(runeRect.left + runeRect.width / 2, runeRect.top + runeRect.height / 2, 18);
+      FX.cinnabarBurst(sealRect.left + sealRect.width / 2, sealRect.top + sealRect.height / 2, 28);
     }
   }
 }
 
-/* ========== 04. 二·归一（立体铜权玉砝落盘 + 物理阻尼青铜天平 + 极简无框鎏金算式） ========== */
-function shortDenVal(k, val) {
-  if (k === 'vkm') return (val / 1e9).toFixed(val % 1e9 ? 1 : 0) + 'B';
-  if (val >= 1e9) return (val / 1e9).toFixed(2).replace(/\.?0+$/, '') + 'B';
-  if (val >= 1e6) return (val / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
-  return num(val);
+/* ========== 04. 二·归一（真实近十年年度走势微图 + 物理阻尼青铜天平 + 真实口径/尺度校准） ========== */
+function trendChartSvg(c, opts = {}) {
+  const series = c?.series || [];
+  if (!series.length) return '';
+  const compact = !!opts.compact;
+  const interactive = !!opts.interactive;
+  const W = compact ? 304 : 460;
+  const H = compact ? 86 : 92;
+  const padL = 44, padR = c.h1_2023 ? 54 : 18, padT = 16, padB = 18;
+  const padInner = 12;
+  const plotW = Math.max(40, W - padL - padR - padInner * 2);
+  const plotH = H - padT - padB;
+  const vals = series.map(p => p.value);
+  if (c.h1_2023) vals.push(c.h1_2023.value);
+  const maxV = Math.max(...vals, 1);
+  const minV = Math.min(...vals, maxV);
+  const yMin = Math.max(0, minV - (maxV - minV) * 0.25);
+  const yMax = maxV + Math.max(1, (maxV - yMin) * 0.16);
+  const spanY = Math.max(1, yMax - yMin);
+
+  const count = series.length;
+  const pxAt = i => count === 1 ? padL + padInner + plotW * 0.5 : padL + padInner + (i / (count - 1)) * plotW;
+  const pyAt = v => padT + plotH - ((v - yMin) / spanY) * plotH;
+
+  // 仅连接连续的完整自然年；若年份跳跃 > 1（如原表缺年），改用虚线提示缺年
+  const segs = [];
+  for (let i = 1; i < count; i++) {
+    const gap = series[i].year - series[i - 1].year > 1;
+    segs.push(`<line x1="${pxAt(i - 1).toFixed(1)}" y1="${pyAt(series[i - 1].value).toFixed(1)}" x2="${pxAt(i).toFixed(1)}" y2="${pyAt(series[i].value).toFixed(1)}" class="${gap ? 'trendGapLine' : 'trendLine'}"/>`);
+  }
+
+  const areaPts = count > 1
+    ? `M${pxAt(0).toFixed(1)},${(padT + plotH).toFixed(1)} ` +
+      series.map((p, i) => `L${pxAt(i).toFixed(1)},${pyAt(p.value).toFixed(1)}`).join(' ') +
+      ` L${pxAt(count - 1).toFixed(1)},${(padT + plotH).toFixed(1)} Z`
+    : '';
+
+  const activeIdx = interactive
+    ? (scaleTrendIdx >= 0 && scaleTrendIdx < count ? scaleTrendIdx : count - 1)
+    : count - 1;
+
+  const h1X = W - 26;
+  const h1Y = c.h1_2023 ? pyAt(c.h1_2023.value) : 0;
+
+  const activePt = (interactive && scaleTrendIdx === 999 && c.h1_2023)
+    ? { ...c.h1_2023, isH1: true }
+    : series[activeIdx];
+
+  return `<div class="trendCard ${compact ? 'isCompact' : ''}">
+    <div class="trendHead">
+      <span class="trendTitle">${c.series[0].year}–${c.latestYear} 完整年死亡趋势（人）</span>
+      ${c.change10y ? `<span class="trendDelta ${c.change10y.pct <= 0 ? 'down' : 'up'}">${c.change10y.fromYear}→${c.change10y.toYear} ${c.change10y.pct > 0 ? '+' : ''}${c.change10y.pct}%</span>` : ''}
+    </div>
+    <svg class="trendSvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.name} ${series[0].year} 至 ${c.latestYear} 年真实年度死亡人数趋势图">
+      <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" class="trendGrid"/>
+      <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" class="trendGrid"/>
+      <text x="${padL - 4}" y="${padT + 4}" text-anchor="end" class="trendAxis">${fmtCount(Math.round(maxV))}</text>
+      <text x="${padL - 4}" y="${padT + plotH + 3}" text-anchor="end" class="trendAxis">${fmtCount(Math.round(yMin))}</text>
+      ${areaPts ? `<path d="${areaPts}" class="trendArea"/>` : ''}
+      ${segs.join('')}
+      ${series.map((p, i) => {
+        const cx = pxAt(i), cy = pyAt(p.value);
+        const isAct = interactive && scaleTrendIdx !== 999 && i === activeIdx;
+        const showLbl = i === 0 || i === count - 1 || (!compact && count <= 10 && i % 2 === 0);
+        const showVal = i === 0 || i === count - 1 || isAct;
+        return `<g class="trendNode ${isAct ? 'active' : ''}" ${interactive ? `data-a="trendPt-${i}" role="button" tabindex="0" aria-label="${p.year}年 ${num(p.value)}人 来源${p.evidence.filename}第${p.evidence.page}页"` : ''}>
+          ${interactive ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="10" class="trendHit"/>` : ''}
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isAct ? 4.2 : 2.8}" class="trendDot ${p.isProvisional ? 'isProv' : ''}"/>
+          ${showVal ? `<text x="${cx.toFixed(1)}" y="${Math.max(11, cy - 6).toFixed(1)}" text-anchor="middle" class="trendVal">${num(p.value)}</text>` : ''}
+          ${showLbl ? `<text x="${cx.toFixed(1)}" y="${H - 5}" text-anchor="middle" class="trendYr">${String(p.year).slice(-2)}</text>` : ''}
+        </g>`;
+      }).join('')}
+      ${c.h1_2023 ? `
+        <line x1="${W - padR + 8}" y1="${padT - 2}" x2="${W - padR + 8}" y2="${padT + plotH + 2}" class="trendH1Sep"/>
+        <g class="trendNode trendH1Node ${interactive && scaleTrendIdx === 999 ? 'active' : ''}" ${interactive ? 'data-a="trendPt-999" role="button" tabindex="0" aria-label="2023上半年暂定值（非全年）"' : ''}>
+          ${interactive ? `<circle cx="${h1X.toFixed(1)}" cy="${h1Y.toFixed(1)}" r="11" class="trendHit"/>` : ''}
+          <path d="M${h1X.toFixed(1)} ${(h1Y - 4.5).toFixed(1)} L${(h1X + 4.5).toFixed(1)} ${h1Y.toFixed(1)} L${h1X.toFixed(1)} ${(h1Y + 4.5).toFixed(1)} L${(h1X - 4.5).toFixed(1)} ${h1Y.toFixed(1)} Z" class="trendH1Diamond"/>
+          <text x="${h1X.toFixed(1)}" y="${Math.max(11, h1Y - 7).toFixed(1)}" text-anchor="middle" class="trendH1Val">${num(c.h1_2023.value)}</text>
+          <text x="${h1X.toFixed(1)}" y="${H - 5}" text-anchor="middle" class="trendH1Yr">23H1</text>
+        </g>
+      ` : ''}
+    </svg>
+    ${interactive && activePt ? `
+      <div class="trendCiteBar">
+        <span class="trendCiteMain"><b>${activePt.isH1 ? '2023 上半年暂定（非全年）' : activePt.year + ' 年完整年'}</b>：<strong>${num(activePt.value)} 人</strong></span>
+        ${pdfDirectLink(activePt.evidence, `${activePt.evidence.sourceType} · p.${activePt.evidence.page} ↗`)}
+      </div>
+    ` : (c.h1_2023 ? `<div class="trendH1Foot">◇ 23H1 为 2023 上半年暂定（${num(c.h1_2023.value)} 人 · 非全年，虚线隔开不混连）</div>` : '')}
+  </div>`;
+}
+
+function evalAbacusExpr(expr) {
+  const cleaned = String(expr || '').replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '').replace(/\s+/g, '');
+  if (!cleaned || !/^[0-9+\-*/.()]+$/.test(cleaned)) return null;
+  try {
+    const val = Function('"use strict"; return (' + cleaned + ');')();
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      return Number(val.toFixed(4));
+    }
+  } catch (_) {}
+  return null;
+}
+
+function syncScaleCalcState() {
+  if (s.scene !== 'scale') return;
+  const sw = s.scaleWork || {};
+  const valNum = Number(String(sw.calcInput || '').trim().replace(/,/g, ''));
+  const canWeigh = !s.done && String(sw.calcInput || '').trim() !== '' && Number.isFinite(valNum);
+  const weighBtn = $('#scaleWeighBtn');
+  if (weighBtn) {
+    weighBtn.disabled = !canWeigh;
+    weighBtn.classList.toggle('armed', canWeigh);
+  }
+}
+
+function performHandWeigh() {
+  if (s.done) return;
+  const c = own();
+  const sw = s.scaleWork || (s.scaleWork = { selectedMetric: 'pop100k', defMatches: {}, numInput: '', denInput: '', factorInput: '', calcInput: '', weighedAt: null });
+  const rawStr = String(sw.calcInput || '').trim().replace(/,/g, '');
+  const valNum = Number(rawStr);
+  if (!rawStr || !Number.isFinite(valNum)) {
+    toast('请亲手计算并填入一个有效数字，再装入天平右盘称衡。');
+    SFX.play('stoneDull');
+    $('#scaleCalcInput')?.focus();
+    return;
+  }
+  const conv = c.conversion;
+  const unitTxt = conv?.targetUnit || '人 / 10 万人';
+  const metricKey = conv?.mode === 'veh_div' ? 'veh10k' : 'pop100k';
+  sw.selectedMetric = metricKey;
+  const indTitle = indicatorLabel(metricKey);
+  const summary = `统一尺子（${indTitle}）· 亲手换算 ${rawStr} ${unitTxt}`;
+
+  sw.weighedAt = Date.now();
+  s.metric = metricKey;
+  s.den = sw.factorInput || 'hand_calc';
+  s.weighings.push({
+    mode: 'hand_conversion_v3',
+    metric: metricKey,
+    selectedMetricTitle: indTitle,
+    numInput: sw.numInput || '',
+    denInput: sw.denInput || '',
+    factorInput: sw.factorInput || '',
+    calcInput: rawStr,
+    calcValue: valNum,
+    unit: unitTxt,
+    summary,
+    at: Date.now()
+  });
+
+  clearTimeout(scaleDropTimer);
+  lastScaleDrop = 'den';
+  abacusOpen = false;
+  scaleDropTimer = setTimeout(() => { lastScaleDrop = ''; }, 560);
+
+  save('归一称衡 ' + summary);
+  SFX.play('bronzeDrop');
+  setTimeout(() => SFX.play('balanceLevel'), 120);
+
+  const tiltDeg = calcScaleTiltFromValue(valNum, conv?.mode);
+  redraw('sit');
+  FX.bounceRightPan(8.8);
+  FX.setScaleTarget(tiltDeg, 6.8);
+  if (!s.low) {
+    FX.goldBurst(window.innerWidth * 0.463, window.innerHeight * 0.585, 16);
+    FX.goldBurst(window.innerWidth * 0.294, window.innerHeight * 0.249, 20);
+  }
 }
 
 function scaleView() {
   const c = own();
-  const u = UNITS[s.metric];
-  const d = UNITS[s.den];
+  const conv = c.conversion;
+  const peer = C(c.contrastPeerId) || COUNTRIES.find(x => x.id !== c.id) || c;
+  const sw = s.scaleWork || (s.scaleWork = { selectedMetric: 'pop100k', defMatches: {}, numInput: '', denInput: '', factorInput: '', calcInput: '', weighedAt: null });
   const w = chosenWeigh();
-  const ready = !!(u && d);
-  const locked = !!(ready && w && w.metric === s.metric && w.den === s.den);
-  const keys = Object.keys(UNITS);
-  const liveVal = ready ? (c.deaths / c[s.den] * u.factor).toFixed(2) : '—';
-  const deathsTxt = `${num(c.deaths)} 人`;
-  const deathsFont = deathsTxt.length >= 9 ? 14.2 : deathsTxt.length >= 8 ? 15.4 : 16.6;
-  const jadeTitle = u ? u.title : '';
-  const jadeFont = jadeTitle.length >= 5 ? 10.2 : 11.6;
-  const denTitle = d ? (d.den === '年度行驶里程' ? '行驶里程' : d.den) : '';
-  const denFont = denTitle.length >= 5 ? 10.2 : 11.2;
+  const hasWeighed = s.weighings.length > 0;
+  const locked = !!s.done;
 
-  const monkeyNote = locked
-    ? `称衡已记！已忠实保留「${liveVal} ${u.label}」（分母：${d.den}），可携此自选结果入定听雪打坐。`
-    : (u && !d
-      ? `「${u.title}」玉砝已入右盘，再择一枚分母铜牌即可完成称衡。`
-      : (!u && d
-        ? `「${d.den}」铜牌已入右盘，再择一枚口径玉砝即可完成称衡。`
-        : '拖拽或点选右侧玉砝与铜牌入盘，自主搭配尺度与暴露分母并记录结果。'));
+  const leftTitle = conv?.mode === 'per_million'
+    ? `${conv.year} 每百万人亡数`
+    : conv?.mode === 'rate_to_million'
+      ? `${conv.year} 每十万人亡率`
+      : `${conv?.year || c.latestYear} 全年亡数`;
+  const leftValTxt = conv ? `${conv.numerator.raw} ${conv.mode === 'pop_div' || conv.mode === 'veh_div' ? '人' : ''}`.trim() : `${num(c.deaths)} 人`;
+  const leftFont = leftValTxt.length >= 9 ? 13.8 : leftValTxt.length >= 7 ? 15.2 : 16.4;
+
+  const rulerTitle = conv?.mode === 'veh_div' ? '每万辆车率' : '每10万人率';
+  const weighedNumTxt = hasWeighed
+    ? (w?.calcInput ? `${w.calcInput}` : (w?.valueText || '已称衡'))
+    : '';
+  const weighedUnitShort = (conv?.targetUnit || '人/10万人').replace(/\s+/g, '');
+
+  const factorPills = [
+    { key: 'x100000', label: '× 100,000' },
+    { key: 'x10000', label: '× 10,000' },
+    { key: 'div10', label: '÷ 10' },
+    { key: 'x10', label: '× 10' },
+    { key: 'none', label: '无系数' }
+  ];
+
+  const valNum = Number(String(sw.calcInput || '').trim().replace(/,/g, ''));
+  const canWeigh = !locked && String(sw.calcInput || '').trim() !== '' && Number.isFinite(valNum);
+  const scaleSubtitle = conv?.mode === 'veh_div'
+    ? '换算统一尺子（每万辆车死亡率）'
+    : '换算统一尺子（每 10 万人死亡率）';
 
   return `
   <div class="scaleMechWrap" aria-hidden="true">
-    <div class="scaleMech ${locked ? 'leveled' : ''}">
+    <div class="scaleMech ${hasWeighed ? 'leveled' : ''}">
       <svg viewBox="0 0 1000 562" preserveAspectRatio="none">
         <defs>
-          <!-- 古铜游标横梁渐变 -->
           <linearGradient id="vBeam" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stop-color="#3c2811"/>
             <stop offset="16%" stop-color="#9e7438"/>
@@ -1574,13 +2126,6 @@ function scaleView() {
             <stop offset="84%" stop-color="#8b632c"/>
             <stop offset="100%" stop-color="#38230e"/>
           </linearGradient>
-          <linearGradient id="vBeamVert" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#f8df9c"/>
-            <stop offset="38%" stop-color="#b58740"/>
-            <stop offset="78%" stop-color="#5d411c"/>
-            <stop offset="100%" stop-color="#2b1b0a"/>
-          </linearGradient>
-          <!-- 归平琥珀金流光 -->
           <linearGradient id="goldStreamL" x1="1" y1="0" x2="0" y2="0">
             <stop offset="0%" stop-color="#fff8da"/>
             <stop offset="48%" stop-color="#f9cc6c"/>
@@ -1601,7 +2146,6 @@ function scaleView() {
             <stop offset="52%" stop-color="#c6e59a" stop-opacity=".34"/>
             <stop offset="100%" stop-color="#69a578" stop-opacity="0"/>
           </radialGradient>
-          <!-- 左盘：亡数古铜权 3D 倒角金属渐变 -->
           <linearGradient id="bronzeBody" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#d9b168"/>
             <stop offset="18%" stop-color="#8c612a"/>
@@ -1619,7 +2163,6 @@ function scaleView() {
             <stop offset="55%" stop-color="#1d1208"/>
             <stop offset="100%" stop-color="#140c05"/>
           </linearGradient>
-          <!-- 右盘：口径翡翠玉砝 3D 渐变 -->
           <linearGradient id="jadeBody" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#82c4ae"/>
             <stop offset="22%" stop-color="#3f7c6b"/>
@@ -1632,7 +2175,6 @@ function scaleView() {
             <stop offset="50%" stop-color="#69ac97"/>
             <stop offset="100%" stop-color="#2d5f52"/>
           </linearGradient>
-          <!-- 右盘：分母古铜铭牌 3D 渐变 -->
           <linearGradient id="tabletBronze" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#f0cd82"/>
             <stop offset="24%" stop-color="#b4833b"/>
@@ -1643,26 +2185,6 @@ function scaleView() {
             <stop offset="0%" stop-color="#342210"/>
             <stop offset="100%" stop-color="#1d1208"/>
           </linearGradient>
-          <!-- 鎏金秤盘碗内壁与前唇浮雕 -->
-          <linearGradient id="bowlInside" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#6e4718"/>
-            <stop offset="28%" stop-color="#d2a04b"/>
-            <stop offset="55%" stop-color="#f8d888"/>
-            <stop offset="82%" stop-color="#b88435"/>
-            <stop offset="100%" stop-color="#583712"/>
-          </linearGradient>
-          <linearGradient id="bowlFrontLip" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#482c0d"/>
-            <stop offset="22%" stop-color="#a8762c"/>
-            <stop offset="48%" stop-color="#f0c872"/>
-            <stop offset="76%" stop-color="#a8752b"/>
-            <stop offset="100%" stop-color="#3d240b"/>
-          </linearGradient>
-          <radialGradient id="veilMist" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#07181d" stop-opacity=".86"/>
-            <stop offset="64%" stop-color="#07181d" stop-opacity=".54"/>
-            <stop offset="100%" stop-color="#07181d" stop-opacity="0"/>
-          </radialGradient>
           <filter id="panObjShadow" x="-20%" y="-20%" width="140%" height="145%">
             <feDropShadow dx="0" dy="3" stdDeviation="2.4" flood-color="#080502" flood-opacity=".68"/>
           </filter>
@@ -1672,22 +2194,15 @@ function scaleView() {
           </filter>
         </defs>
 
-        <!-- 顶部翡翠玉珠与中央玉枢平衡仪刻度弧 -->
         <circle class="calibGlow" cx="294" cy="74" r="28" fill="url(#jadeOrbGlow)"/>
         <circle class="calibGlow" cx="294" cy="140" r="66" fill="url(#amberDial)"/>
         <path class="calibArc" d="M248 106 A56 56 0 0 1 340 106" fill="none" stroke="#e4c27958" stroke-width="1.4" stroke-dasharray="2.5 5"/>
-        <line x1="294" y1="84" x2="294" y2="93" stroke="${locked ? '#fff1b8' : '#e5c176'}" stroke-width="2" stroke-linecap="round"/>
+        <line x1="294" y1="84" x2="294" y2="93" stroke="${hasWeighed ? '#fff1b8' : '#e5c176'}" stroke-width="2" stroke-linecap="round"/>
 
-        <!-- 左盘（2.5D 真实雕刻鎏金碗 + 严格重力垂直金链）：真实坐落于鎏金碗底的立体「亡数铜权」 -->
         <g class="leftPanGroup">
-          <!-- 后方中链（穿行于铜权背后，绝不遮挡文字） -->
           <line x1="126" y1="158" x2="126" y2="322" stroke="#d4aa58" stroke-width="1.4" stroke-dasharray="3.2 1.8" opacity=".78"/>
-          <!-- 真实写实鎏金碗后内壁 -->
           <image href="${art.scalePanLB}" x="34" y="316" width="184" height="52" preserveAspectRatio="none"/>
-          <!-- 盘底柔影 -->
           <ellipse cx="126" cy="333.5" rx="53" ry="6.2" fill="#1a0d03" opacity=".72"/>
-
-          <!-- 立体古铜倒角「亡数铜权」 -->
           <g class="bronzeWeightObj" filter="url(#panObjShadow)">
             <ellipse cx="126" cy="268" rx="10.8" ry="6" fill="none" stroke="url(#bronzeTop)" stroke-width="3"/>
             <ellipse cx="126" cy="268" rx="6" ry="3" fill="#120c06"/>
@@ -1697,173 +2212,173 @@ function scaleView() {
             <polygon points="167,280 160,283 167,324 175,326" fill="#180e05" opacity=".48"/>
             <path d="M73 325 L179 325 L175 335 Q126 339 77 335 Z" fill="url(#bronzeTop)" stroke="#3a230c" stroke-width="1"/>
             <polygon points="93,285 159,285 165,321 87,321" fill="url(#bronzeFace)" stroke="#c79b50" stroke-width=".95" opacity=".96"/>
-            <text x="126" y="296.5" text-anchor="middle" fill="#cfa968" font-size="8.8" font-weight="600" letter-spacing="1.6" font-family="Songti SC,serif">已核亡数</text>
-            <text x="126" y="314.5" text-anchor="middle" fill="#fff2cc" font-size="${deathsFont}" font-weight="700" font-family="Georgia,Songti SC,serif">${deathsTxt}</text>
+            <text x="126" y="296.5" text-anchor="middle" fill="#cfa968" font-size="8.2" font-weight="600" letter-spacing="1" font-family="Songti SC,serif">${clean(leftTitle)}</text>
+            <text x="126" y="314.5" text-anchor="middle" fill="#fff2cc" font-size="${leftFont}" font-weight="700" font-family="Georgia,Songti SC,serif">${clean(leftValTxt)}</text>
           </g>
-
-          <!-- 真实写实雕云鎏金碗前唇（包覆铜权底座前缘，营造真正坐落碗底的立体遮挡） -->
           <image href="${art.scalePanLF}" x="34" y="316" width="184" height="52" preserveAspectRatio="none"/>
-
-          <!-- 前方左右双金链 + 顶部挂环（清晰完整，零遮挡） -->
           <line x1="126" y1="158" x2="44" y2="327" stroke="#f0cc7c" stroke-width="1.65" stroke-dasharray="3.6 1.5"/>
           <line x1="126" y1="158" x2="208" y2="327" stroke="#f0cc7c" stroke-width="1.65" stroke-dasharray="3.6 1.5"/>
           <circle cx="126" cy="158" r="4.6" fill="none" stroke="#f6d588" stroke-width="1.8"/>
         </g>
 
-        <!-- 右盘（2.5D 真实雕刻鎏金碗 + 落盘下沉回弹）：暖金落砝光环 + 立体口径玉砝 + 古铜分母铭牌 -->
         <g class="rightPanGroup">
-          <!-- 后方中链 -->
           <line x1="463" y1="158" x2="463" y2="322" stroke="#d4aa58" stroke-width="1.4" stroke-dasharray="3.2 1.8" opacity=".78"/>
-          <!-- 真实写实鎏金碗后内壁 -->
           <image href="${art.scalePanRB}" x="371" y="316" width="184" height="52" preserveAspectRatio="none"/>
-
-          <!-- 右盘暖金落砝接收光环（坐落碗底透视椭圆） -->
-          <g class="panTargetHalo ${!ready ? 'breathing' : ''} ${lastScaleDrop ? 'rippling' : ''}">
+          <g class="panTargetHalo ${!hasWeighed ? 'breathing' : ''} ${lastScaleDrop ? 'rippling' : ''}">
             <ellipse class="haloOuter" cx="463" cy="331" rx="64" ry="8.2" fill="none" stroke="#f8d278" stroke-width="1.6"/>
             <ellipse class="haloInner" cx="463" cy="331" rx="46" ry="5.6" fill="#f7cb6a" fill-opacity=".18" stroke="#ffe5a0" stroke-width="1" stroke-dasharray="4 3"/>
           </g>
-
-          ${!u && !d ? `
-            <text class="panEmptyWhisper" x="463" y="312" text-anchor="middle" fill="#f5e0b0" font-size="10.8" letter-spacing="1.2" font-family="Songti SC,serif">拖入或点选玉砝</text>
-          ` : ''}
-
-          <!-- 1) 立体「口径玉砝」（坐落右盘左后方，留足与左侧金链的净空） -->
-          ${u ? `
-            <g class="seatedJadeObj ${lastScaleDrop === 'metric' ? 'justDropped' : ''}" filter="url(#panObjShadow)">
-              <ellipse cx="435" cy="333.5" rx="31" ry="4.8" fill="#0c1a15" opacity=".72"/>
-              <ellipse cx="435" cy="274" rx="7.6" ry="4.2" fill="none" stroke="url(#jadeCrown)" stroke-width="2.5"/>
-              <path d="M423 280 L447 280 L451 284.5 L419 284.5 Z" fill="url(#jadeCrown)" stroke="#1b4338" stroke-width=".85"/>
-              <polygon points="411,284.5 459,284.5 465,327 405,327" fill="url(#jadeBody)" stroke="${locked ? '#fce29a' : '#7ab8a3'}" stroke-width="1.15"/>
-              <polygon points="411,284.5 416,287 411,325 405,327" fill="#b7f0dc" opacity=".28"/>
-              <polygon points="459,284.5 454,287 459,325 465,327" fill="#081613" opacity=".46"/>
-              <polygon points="415,289 455,289 459,321 411,321" fill="#102b25" fill-opacity=".68" stroke="#d8b56c" stroke-width=".85"/>
-              <text x="435" y="300" text-anchor="middle" fill="#a8decb" font-size="7.6" letter-spacing="1.1" font-family="Songti SC,serif">口径玉砝</text>
-              <text x="435" y="314.5" text-anchor="middle" fill="#fff2cc" font-size="${jadeFont}" font-weight="700" font-family="Songti SC,serif">${jadeTitle}</text>
-              <path d="M403 326 L467 326 L464 335 Q435 338 406 335 Z" fill="url(#jadeCrown)" opacity=".88" stroke="#183d33" stroke-width=".85"/>
-            </g>
-          ` : (d ? `
-            <g class="panGhostSlot" opacity=".76">
-              <ellipse cx="432" cy="331" rx="23" ry="4" fill="none" stroke="#8fd2bc" stroke-width="1" stroke-dasharray="3 2.5"/>
-              <text x="432" y="321" text-anchor="middle" fill="#bfe8d9" font-size="9.5" font-family="Songti SC,serif">待选玉砝</text>
-            </g>
-          ` : '')}
-
-          <!-- 2) 立体「古铜分母铭牌」（坐落右盘右前方，留足与右侧金链的 8px 净空） -->
-          ${d ? `
+          <g class="seatedJadeObj" filter="url(#panObjShadow)">
+            <ellipse cx="435" cy="333.5" rx="31" ry="4.8" fill="#0c1a15" opacity=".72"/>
+            <ellipse cx="435" cy="274" rx="7.6" ry="4.2" fill="none" stroke="url(#jadeCrown)" stroke-width="2.5"/>
+            <path d="M423 280 L447 280 L451 284.5 L419 284.5 Z" fill="url(#jadeCrown)" stroke="#1b4338" stroke-width=".85"/>
+            <polygon points="411,284.5 459,284.5 465,327 405,327" fill="url(#jadeBody)" stroke="${hasWeighed ? '#fce29a' : '#7ab8a3'}" stroke-width="1.15"/>
+            <polygon points="415,289 455,289 459,321 411,321" fill="#102b25" fill-opacity=".68" stroke="#d8b56c" stroke-width=".85"/>
+            <text x="435" y="300" text-anchor="middle" fill="#a8decb" font-size="7.4" letter-spacing="1" font-family="Songti SC,serif">统一尺子</text>
+            <text x="435" y="314.5" text-anchor="middle" fill="#fff2cc" font-size="9.2" font-weight="700" font-family="Songti SC,serif">${clean(rulerTitle)}</text>
+            <path d="M403 326 L467 326 L464 335 Q435 338 406 335 Z" fill="url(#jadeCrown)" opacity=".88" stroke="#183d33" stroke-width=".85"/>
+          </g>
+          ${hasWeighed ? `
             <g class="seatedBronzeObj ${lastScaleDrop === 'den' ? 'justDropped' : ''}" filter="url(#panObjShadow)">
               <ellipse cx="490" cy="334.5" rx="31" ry="4.6" fill="#180d04" opacity=".74"/>
-              <polygon points="462,294 518,294 521,332 459,332" fill="url(#tabletBronze)" stroke="#f1cc7e" stroke-width="1.15"/>
-              <polygon points="462,294 518,294 515,298 465,298" fill="#ffebb6" opacity=".46"/>
-              <polygon points="465.5,299 514.5,299 517,328 463,328" fill="url(#tabletFace)" stroke="#c79b4e" stroke-width=".8"/>
-              <text x="490" y="311" text-anchor="middle" fill="#f7e2b2" font-size="${denFont}" font-weight="700" font-family="Songti SC,serif">${denTitle}</text>
-              <text x="490" y="323.5" text-anchor="middle" fill="#e7c989" font-size="9.6" font-weight="700" font-family="Georgia,serif">${shortDenVal(s.den, c[s.den])}</text>
+              <polygon points="460,290 520,290 523,332 457,332" fill="url(#tabletBronze)" stroke="#f1cc7e" stroke-width="1.15"/>
+              <polygon points="464,295 516,295 519,328 461,328" fill="url(#tabletFace)" stroke="#c79b4e" stroke-width=".8"/>
+              <text x="490" y="311" text-anchor="middle" fill="#fff1c4" font-size="13.5" font-weight="700" font-family="Georgia,serif">${clean(weighedNumTxt.slice(0, 8))}</text>
+              <text x="490" y="324" text-anchor="middle" fill="#e7c989" font-size="7.6" font-family="Songti SC,serif">${clean(weighedUnitShort.slice(0, 8))}</text>
             </g>
-          ` : (u ? `
-            <g class="panGhostSlot" opacity=".8">
+          ` : `
+            <g class="panGhostSlot" opacity=".84">
               <ellipse cx="493" cy="331" rx="23" ry="4" fill="none" stroke="#f0c979" stroke-width="1" stroke-dasharray="3 2.5"/>
-              <text x="493" y="321" text-anchor="middle" fill="#f5dca5" font-size="9.5" font-family="Songti SC,serif">待配铜牌</text>
+              <text x="493" y="321" text-anchor="middle" fill="#f5dca5" font-size="9.2" font-family="Songti SC,serif">待装算值</text>
             </g>
-          ` : '')}
-
-          <!-- 真实写实雕云鎏金碗前唇（包覆玉砝与铜牌底座前缘） -->
+          `}
           <image href="${art.scalePanRF}" x="371" y="316" width="184" height="52" preserveAspectRatio="none"/>
-
-          <!-- 前方左右双金链 + 顶部挂环（清晰完整，零遮挡） -->
           <line x1="463" y1="158" x2="381" y2="327" stroke="#f0cc7c" stroke-width="1.65" stroke-dasharray="3.6 1.5"/>
           <line x1="463" y1="158" x2="545" y2="327" stroke="#f0cc7c" stroke-width="1.65" stroke-dasharray="3.6 1.5"/>
           <circle cx="463" cy="158" r="4.6" fill="none" stroke="#f6d588" stroke-width="1.8"/>
         </g>
 
-        <!-- 2.5D 真实雕刻古铜绿锈横梁（原画云纹横梁随阻尼真摆动，零静态残影，归平触发琥珀金光向两侧流淌） -->
         <g class="beamGroup">
           <image href="${art.scaleBeam}" x="82" y="116" width="426" height="52" preserveAspectRatio="none"/>
-          <!-- 左右挂钩扣耳 -->
           <circle cx="126" cy="148.5" r="3.6" fill="#d9b162" stroke="#422a0f" stroke-width="1.1"/>
           <circle cx="463" cy="148.5" r="3.6" fill="#d9b162" stroke="#422a0f" stroke-width="1.1"/>
-          <!-- 归平琥珀金流光（沿真实青铜横梁由中央玉枢向两侧流淌） -->
           <path class="beamFlowStream beamFlowL" d="M294 140 L118 140" fill="none" stroke="url(#goldStreamL)" stroke-width="3.4" stroke-linecap="round" filter="url(#goldGlowBlur)"/>
           <path class="beamFlowStream beamFlowR" d="M294 140 L470 140" fill="none" stroke="url(#goldStreamR)" stroke-width="3.4" stroke-linecap="round" filter="url(#goldGlowBlur)"/>
         </g>
 
-        <!-- 中央翡翠玉枢指针（细腻雕金矛针 + 翠玉枢心） -->
         <g class="needleArm">
           <polygon points="294,85 290.5,140 297.5,140" fill="#ffe69f" stroke="#4f3311" stroke-width=".9"/>
           <circle cx="294" cy="140" r="8.5" fill="#1e3c34" stroke="#ecc778" stroke-width="1.8"/>
-          <circle cx="294" cy="140" r="4.8" fill="${locked ? '#ffe9a8' : '#6cb39c'}" stroke="#2d5a4d" stroke-width=".9"/>
+          <circle cx="294" cy="140" r="4.8" fill="${hasWeighed ? '#ffe9a8' : '#6cb39c'}" stroke="#2d5a4d" stroke-width=".9"/>
           <circle cx="294" cy="140" r="2.1" fill="#fff6d6"/>
         </g>
       </svg>
     </div>
   </div>
-  <div class="panDropZone" id="panDropZone" aria-hidden="true"><span>松手落入右秤盘</span></div>
 
-  <section class="measures scalePanel" aria-label="青铜天平定尺度操作区">
+  <section class="measures scalePanel scalePanelV2 scalePanelSlim" aria-label="青铜天平：换算统一尺子（每 10 万人死亡率）">
     <header class="scaleHeader">
-      ${title('二 · 归一　／　' + c.name, '青铜天平定尺度')}
-      <p class="scaleQuestion">同一笔亡数（${num(c.deaths)} 人），换一把尺与分母，轻重截然不同。</p>
+      <div class="scaleHeadTop">
+        <div class="scaleTitleBlock">${title('二 · 归一　／　' + c.name, scaleSubtitle)}</div>
+        <span class="scaleHeadLinks">
+          ${realReportLink(c.id, '典籍库 ↗')}
+        </span>
+      </div>
+      <div class="contrastHookBar isSlim">
+        <div class="contrastPair">
+          <span>${clean(c.name)}（${c.latestYear}）<b>${num(c.deaths)} 人</b></span>
+          <i aria-hidden="true">vs</i>
+          <span>${clean(peer.name)}（${peer.latestYear}）<b>${num(peer.deaths)} 人</b></span>
+          <span class="contrastWhy">须换算为同一尺子再跨国比较</span>
+        </div>
+      </div>
     </header>
 
-    <div class="scaleSlotGroup">
-      <div class="scaleSlotLabel">
-        <span>壹 · 择口径玉砝</span>
-        <small>拖拽入右盘，或直接点选</small>
+    <div class="scaleModuleBox">
+      <div class="rawSourceBox">
+        <div class="rawSourceHead">
+          <span>原件原始数据（亲手换算）</span>
+          ${conv ? `<a class="excerptCite" href="${clean(conv.href)}" target="_blank" rel="noopener">${clean(conv.sourceType)} p.${conv.page} ↗</a>` : ''}
+        </div>
+        ${conv ? `
+          <div class="rawChipsRow">
+            <div class="rawMetricChip">
+              <small>${clean(conv.numerator.label)}</small>
+              <strong>${clean(conv.numerator.raw)} <em>${clean(conv.numerator.unit)}</em></strong>
+              ${!locked ? `<div class="rawFillBtns"><button type="button" data-a="fillNum-${conv.numerator.value}">填入分子</button><button type="button" data-a="fillDen-${conv.numerator.value}">填入分母</button></div>` : ''}
+            </div>
+            <div class="rawMetricChip">
+              <small>${clean(conv.denominator.label)}</small>
+              <strong>${conv.mode === 'pop_div' || conv.mode === 'veh_div' ? `${num(conv.denominator.value)}` : `${clean(conv.denominator.raw)} <em>${clean(conv.denominator.unit)}</em>`}</strong>
+              ${!locked ? `<div class="rawFillBtns"><button type="button" data-a="fillNum-${conv.denominator.value}">填入分子</button><button type="button" data-a="fillDen-${conv.denominator.value}">填入分母</button></div>` : ''}
+            </div>
+          </div>
+        ` : ''}
       </div>
-      <div class="options scaleOptions" role="group" aria-label="目标口径玉砝">
-        ${keys.map(k => act(
-          'unit-' + k,
-          `<span class="slotCrest" aria-hidden="true"></span><span class="slotTitle">${UNITS[k].title}</span><small>${k === 'pop' ? '以人为尺' : k === 'vehicles' ? '以车为尺' : '以里程为尺'}</small>${s.metric === k ? '<i class="slotInPan">已入盘</i>' : ''}`,
-          'weight ' + (s.metric === k ? 'chosen' : ''),
-          !!s.done,
-          `data-drag-kind="metric" data-drag-val="${k}" aria-pressed="${s.metric === k}"`
-        )).join('')}
+
+      <div class="formulaBuilder">
+        <div class="formulaRow">
+          <label class="formulaSlot">
+            <span>分子</span>
+            <input type="text" class="inkInput tabular" data-snote="numInput" value="${clean(sw.numInput || '')}" placeholder="填入分子" ${locked ? 'readonly' : ''}>
+          </label>
+          <span class="formulaOp" aria-hidden="true">${conv?.mode === 'rate_to_million' ? '×' : '÷'}</span>
+          <label class="formulaSlot">
+            <span>分母</span>
+            <input type="text" class="inkInput tabular" data-snote="denInput" value="${clean(sw.denInput || '')}" placeholder="填入分母" ${locked ? 'readonly' : ''}>
+          </label>
+          <div class="formulaSlot factorSlot">
+            <span>换算系数</span>
+            <div class="factorPills">
+              ${factorPills.map(fp => `<button type="button" class="factorBtn ${sw.factorInput === fp.key ? 'active' : ''}" data-a="pickFactor-${fp.key}" ${locked ? 'disabled' : ''}>${fp.label}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="calcAnswerRow">
+          <label class="calcInputWrap">
+            <span>我的换算结果（${clean(conv?.targetUnit || '人 / 10 万人')}）</span>
+            <input id="scaleCalcInput" type="text" inputmode="decimal" class="inkInput calcMainInput tabular" data-snote="calcInput" value="${clean(sw.calcInput || '')}" placeholder="亲手计算并输入数值（如 4.40）" ${locked ? 'readonly' : ''}>
+          </label>
+          <button type="button" class="abacusToggleBtn ${abacusOpen ? 'active' : ''}" data-a="toggleAbacus" ${locked ? 'disabled' : ''} title="展开/收起古铜换算算盘（纯四则运算，不代套公式）">
+            <span>${abacusOpen ? '收起算盘' : '古铜算盘'}</span>
+          </button>
+          <button id="scaleWeighBtn" type="button" class="btnInkD weighSubmitBtn ${canWeigh ? 'armed' : 'dormant'}" data-a="handWeigh" ${!canWeigh ? 'disabled' : ''}>
+            <span>装入右盘称衡</span>
+          </button>
+        </div>
+
+        ${abacusOpen && !locked ? `
+          <div class="bronzeAbacus" role="region" aria-label="古铜换算算盘">
+            <div class="abacusScreen">
+              <span class="abacusExpr">${clean(abacusExpr || '0')}</span>
+              <strong class="abacusRes">${abacusResult !== '' ? '= ' + clean(abacusResult) : ''}</strong>
+            </div>
+            <div class="abacusKeys">
+              ${['7','8','9','÷','4','5','6','×','1','2','3','-','0','.','⌫','+','C','='].map(k => `<button type="button" class="abKey ${['÷','×','-','+','='].includes(k) ? 'op' : ''}" data-a="abKey-${encodeURIComponent(k)}">${k}</button>`).join('')}
+              <button type="button" class="abKey abSendKey" data-a="abApply" ${abacusResult === '' ? 'disabled' : ''}>填入结果</button>
+            </div>
+          </div>
+        ` : ''}
       </div>
+
+      ${hasWeighed ? `
+        <div class="scaleWeighedBanner">
+          <span>已装入右盘留痕：<b>${clean(originalText())}</b>（呈卷后在终幕核对标准算式）</span>
+        </div>
+      ` : ''}
     </div>
 
-    <div class="scaleSlotGroup">
-      <div class="scaleSlotLabel">
-        <span>贰 · 配分母铜牌</span>
-        <small>择一暴露分母落入右盘</small>
-      </div>
-      <div class="options scaleOptions" role="group" aria-label="暴露分母铜牌">
-        ${keys.map(k => act(
-          'den-' + k,
-          `<span class="slotTitle">${UNITS[k].den}</span><small class="slotNum">${num(c[k])}</small>${s.den === k ? '<i class="slotInPan">已入盘</i>' : ''}`,
-          'tablet ' + (s.den === k ? 'chosen' : ''),
-          !!s.done,
-          `data-drag-kind="den" data-drag-val="${k}" aria-pressed="${s.den === k}"`
-        )).join('')}
-      </div>
-    </div>
+    ${trendChartSvg(c, { interactive: true })}
 
-    <!-- 无框鎏金算式主角：仅以极细上下古铜金线托出等宽算式、实时换算结果与忠实留痕篆印 -->
-    <div class="scaleEquation ${locked ? 'isBalanced' : ''}" aria-live="polite">
-      <div class="eqExpr">${num(c.deaths)} ÷ ${d ? num(c[s.den]) : '？'} × ${u ? num(u.factor) : '？'}</div>
-      <div class="eqResultRow">
-        <strong class="eqValue">= ${liveVal}</strong>
-        <span class="eqUnit">${u ? u.label : '待定尺度'}</span>
-        ${locked ? '<span class="scaleSeal ok">已称衡留痕</span>' : ''}
-      </div>
-      <p class="eqFootnote">忠实保留你的自选口径与算式结果；完整参考答案与对照解析将于呈卷后终幕长卷揭晓。</p>
-    </div>
-
-    <!-- 统一复用黑神话圆章头像的老猴子极轻无框陪护语录 -->
-    <div class="scaleMonkeyLine" aria-live="polite">
-      <span class="scaleMonkeyCoin" aria-hidden="true">
-        <img src="${art.monkey}" alt="">
-      </span>
-      <p>${clean(monkeyNote)}</p>
-    </div>
-
-    <!-- 方案 D「松烟浓墨藏朱锋」主动作钮（未称衡静默弱态，称衡后亮起暖朱金锋）+ 轻置重选称衡 -->
     <div class="scaleActionRow">
       ${act(
         'sit',
         '<span>携尺入定 · 前往听雪打坐</span><span class="inkArrow" aria-hidden="true">→</span>',
-        'btnInkD scaleMainBtn ' + (locked ? 'armed' : 'dormant'),
-        !locked,
+        'btnInkD scaleMainBtn ' + (hasWeighed ? 'armed' : 'dormant'),
+        !hasWeighed,
         'id="scaleSitBtn"'
       )}
-      ${(u || d) ? act('again', '重选称衡', 'link scaleResetBtn', !!s.done) : ''}
     </div>
   </section>`;
 }
@@ -1906,9 +2421,9 @@ function sitMissingPrompt() {
     const missing=MEDITATION_PROFILE.questions.find(q=>!notesComplete(q.key));
     return missing?{msg:'请完成：'+missing.label,focus:'[data-note="'+missing.key+'"]'}:null;
   }
-  if (!notesComplete('what')) return { msg: '请先简述「一 · 本国近年事故有何特点？」。', focus: '[data-note="what"]' };
+  if (!notesComplete('what')) return { msg: '请先简述「一 · 本国近十年事故有何特点？」。', focus: '[data-note="what"]' };
   if (!notesComplete('why')) return { msg: '请先简述「二 · 你认为可能的成因是什么？」。', focus: '[data-note="why"]' };
-  if (!s.prediction) return { msg: '请先在「三 · 预判每十万人死亡率最高国」中择一国邦木牌。', focus: '.sitPickBtn' };
+  if (!s.prediction) return { msg: '请先在「三 · 预判 43 国真实格局」中择一洲域木牌。', focus: '.sitPickBtn' };
   if (!notesComplete('reason')) return { msg: '请简述「预判理由」后再火漆封签。', focus: '[data-note="reason"]' };
   return null;
 }
@@ -1989,7 +2504,7 @@ function sitTimerMeta() {
       timeText: '00:00',
       seal: '解',
       badgeText: '交答出定 · 禁字已解',
-      tip: MEDITATION_PROFILE ? '独立首判已封签，可前往四色取证' : '已火漆封签出定，青铜透雾镜与散云图鉴已解封'
+      tip: MEDITATION_PROFILE ? '独立首判已封签，可前往四色取证' : '已火漆封签出定，老猴子法器与散云图鉴已解封'
     };
   }
   const t = waiting();
@@ -2050,34 +2565,34 @@ function sitView() {
 
   <section class="quiet" aria-label="听雪静思作答区">
     <header class="sitHeader">
-      <div class="sitCountryTag">${MEDITATION_PROFILE ? clean(MEDITATION_PROFILE.tag) : '本人领国 · '+own().name}</div>
+      <div class="sitCountryTag">${MEDITATION_PROFILE ? clean(MEDITATION_PROFILE.tag) : `本人领国 · ${own().name}（${own().regionLabel} · ${own().latestYear}）`}</div>
       <h2 class="sitTitle">${locked ? '封签出定' : '听雪静思'}</h2>
     </header>
     ${active ? `
       <div class="sitForm">
         ${MEDITATION_PROFILE ? MEDITATION_PROFILE.questions.map(q=>sitArea(q.key,q.label,q.placeholder,2,locked)).join('') : `
-        ${sitArea('what', '一 · 本国近年事故有何特点？', '只据手中材料判断，慎推多年趋势', 2, locked)}
-        ${sitArea('why', '二 · 你认为可能的成因是什么？', '区分材料证据与个人推测', 2, locked)}
+        ${sitArea('what', '一 · 结合真实原典与十年走势，本国近年事故有何特点？', '只据手中原件与年度走势判断，注意区分总量与风险率', 2, locked)}
+        ${sitArea('why', '二 · 你认为形成该格局与走势的可能成因是什么？', '区分原件实证证据与个人分析推测', 2, locked)}
         <div class="sitQ sitQPred">
-          <div class="sitQLabel">三 · 预判每十万人死亡率最高国</div>
-          <div class="picks sitPicks" role="group" aria-label="六国预判木牌">
-            ${COUNTRIES.map(c => act('predict-' + c.id, c.name, 'sitPickBtn ' + (s.prediction === c.id ? 'chosen' : ''), locked, `aria-pressed="${s.prediction === c.id}"`)).join('')}
+          <div class="sitQLabel">三 · 预判全球 43 国格局：每十万人口死亡率最低的标杆梯队主要集中在哪一洲？</div>
+          <div class="picks sitPicks sitPicks4" role="group" aria-label="五洲格局预判木牌">
+            ${PRED_CHOICES.map(p => act('predict-' + p.key, `<b>${p.label}</b><small>${p.sub}</small>`, 'sitPickBtn ' + (s.prediction === p.key ? 'chosen' : ''), locked, `aria-pressed="${s.prediction === p.key}"`)).join('')}
           </div>
           <label class="sitReasonWrap ${locked ? 'isReadonly' : ''}">
             <span class="sitReasonPrefix">预判理由</span>
             <input type="text" class="sitInkField sitInkSingle" maxlength="5000" data-note="reason"
-              value="${clean(s.notes.reason)}" placeholder="简述你的判断依据，封签后对照五洲卷宗" ${locked ? 'readonly' : ''}>
+              value="${clean(s.notes.reason)}" placeholder="简述你对总量最高国、人均最低梯队与近十年走势的判断依据，封签后对照 43 国星图" ${locked ? 'readonly' : ''}>
           </label>
         </div>
         `}
         <div class="sitActionRow">
           ${locked
-            ? act('toAtlas', '<span>'+(MEDITATION_PROFILE?'步入个人四色取证':'步入散云拼图')+'</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD sitSealBtn armed', false, 'id="toAtlasBtn"')
+            ? act('toAtlas', '<span>'+(MEDITATION_PROFILE?'步入个人四色取证':'步入 43 国五洲星图')+'</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD sitSealBtn armed', false, 'id="toAtlasBtn"')
             : act('sealSit', sitSealBtnHtml(t), 'btnInkD sitSealBtn ' + sitSealBtnState(t), !sitAnswersReady(), 'id="sealSitBtn"')}
         </div>
       </div>
     ` : `
-      <p class="sitPrelude">点炉入定，青铜透雾镜落「禁」暂退。五分钟为建议时长，可提前交答。<br>留给你三道问，与一场雪。</p>
+      <p class="sitPrelude">点炉入定，老猴子（DeepSeek）法器落「禁」暂退。五分钟为建议时长，可提前交答。<br>留给你三道问，与一场雪。</p>
       <div class="sitActionRow">
         ${act('light', '<span>开始打坐 · 点炉入定</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD sitSealBtn armed')}
       </div>
@@ -2100,29 +2615,10 @@ function tick() {
 }
 setInterval(tick, 400);
 
-/* ========== 06. 四·散云拼图（暗漆古经纬线框海图 + 玉金嵌合拼块 + 最低 1 块自由通行 + 神州丹朱星位） ========== */
+/* ========== 06. 四·散云拼图（43 国五洲星图 + 欧洲防碰撞缩放聚焦 + ≥1 国即可揭榜） ========== */
 const mx = c => (c.lon + 180) * 1000 / 360;
 const my = c => (82 - c.lat) * 500 / 165;
-const CN_PT = { lon: 104, lat: 35 };
-const pinOffsets = {
-  se: [48, -10],
-  de: [-54, 18],
-  in: [-48, 42],
-  jp: [48, -16],
-  br: [68, 22],
-  us: [-68, 26]
-};
-const CN_OFFSET = [64, 54];
-const PIECE_VBOX = {
-  se: '524 34 49 52',
-  jp: '854 106 56 54',
-  de: '512 78 35 32',
-  us: '148 92 172 86',
-  br: '288 226 122 130',
-  in: '683 135 94 96',
-  cn: '698 80 184 120'
-};
-const TARGET_ISOS = new Set([...COUNTRIES.map(c => c.iso), 'CHN']);
+const TARGET_ISOS = new Set(COUNTRIES.map(c => c.iso));
 const countryShapeD = iso => world.filter(p => p.id === iso).map(p => p.d).join(' ');
 
 function atlasGraticuleSvg() {
@@ -2147,7 +2643,8 @@ function atlasGraticuleSvg() {
 }
 
 function miniPieceSvg(cid, isDone, isOwn = false, isCn = false) {
-  const iso = isCn ? 'CHN' : C(cid).iso;
+  const iso = isCn ? 'CHN' : C(cid)?.iso;
+  if (!iso) return '';
   const d = countryShapeD(iso);
   const vb = PIECE_VBOX[cid] || '0 0 1000 420';
   return `<svg class="pieceMiniSvg" viewBox="${vb}" aria-hidden="true">
@@ -2157,83 +2654,63 @@ function miniPieceSvg(cid, isDone, isOwn = false, isCn = false) {
 
 function atlasDrawerHtml() {
   if (!atlasDrawer) return '';
-  if (atlasDrawer === 'cn') {
-    const lit = !!s.china;
-    return `<aside class="atlasDrawer isChina" role="dialog" aria-label="神州中国单列卷宗">
-      <div class="drawerHead">
-        <div>
-          <span class="drawerKicker">神州丹朱单列 · 教学包 CN-01</span>
-          <h3>中国参考数据 <small>China · 7日定义</small></h3>
-        </div>
-        <button type="button" class="drawerClose" data-a="closeDrawer" aria-label="收起卷宗">×</button>
-      </div>
-      <div class="drawerPreview">
-        ${miniPieceSvg('cn', lit, false, true)}
-        <div class="drawerRate cn">
-          <span>参考估算（7日定义）</span>
-          <b>4.29</b>
-          <small>人 / 10万人</small>
-        </div>
-      </div>
-      <dl class="drawerLedger">
-        <div><dt>统计年份</dt><dd>2023 年（演示练习页）</dd></div>
-        <div><dt>死亡人数</dt><dd>60,000 人</dd></div>
-        <div><dt>死亡定义</dt><dd class="cnEm">事故后 7 日内死亡</dd></div>
-        <div><dt>常住人口</dt><dd>1,400,000,000 人</dd></div>
-      </dl>
-      <p class="drawerNote">六国教学包均采用事故后 30 日口径。因观察期短于 30 日且无第 8–30 日实测，严禁直接并入六国排名，亦不虚构折算系数，须于东方丹朱星位单列对照。</p>
-      <div class="drawerActions">
-        ${lit
-          ? `<span class="drawerDoneTag">✦ 神州丹朱星位已点亮（单列对照）</span>${act('closeDrawer', '收起卷宗', 'link')}`
-          : s.done
-            ? `<span class="drawerDoneTag">本卷已封存 · 仅供阅览</span>${act('closeDrawer', '收起卷宗', 'link')}`
-            : act('embedChina', '<span>✦ 核验并点亮神州星位</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD drawerCta cnCta')}
-      </div>
-    </aside>`;
-  }
-
   const c = C(atlasDrawer);
   if (!c) return '';
   const isDone = s.cleared.includes(c.id);
   const isOwn = c.id === s.id;
-  return `<aside class="atlasDrawer ${isOwn ? 'isOwn' : ''}" role="dialog" aria-label="${c.name}教学包卷宗">
+  const rateValText = c.ratePop ? c.ratePop.raw : (c.rateMillion ? c.rateMillion.raw : '未单列');
+  const rateUnitText = c.ratePop
+    ? `人 / 十万人口（${c.ratePop.year}）`
+    : c.rateMillion
+      ? `人 / 百万人口（${c.rateMillion.year}）`
+      : '原件未列人口率 · 零估算';
+
+  return `<aside class="atlasDrawer ${isOwn ? 'isOwn' : ''}" role="dialog" aria-label="${c.name}真实原典卷宗">
     <div class="drawerHead">
       <div>
-        <span class="drawerKicker">${isOwn ? '本人国签 · 留痕回看' : `观澜教学包 · ${c.id.toUpperCase()}-01 · 演示卷宗`}</span>
-        <h3>${c.name} <small>${c.en}</small></h3>
+        <span class="drawerKicker">${isOwn ? '本人国签 · ' : ''}${c.regionLabel} · ${c.hasSingleReports ? '单国官方原件 + ITF' : 'ITF 国际年报归档'}</span>
+        <h3>${clean(c.name)} <small>${clean(c.en)}</small></h3>
+        <div class="drawerLinksRow">
+          ${pdfDirectLink(c.deathsEvidence, `直达原 PDF p.${c.deathsEvidence.page} ↗`)}
+          ${realReportLink(c.id, `典籍库查看${c.name}全卷 ↗`)}
+        </div>
       </div>
       <button type="button" class="drawerClose" data-a="closeDrawer" aria-label="收起卷宗">×</button>
     </div>
     <div class="drawerPreview">
       ${miniPieceSvg(c.id, isDone, isOwn, false)}
       <div class="drawerRate">
-        <span>每十万人死亡率（30日）</span>
-        <b>${rate(c)}</b>
-        <small>人 / 10万人</small>
+        <span>${c.ratePop ? '实证每十万人口死亡率' : (c.rateMillion ? '实证每百万人口死亡率' : '相对风险率')}</span>
+        <b>${clean(rateValText)}</b>
+        <small>${clean(rateUnitText)}</small>
       </div>
     </div>
     <dl class="drawerLedger">
-      <div><dt>统计年份</dt><dd>2023 年</dd></div>
-      <div><dt>死亡人数</dt><dd>${num(c.deaths)} 人</dd></div>
-      <div><dt>死亡定义</dt><dd>事故后 30 日内死亡</dd></div>
-      <div><dt>常住人口</dt><dd>${num(c.pop)} 人</dd></div>
-      <div><dt>注册机动车</dt><dd>${num(c.vehicles)} 辆</dd></div>
+      <div><dt>最新完整年</dt><dd>${c.latestYear} 年${c.isLatestProvisional ? '（暂定）' : '（终值）'}</dd></div>
+      <div><dt>全年死亡人数</dt><dd>${num(c.deaths)} 人</dd></div>
+      <div><dt>近十年变化</dt><dd>${c.change10y ? `${c.change10y.fromYear}→${c.change10y.toYear} ${c.change10y.pct > 0 ? '+' : ''}${c.change10y.pct}%` : `${c.series.length} 个完整年`}</dd></div>
+      <div><dt>主要原件来源</dt><dd>${clean(c.deathsEvidence.sourceType)} p.${c.deathsEvidence.page}</dd></div>
+      ${c.rateVeh ? `<div><dt>车辆风险率（${c.rateVeh.year}）</dt><dd>${clean(c.rateVeh.raw)} ${clean(c.rateVeh.unit.split('（')[0])}</dd></div>` : ''}
+      ${c.rateVkt ? `<div><dt>里程风险率（${c.rateVkt.year}）</dt><dd>${clean(c.rateVkt.raw)} ${clean(c.rateVkt.unit.split('（')[0])}</dd></div>` : ''}
+      ${c.extraMetrics.slice(0, 2).map(em => `<div><dt>${clean(em.label)}（${em.year}）</dt><dd>${num(em.value)}</dd></div>`).join('')}
+      ${c.h1_2023 ? `<div class="drawerH1Warn"><dt>2023 上半年暂定</dt><dd>${num(c.h1_2023.value)} 人（非全年）</dd></div>` : ''}
     </dl>
-    <p class="drawerNote">${clean(c.zh)}</p>
+    ${trendChartSvg(c, { compact: true })}
+    <p class="drawerNote">${clean(c.coverageNote || c.scopeMeta.label)}</p>
     <div class="drawerActions">
       ${isDone
-        ? `<span class="drawerDoneTag">◆ 拼块已嵌合锁入海图</span>${act('closeDrawer', '收起卷宗', 'link')}`
+        ? `<span class="drawerDoneTag">◆ 已点亮并嵌合锁入五洲星图</span>${act('closeDrawer', '收起卷宗', 'link')}`
         : s.done
           ? `<span class="drawerDoneTag">本卷已封存 · 仅供阅览</span>${act('closeDrawer', '收起卷宗', 'link')}`
-          : act('embedCountry-' + c.id, '<span>核验并嵌入拼图</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD drawerCta')}
+          : act('embedCountry-' + c.id, '<span>◆ 点亮并嵌入五洲星图</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD drawerCta')}
     </div>
   </aside>`;
 }
 
 function clampAtlasCam(scale, tx, ty) {
-  const sc = Math.max(1, Math.min(2.2, Number(scale) || 1));
-  const marginX = 180;
-  const marginY = 76;
+  const sc = Math.max(1, Math.min(4.2, Number(scale) || 1));
+  const marginX = 220;
+  const marginY = 96;
   const minTx = 1000 - 1000 * sc - marginX;
   const maxTx = marginX;
   const minTy = 420 - 420 * sc - marginY;
@@ -2263,6 +2740,26 @@ function clientToAtlasSvg(clientX, clientY) {
   };
 }
 
+function syncAtlasZoomDetail() {
+  const svg = $('#atlasMapSvg');
+  if (!svg) return;
+  const isZoomed = atlasCam.scale >= 1.85;
+  const inv = 1 / Math.pow(atlasCam.scale, 0.88);
+  svg.classList.toggle('isZoomed', isZoomed);
+  svg.style.setProperty('--atlas-inv', inv.toFixed(4));
+  // 切换全览与放大态的防碰撞标注偏移，确保欧洲 24 国零重叠
+  svg.querySelectorAll('.mapSlot[data-slot], .mapLabelNode[data-slot]').forEach(slotEl => {
+    const ox = Number(isZoomed ? slotEl.dataset.zmx : slotEl.dataset.ovx) || 0;
+    const oy = Number(isZoomed ? slotEl.dataset.zmy : slotEl.dataset.ovy) || 0;
+    const leader = slotEl.querySelector('.slotLeader');
+    const lblWrap = slotEl.querySelector('.slotLblWrap');
+    if (leader) leader.setAttribute('d', `M0 0 L${ox} ${oy}`);
+    if (lblWrap) lblWrap.setAttribute('transform', `translate(${ox},${oy}) scale(${inv.toFixed(4)})`);
+    const dotWrap = slotEl.querySelector('.slotDotScale');
+    if (dotWrap) dotWrap.setAttribute('transform', `scale(${inv.toFixed(4)})`);
+  });
+}
+
 function applyAtlasCam() {
   atlasCam = clampAtlasCam(atlasCam.scale, atlasCam.tx, atlasCam.ty);
   const cam = $('#atlasCamera');
@@ -2274,17 +2771,18 @@ function applyAtlasCam() {
     svg.dataset.zoom = atlasCam.scale.toFixed(2);
     svg.dataset.pan = `${Math.round(atlasCam.tx)},${Math.round(atlasCam.ty)}`;
   }
+  syncAtlasZoomDetail();
   const zi = $('#atlasZoomIn');
   const zo = $('#atlasZoomOut');
   const zr = $('#atlasZoomReset');
   const isMoved = atlasCam.scale > 1.01 || Math.abs(atlasCam.tx) > 2 || Math.abs(atlasCam.ty) > 2;
-  if (zi) zi.disabled = atlasCam.scale >= 2.19;
+  if (zi) zi.disabled = atlasCam.scale >= 4.18;
   if (zo) zo.disabled = atlasCam.scale <= 1.01;
   if (zr) zr.classList.toggle('isChanged', isMoved);
 }
 
 function zoomAtlasAt(nextScale, pivotX = 500, pivotY = 210) {
-  const clamped = Math.max(1, Math.min(2.2, nextScale));
+  const clamped = Math.max(1, Math.min(4.2, nextScale));
   const mapX = (pivotX - atlasCam.tx) / atlasCam.scale;
   const mapY = (pivotY - atlasCam.ty) / atlasCam.scale;
   const nextTx = pivotX - mapX * clamped;
@@ -2293,9 +2791,17 @@ function zoomAtlasAt(nextScale, pivotX = 500, pivotY = 210) {
   applyAtlasCam();
 }
 
+function focusAtlasRegion(regionKey) {
+  atlasRegion = REGION_CAM_PRESETS[regionKey] ? regionKey : 'all';
+  const preset = REGION_CAM_PRESETS[atlasRegion];
+  atlasCam = clampAtlasCam(preset.scale, preset.tx, preset.ty);
+  redraw('atlasRegion-' + atlasRegion);
+}
+
 function resetAtlasCam() {
+  atlasRegion = 'all';
   atlasCam = { scale: 1, tx: 0, ty: 0 };
-  applyAtlasCam();
+  redraw('atlasRegion-all');
 }
 
 function atlasView() {
@@ -2308,23 +2814,23 @@ function atlasView() {
     return `<section class="atlasStage atlasLocked">
       <div class="atlasTop">
         <h2 class="atlasMinimalTitle">请先完成打坐作答并封签</h2>
-        <div class="atlasDualMini">本人原答：<b>${clean(originalText())}</b>${s.done ? `<span class="dualDot">·</span>统一参考：<b>${rate(home)} 人 / 10万人</b>` : ''}</div>
+        <div class="atlasDualMini">本人原答：<b>${clean(originalText())}</b>${s.done ? `<span class="dualDot">·</span>本国实证：<b>${clean(ownRefText(home))}</b>` : ''}</div>
       </div>
       <div class="atlasCanvasWrap">
         <div class="atlasViewport isLocked">
-          <svg class="atlasMapSvg" viewBox="0 0 1000 420" aria-label="暗漆经纬线框海图（打坐封签前他国数据严格封存）">
+          <svg class="atlasMapSvg" viewBox="0 0 1000 420" aria-label="暗漆经纬线框海图（打坐封签前其余 42 国数据严格封存）">
             ${atlasGraticuleSvg()}
             <g class="baseLand">${allLandPaths}</g>
             <g transform="translate(${mx(home)},${my(home)})" class="slotMarker isOwn">
               <circle class="slotPulseRing" r="14"/>
               <path class="slotDot" d="M0 -5.8 5.8 0 0 5.8 -5.8 0Z"/>
-              <text x="0" y="-14" text-anchor="middle" class="slotLabel">${home.name} · 本国签</text>
+              <text x="0" y="-14" text-anchor="middle" class="slotLabel">${clean(home.name)} · 本国签</text>
             </g>
           </svg>
         </div>
       </div>
       <div class="atlasDock atlasLockedDock">
-        <p class="atlasLockedNote">打坐交答封签前，其余五国教学包与对比排行严格封存。</p>
+        <p class="atlasLockedNote">打坐交答封签前，其余 42 国真实原典与五洲星图严格封存。</p>
         ${act('sit', '<span>返回打坐静思</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD atlasProceedBtn armed')}
       </div>
     </section>`;
@@ -2336,32 +2842,48 @@ function atlasView() {
   const anchorId = done.includes(s.id) ? s.id : done[0];
   const anchor = anchorId ? C(anchorId) : null;
 
-  // 将本国排在拼片托盘首位，方便首块快速嵌拼
-  const orderedPieces = [home, ...COUNTRIES.filter(c => c.id !== s.id)];
+  // 底部拼片托盘按当前大洲筛选，始终将本国置顶首位（仅展示附件资料涵盖的 43 国）
+  const regionPool = atlasRegion === 'all'
+    ? COUNTRIES
+    : COUNTRIES.filter(c => c.region === atlasRegion);
+  const orderedPieces = [
+    ...(regionPool.some(c => c.id === s.id) ? [home] : [home]),
+    ...regionPool.filter(c => c.id !== s.id)
+  ];
+
+  const isZoomed = atlasCam.scale >= 1.85;
+  const inv = 1 / Math.pow(atlasCam.scale, 0.88);
   const camTransform = `translate(${atlasCam.tx.toFixed(2)} ${atlasCam.ty.toFixed(2)}) scale(${atlasCam.scale.toFixed(4)})`;
   const isCamChanged = atlasCam.scale > 1.01 || Math.abs(atlasCam.tx) > 2 || Math.abs(atlasCam.ty) > 2;
 
   return `<section class="atlasStage">
     <div class="atlasTop">
-      <h2 class="atlasMinimalTitle">五洲嵌图 <span class="atlasSlash">·</span> <b class="atlasCountNum">${has}</b><em> / 6</em></h2>
-      <div class="atlasDualMini">本人原答：<b>${clean(originalText())}</b>${s.done ? `<span class="dualDot">·</span>统一参考：<b>${rate(home)} 人 / 10万人</b>` : ''}</div>
+      <div class="atlasTopLeft">
+        <h2 class="atlasMinimalTitle">五洲星图 <span class="atlasSlash">·</span> <b class="atlasCountNum">${has}</b><em> / ${COUNTRIES.length} 国</em></h2>
+        <nav class="atlasRegionBar" role="tablist" aria-label="五洲快速聚焦">
+          ${REGION_META.map(rg => `<button type="button" class="atlasRegionBtn ${atlasRegion === rg.key ? 'active' : ''}" data-a="atlasRegion-${rg.key}" role="tab" aria-selected="${atlasRegion === rg.key}">${rg.label} <small>${GLOBAL_43_STATS.regionCounts[rg.key]}</small></button>`).join('')}
+        </nav>
+      </div>
+      <div class="atlasTopRight">
+        ${realReportLink('', '46 份原件典籍库 ↗')}
+      </div>
     </div>
 
     <div class="atlasCanvasWrap ${atlasDrawer ? 'hasDrawer' : ''}">
       <div id="atlasViewport" class="atlasViewport">
-        <svg id="atlasMapSvg" class="atlasMapSvg" viewBox="0 0 1000 420" data-zoom="${atlasCam.scale.toFixed(2)}" data-pan="${Math.round(atlasCam.tx)},${Math.round(atlasCam.ty)}" role="img" aria-label="无框暗漆经纬线框五洲海图，已嵌入 ${has} 块">
+        <svg id="atlasMapSvg" class="atlasMapSvg ${isZoomed ? 'isZoomed' : ''}" style="--atlas-inv:${inv.toFixed(4)}" viewBox="0 0 1000 420" data-zoom="${atlasCam.scale.toFixed(2)}" data-pan="${Math.round(atlasCam.tx)},${Math.round(atlasCam.ty)}" role="img" aria-label="无框暗漆经纬 43 国五洲星图，已点亮 ${has} 国">
           <defs>
             <pattern id="slotHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
-              <rect width="6" height="6" fill="rgba(7,16,20,.88)"/>
-              <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(222,186,112,.26)" stroke-width="1.25"/>
+              <rect width="6" height="6" fill="rgba(7,16,20,.84)"/>
+              <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(222,186,112,.22)" stroke-width="1.15"/>
             </pattern>
             <pattern id="ownSlotHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
               <rect width="6" height="6" fill="rgba(18,16,14,.9)"/>
-              <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(242,188,104,.38)" stroke-width="1.4"/>
+              <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(242,188,104,.42)" stroke-width="1.4"/>
             </pattern>
             <pattern id="cnHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
-              <rect width="6" height="6" fill="rgba(20,10,12,.85)"/>
-              <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(224,104,76,.3)" stroke-width="1.25"/>
+              <rect width="6" height="6" fill="rgba(20,10,12,.82)"/>
+              <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(224,104,76,.26)" stroke-width="1.15"/>
             </pattern>
             <linearGradient id="jadeGoldFill" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#3c6e62"/>
@@ -2374,118 +2896,119 @@ function atlasView() {
               <stop offset="100%" stop-color="#f2cf84"/>
             </linearGradient>
             <linearGradient id="cnLitFill" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#7d251b"/>
-              <stop offset="52%" stop-color="#bf442c"/>
-              <stop offset="100%" stop-color="#e59a5c"/>
+              <stop offset="0%" stop-color="#58221c"/>
+              <stop offset="52%" stop-color="#9c3c29"/>
+              <stop offset="100%" stop-color="#d68c58"/>
             </linearGradient>
             <filter id="pieceRelief" x="-16%" y="-16%" width="132%" height="132%">
-              <feDropShadow dx="0" dy="2.5" stdDeviation="3.2" flood-color="#000000" flood-opacity=".75"/>
-              <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#f0c975" flood-opacity=".32"/>
+              <feDropShadow dx="0" dy="1.8" stdDeviation="2.4" flood-color="#000000" flood-opacity=".72"/>
+              <feDropShadow dx="0" dy="0" stdDeviation="3.4" flood-color="#f0c975" flood-opacity=".28"/>
             </filter>
             <filter id="cnGlow" x="-16%" y="-16%" width="132%" height="132%">
-              <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#000000" flood-opacity=".75"/>
-              <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#e86240" flood-opacity=".46"/>
+              <feDropShadow dx="0" dy="1.6" stdDeviation="2.8" flood-color="#000000" flood-opacity=".72"/>
+              <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#e86240" flood-opacity=".38"/>
             </filter>
           </defs>
 
           <g id="atlasCamera" transform="${camTransform}">
             ${atlasGraticuleSvg()}
 
-            <!-- 五洲白描暗漆线框基底大陆 -->
             <g class="baseLand">${baseLandPaths}</g>
 
-            <!-- 神州中国：独立丹朱金线框星位（绝不混入六国排名） -->
-            <g class="mapSlot chinaSlot ${s.china ? 'embedded' : 'hollow'} ${atlasJustLocked === 'cn' ? 'justLocked' : ''}" data-slot="cn" data-a="slotChina" role="button" tabindex="0" aria-label="神州中国 7日单列星位，${s.china ? '已点亮' : '点击核验点亮'}">
-              <path class="slotPoly" d="${countryShapeD('CHN')}"/>
-              <g class="slotMarker isCn" transform="translate(${mx(CN_PT)},${my(CN_PT)})">
-                <path class="slotLeader" d="M0 0 L${CN_OFFSET[0]} ${CN_OFFSET[1]}"/>
-                ${s.china
-                  ? '<circle class="slotPulseRing cnRing" r="14"/><path class="cnStar" d="M0 -7 L2.1 -2.1 L7 0 L2.1 2.1 L0 7 L-2.1 2.1 L-7 0 L-2.1 -2.1 Z"/>'
-                  : '<circle class="slotHitHalo cnHalo" r="13"/><path class="cnStar hollowStar" d="M0 -5.5 L1.6 -1.6 L5.5 0 L1.6 1.6 L0 5.5 L-1.6 1.6 L-5.5 0 L-1.6 -1.6 Z"/>'}
-                <g transform="translate(${CN_OFFSET[0]},${CN_OFFSET[1]})">
-                  <text x="0" y="4" text-anchor="middle" class="slotLabel cnLabel">${s.china ? '✦ 神州 · 7日单列' : '✧ 神州 · 单列'}</text>
-                </g>
-              </g>
+            <!-- 图层 1：全部 43 国领土多边形（始终在文字标之下，绝不遮字） -->
+            <g class="slotPolysLayer">
+              ${COUNTRIES.map(c => {
+                const isClr = done.includes(c.id);
+                const isOwn = c.id === s.id;
+                const isInspect = atlasDrawer === c.id;
+                const isDim = atlasRegion !== 'all' && c.region !== atlasRegion && !isOwn && !isClr;
+                const px = mx(c).toFixed(1), py = my(c).toFixed(1);
+                return `<g class="mapSlot ${isClr ? 'embedded' : 'hollow'} ${isOwn ? 'isOwn' : ''} ${isInspect ? 'isInspect' : ''} ${isDim ? 'isDimmed' : ''} ${atlasJustLocked === c.id ? 'justLocked' : ''}" data-slot="${c.id}" data-region="${c.region}" data-a="slot-${c.id}" role="button" tabindex="0" aria-label="${clean(c.name)}（${c.regionLabel}，${c.latestYear}年亡数${num(c.deaths)}人），${isClr ? '已点亮' : '点击查看真实数据并点亮'}">
+                  <circle class="slotHitPad" cx="${px}" cy="${py}" r="${c.region === 'europe' ? 9.5 : 15}"/>
+                  <path class="slotPoly" d="${countryShapeD(c.iso)}"/>
+                </g>`;
+              }).join('')}
             </g>
 
-            <!-- 6 块可嵌合国别线框空槽 -> 玉金实色浮雕拼块 -->
-            ${COUNTRIES.map(c => {
-              const isClr = done.includes(c.id);
-              const isOwn = c.id === s.id;
-              const [ox, oy] = pinOffsets[c.id];
-              const isSmall = c.id === 'de' || c.id === 'se' || c.id === 'jp';
-              return `<g class="mapSlot ${isClr ? 'embedded' : 'hollow'} ${isOwn ? 'isOwn' : ''} ${atlasJustLocked === c.id ? 'justLocked' : ''}" data-slot="${c.id}" data-a="slot-${c.id}" role="button" tabindex="0" aria-label="${c.name}${isOwn ? '（本人国签）' : ''}，${isClr ? '已嵌入拼图' : '空心线框凹槽，点击嵌入'}">
-                ${isSmall ? `<circle class="slotHitPad" cx="${mx(c)}" cy="${my(c)}" r="26"/>` : ''}
-                <path class="slotPoly" d="${countryShapeD(c.iso)}"/>
-                <g class="slotMarker ${isOwn ? 'isOwn' : ''} ${isClr ? 'isDone' : ''}" transform="translate(${mx(c)},${my(c)})">
-                  <path class="slotLeader" d="M0 0 L${ox} ${oy}"/>
-                  ${!isClr && isOwn ? '<circle class="slotPulseRing ownRing" r="15"/>' : ''}
-                  ${atlasJustLocked === c.id ? '<circle class="lockRipple" r="6"/>' : ''}
-                  ${isOwn ? '<path class="slotDot" d="M0 -5 5 0 0 5 -5 0Z"/>' : `<circle class="slotDot" r="${isClr ? 4.4 : 3.6}"/>`}
-                  <g transform="translate(${ox},${oy})">
-                    <text x="0" y="4" text-anchor="middle" class="slotLabel">${isClr ? '◆ ' : '◇ '}${c.name}${isOwn ? '·本国' : ''}</text>
-                  </g>
-                </g>
-              </g>`;
-            }).join('')}
-
-            <!-- 五洲经纬金线弧脉：将已嵌合国家与锚点连结 -->
+            <!-- 图层 2：五洲经纬金线弧脉 -->
             <g class="meridianLayer" aria-hidden="true">
               ${anchor ? COUNTRIES.filter(c => c.id !== anchor.id && done.includes(c.id)).map(c => {
                 const x1 = mx(anchor), y1 = my(anchor), x2 = mx(c), y2 = my(c);
                 const cx = (x1 + x2) / 2;
                 const cy = Math.max(12, Math.min(y1, y2) - Math.min(92, Math.abs(x2 - x1) * 0.22 + 24));
-                return `<path class="meridianArc" d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}"/>
-                  <path class="meridianFlow" d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}"/>`;
+                return `<path class="meridianArc" d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"/>
+                  <path class="meridianFlow" d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
               }).join('') : ''}
-              ${s.china && anchor ? `<path class="meridianArc chinaArc" d="M${mx(CN_PT)} ${my(CN_PT)} Q${(mx(CN_PT) + mx(anchor)) / 2} ${Math.max(10, Math.min(my(CN_PT), my(anchor)) - 62)} ${mx(anchor)} ${my(anchor)}"/>` : ''}
+            </g>
+
+            <!-- 图层 3：全部 43 国星位与防碰撞国名标（始终位于最顶层，100% 锐利无遮挡） -->
+            <g class="slotMarkersLayer">
+              ${COUNTRIES.map(c => {
+                const isClr = done.includes(c.id);
+                const isOwn = c.id === s.id;
+                const isInspect = atlasDrawer === c.id;
+                const isDim = atlasRegion !== 'all' && c.region !== atlasRegion && !isOwn && !isClr;
+                const showAtOverview = c.ovShow || isOwn || isClr || isInspect;
+                const [ox, oy] = isZoomed ? c.zmOff : c.ovOff;
+                const px = mx(c).toFixed(1), py = my(c).toFixed(1);
+                return `<g class="mapLabelNode ${isClr ? 'embedded' : 'hollow'} ${isOwn ? 'isOwn' : ''} ${isInspect ? 'isInspect' : ''} ${isDim ? 'isDimmed' : ''} ${showAtOverview ? 'lblOv' : 'lblZoomOnly'}" data-slot="${c.id}" data-ovx="${c.ovOff[0]}" data-ovy="${c.ovOff[1]}" data-zmx="${c.zmOff[0]}" data-zmy="${c.zmOff[1]}" data-a="slot-${c.id}" role="button" tabindex="-1">
+                  <g class="slotMarker ${isOwn ? 'isOwn' : ''} ${isClr ? 'isDone' : ''}" transform="translate(${px},${py})">
+                    <path class="slotLeader" d="M0 0 L${ox} ${oy}"/>
+                    <g class="slotDotScale" transform="scale(${inv.toFixed(4)})">
+                      ${!isClr && isOwn ? '<circle class="slotPulseRing ownRing" r="14"/>' : ''}
+                      ${atlasJustLocked === c.id ? '<circle class="lockRipple" r="6"/>' : ''}
+                      ${isOwn
+                        ? '<path class="slotDot" d="M0 -5.2 5.2 0 0 5.2 -5.2 0Z"/>'
+                        : `<circle class="slotDot" r="${isClr ? 4.1 : 3.1}"/>`}
+                    </g>
+                    <g class="slotLblWrap" transform="translate(${ox},${oy}) scale(${inv.toFixed(4)})">
+                      <text x="0" y="3.5" text-anchor="middle" class="slotLabel">${isClr ? '◆ ' : ''}${clean(c.name)}${isOwn ? '·本国' : ''}</text>
+                    </g>
+                  </g>
+                </g>`;
+              }).join('')}
             </g>
           </g>
         </svg>
       </div>
 
       <div class="atlasZoomCtrl" role="group" aria-label="海图缩放控制">
-        <button id="atlasZoomIn" type="button" class="atlasZoomBtn" data-a="mapZoomIn" ${atlasCam.scale >= 2.19 ? 'disabled' : ''} title="放大海图" aria-label="放大海图">＋</button>
+        <button id="atlasZoomIn" type="button" class="atlasZoomBtn" data-a="mapZoomIn" ${atlasCam.scale >= 4.18 ? 'disabled' : ''} title="放大海图（可看清欧洲 24 国）" aria-label="放大海图">＋</button>
         <button id="atlasZoomOut" type="button" class="atlasZoomBtn" data-a="mapZoomOut" ${atlasCam.scale <= 1.01 ? 'disabled' : ''} title="缩小海图" aria-label="缩小海图">－</button>
-        <button id="atlasZoomReset" type="button" class="atlasZoomBtn resetBtn ${isCamChanged ? 'isChanged' : ''}" data-a="mapReset" title="复位海图视角" aria-label="复位海图视角">复位</button>
+        <button id="atlasZoomReset" type="button" class="atlasZoomBtn resetBtn ${isCamChanged ? 'isChanged' : ''}" data-a="mapReset" title="复位五洲全览视角" aria-label="复位五洲全览视角">全览</button>
       </div>
 
       <div class="atlasMobileLegend" aria-label="窄屏海图点位说明">
-        <span class="amlKeys"><span><i class="amlDot own" aria-hidden="true"></i>${home.name}·本国</span><span><i class="amlDot cn" aria-hidden="true"></i>神州单列</span></span>
-        <span class="amlHint">点选下方拼块查阅与嵌入</span>
+        <span class="amlKeys"><span><i class="amlDot own" aria-hidden="true"></i>${clean(home.name)} · 本国</span></span>
+        <span class="amlHint">点大洲聚焦或滑选 43 国</span>
       </div>
 
       ${atlasDrawerHtml()}
     </div>
 
-    <!-- 极简底部拼片条 + 右下方案 D 主钮 -->
+    <!-- 底部紧凑 43 国分区滚动托盘 + 右下方案 D 揭榜主钮 -->
     <div class="atlasDock">
-      <div class="puzzleTray" role="group" aria-label="玉金拼片">
+      <div class="puzzleTray" role="group" aria-label="43 国五洲玉金拼片托盘">
         <div class="puzzleTrayMain">
           ${orderedPieces.map(c => {
             const isOwn = c.id === s.id;
             const isClr = done.includes(c.id);
-            return `<button type="button" class="pieceCard ${isOwn ? 'isOwn' : ''} ${isClr ? 'embedded' : 'waiting'} ${atlasDrawer === c.id ? 'inspecting' : ''}" data-a="piece-${c.id}" data-piece-id="${c.id}" aria-pressed="${isClr}" title="${c.name}${isOwn ? '（本国签）' : ''}">
+            const subTxt = isClr
+              ? (c.ratePop ? `${c.ratePop.raw}` : `${num(c.deaths)}人`)
+              : `${c.latestYear}`;
+            return `<button type="button" class="pieceCard ${isOwn ? 'isOwn' : ''} ${isClr ? 'embedded' : 'waiting'} ${atlasDrawer === c.id ? 'inspecting' : ''}" data-a="piece-${c.id}" data-piece-id="${c.id}" aria-pressed="${isClr}" title="${clean(c.name)}（${c.regionLabel} · ${c.latestYear}）">
               <div class="pieceVisual">${miniPieceSvg(c.id, isClr, isOwn, false)}</div>
               <div class="pieceInfo">
-                <b>${c.name}</b>
-                ${isClr ? `<small class="pieceRate">${rate(c)}</small>` : ''}
+                <b>${clean(c.name)}</b>
+                <small class="pieceRate">${clean(subTxt)}</small>
               </div>
             </button>`;
           }).join('')}
         </div>
-        <div class="puzzleTraySep" aria-hidden="true"></div>
-        <button type="button" class="pieceCard chinaTile ${s.china ? 'embedded' : 'waiting'} ${atlasDrawer === 'cn' ? 'inspecting' : ''}" data-a="pieceChina" data-piece-id="cn" aria-pressed="${!!s.china}" title="神州中国 · 7日单列">
-          <div class="pieceVisual">${miniPieceSvg('cn', !!s.china, false, true)}</div>
-          <div class="pieceInfo">
-            <b>神州</b>
-            ${s.china ? '<small class="pieceRate cnRate">4.29</small>' : ''}
-          </div>
-        </button>
       </div>
 
       <button id="atlasProceedBtn" type="button" class="btnInkD atlasProceedBtn ${canProceed ? 'armed' : 'dormant'}" data-a="reveal" ${!canProceed ? 'disabled' : ''}>
-        <span>${canProceed ? '携图揭榜' : '先嵌首块'}</span>
+        <span>${canProceed ? '携图揭榜' : '先点亮 1 国'}</span>
         ${canProceed ? '<span class="inkArrow" aria-hidden="true">→</span>' : ''}
       </button>
     </div>
@@ -2496,7 +3019,7 @@ function slotScreenRect(cid) {
   const slot = $(`#atlasMapSvg .mapSlot[data-slot="${cid}"] .slotPoly`) || $(`#atlasMapSvg .mapSlot[data-slot="${cid}"]`);
   if (!slot) return null;
   const r = slot.getBoundingClientRect();
-  return { left: r.left, top: r.top, width: Math.max(28, r.width), height: Math.max(24, r.height), cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+  return { left: r.left, top: r.top, width: Math.max(24, r.width), height: Math.max(20, r.height), cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
 }
 
 function flyPieceToSlot(cid, originRect, onLand) {
@@ -2507,7 +3030,8 @@ function flyPieceToSlot(cid, originRect, onLand) {
   }
   const isCn = cid === 'cn';
   const isOwn = cid === s.id;
-  const iso = isCn ? 'CHN' : C(cid).iso;
+  const iso = isCn ? 'CHN' : C(cid)?.iso;
+  if (!iso) { onLand(dest); return; }
   const vb = PIECE_VBOX[cid] || '0 0 1000 420';
   const ghost = document.createElement('div');
   ghost.className = `flyingPiece ${isCn ? 'isCn' : isOwn ? 'isOwn' : ''}`;
@@ -2522,8 +3046,8 @@ function flyPieceToSlot(cid, originRect, onLand) {
 
   const dx = dest.cx - (originRect.left + originRect.width / 2);
   const dy = dest.cy - (originRect.top + originRect.height / 2);
-  const scaleX = Math.max(0.7, Math.min(2.2, dest.width / startW));
-  const scaleY = Math.max(0.7, Math.min(2.2, dest.height / startH));
+  const scaleX = Math.max(0.6, Math.min(2.0, dest.width / startW));
+  const scaleY = Math.max(0.6, Math.min(2.0, dest.height / startH));
   const targetScale = Math.min(scaleX, scaleY);
 
   requestAnimationFrame(() => {
@@ -2533,7 +3057,7 @@ function flyPieceToSlot(cid, originRect, onLand) {
   setTimeout(() => {
     ghost.remove();
     onLand(dest);
-  }, 360);
+  }, 340);
 }
 
 function lockCountryPiece(cid, originRect) {
@@ -2555,7 +3079,7 @@ function lockCountryPiece(cid, originRect) {
     if (dest && !s.low) {
       FX.goldBurst(dest.cx, dest.cy, cid === s.id ? 28 : 22);
     }
-    save(`${C(cid).name}拼块嵌合归位（${s.cleared.length}/6）`);
+    save(`${C(cid).name}星位点亮嵌合（${s.cleared.length}/${COUNTRIES.length}）`);
     redraw(s.cleared.length === 1 ? 'reveal' : 'piece-' + cid);
   };
   if (already) {
@@ -2580,7 +3104,7 @@ function lockChinaStar(originRect) {
     if (dest && !s.low) {
       FX.cinnabarBurst(dest.cx, dest.cy, 24);
     }
-    save('点亮神州中国 CN-01 丹朱星位');
+    save('阅知并标记神州（中国）待定对照槽位');
     redraw('pieceChina');
   };
   flyPieceToSlot('cn', originRect, commit);
@@ -2600,55 +3124,85 @@ function openVerifiedCountry(cid) {
   openAtlasDrawer(cid);
 }
 
-/* ========== 06b. 破漆揭榜：暗漆金石经纬对比碑 + 神州单列（零阻塞，≥1 块通行） ========== */
-const sortedRanks = () => [...COUNTRIES].sort((a, b) => byCount ? b.deaths - a.deaths : Number(rate(b)) - Number(rate(a)));
+/* ========== 06b. 破漆揭榜：43 国实证数据观察碑（每十万人口率 / 最新亡数 / 近十年降幅趋势） ========== */
+function sortedRanks() {
+  const pool = rankRegion === 'all' ? COUNTRIES : COUNTRIES.filter(c => c.region === rankRegion);
+  if (rankMode === 'count') {
+    return [...pool].sort((a, b) => b.deaths - a.deaths);
+  }
+  if (rankMode === 'trend10y') {
+    return pool
+      .filter(c => c.change10y && Number.isFinite(c.change10y.pct))
+      .sort((a, b) => a.change10y.pct - b.change10y.pct);
+  }
+  return pool
+    .filter(c => c.ratePop && Number.isFinite(c.ratePop.value))
+    .sort((a, b) => b.ratePop.value - a.ratePop.value);
+}
 
 function boardHtml() {
   const list = sortedRanks();
-  const val = c => byCount ? c.deaths : Number(rate(c));
-  const maxVal = val(list[0]);
+  const maxVal = list.length
+    ? Math.max(...list.map(c => rankMode === 'count' ? c.deaths : rankMode === 'trend10y' ? Math.abs(c.change10y.pct) : c.ratePop.value), 1)
+    : 1;
   return `<div class="steleControls">
-    <div class="steleSwitch" role="tablist" aria-label="对比口径切换">
-      ${act('rate', '按每十万人死亡率', 'steleTab ' + (!byCount ? 'active' : ''))}
-      ${act('count', '按事故死亡总量', 'steleTab ' + (byCount ? 'active' : ''))}
+    <div class="steleSwitch steleSwitch3" role="tablist" aria-label="43 国实证对比维度切换">
+      ${act('rankMode-rate', `按每十万人口率（${GLOBAL_43_STATS.withRatePopCount}国）`, 'steleTab ' + (rankMode === 'rate' ? 'active' : ''))}
+      ${act('rankMode-count', `按最新完整年亡数（${COUNTRIES.length}国）`, 'steleTab ' + (rankMode === 'count' ? 'active' : ''))}
+      ${act('rankMode-trend10y', `按近十年降幅趋势（${GLOBAL_43_STATS.withTrendCount}国）`, 'steleTab ' + (rankMode === 'trend10y' ? 'active' : ''))}
     </div>
-    <div class="steleLegend" aria-label="柱碑图例">
-      <span><i class="legSolid"></i>已嵌拼块（${s.cleared.length}/6）</span>
-      <span><i class="legWire"></i>未嵌对照</span>
+    <div class="steleRegionPills" role="tablist" aria-label="按大洲筛选排行">
+      ${REGION_META.map(rg => act('rankRegion-' + rg.key, rg.label, 'steleRegBtn ' + (rankRegion === rg.key ? 'active' : ''))).join('')}
     </div>
   </div>
-  <div class="steleBars">
+  <div class="steleBars steleBarsScroll">
     ${list.map((c, i) => {
       const embedded = s.cleared.includes(c.id);
-      const isPred = c.id === s.prediction;
       const isOwn = c.id === s.id;
-      const pct = Math.max(8, (val(c) / maxVal * 100)).toFixed(1);
-      return `<div class="steleBar ${embedded ? 'isEmbedded' : 'isWireframe'} ${isPred ? 'isPredicted' : ''} ${isOwn ? 'isOwn' : ''}">
-        <span class="steleRank">0${i + 1}</span>
+      const curVal = rankMode === 'count' ? c.deaths : rankMode === 'trend10y' ? Math.abs(c.change10y.pct) : c.ratePop.value;
+      const pct = Math.max(5, (curVal / maxVal * 100)).toFixed(1);
+      const yrTag = rankMode === 'count'
+        ? String(c.latestYear)
+        : rankMode === 'trend10y'
+          ? `${String(c.change10y.fromYear).slice(-2)}→${String(c.change10y.toYear).slice(-2)}`
+          : String(c.ratePop.year);
+      const valText = rankMode === 'count'
+        ? num(c.deaths)
+        : rankMode === 'trend10y'
+          ? `${c.change10y.pct > 0 ? '+' : ''}${c.change10y.pct}%`
+          : clean(c.ratePop.raw);
+      const trendCls = rankMode === 'trend10y' ? (c.change10y.pct <= 0 ? 'isTrendDown' : 'isTrendUp') : '';
+      return `<div class="steleBar ${embedded ? 'isEmbedded' : 'isWireframe'} ${isOwn ? 'isOwn' : ''} ${trendCls}">
+        <span class="steleRank">${String(i + 1).padStart(2, '0')}</span>
         <div class="steleName">
-          <b>${c.name}</b>
+          <b>${clean(c.name)}</b>
+          <em class="tagYr">${yrTag}</em>
           ${isOwn ? '<em class="tagOwn">本国</em>' : ''}
-          ${isPred ? '<em class="tagPred">预判</em>' : ''}
         </div>
         <div class="steleTrack" aria-hidden="true">
           <i class="steleFill" style="width:${pct}%"></i>
         </div>
-        <strong class="steleVal">${byCount ? num(c.deaths) : rate(c)}</strong>
+        <strong class="steleVal">${valText}</strong>
       </div>`;
     }).join('')}
   </div>
-  <small class="steleFootnote">样本范围：演示包 6 国 · 2023 年 · 事故后 30 日内死亡 · 单位：${byCount ? '人' : '人 / 10万人'}</small>`;
+  <small class="steleFootnote">
+    ${rankMode === 'count'
+      ? `数据来源：46 份真实国际原典（${COUNTRIES.length} 国最新完整年 · 不含 2023 上半年暂定值）· 单位：人`
+      : rankMode === 'trend10y'
+        ? `数据来源：各国真实完整年序列首尾累计变化（优先 2013→2022，玉青负值为降幅、朱砂正值为反弹，严格不含 2023 上半年暂定值）`
+        : `数据来源：原件实证每十万人口死亡率（${GLOBAL_43_STATS.withRatePopCount} 国，括号为各自最新可用率值年份；${GLOBAL_43_STATS.withoutRatePop.join('、')}原件未单列人口率，零估算不并榜）· 单位：人 / 10万人`}
+  </small>`;
 }
 
 function rankView() {
   if (!s.sealed || s.cleared.length < 1) {
     return `<section class="atlasStage atlasLocked">
-      <div class="atlasTop"><div class="atlasTitleBox">${title('尚未揭榜', '请先在海图嵌入至少 1 块拼图')}</div></div>
-      <div class="row" style="justify-content:center">${act('toAtlas', '返回暗漆经纬海图 →', 'btnInkD armed')}</div>
+      <div class="atlasTop"><div class="atlasTitleBox">${title('尚未揭榜', '请先在 43 国五洲星图点亮至少 1 国')}</div></div>
+      <div class="row" style="justify-content:center">${act('toAtlas', '返回 43 国五洲星图 →', 'btnInkD armed')}</div>
     </section>`;
   }
-  const predName = C(s.prediction)?.name || '未选';
-  const predMatch = s.prediction === 'br';
+  const predTxt = predictionLabel(s.prediction);
   const bgLand = world.map(p => `<path d="${p.d}"/>`).join('');
 
   return `<section class="rankSteleStage">
@@ -2665,14 +3219,15 @@ function rankView() {
         <span class="bpCorner br" aria-hidden="true"></span>
         <div class="steleHead">
           <div>
-            <div class="kicker">漆封已破 · 暗漆金石数据观察碑</div>
-            <h2>六国公开数据对照</h2>
+            <div class="kicker">漆封已破 · 43 国真实原典观察碑</div>
+            <h2>五洲 43 国实证对照</h2>
           </div>
-          <span class="steleProgressBadge">已嵌 ${s.cleared.length} / 6 块</span>
+          <span class="steleProgressBadge">已点亮 ${s.cleared.length} / ${COUNTRIES.length} 国</span>
         </div>
         <div id="board">${boardHtml()}</div>
         <div class="steleBackRow">
-          ${act('toAtlas', '← 返回线框海图继续收集拼块', 'link')}
+          ${act('toAtlas', '← 返回 43 国五洲星图继续探索', 'link')}
+          ${realReportLink('', '查阅 46 份原件典籍库 ↗')}
         </div>
       </section>
 
@@ -2681,67 +3236,19 @@ function rankView() {
         <span class="bpCorner tr" aria-hidden="true"></span>
         <span class="bpCorner bl" aria-hidden="true"></span>
         <span class="bpCorner br" aria-hidden="true"></span>
-        ${s.done ? `
-          <div class="verdictPlaques">
-            <div class="woodPlaque">
-              <span class="plaqueTag">打坐预判木牌 · 原判留痕</span>
-              <b>${clean(predName)}</b>
-              <small>${predMatch ? '与统一每十万人榜首一致' : '可与右侧统一参考榜首对照'}</small>
-            </div>
-            <div class="plaqueVs" aria-hidden="true">对<br>照</div>
-            <div class="woodPlaque goldPlaque">
-              <span class="plaqueTag">统一参考榜首 · 30日口径</span>
-              <b>巴西 <em>15.66</em></b>
-              <small>人 / 10万人（高于印度 11.79）</small>
-            </div>
+        <div class="verdictPlaques isNeutral">
+          <div class="woodPlaque neutralPlaque">
+            <span class="plaqueTag">打坐预判木牌</span>
+            <b>${clean(predTxt)}</b>
+            <small>${s.done
+              ? '本卷已正式呈卷封存，可在终幕长卷查看完整复盘。'
+              : '已封存你的预判，切换左侧维度与大洲对照 43 国真实数据。'}</small>
           </div>
+        </div>
 
-          <div class="verdictMath">
-            <div><span>印度</span><b>168,490 ÷ 14.286 亿 × 10 万 ＝ <em>11.79</em></b></div>
-            <div><span>巴西</span><b>33,890 ÷ 2.164 亿 × 10 万 ＝ <em>15.66</em></b></div>
-            <p>印度死亡总量约为巴西的 5 倍，但人口基数约为巴西的 6.6 倍；分母增幅更大，按人口归一化后反居巴西与美国之后。</p>
-          </div>
-
-          <div class="steleDualTrace">
-            <div><span>本人归一原答（原样保留）</span><b>${clean(originalText())}</b></div>
-            <div><span>本国统一参考（另列对照）</span><b>${own() ? `${own().name} ${rate(own())} 人 / 10万人` : '—'}</b></div>
-          </div>
-        ` : `
-          <div class="verdictPlaques isNeutral">
-            <div class="woodPlaque neutralPlaque">
-              <span class="plaqueTag">打坐预判木牌 · 已封存原判</span>
-              <b>${clean(predName)}</b>
-              <small>已封存你的静思预判，请结合左侧各国公开数据自主观察与撰文；正式呈卷后在终幕长卷统一对照参考答案。</small>
-            </div>
-          </div>
-
-          <div class="verdictNeutralNote">
-            <span class="neutralHead">自主观察线索</span>
-            <p>切换左侧「按每十万人死亡率」与「按事故死亡总量」，观察各国在总量与人均尺度下的量级差异，留意暴露分母与 30 日 / 7 日统计界限的不同，自主提炼你的中外对比观点。</p>
-          </div>
-
-          <div class="steleDualTrace">
-            <div><span>本人领国签</span><b>${own() ? `${own().name}（${own().en}）` : '—'}</b></div>
-            <div><span>本人归一原答（原样保留）</span><b>${clean(originalText())}</b></div>
-          </div>
-        `}
-
-        <div class="chinaSteleBox ${s.china ? 'lit' : ''}">
-          ${s.china ? `
-            <div class="chinaSteleHead">
-              <span class="kicker">✦ 神州丹朱单列 · 不混入六国榜</span>
-              <strong>4.29 <small>人 / 10万人</small></strong>
-            </div>
-            <p>教学包 CN-01（2023 演示页）：60,000 ÷ 14 亿 × 10 万 ≈ 4.29。采用<b>事故后 7 日内</b>定义，短于六国 30 日口径，严格单列对照、不虚构折算系数。</p>
-          ` : `
-            <div class="chinaStelePrompt">
-              <div>
-                <span class="kicker">神州中国 · 7日定义单列参考</span>
-                <p>${s.done ? '本卷正式呈卷时未点亮中国 CN-01 单列对照（已封存不可改动）。' : '可一键点亮中国 CN-01 单列对照（不混入六国预判排名，亦不阻塞前往提交）。'}</p>
-              </div>
-              ${s.done ? '' : act('chinaQuick', '✦ 点亮神州单列对照', 'chinaQuickBtn')}
-            </div>
-          `}
+        <div class="steleDualTrace">
+          <div><span>本人领国签</span><b>${own() ? `${own().name}（${own().regionLabel} · ${own().latestYear}）` : '—'}</b></div>
+          <div><span>本人归一原答</span><b>${clean(originalText())}</b></div>
         </div>
 
         <div class="steleProceedRow">
@@ -2759,19 +3266,20 @@ function rankView() {
 function talismanList() {
   const cnt = s.cleared.length;
   const atlasOk = cnt >= 1;
+  const filled = s.id ? proofNoteFilledCount(s.id) : 0;
   return [
-    { key: 'lot', glyph: '签', name: '领国符', ok: !!s.id, fix: 'draw', sub: s.id ? own().name : '待摇签', detail: s.id ? `个人随机领签：${own().name}（${own().en}）` : '尚未摇签领国' },
-    { key: 'proof', glyph: '译', name: '译云印', ok: proofComplete(s.id), fix: 'proof', sub: proofComplete(s.id) ? '四证已摘' : '待摘四证', detail: proofComplete(s.id) ? `${own().name}四符已摘 · ${aiSummaryText()}` : '尚有待摘证据符' },
-    { key: 'scale', glyph: '衡', name: '归一尺', ok: s.weighings.length > 0, fix: 'scale', sub: s.weighings.length ? '已落砝' : '待称衡', detail: s.weighings.length ? `已称衡 ${s.weighings.length} 次 · 原答：${originalText()}` : '尚未落砝称衡' },
-    { key: 'sit', glyph: '香', name: '静思香', ok: !!s.sealed, fix: 'sit', sub: s.sealed ? (s.skip ? '试玩封签' : '交答封签') : '待静思', detail: s.sealed ? `${s.skip ? '快速试玩（已跳过等待）' : meditationDurationLabel()} · 预判 ${C(s.prediction)?.name}` : '尚未完成打坐并封签' },
+    { key: 'lot', glyph: '签', name: '领国符', ok: !!s.id, fix: 'draw', sub: s.id ? own().name : '待领签', detail: s.id ? `个人领签：${own().name}（${own().en} · ${own().regionLabel}）` : '尚未领国开局' },
+    { key: 'proof', glyph: '译', name: '译云印', ok: proofComplete(s.id), fix: 'proof', sub: proofComplete(s.id) ? '译证已落章' : `待填 ${filled}/3`, detail: proofComplete(s.id) ? `${own().name}近十年译证已落章 · ${aiSummaryText()}` : '尚未完成本国近十年三项译证归纳并落章' },
+    { key: 'scale', glyph: '衡', name: '归一尺', ok: s.weighings.length > 0, fix: 'scale', sub: s.weighings.length ? '已换算称衡' : '待换算', detail: s.weighings.length ? `已称衡 ${s.weighings.length} 次 · 原答：${originalText()}` : '尚未完成指标定义与亲手换算称衡' },
+    { key: 'sit', glyph: '香', name: '静思香', ok: !!s.sealed, fix: 'sit', sub: s.sealed ? (s.skip ? '试玩封签' : '交答封签') : '待静思', detail: s.sealed ? `${s.skip ? '快速试玩（已跳过等待）' : meditationDurationLabel()} · 预判：${predictionLabel(s.prediction)}` : '尚未完成打坐并封签' },
     {
       key: 'atlas',
       glyph: '图',
-      name: '拼图符',
+      name: '星图符',
       ok: atlasOk,
       fix: 'atlas',
-      sub: cnt >= 6 ? '6/6 圆满' : atlasOk ? `${cnt}/6 达标` : '待嵌首块',
-      detail: `五洲嵌图 ${cnt} / 6 块${atlasOk ? '（已达 ≥1 块通行要求）' : '（至少嵌入 1 块）'} · 神州单列${s.china ? '已点亮' : '未点亮（可选）'}`
+      sub: cnt >= COUNTRIES.length ? `${COUNTRIES.length}/${COUNTRIES.length} 圆满` : atlasOk ? `${cnt}/${COUNTRIES.length} 达标` : '待点亮 1 国',
+      detail: `43 国五洲星图已点亮 ${cnt} / ${COUNTRIES.length} 国${atlasOk ? '（已达 ≥1 国通行要求）' : '（至少点亮 1 国）'}`
     }
   ];
 }
@@ -2823,58 +3331,198 @@ function syncEndScrollViewport() {
   syncScrollBox('#endScrollViewport', '#endScrollBody', '#endScrollMoreHint', '#endProgressFill', '#endProgressTrack');
 }
 
+function formatFileSize(bytes) {
+  const n = Number(bytes);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function fileFormatBadge(name) {
+  const m = String(name || '').match(/\.([a-zA-Z0-9]+)$/);
+  return m ? m[1].toUpperCase() : 'FILE';
+}
+
+function buildMaterialMarkdown() {
+  const c = own();
+  const student = parent.DaoanCh1.owner();
+  const pw = c ? (s.proofWork?.[c.id] || {}) : {};
+  const sw = s.scaleWork || {};
+  const conv = c?.conversion;
+  const factorLabels = { x100000: '× 100,000', x10000: '× 10,000', div10: '÷ 10', x10: '× 10', none: '无系数' };
+  const exploredIds = [...new Set([...(s.id ? [s.id] : []), ...(s.cleared || [])])].filter(id => !!C(id));
+
+  const lines = [
+    `# 道安天命人 · 卷一《五洲观澜》本关整理素材`,
+    '',
+    `- **学生**：${student.name}（${student.className}）`,
+    `- **导出时间**：${new Date().toLocaleString('zh-CN', { hour12: false })}`,
+    c ? `- **本局核心研读国**：${c.name}（${c.en} · ${c.regionLabel} · 最新完整年 ${c.latestYear}）` : '- **本局核心研读国**：尚未领签',
+    c ? `- **原件来源清单**：${c.sourceListText}` : '',
+    '',
+    '---',
+    '',
+    `## 一、译云 · ${c ? c.name : '目标国'}近十年译证归纳笔记`,
+    '',
+    `- **近十年死亡人数走势摘录**：${pw.trendStart || '（待补）'} → ${pw.trendEnd || '（待补）'}（总体趋势：${trendDirLabel(pw.trendDir)}）`,
+    `- **查证原件来源注记**：${pw.trendSource || '（待补）'}`,
+    `- **统计口径与定义笔记**：${pw.scopeNote || '（待补）'}`,
+    `- **突出事故特点归纳**：${pw.featuresNote || '（待补）'}`,
+    ''
+  ];
+
+  if (c?.series?.length) {
+    lines.push(`### ${c.name}完整自然年死亡人数原件序列（来源：真实国际原件）`);
+    lines.push('');
+    lines.push('| 年份 | 全年死亡人数（人） | 原件出处 |');
+    lines.push('| --- | ---: | --- |');
+    c.series.forEach(pt => {
+      lines.push(`| ${pt.year}${pt.isProvisional ? '（暂定）' : ''} | ${num(pt.value)} | ${pt.evidence?.sourceType || ''} p.${pt.evidence?.page || ''} |`);
+    });
+    if (c.h1_2023) {
+      lines.push(`| 2023 H1（仅上半年暂定，勿与全年混连） | ${num(c.h1_2023.value)} | ${c.h1_2023.evidence?.sourceType || ''} p.${c.h1_2023.evidence?.page || ''} |`);
+    }
+    lines.push('');
+  }
+
+  lines.push('## 二、归一 · 统一尺子换算记录（每 10 万人死亡率）');
+  lines.push('');
+  lines.push(`- **本人换算留痕**：${originalText()}`);
+  lines.push(`- **本人列式**：分子 \`${sw.numInput || '—'}\` ${conv?.mode === 'rate_to_million' ? '×' : '÷'} 分母 \`${sw.denInput || '—'}\`（换算系数：${factorLabels[sw.factorInput] || sw.factorInput || '未选'}）`);
+  if (conv) {
+    lines.push(`- **原件原始数值出处**：${conv.sourceType} p.${conv.page}（${conv.disclosure}）`);
+  }
+  lines.push('');
+
+  lines.push('## 三、打坐静思 · 无 AI 独立分析与预判');
+  lines.push('');
+  lines.push(`- **静思模式**：${s.sealed ? (s.skip ? '快速试玩（已跳过等待）' : '足时 300 秒无 AI 打坐') : '尚未封签'}`);
+  lines.push(`- **近年事故特点**：${s.notes.what || '（待补）'}`);
+  lines.push(`- **深层成因思考**：${s.notes.why || '（待补）'}`);
+  lines.push(`- **跨国格局预判**：${predictionLabel(s.prediction)}`);
+  lines.push(`- **预判依据**：${s.notes.reason || '（待补）'}`);
+  lines.push('');
+
+  lines.push(`## 四、43 国五洲星图 · 已点亮探索国家数据（${exploredIds.length} / ${COUNTRIES.length} 国）`);
+  lines.push('');
+  if (exploredIds.length) {
+    lines.push('| 国家 | 所属洲 | 最新完整年 | 全年死亡人数（人） | 每 10 万人死亡率 | 近十年变化 | 统计口径摘要 |');
+    lines.push('| --- | --- | :---: | ---: | ---: | ---: | --- |');
+    exploredIds.forEach(cid => {
+      const item = C(cid);
+      if (!item) return;
+      const chg = item.change10y ? `${item.change10y.pct > 0 ? '+' : ''}${item.change10y.pct}% (${item.change10y.fromYear}→${item.change10y.toYear})` : '—';
+      const popRate = item.ratePop ? `${item.ratePop.raw} (${item.ratePop.year})` : (item.rateMillion ? `${item.rateMillion.raw}/百万` : '原件未单列');
+      lines.push(`| ${item.name} (${item.en}) | ${item.regionLabel} | ${item.latestYear} | ${num(item.deaths)} | ${popRate} | ${chg} | ${item.scopeMeta?.label || '30日口径'} |`);
+    });
+  } else {
+    lines.push('- 尚未在五洲星图点亮探索国家，返回「四 · 散云拼图」点亮更多国家后可重新导出。');
+  }
+  lines.push('');
+  lines.push('> 注：中国（国内）的交通事故数据请自行检索权威资料补充完成国内外对比，本平台仅展示已提供附件资料中涵盖的国家数据。');
+  lines.push('');
+
+  lines.push('## 五、完整项目专题报告写作清单（Word / PDF · 图文并茂 · 不少于 5000 字）');
+  lines.push('');
+  lines.push('1. **近十年现状趋势**：结合原件年度序列绘制趋势图，交代 2013–2022 连续演变与关键拐点（注意区分 2023 H1 暂定值）。');
+  lines.push('2. **国内外与多国事故率对比**：以「每 10 万人死亡率」「万车死亡率」等统一尺子展开横向比较，剖析绝对亡数与相对风险率的差异。');
+  lines.push('3. **事故特点总结**：聚焦弱势道路使用者（行人/骑行者/两轮车）、城乡与高速路网结构、高龄/低龄群体及统计口径边界。');
+  lines.push('4. **图文并茂与规范排版**：配清晰图表与原件数据引用页码，整理为 `.docx` 或 `.pdf` 完整项目专题报告后回到本页上传呈卷。');
+  lines.push('');
+
+  return lines.filter(l => l !== undefined).join('\n');
+}
+
+function handleReportFile(f) {
+  if (!f || s.done) return;
+  const maxBytes = 20 * 1024 * 1024; // 20 MiB
+  const inlineLimit = 1572864; // 1.5 MiB stored in localStorage
+  if (!f.size || f.size > maxBytes) {
+    reportInlineTip = '请选择非空且不超过 20 MB 的专题报告文件（.docx / .doc / .pdf）。';
+    SFX.play('stoneDull');
+    syncReportReadyState();
+    return;
+  }
+  const ext = fileFormatBadge(f.name);
+  if (!['DOCX', 'DOC', 'PDF', 'TXT', 'MD'].includes(ext)) {
+    reportInlineTip = '请上传 Word（.docx / .doc）或 PDF（.pdf）格式的完整项目专题报告。';
+    SFX.play('stoneDull');
+    syncReportReadyState();
+    return;
+  }
+  if (sessionFileBlobUrl) {
+    try { URL.revokeObjectURL(sessionFileBlobUrl); } catch (_) {}
+    sessionFileBlobUrl = '';
+  }
+  if (f.size > inlineLimit) {
+    sessionFileBlobUrl = URL.createObjectURL(f);
+    s.file = { name: f.name, size: f.size, ext, localOnly: true, uploadedAt: Date.now() };
+    reportInlineTip = '';
+    SFX.play('tap');
+    save('上传项目专题报告 ' + f.name);
+    redraw('submit');
+    return;
+  }
+  const game = s;
+  uploading = true;
+  const fr = new FileReader();
+  fr.onload = () => {
+    uploading = false;
+    if (game !== s || s.done) return;
+    s.file = { name: f.name, size: f.size, ext, data: fr.result, uploadedAt: Date.now() };
+    reportInlineTip = '';
+    SFX.play('tap');
+    save('上传项目专题报告 ' + f.name);
+    redraw('submit');
+  };
+  fr.onerror = () => {
+    uploading = false;
+    reportInlineTip = '文件读取失败，请重试。';
+    syncReportReadyState();
+  };
+  fr.readAsDataURL(f);
+}
+
 function autoSizeReportTextarea() {
   const ta = $('#analysisEditor');
   if (!ta) return;
   ta.style.height = 'auto';
-  const body = $('#reportScrollBody');
-  const minH = body ? Math.max(180, body.clientHeight - 46) : 220;
-  ta.style.height = Math.max(minH, ta.scrollHeight + 6) + 'px';
+  ta.style.height = Math.max(82, Math.min(260, ta.scrollHeight + 4)) + 'px';
   const wc = $('#analysisWordCount');
   if (wc) wc.textContent = `已写 ${ta.value.trim().length} 字`;
   syncReportScrollViewport();
 }
 
 function reportCanSubmit() {
-  return talismanList().every(x => x.ok) && !uploading && notesComplete('analysis', 'reflection');
+  return talismanList().every(x => x.ok) && !uploading && (!!s.file || notesComplete('analysis')) && notesComplete('reflection');
 }
 
 function reportMissingReason() {
   const missing = talismanList().filter(x => !x.ok);
   if (missing.length) return `五符未齐，请先补齐：${missing.map(x => x.name).join('、')}`;
-  if (!notesComplete('analysis')) return '请先在左卷正文书写中外对比结论。';
+  if (!s.file && !notesComplete('analysis')) return '请先在左侧上传完整项目专题报告（Word / PDF），或填写报告核心摘要。';
   if (!notesComplete('reflection')) return '请填写右侧自评反思笺后再钤印呈卷。';
   return '';
 }
 
 function reportAttachStripHtml(locked, noteText = '') {
   const knotSvg = `<svg class="attachKnotIcon" viewBox="0 0 18 18" width="13" height="13" aria-hidden="true"><path d="M2 9 C5 4 8 4 9 9 C10 14 13 14 16 9 M2 9 C5 14 8 14 9 9 C10 4 13 4 16 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-  if (locked) {
-    return `<div class="attachInfo">
-        ${knotSvg}
-        <span id="attached" class="attachFileName" title="${s.file ? clean(s.file.name) : ''}">${s.file ? clean(s.file.name) : '已随正文封存'}</span>
-      </div>
-      <div class="attachActions">
-        ${s.file ? act('file', '下载附卷', 'attachBtn isPrimary') : '<span class="attachSealedNote">已封存</span>'}
-      </div>`;
-  }
   if (s.file) {
+    const ext = fileFormatBadge(s.file.name);
+    const sz = formatFileSize(s.file.size);
     return `<div class="attachInfo">
         ${knotSvg}
-        <span id="attached" class="attachFileName" title="${clean(s.file.name)}">${clean(s.file.name)}</span>
+        <span class="attachFmtMini">${clean(ext)}</span>
+        <span id="attached" class="attachFileName" title="${clean(s.file.name)}">${clean(s.file.name)}${sz ? `（${sz}）` : ''}</span>
       </div>
       <div class="attachActions">
-        <label class="attachBtn">更换<input type="file" id="file" accept=".doc,.docx,.pdf,.txt,.md,.png,.jpg,.jpeg"></label>
-        ${act('removeFile', '移除', 'attachBtn isDanger')}
+        <span class="attachSealedNote">${locked ? '已随卷封存' : '专题报告已就绪'}</span>
       </div>`;
   }
   return `<div class="attachInfo">
       ${knotSvg}
-      <span id="attached" class="attachPlaceholder">${clean(noteText || '金绳附卷（选填/演示）')}</span>
-    </div>
-    <div class="attachActions">
-      <label class="attachBtn">上传附件<input type="file" id="file" accept=".doc,.docx,.pdf,.txt,.md,.png,.jpg,.jpeg"></label>
-      ${act('make', '一键结 TXT', 'attachBtn isPrimary')}
+      <span id="attached" class="attachPlaceholder">${clean(noteText || (locked ? '已随摘要封存' : '请在左侧上传 Word / PDF 专题报告（或填摘要）'))}</span>
     </div>`;
 }
 
@@ -2903,8 +3551,8 @@ function syncReportReadyState() {
     if (canGo) {
       reportInlineTip = '';
       tip.textContent = s.file
-        ? '五符、附卷与自评俱备，轻按石兽古印或点击主钮呈卷。'
-        : '五符与正文自评俱备，轻按石兽古印或点击主钮呈卷。';
+        ? '五符、专题附卷与自评俱备，轻按石兽古印或点击主钮呈卷。'
+        : '五符与正文自评俱备，可按需附交 Word/PDF 图文报告，或直接钤印呈卷。';
       tip.classList.remove('isWarn');
     } else if (reportInlineTip) {
       tip.textContent = reportInlineTip;
@@ -2921,41 +3569,49 @@ function syncReportReadyState() {
 
 function reportTraceHtml() {
   const c = own();
+  const fields = c ? c.proofFields : [];
   const p = c ? (s.proof[c.id] || {}) : {};
   const clearedNames = s.cleared.map(id => C(id)?.name).filter(Boolean);
   return `<div class="reportTraceSheet">
     <div class="traceBlock">
       <div class="traceBlockHead"><span class="traceRoman">壹</span><b>领国签与人机协作留痕</b></div>
-      <p>本人领签：<strong>${c ? `${c.name}（${c.en}）` : '尚未领签'}</strong></p>
+      <p>本人领签：<strong>${c ? `${c.name}（${c.en} · ${c.regionLabel} · ${c.latestYear}）` : '尚未领签'}</strong></p>
       <p>${clean(aiSummaryText())}</p>
     </div>
     <div class="traceBlock">
-      <div class="traceBlockHead"><span class="traceRoman">贰</span><b>译云四证摘录明细</b></div>
-      <dl class="traceMiniGrid">
-        ${FIELDS.map((f, i) => {
+      <div class="traceBlockHead"><span class="traceRoman">贰</span><b>译云 · 近十年译证归纳留痕</b></div>
+      ${c && s.proofWork?.[c.id]?.stampedAt ? (() => {
+        const pw = s.proofWork[c.id];
+        return `<dl class="traceMiniGrid">
+          <div><dt>近十年走势摘录</dt><dd>${clean(pw.trendStart || '—')} → ${clean(pw.trendEnd || '—')}（${clean(trendDirLabel(pw.trendDir))}）</dd></div>
+          <div><dt>查证来源文件</dt><dd>${clean(pw.trendSource || '未填')}</dd></div>
+          <div><dt>统计口径与定义笔记</dt><dd>${clean(pw.scopeNote || '—')}</dd></div>
+          <div><dt>突出事故特点归纳</dt><dd>${clean(pw.featuresNote || '—')}</dd></div>
+        </dl>`;
+      })() : `<dl class="traceMiniGrid">
+        ${fields.map((f, i) => {
           const rec = p[i];
-          return `<div><dt>${f}</dt><dd>${rec ? `${clean(rec.text)}<em>已摘</em>` : '待摘'}</dd></div>`;
+          return `<div><dt>${clean(f.name)}</dt><dd>${rec ? `${clean(rec.text)}<em>旧档已摘</em>` : '待整理'}</dd></div>`;
         }).join('')}
-      </dl>
+      </dl>`}
     </div>
     <div class="traceBlock">
-      <div class="traceBlockHead"><span class="traceRoman">叁</span><b>${s.done ? '归一称衡双口径' : '归一称衡留痕'}</b></div>
-      <p>本人原答（原样保留）：<strong>${clean(originalText())}</strong>${s.done ? '' : ` · 共称衡 ${s.weighings.length} 次`}</p>
+      <div class="traceBlockHead"><span class="traceRoman">叁</span><b>${s.done ? '归一称衡与实证对照' : '归一称衡留痕'}</b></div>
+      <p>本人原答（原样保留）：<strong>${clean(originalText())}</strong> · 共称衡 ${s.weighings.length} 次</p>
       ${s.done
-        ? `<p>统一参考（另列）：<strong>${c ? `${rate(c)} 人 / 10万人` : '—'}</strong> · 共称衡 ${s.weighings.length} 次</p>`
-        : '<p>完整标准口径对照将于正式呈卷后在终幕长卷揭晓。</p>'}
+        ? `<p>本国实证参考：<strong>${clean(ownRefText(c))}</strong></p>`
+        : '<p>完整 43 国格局复盘将于正式呈卷后在终幕长卷揭晓。</p>'}
     </div>
     <div class="traceBlock">
       <div class="traceBlockHead"><span class="traceRoman">肆</span><b>打坐静思与预判留痕</b></div>
-      <p>静思态：<strong>${s.sealed ? (s.skip ? '快速试玩（已跳过等待）' : meditationDurationLabel()) : '尚未封签'}</strong> · 预判国：<strong>${C(s.prediction)?.name || '未选'}</strong></p>
+      <p>静思态：<strong>${s.sealed ? (s.skip ? '快速试玩（已跳过等待）' : meditationDurationLabel()) : '尚未封签'}</strong> · 预判：<strong>${clean(predictionLabel(s.prediction))}</strong></p>
       <p>特点：${clean(s.notes.what || '—')}</p>
       <p>成因：${clean(s.notes.why || '—')}</p>
       <p>预判理由：${clean(s.notes.reason || '—')}</p>
     </div>
     <div class="traceBlock">
-      <div class="traceBlockHead"><span class="traceRoman">伍</span><b>五洲嵌图与神州单列</b></div>
-      <p>已嵌拼块：<strong>${s.cleared.length} / 6 块</strong>${clearedNames.length ? `（${clearedNames.join('、')}）` : ''}</p>
-      <p>神州中国（7 日定义单列）：<strong>4.29 人 / 10万人</strong>（${s.china ? '已点亮星位' : '单列参考 · 不并入六国榜'}）</p>
+      <div class="traceBlockHead"><span class="traceRoman">伍</span><b>43 国五洲星图</b></div>
+      <p>已点亮星位：<strong>${s.cleared.length} / ${COUNTRIES.length} 国</strong>${clearedNames.length ? `（${clearedNames.slice(0, 12).join('、')}${clearedNames.length > 12 ? ` 等 ${clearedNames.length} 国` : ''}）` : ''}</p>
     </div>
     <div class="traceFootRow">
       ${act('review', '查阅完整原始档案 →', 'link reportRawLink')}
@@ -2990,7 +3646,6 @@ function executeFinalSeal() {
   if (!s.low) {
     FX.cinnabarBurst(window.innerWidth * 0.52, window.innerHeight * 0.48, 28);
   }
-  // 立即锁定自评反思并盖迷你「已锁」印
   const refl = $('#reflectionEditor');
   if (refl) {
     refl.readOnly = true;
@@ -3011,20 +3666,26 @@ function reportView() {
   const canSubmit = !locked && reportCanSubmit();
   const c = own();
   const analysisText = s.notes.analysis || '';
+  const hasFile = !!s.file;
+  const fileExt = hasFile ? fileFormatBadge(s.file.name) : '';
+  const fileSize = hasFile ? formatFileSize(s.file.size) : '';
+  const uploadIconSvg = `<svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V5m0 0-4.5 4.5M14 5l4.5 4.5"/><path d="M5 18.5v2.5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2.5"/></svg>`;
+  const fileIconSvg = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M9 13h6M9 17h4"/></svg>`;
 
   return `<div class="reportDesk">
-    <section class="reportScrollWrap" aria-label="个人呈卷长卷">
+    <section class="reportScrollWrap" aria-label="项目专题报告呈卷主交付区">
       <header class="scrollPaperHead">
         <div class="scrollHeadRow">
-          <h3>个人分析报告<small>／ ${c ? c.name : '未领签'}</small></h3>
+          <h3>项目专题报告呈卷<small>／ ${c ? c.name : '未领签'}</small></h3>
+          ${realReportLink(c?.id || '', '查原件典籍库 ↗')}
           <nav class="scrollSectionTabs" role="tablist" aria-label="呈卷古籍折签">
-            <button type="button" class="scrollTab ${reportTab === 'body' ? 'active' : ''}" data-a="reportTab-body" role="tab" aria-selected="${reportTab === 'body'}">呈卷正文</button>
+            <button type="button" class="scrollTab ${reportTab === 'body' ? 'active' : ''}" data-a="reportTab-body" role="tab" aria-selected="${reportTab === 'body'}">报告交付</button>
             <button type="button" class="scrollTab ${reportTab === 'trace' ? 'active' : ''}" data-a="reportTab-trace" role="tab" aria-selected="${reportTab === 'trace'}">本局留痕</button>
           </nav>
         </div>
-        <div class="reportDualLine" title="${locked ? `本人原答：${clean(originalText())} ｜ 统一参考：${c ? rate(c) + ' 人 / 10万人' : '—'}` : `本人原答：${clean(originalText())}`}">
+        <div class="reportDualLine" title="${locked ? `本人原答：${clean(originalText())} ｜ 本国实证：${clean(ownRefText(c))}` : `本人原答：${clean(originalText())}`}">
           <span>本人原答：<b>${clean(originalText())}</b></span>
-          ${locked ? `<span class="rdSep" aria-hidden="true">｜</span><span>统一参考：<b>${c ? `${rate(c)} 人 / 10万人` : '—'}</b></span>` : ''}
+          ${locked ? `<span class="rdSep" aria-hidden="true">｜</span><span>本国实证：<b>${clean(ownRefText(c))}</b></span>` : ''}
         </div>
         <div class="scrollProgressTrack" id="reportProgressTrack" aria-hidden="true">
           <span class="scrollProgressFill" id="reportProgressFill"></span>
@@ -3033,14 +3694,60 @@ function reportView() {
 
       <div class="scrollViewport" id="reportScrollViewport">
         <div class="scrollFade top" aria-hidden="true"></div>
-        <div class="scrollBody reportScrollBody" id="reportScrollBody" tabindex="0" aria-label="${reportTab === 'body' ? '宣纸正文书写窗' : '本局留痕阅览窗'}">
+        <div class="scrollBody reportScrollBody" id="reportScrollBody" tabindex="0" aria-label="${reportTab === 'body' ? '项目专题报告上传与素材导出区' : '本局留痕阅览窗'}">
           ${reportTab === 'body' ? `
-            <label class="srOnly" for="analysisEditor">你的中外对比结论</label>
-            <textarea id="analysisEditor" class="reportPaperTextarea" data-note="analysis" placeholder="结合各国死亡总量、每十万人死亡率、你的归一原答与中国 7 日单列口径差异，于宣纸卷面书写个人分析报告…" ${locked ? 'readonly' : ''}>${clean(analysisText)}</textarea>
-            <div class="reportPaperEndMeta">
-              <span id="analysisWordCount">已写 ${analysisText.trim().length} 字</span>
-              ${locked ? '<span>· 已钤印封存</span>' : ''}
+            ${assignmentBriefHtml('report')}
+
+            <div class="reportUploadHero ${hasFile ? 'hasFile' : ''} ${locked ? 'isLocked' : ''}" id="reportDropzone" aria-label="上传完整项目专题报告（Word / PDF）">
+              ${hasFile ? `
+                <div class="reportFileCard">
+                  <div class="reportFileLead">
+                    <span class="reportFileBadge is-${clean(fileExt.toLowerCase())}">${clean(fileExt)}</span>
+                    <div class="reportFileMeta">
+                      <div class="reportFileNameRow">
+                        ${fileIconSvg}
+                        <strong class="reportFileTitle" title="${clean(s.file.name)}">${clean(s.file.name)}</strong>
+                      </div>
+                      <span class="reportFileSub">${fileSize ? `大小 ${clean(fileSize)} · ` : ''}${locked ? '已随本卷正式封存' : '项目专题报告已就绪 · 可随时替换或直接钤印呈卷'}</span>
+                    </div>
+                  </div>
+                  <div class="reportFileOps">
+                    ${(s.file.data || sessionFileBlobUrl) ? act('file', '下载查看', 'reportHeroBtn') : ''}
+                    ${!locked ? `<label class="reportHeroBtn isPrimary">更换报告<input type="file" id="file" accept=".docx,.doc,.pdf,.md,.txt"></label>` : ''}
+                    ${!locked ? act('removeFile', '移除', 'reportHeroBtn isDanger') : ''}
+                  </div>
+                </div>
+              ` : `
+                <div class="reportDropEmpty">
+                  <div class="reportDropIcon">${uploadIconSvg}</div>
+                  <div class="reportDropText">
+                    <h4>上传项目专题报告（Word / PDF）</h4>
+                    <p>${locked ? '本卷已以核心摘要直封呈卷。' : '点击选择文件或拖拽 .docx / .doc / .pdf 至此处（最大 20 MB）'}</p>
+                  </div>
+                  ${!locked ? `<label class="reportUploadCta" id="reportUploadLabel">选择 Word / PDF 报告<input type="file" id="file" accept=".docx,.doc,.pdf,.md,.txt"></label>` : ''}
+                </div>
+              `}
             </div>
+
+            <div class="reportExportBar" aria-label="一键导出本关整理素材">
+              <div class="reportExportCopy">
+                <b>一键带走本关整理素材</b>
+                <span>自动汇总译云笔记、归一算式、打坐记录与星图已探索国家数据（.md）。</span>
+              </div>
+              <button type="button" id="exportMaterialBtn" class="reportExportBtn" data-a="exportMaterialMd">↓ 导出素材（.md）</button>
+            </div>
+            ${reportExportNotice ? `<div class="reportExportToast" role="status">${clean(reportExportNotice)}</div>` : ''}
+
+            <details class="reportSummaryDetails" ${analysisText || !hasFile ? 'open' : ''}>
+              <summary class="reportSummaryToggle">
+                <span>报告核心摘要（选填 · 上传报告或填写摘要均可呈卷）</span>
+                <em id="analysisWordCount">已写 ${analysisText.trim().length} 字${locked ? ' · 已封存' : ''}</em>
+              </summary>
+              <div class="reportSummaryInner">
+                <label class="srOnly" for="analysisEditor">报告核心摘要（选填）</label>
+                <textarea id="analysisEditor" class="reportSummaryTextarea" data-note="analysis" rows="3" placeholder="可在此提炼核心发现与国内外对比结论（如已上传完整 Word/PDF 专题报告，此栏选填）…" ${locked ? 'readonly' : ''}>${clean(analysisText)}</textarea>
+              </div>
+            </details>
           ` : reportTraceHtml()}
         </div>
         <div class="scrollFade bottom" aria-hidden="true"></div>
@@ -3064,14 +3771,11 @@ function reportView() {
           <label for="reflectionEditor" class="reflLabel">自评反思笺${locked ? '<span class="miniLockedSeal" aria-label="自评已锁定">已锁</span>' : ''}</label>
           <span class="reflHint">交卷锁定自评 20% · 成绩待评</span>
         </div>
-        <textarea id="reflectionEditor" class="reflInkArea ${locked ? 'isLocked' : ''}" data-note="reflection" rows="4" placeholder="从直觉到证据，你的判断发生了什么变化？还有哪些局限待核查？" ${locked ? 'readonly' : ''}>${clean(s.notes.reflection || '')}</textarea>
-        <div id="reportAttachStrip" class="reportAttachStrip ${s.file ? 'hasFile' : ''}" aria-label="金绳附卷操作栏">
-          ${reportAttachStripHtml(locked)}
-        </div>
+        <textarea id="reflectionEditor" class="reflInkArea ${locked ? 'isLocked' : ''}" data-note="reflection" rows="5" placeholder="结合本关研读与换算，写下你的收获、思考或仍待核查的统计口径问题…" ${locked ? 'readonly' : ''}>${clean(s.notes.reflection || '')}</textarea>
       </div>
 
       <div class="reportTierBot">
-        <p id="reportInlineTip" class="reportInlineTip ${reportInlineTip ? 'isWarn' : ''}" role="status" aria-live="polite">${clean(reportInlineTip || (locked ? '本卷已钤印封存，自评 20% 同步锁定。' : (canSubmit ? (s.file ? '五符、附卷与自评俱备，轻按石兽古印或点击主钮呈卷。' : '五符与正文自评俱备，轻按石兽古印或点击主钮呈卷。') : '')))}</p>
+        <p id="reportInlineTip" class="reportInlineTip ${reportInlineTip ? 'isWarn' : ''}" role="status" aria-live="polite">${clean(reportInlineTip || (locked ? '本卷已钤印封存，自评 20% 同步锁定。' : (canSubmit ? (s.file ? '五符、专题报告与自评俱备，轻按石兽古印或点击主钮呈卷。' : '五符、摘要与自评俱备，可继续上传 Word/PDF 专题报告或直接钤印呈卷。') : '')))}</p>
         <div class="reportActionRow">
           ${locked
             ? act('toEnd', '<span>展开终幕回顾长卷</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD reportSubmitBtn armed')
@@ -3080,40 +3784,51 @@ function reportView() {
       </div>
     </section>
   </div>
-  <button type="button" id="stoneSealBtn" class="stoneSealBtn reportSealBtn ${canSubmit ? 'ready' : ''} ${locked ? 'settled' : ''}" data-a="sealSubmit" ${locked || !allReady ? 'disabled' : ''} aria-label="${locked ? '已钤印封存' : canSubmit ? '轻按右下角石兽古印钤印呈卷' : '请补齐正文与自评后按石兽古印呈卷'}">
+  <button type="button" id="stoneSealBtn" class="stoneSealBtn reportSealBtn ${canSubmit ? 'ready' : ''} ${locked ? 'settled' : ''}" data-a="sealSubmit" ${locked || !allReady ? 'disabled' : ''} aria-label="${locked ? '已钤印封存' : canSubmit ? '轻按右下角石兽古印钤印呈卷' : '请上传专题报告（或填写摘要）与自评后按石兽古印呈卷'}">
     <span class="sealAura" aria-hidden="true"></span>
     <span class="sealLiftGhost" aria-hidden="true"></span>
     <span class="sealTag">${locked ? '已钤封存' : canSubmit ? '轻按石兽印 · 呈卷' : '石兽古印'}</span>
   </button>`;
 }
 
-/* ========== 08. 终幕·互动回顾长卷（严守未呈卷半卷拦截 + 正式呈卷三枚轻雅折签分流清爽排版） ========== */
+/* ========== 08. 终幕·互动回顾长卷（未呈卷半卷拦截 + 正式呈卷 43 国真实格局权威复盘） ========== */
 function endStageDetailHtml(stageKey) {
   const c = own();
   switch (stageKey) {
     case 'lot':
-      return `<span class="stageTraceTag">签 · 领国符</span><span class="stageTraceSep" aria-hidden="true">｜</span><span class="stageTraceText">个人随机领签 <strong>${c.name}（${c.en}）</strong>，对应观澜教学包 <strong>${c.id.toUpperCase()}-01</strong>（2023 演示样本），全程锁定本国研究脉络。</span>`;
+      return `<span class="stageTraceTag">签 · 领国符</span><span class="stageTraceSep" aria-hidden="true">｜</span><span class="stageTraceText">本局研读 <strong>${clean(c.name)}（${clean(c.en)} · ${c.regionLabel}）</strong>，最新完整年 <strong>${c.latestYear}</strong>（${c.series.length} 个完整年卷），来源：${clean(c.sourceListText)}。</span>`;
     case 'proof': {
+      const pw = s.proofWork?.[c.id];
+      if (pw?.stampedAt) {
+        return `<span class="stageTraceTag">译 · 译云印</span><span class="stageTraceSep" aria-hidden="true">｜</span><span class="stageTraceText">走势归纳：<strong>${clean(pw.trendStart || '—')} → ${clean(pw.trendEnd || '—')}（${clean(trendDirLabel(pw.trendDir))}）</strong>；查阅原件 ${getOpenedDocCount()} 份 · 老猴子对话 ${getMonkeyTurnCount()} 次。</span>`;
+      }
+      const fields = c.proofFields;
       const p = s.proof[c.id] || {};
-      const lines = FIELDS.map((f, i) => `${f}：${p[i] ? clean(p[i].text) : '待核'}`).join(' · ');
-      return `<span class="stageTraceTag">译 · 译云印</span><span class="stageTraceSep" aria-hidden="true">｜</span><span class="stageTraceText">四证落印（${lines}）；照雾 ${s.aiUsage.mirror.length} 次 · 老猴子 ${s.aiUsage.monkey.length} 次。</span>`;
+      const lines = fields.map((f, i) => `${f.name}：${p[i] ? clean(p[i].text) : '待核'}`).join(' · ');
+      return `<span class="stageTraceTag">译 · 译云印</span><span class="stageTraceSep" aria-hidden="true">｜</span><span class="stageTraceText">实证落印（${lines}）；老猴子对话 ${getMonkeyTurnCount()} 次。</span>`;
     }
     case 'scale':
-      return `<span class="stageTraceTag">衡 · 归一尺</span><span class="stageTraceSep" aria-hidden="true">｜</span><span class="stageTraceText">双口径分列：原答 <strong>${clean(originalText())}</strong> ｜ 统一参考 <strong>${rate(c)} 人 / 10万人</strong>（称衡 ${s.weighings.length} 次）。</span>`;
-    case 'sit':
-      return `<span class="stageTraceTag">香 · 静思香</span><span class="stageTraceSep" aria-hidden="true">｜</span><span class="stageTraceText">${s.skip ? '快速试玩' : meditationDurationLabel()}封签 · 预判最高国 <strong>${C(s.prediction)?.name || '—'}</strong>（对照统一参考榜首：<strong>巴西 15.66</strong>）。</span>`;
+      return `<span class="stageTraceTag">衡 · 归一尺</span><span class="stageTraceSep" aria-hidden="true">｜</span><span class="stageTraceText">原答 <strong>${clean(originalText())}</strong> ｜ 本国实证参考 <strong>${clean(ownRefText(c))}</strong>（称衡 ${s.weighings.length} 次）。</span>`;
+    case 'sit': {
+      const topLow = GLOBAL_43_STATS.lowestRates[0];
+      return `<span class="stageTraceTag">香 · 静思香</span><span class="stageTraceSep" aria-hidden="true">｜</span><span class="stageTraceText">${s.skip ? '快速试玩' : meditationDurationLabel()}封签 · 预判 <strong>${clean(predictionLabel(s.prediction))}</strong>（实证最低梯队集中于欧洲，如 ${topLow ? `${topLow.name} ${topLow.ratePop.raw}` : '挪威 2.0'}）。</span>`;
+    }
     case 'atlas':
     default: {
-      const names = s.cleared.map(id => C(id)?.name).filter(Boolean).join('、') || '—';
-      return `<span class="stageTraceTag">图 · 拼图符</span><span class="stageTraceSep" aria-hidden="true">｜</span><span class="stageTraceText">五洲嵌图 <strong>${s.cleared.length} / 6 块</strong>（${names}）｜ 神州 7 日口径单列 <strong>4.29 人 / 10万人</strong>。</span>`;
+      const names = s.cleared.map(id => C(id)?.name).filter(Boolean);
+      const listTxt = names.length ? (names.slice(0, 8).join('、') + (names.length > 8 ? ` 等 ${names.length} 国` : '')) : '—';
+      return `<span class="stageTraceTag">图 · 星图符</span><span class="stageTraceSep" aria-hidden="true">｜</span><span class="stageTraceText">43 国五洲星图点亮 <strong>${s.cleared.length} / ${COUNTRIES.length} 国</strong>（${clean(listTxt)}）。</span>`;
     }
   }
 }
 
 function endSummaryTabHtml(c, items, activeKey) {
-  const predC = C(s.prediction);
-  const clearedNames = s.cleared.map(id => C(id)?.name).filter(Boolean).join('、') || '—';
-  const ownSeals = s.id ? Object.keys(s.proof[s.id] || {}).length : 0;
+  const clearedNames = s.cleared.map(id => C(id)?.name).filter(Boolean);
+  const clearedTxt = clearedNames.length
+    ? (clearedNames.slice(0, 8).join('、') + (clearedNames.length > 8 ? ` 等 ${clearedNames.length} 国` : ''))
+    : '—';
+  const ownFilled = s.id ? proofNoteFilledCount(s.id) : 0;
+  const low1 = GLOBAL_43_STATS.lowestRates[0];
   return `<div class="endSummaryPane" id="endSummaryPane">
     <div class="inkAxisWrap">
       <div class="inkAxisTrack" role="tablist" aria-label="五境水墨印记轴">
@@ -3133,19 +3848,19 @@ function endSummaryTabHtml(c, items, activeKey) {
 
     <div class="endSummaryGrid" aria-label="本关结案四组铭文">
       <div class="endInscItem">
-        <span class="endInscLabel">本人领国与五洲嵌图</span>
-        <div class="endInscMain"><strong>${c.name}（${c.en}）</strong><em>嵌图 ${s.cleared.length} / 6 块</em></div>
-        <p class="endInscSub">已嵌拼块：${clean(clearedNames)} · 本国四符落印 ${ownSeals} / 4</p>
+        <span class="endInscLabel">本人研读国与 43 国星图</span>
+        <div class="endInscMain"><strong>${clean(c.name)}（${clean(c.en)}）</strong><em>星图 ${s.cleared.length} / ${COUNTRIES.length} 国</em></div>
+        <p class="endInscSub">已点亮：${clean(clearedTxt)} · 近十年译证归纳 ${ownFilled} / 3 项</p>
       </div>
       <div class="endInscItem">
-        <span class="endInscLabel">原答与每十万人参考双口径</span>
+        <span class="endInscLabel">归一原答与本国实证参考</span>
         <div class="endInscMain"><strong class="isAccent">${clean(originalText())}</strong></div>
-        <p class="endInscSub">统一每十万人参考（另列）：<b>${rate(c)} 人 / 10万人</b></p>
+        <p class="endInscSub">原件实证参考：<b>${clean(ownRefText(c))}</b> ${pdfDirectLink(c.deathsEvidence, `p.${c.deathsEvidence.page} ↗`)}</p>
       </div>
       <div class="endInscItem">
-        <span class="endInscLabel">打坐预判 vs 榜首与神州单列</span>
-        <div class="endInscMain"><strong>预判 ${predC ? predC.name : '—'}</strong><span class="inscVs">vs</span><b>榜首 巴西 15.66</b></div>
-        <p class="endInscSub">神州中国 7 日单列：<b>4.29 人 / 10万人</b>（${s.china ? '已点亮星位 · 不并入六国榜' : '不并入六国榜'}）</p>
+        <span class="endInscLabel">打坐预判 vs 43 国实证格局</span>
+        <div class="endInscMain"><strong>预判 ${clean(predictionLabel(s.prediction))}</strong><span class="inscVs">vs</span><b>低率标杆：欧洲（如${low1 ? `${low1.name} ${low1.ratePop.raw}` : '挪威 2.0'}）</b></div>
+        <p class="endInscSub">完整 43 国榜单与近十年趋势对照请切至「43国实证复盘」查看</p>
       </div>
       <div class="endInscItem">
         <span class="endInscLabel">三主体评价待评态</span>
@@ -3159,14 +3874,26 @@ function endSummaryTabHtml(c, items, activeKey) {
 function endSealedReportTabHtml(c) {
   const analysisExcerpt = (s.notes.analysis || '').trim();
   const reflectionExcerpt = (s.notes.reflection || '').trim();
-  return `<section class="endReportPane" id="endSealedReport" aria-label="封存个人分析报告与自评反思">
+  const fileExt = s.file ? fileFormatBadge(s.file.name) : '';
+  const fileSz = s.file ? formatFileSize(s.file.size) : '';
+  return `<section class="endReportPane" id="endSealedReport" aria-label="封存项目专题报告与自评反思">
     <div class="endReportMeta">
-      <span>封存正文 · <b>${c.name}（${c.en}）</b> · 共 ${analysisExcerpt.length} 字</span>
-      <span>${s.file ? `金绳附卷：<b>${clean(s.file.name)}</b>` : '正文已直封入卷'}</span>
+      <span>封存档案 · <b>${clean(c.name)}（${clean(c.en)}）</b></span>
+      <span>${s.file ? `专题报告：<b>[${clean(fileExt)}] ${clean(s.file.name)}${fileSz ? `（${fileSz}）` : ''}</b>` : `核心摘要直封 · 共 ${analysisExcerpt.length} 字`}</span>
     </div>
+    ${s.file ? `
+      <div class="endFileBanner">
+        <span class="reportFileBadge is-${clean(fileExt.toLowerCase())}">${clean(fileExt)}</span>
+        <div class="endFileBannerText">
+          <b>${clean(s.file.name)}</b>
+          <small>${fileSz ? `${fileSz} · ` : ''}完整项目专题报告已随本卷正式封存</small>
+        </div>
+        ${(s.file.data || sessionFileBlobUrl) ? act('file', '下载专题报告', 'reportHeroBtn isPrimary') : ''}
+      </div>
+    ` : ''}
     <article class="endReportArticle">
-      <h4>个人分析报告正文</h4>
-      <p class="endReportBodyText">${clean(analysisExcerpt || '（未填写分析结论）')}</p>
+      <h4>报告核心摘要</h4>
+      <p class="endReportBodyText">${clean(analysisExcerpt || (s.file ? '（已提交完整项目专题报告原件，摘要栏选填留白）' : '（未填写分析结论）'))}</p>
     </article>
     <article class="endReportReflection">
       <div class="endReflHead">
@@ -3179,174 +3906,245 @@ function endSealedReportTabHtml(c) {
 }
 
 function proofReviewReason(fieldIdx, rec, c) {
-  const bits = getBits(c);
-  if (!rec) return `该项尚未摘取；演示报告参考值为「${bits[fieldIdx]}」。`;
+  const pf = c.proofFields[fieldIdx];
+  if (!pf) return '';
+  if (!rec) return `该项尚未摘取；真实原件参考值为「${pf.tokenText}」（${pf.evidence.filename} p.${pf.evidence.page}）。`;
   if (rec.i === fieldIdx) {
-    const okNotes = [
-      '准确锁定了演示报告的统计纪年。',
-      '准确摘取了当年道路交通事故死亡人数，未与伤人起数混淆。',
-      '准确识别了跨国对比通用的事故后 30 日内追踪口径。',
-      '准确锁定了计算每十万人死亡率所需的常住人口分母。'
-    ];
-    return okNotes[fieldIdx];
+    return `准确核验了原件中的「${pf.name}」（来源：${pf.evidence.filename} p.${pf.evidence.page}）。`;
   }
-  const pickedDesc = [
-    '「2023」是报告的统计纪年',
-    '「deaths」是当年道路交通死亡人数',
-    '「within 30 days」是事故后死亡追踪时限口径',
-    '「residents」是全国常住人口规模（人口暴露分母）',
-    '「vehicles」是注册机动车保有量（车队暴露分母）',
-    '「vehicle-km」是年度行驶总车公里（里程暴露分母）'
-  ][rec.i] || '所摘片段对应报告中的其他统计字段';
-  const needDesc = [
-    `「统计年份」应对应报告纪年「${bits[0]}」`,
-    `「死亡人数」应对应「${bits[1]}」`,
-    `「统计口径（30 日）」应对应追踪界限「${bits[2]}」`,
-    `「暴露分母」计算人均死亡率时应对应常住人口「${bits[3]}」`
-  ][fieldIdx];
-  return `原摘的${pickedDesc}；${needDesc}。`;
+  const pickedTok = c.proofTokens[rec.i];
+  return `原摘为「${rec.text}」（${pickedTok?.explain || '原件其他字段'}）；本项「${pf.name}」对应真实原件「${pf.tokenText}」。`;
 }
 
 function answerReviewHtml(c) {
   if (!c) return '';
-  const bits = getBits(c);
+  const fields = c.proofFields;
   const p = s.proof[c.id] || {};
-  const proofLabels = ['统计年份', '死亡人数', '统计口径（30 日）', '暴露分母'];
+  const pw = s.proofWork?.[c.id] || null;
+  const sw = s.scaleWork || {};
+  const conv = c.conversion;
   const w = chosenWeigh();
-  const scaleOk = !!(w && w.metric === w.den);
-  const scaleExpr = w
-    ? `${num(c.deaths)} ÷ ${num(c[w.den])} × ${num(UNITS[w.metric].factor)} = ${w.value.toFixed(2)} ${UNITS[w.metric].label}`
-    : '尚未称衡';
-  const scaleStdForMetric = w
-    ? (c.deaths / c[w.metric] * UNITS[w.metric].factor).toFixed(2)
-    : null;
-  const scaleReason = !w
-    ? '尚未完成称衡；计算标准化死亡率时须保证目标口径与暴露分母量纲对应。'
-    : scaleOk
-      ? `原选口径「${UNITS[w.metric].title}」与暴露分母「${UNITS[w.den].den}」同尺相合，算式物理量纲一致。`
-      : `原选「${UNITS[w.metric].title}」搭配了「${UNITS[w.den].den}」，尺度与分母量纲不同；「${UNITS[w.metric].title}」应配「${UNITS[w.metric].den}」（本国对应参考值：${scaleStdForMetric} ${UNITS[w.metric].label}）。`;
+  const predOk = s.prediction === GLOBAL_43_STATS.lowestRegionKey;
 
-  const predC = C(s.prediction);
-  const predOk = s.prediction === 'br';
-  const predReason = predOk
-    ? '你的预判与六国统一人口率榜首一致！印度死亡总量（168,490 人）约为巴西（33,890 人）的 5 倍，但人口基数约为巴西的 6.6 倍，经人口归一化后巴西（15.66）居于首位。'
-    : '印度死亡总量（168,490 人）居六国之首，但常住人口达 14.286 亿（约为巴西的 6.6 倍），归一化后为 11.79 人 / 10万人；六国统一每十万人死亡率榜首实为巴西（15.66 人 / 10万人），可见跨国险易判断须结合分母而不可单看总数。';
+  // 判断学生亲手换算值与原件标准值的吻合度（仅呈卷后在此处揭晓！）
+  const studentCalcVal = Number(String(w?.calcInput ?? sw.calcInput ?? '').trim().replace(/,/g, ''));
+  const hasStudentCalc = String(w?.calcInput ?? sw.calcInput ?? '').trim() !== '' && Number.isFinite(studentCalcVal);
+  const expVal = conv ? Number(conv.expectedValue) : null;
+  const tol = expVal !== null ? Math.max(0.35, Math.abs(expVal) * 0.05) : 0.35;
+  const calcFit = hasStudentCalc && expVal !== null && Math.abs(studentCalcVal - expVal) <= tol;
+  const metricFit = sw.selectedMetric === 'pop100k';
+  const expectedTrendKey = !c.change10y ? 'flat' : (c.change10y.pct <= -8 ? 'down' : c.change10y.pct >= 8 ? 'up' : 'flat');
+  const trendDirFit = pw?.trendDir && (pw.trendDir === expectedTrendKey || (expectedTrendKey === 'down' && pw.trendDir === 'rebound'));
 
-  const ranked6 = [...COUNTRIES].sort((a, b) => Number(rate(b)) - Number(rate(a)));
-  const ranked6Line = ranked6.map(x => `${x.name} ${rate(x)}`).join(' ＞ ');
+  const topDeathsHtml = GLOBAL_43_STATS.topDeaths.map(x =>
+    `<li><b>${clean(x.name)}</b> <em>${num(x.deaths)} 人</em> <small>(${x.latestYear} · ${clean(x.deathsEvidence.sourceType)} p.${x.deathsEvidence.page})</small> ${pdfDirectLink(x.deathsEvidence, '原页 ↗')}</li>`
+  ).join('');
 
-  return `<section class="endAnswerReview" id="endAnswerReview" aria-label="本关参考答案对照与复盘">
+  const lowRatesHtml = GLOBAL_43_STATS.lowestRates.map(x =>
+    `<li><b>${clean(x.name)}</b>（${x.regionLabel}） <em>${clean(x.ratePop.raw)}</em> <small>人/10万人 (${x.ratePop.year} · ${clean(x.ratePop.evidence.sourceType)} p.${x.ratePop.evidence.page})</small> ${pdfDirectLink(x.ratePop.evidence, '原页 ↗')}</li>`
+  ).join('');
+
+  const highRatesHtml = GLOBAL_43_STATS.highestRates.map(x =>
+    `<li><b>${clean(x.name)}</b>（${x.regionLabel}） <em>${clean(x.ratePop.raw)}</em> <small>人/10万人 (${x.ratePop.year} · ${clean(x.ratePop.evidence.sourceType)} p.${x.ratePop.evidence.page})</small> ${pdfDirectLink(x.ratePop.evidence, '原页 ↗')}</li>`
+  ).join('');
+
+  const dropsHtml = GLOBAL_43_STATS.topDrops.map(x =>
+    `<li><b>${clean(x.name)}</b> <em>${x.change10y.pct}%</em> <small>(${x.change10y.fromYear}年 ${num(x.change10y.fromVal)} → ${x.change10y.toYear}年 ${num(x.change10y.toVal)} · ${clean(x.deathsEvidence.sourceType)} p.${x.deathsEvidence.page})</small></li>`
+  ).join('');
+
+  const reboundsHtml = (GLOBAL_43_STATS.topRebounds || []).slice(0, 4).map(x =>
+    `<li><b>${clean(x.name)}</b> <em>+${x.change10y.pct}%</em> <small>(${x.change10y.fromYear}年 ${num(x.change10y.fromVal)} → ${x.change10y.toYear}年 ${num(x.change10y.toVal)})</small></li>`
+  ).join('');
+
+  const firstPt = c.series[0];
+  const refTrendSummary = c.change10y
+    ? `${c.change10y.fromYear} 年 ${num(c.change10y.fromVal)} 人 → ${c.change10y.toYear} 年 ${num(c.change10y.toVal)} 人（累计 ${c.change10y.pct > 0 ? '+' : ''}${c.change10y.pct}%）`
+    : `${c.latestYear} 年 ${num(c.deaths)} 人`;
+  const refFactsSummary = (c.facts || []).slice(0, 2).map(f => `${f.label}（${f.year}）：${f.summaryZh || f.evidence.quote.slice(0, 90)}`).join('；') || c.coverageNote;
+
+  return `<section class="endAnswerReview" id="endAnswerReview" aria-label="43 国真实原典权威复盘">
     <div class="ansLeadBar">
-      <span class="ansLeadDesc">你的原答 vs 演示报告参考答案与一句话解析</span>
+      <span class="ansLeadDesc">正式呈卷后统一复盘：你的原答 vs 46 份真实国际原典与标准算式（零估算）</span>
       <span class="ansLeadLegend"><span class="ansTag isFit">契合</span><span class="ansTag isCheck">可复核</span></span>
     </div>
 
-    <!-- ① 译云四证 -->
+    <!-- ① 译云：本国近十年译证归纳对照 -->
     <div class="ansBlock">
       <div class="ansBlockHead">
         <span class="ansNum">①</span>
-        <h4>译云四证（${c.name}演示报告）</h4>
+        <h4>一 · 译云：${clean(c.name)}近十年译证归纳对照（${firstPt?.year || c.latestYear}–${c.latestYear}）</h4>
       </div>
-      <div class="ansProofTable" role="list">
-        <div class="ansProofHead" aria-hidden="true">
-          <span>核验项</span>
-          <span>你的原答</span>
-          <span>参考答案</span>
-          <span>状态</span>
-        </div>
-        ${proofLabels.map((lbl, i) => {
-          const rec = p[i];
-          const isFit = !!(rec && rec.i === i);
-          return `<div class="ansProofRow" role="listitem">
+      ${pw?.stampedAt ? `
+        <div class="ansProofTable" role="list">
+          <div class="ansProofHead" aria-hidden="true">
+            <span>整理维度</span>
+            <span>你的归纳原答</span>
+            <span>原件实证参考</span>
+            <span>对照</span>
+          </div>
+          <div class="ansProofRow" role="listitem">
             <div class="ansProofMain">
-              <span class="ansField">${lbl}</span>
-              <span class="ansColVal ${isFit ? 'valFit' : 'valCheck'}"><small class="ansMobLbl">你的原答：</small>${rec ? clean(rec.text) : '未摘取'}</span>
-              <span class="ansColRef valRef"><small class="ansMobLbl">参考答案：</small>${clean(bits[i])}</span>
-              <span class="ansTag ${isFit ? 'isFit' : 'isCheck'}">${isFit ? '契合' : '可复核'}</span>
+              <span class="ansField">近十年现状与趋势</span>
+              <span class="ansColVal ${trendDirFit ? 'valFit' : 'valCheck'}"><small class="ansMobLbl">你的原答：</small>${clean(pw.trendStart || '—')} → ${clean(pw.trendEnd || '—')}（${clean(trendDirLabel(pw.trendDir))}）${pw.trendSource ? `<br><small>来源注记：${clean(pw.trendSource)}</small>` : ''}</span>
+              <span class="ansColRef valRef"><small class="ansMobLbl">原件实证：</small>${clean(refTrendSummary)} ${pdfDirectLink(c.deathsEvidence, `p.${c.deathsEvidence.page} ↗`)}</span>
+              <span class="ansTag ${trendDirFit ? 'isFit' : 'isCheck'}">${trendDirFit ? '契合' : '可复核'}</span>
             </div>
-            <p class="ansNote">${clean(proofReviewReason(i, rec, c))}</p>
-          </div>`;
-        }).join('')}
-      </div>
+            ${c.h1_2023 ? `<p class="ansNote">另须注意：ITF 2023 p.${c.h1_2023.evidence.page} 披露的 2023 上半年暂定数 ${num(c.h1_2023.value)} 人仅涵盖前 6 个月，不可当作全年终值连线。</p>` : ''}
+          </div>
+          <div class="ansProofRow" role="listitem">
+            <div class="ansProofMain">
+              <span class="ansField">统计口径与定义</span>
+              <span class="ansColVal"><small class="ansMobLbl">你的笔记：</small>${clean(pw.scopeNote || '未填写')}</span>
+              <span class="ansColRef valRef"><small class="ansMobLbl">原件口径：</small>${clean(c.scopeMeta.label)}</span>
+              <span class="ansTag isFit">已留痕</span>
+            </div>
+            <p class="ansNote">${clean(c.scopeMeta.boundaryDesc)}</p>
+          </div>
+          <div class="ansProofRow" role="listitem">
+            <div class="ansProofMain">
+              <span class="ansField">突出事故特点</span>
+              <span class="ansColVal"><small class="ansMobLbl">你的归纳：</small>${clean(pw.featuresNote || '未填写')}</span>
+              <span class="ansColRef valRef"><small class="ansMobLbl">原件特征：</small>${clean(refFactsSummary)}</span>
+              <span class="ansTag isFit">已留痕</span>
+            </div>
+          </div>
+        </div>
+      ` : `
+        <div class="ansProofTable" role="list">
+          <div class="ansProofHead" aria-hidden="true">
+            <span>实有核验项（旧档兼容）</span>
+            <span>你的原答</span>
+            <span>原件实证值</span>
+            <span>状态</span>
+          </div>
+          ${fields.map((pf, i) => {
+            const rec = p[i];
+            const isFit = !!(rec && rec.i === i);
+            return `<div class="ansProofRow" role="listitem">
+              <div class="ansProofMain">
+                <span class="ansField">${clean(pf.name)}</span>
+                <span class="ansColVal ${isFit ? 'valFit' : 'valCheck'}"><small class="ansMobLbl">你的原答：</small>${rec ? clean(rec.text) : '未摘取'}</span>
+                <span class="ansColRef valRef"><small class="ansMobLbl">原件实证：</small>${clean(pf.tokenText)} ${pdfDirectLink(pf.evidence, `p.${pf.evidence.page} ↗`)}</span>
+                <span class="ansTag ${isFit ? 'isFit' : 'isCheck'}">${isFit ? '契合' : '可复核'}</span>
+              </div>
+              <p class="ansNote">${clean(proofReviewReason(i, rec, c))}</p>
+            </div>`;
+          }).join('')}
+        </div>
+      `}
     </div>
 
-    <!-- ② 归一口径与分母对应 -->
+    <!-- ② 归一：亲手换算公式真值核对 & 四大统计指标定义全解析 -->
     <div class="ansBlock">
       <div class="ansBlockHead">
         <span class="ansNum">②</span>
-        <h4>归一口径与分母对应</h4>
+        <h4>二 · 归一：亲手换算公式核对与四大统计指标定义全解析</h4>
       </div>
+      ${conv ? `
+        <div class="ansRow">
+          <div class="ansRowTop">
+            <span class="ansField">亲手换算核对</span>
+            <div class="ansPair">
+              <div class="ansCell">
+                <small>你的亲手换算原答（原样保留）</small>
+                <b class="${calcFit ? 'valFit' : 'valCheck'}">${hasStudentCalc ? `${clean(w?.calcInput ?? sw.calcInput)} ${clean(conv.targetUnit)}` : clean(originalText())}</b>
+                <span class="ansFormula">${sw.numInput || sw.denInput ? `你的列式：分子 ${clean(sw.numInput || '—')} / 分母 ${clean(sw.denInput || '—')}` : `共称衡 ${s.weighings.length} 次`}</span>
+              </div>
+              <span class="ansVs" aria-hidden="true">核对</span>
+              <div class="ansCell">
+                <small>原件标准换算算式与真值</small>
+                <strong class="valRef">${conv.expectedValue.toFixed(2)} ${clean(conv.targetUnit)}</strong>
+                <span class="ansFormula">${clean(conv.formulaText)}：${clean(conv.numerator.raw)} ${conv.mode === 'rate_to_million' ? '×' : '÷'} ${clean(conv.denominator.raw)}${conv.multiplier > 1 && conv.mode !== 'rate_to_million' ? ' × ' + num(conv.multiplier) : ''} = ${conv.expectedValue.toFixed(2)} ${pdfDirectLink({ href: conv.href, page: conv.page }, `原页 p.${conv.page} ↗`)}</span>
+              </div>
+            </div>
+            <span class="ansTag ${calcFit ? 'isFit' : 'isCheck'}">${calcFit ? '契合' : '可复核'}</span>
+          </div>
+          <p class="ansNote">原件同表参考值：<b>${clean(String(conv.reportedRate))}</b>。${clean(conv.disclosure)}</p>
+        </div>
+      ` : ''}
+
+      ${Object.keys(sw.defMatches || {}).length > 0 ? `
       <div class="ansRow">
         <div class="ansRowTop">
-          <span class="ansField">称衡算式对照</span>
+          <span class="ansField">跨国指标选取</span>
           <div class="ansPair">
             <div class="ansCell">
-              <small>你的原选口径与分母</small>
-              <b class="${scaleOk ? 'valFit' : 'valCheck'}">${w ? `${UNITS[w.metric].title} ＋ ${UNITS[w.den].den}` : '未称衡'}</b>
-              <span class="ansFormula">${clean(scaleExpr)}</span>
+              <small>你的选择（旧档记录）</small>
+              <b class="${metricFit ? 'valFit' : 'valCheck'}">${clean(indicatorLabel(sw.selectedMetric || w?.metric))}</b>
+              <span class="ansFormula">三项定义匹配：${INDICATOR_MATCH_QS.map(q => `${q.title.slice(0, 4)}→${sw.defMatches?.[q.key] === q.expected ? '✓' : '可复核'}`).join(' · ')}</span>
             </div>
-            <span class="ansVs" aria-hidden="true">对照</span>
+            <span class="ansVs" aria-hidden="true">解析</span>
             <div class="ansCell">
-              <small>本国每十万人统一参考值</small>
-              <strong class="valRef">${c.name} · ${rate(c)} 人 / 10万人</strong>
-              <span class="ansFormula">${num(c.deaths)} ÷ ${num(c.pop)} × 100,000 = ${rate(c)}</span>
+              <small>跨国横向对比通用首选</small>
+              <strong class="valRef">每十万人口死亡率（人 / 10 万人）</strong>
+              <span class="ansFormula">数据覆盖度最高（42/43 国可直接对比），消除人口体量干扰</span>
             </div>
           </div>
-          <span class="ansTag ${scaleOk ? 'isFit' : 'isCheck'}">${scaleOk ? '契合' : '可复核'}</span>
+          <span class="ansTag ${metricFit ? 'isFit' : 'isCheck'}">${metricFit ? '契合' : '可复核'}</span>
         </div>
-        <p class="ansNote">${clean(scaleReason)}</p>
-      </div>
-      <div class="ansStdPairs" aria-label="三组标准口径与分母对应关系">
-        <div class="ansStdItem">
-          <span class="stdTitle">每十万人 ↔ 常住人口</span>
-          <b>${rate(c)} 人 / 10万人</b>
-          <small>衡量居民人均风险（统一参考尺）</small>
-        </div>
-        <div class="ansStdItem">
-          <span class="stdTitle">每万辆车 ↔ 注册机动车</span>
-          <b>${(c.deaths / c.vehicles * 1e4).toFixed(2)} 人 / 万辆车</b>
-          <small>衡量机动化车队运行风险</small>
-        </div>
-        <div class="ansStdItem">
-          <span class="stdTitle">每亿车公里 ↔ 年度行驶里程</span>
-          <b>${(c.deaths / c.vkm * 1e8).toFixed(2)} 人 / 亿车公里</b>
-          <small>衡量出行距离暴露风险（演示虚拟值）</small>
-        </div>
+      </div>` : ''}
+
+      <div class="ansIndDefGrid" aria-label="四大事故统计指标定义全解析">
+        ${CORE_INDICATORS.map(ind => `<div class="ansIndDefCard ${ind.isCrossCountryStandard ? 'isStd' : ''}">
+          <div class="ansIndDefTop"><b>${clean(ind.title)}</b><span>${clean(ind.badge)}</span></div>
+          <div class="ansIndFormula">算式：${clean(ind.formula)}</div>
+          <p>${clean(ind.focus)}</p>
+        </div>`).join('')}
       </div>
     </div>
 
-    <!-- ③ 打坐预判与六国榜首 · 神州 7 日单列 -->
+    <!-- ③ 全球 43 国真实格局与近十年趋势榜单复盘 -->
     <div class="ansBlock">
       <div class="ansBlockHead">
         <span class="ansNum">③</span>
-        <h4>打坐预判与六国榜首 · 神州 7 日单列</h4>
+        <h4>全球 43 国真实格局与近十年趋势榜单 · 打坐预判呼应</h4>
       </div>
       <div class="ansRow">
         <div class="ansRowTop">
-          <span class="ansField">每十万人榜首</span>
+          <span class="ansField">打坐预判呼应</span>
           <div class="ansPair">
             <div class="ansCell">
-              <small>你的打坐预判国</small>
-              <b class="${predOk ? 'valFit' : 'valCheck'}">${predC ? `${predC.name}（${rate(predC)} 人 / 10万人）` : '未选'}</b>
-              ${predC ? `<span class="ansFormula">死亡总量 ${num(predC.deaths)} 人 · 常住人口 ${num(predC.pop)} 人</span>` : ''}
+              <small>你的打坐预判</small>
+              <b class="${predOk ? 'valFit' : 'valCheck'}">${clean(predictionLabel(s.prediction))}</b>
+              <span class="ansFormula">预判理由：${clean((s.notes.reason || '—').slice(0, 48))}</span>
             </div>
             <span class="ansVs" aria-hidden="true">对照</span>
             <div class="ansCell">
-              <small>参考答案（六国统一每十万人榜首）</small>
-              <strong class="valRef">巴西 · 15.66 人 / 10万人</strong>
-              <span class="ansFormula">六国 30 日排序：${ranked6Line}</span>
+              <small>43 国真实底库格局</small>
+              <strong class="valRef">低率标杆集中于欧洲（2.0–2.9 人/十万人）</strong>
+              <span class="ansFormula">高总量国与高人均风险国并非同一组国家；多国近十年降幅超 40%，亦有部分国家反弹</span>
             </div>
           </div>
           <span class="ansTag ${predOk ? 'isFit' : 'isCheck'}">${predOk ? '契合' : '可复核'}</span>
         </div>
-        <p class="ansNote">${clean(predReason)}</p>
       </div>
+
+      <div class="globalReviewGrid">
+        <div class="globalReviewCol">
+          <h5>最新完整年死亡总量 Top 5（43 国）</h5>
+          <ol>${topDeathsHtml}</ol>
+        </div>
+        <div class="globalReviewCol">
+          <h5>每十万人口死亡率 · 低值标杆 Top 5</h5>
+          <ol>${lowRatesHtml}</ol>
+        </div>
+        <div class="globalReviewCol">
+          <h5>每十万人口死亡率 · 高值典型 Top 5</h5>
+          <ol>${highRatesHtml}</ol>
+        </div>
+        <div class="globalReviewCol">
+          <h5>近十年完整年降幅代表 Top 5（与反弹对照）</h5>
+          <ol>${dropsHtml}</ol>
+          ${reboundsHtml ? `<div class="reboundMiniList"><span>近十年反弹典型：</span><ul>${reboundsHtml}</ul></div>` : ''}
+        </div>
+      </div>
+
       <div class="ansChinaNote">
         <div class="ansChinaHead">
-          <span class="ansChinaBadge">神州中国 · 7 日口径单列说明</span>
-          <strong>4.29 人 / 10万人</strong>
+          <span class="ansChinaBadge">跨国口径与国内外对比提示</span>
         </div>
-        <p>教学包 CN-01（60,000 ÷ 14 亿 × 100,000 ≈ <b>4.29 人 / 10万人</b>）采用<b>事故后 7 日内</b>定义，短于六国 <b>30 日</b>口径；缺乏第 8–30 日实测数据时不可直接并榜，须始终独立单列对照。</p>
+        <p>1. <b>跨国口径红线</b>：引用数据时务必注明年份、30 日死亡定义、地域口径（如英国 GB vs UK、法国本土 vs 含海外）及区分 2023 上半年暂定值与全年终值。<br>
+        2. <b>国内数据提示</b>：中国（国内）的交通事故数据请自行检索权威资料补充完成国内外对比，本平台仅展示已提供附件资料中涵盖的国家数据。</p>
       </div>
     </div>
   </section>`;
@@ -3366,7 +4164,7 @@ function endView() {
               <h2>画卷半卷 · 待补全并呈卷</h2>
             </div>
           </div>
-          <p class="halfIntro">当前尚未完成正式个人呈卷，仅回放已有修习留痕。完成五符、附笺与自评并钤印呈卷后，方可展开通关长卷。</p>
+          <p class="halfIntro">当前尚未完成正式个人呈卷，仅回放已有修习留痕。完成五符、附笺与自评并钤印呈卷后，方可展开 43 国真实格局复盘长卷。</p>
           <ul class="halfStageList">
             ${items.map(it => `<li class="${it.ok ? 'isOk' : 'isMissing'}">
               <span class="halfGlyph">${it.glyph}</span>
@@ -3383,13 +4181,12 @@ function endView() {
     </section>`;
   }
 
-  // 已正式呈卷通关态：双木轴锁高宣纸长卷 + 三枚轻雅古籍折签分流（本关结案 / 参考答案对照 / 封存报告）
   const c = own();
   const activeKey = items.some(x => x.key === endActiveStage) ? endActiveStage : 'lot';
   const curTab = ['summary', 'answers', 'report'].includes(endScrollTab) ? endScrollTab : 'summary';
   const tabDefs = [
     { key: 'summary', label: '本关结案' },
-    { key: 'answers', label: '参考答案对照' },
+    { key: 'answers', label: '43国实证复盘' },
     { key: 'report', label: '封存报告' }
   ];
   const tabBodyHtml = curTab === 'summary'
@@ -3404,7 +4201,7 @@ function endView() {
       <div class="scrollPaper endScrollPaper">
         <header class="endScrollHead">
           <div class="endTitleWrap">
-            <div class="kicker">卷一结案 · 个人封存档案${s.skip ? '（快速试玩）' : ''}</div>
+            <div class="kicker">卷一结案 · 43 国实证个人封存档案${s.skip ? '（快速试玩）' : ''}</div>
             <h2>五洲散云，恭喜你完成本关挑战 · 成绩待评</h2>
           </div>
           <div class="victoryEmblems">
@@ -3454,13 +4251,13 @@ function endView() {
 /* ========== 卷宗文本与导出 ========== */
 function proofText(id) {
   const c = C(id);
+  if (!c) return '';
   const p = s.proof[id] || {};
-  return `${c.name} · 观澜教学包 ${id.toUpperCase()}-01 第 1 页\n`
-    + FIELDS.map((f, i) => {
+  return `${c.name}（${c.en} · ${c.latestYear}）· 来源：${c.deathsEvidence.filename} p.${c.deathsEvidence.page}\n`
+    + c.proofFields.map((f, i) => {
       const v = p[i];
-      return v ? `${f}：${v.text}（已摘）` : `${f}：待摘`;
-    }).join('\n')
-    + `\n${c.zh}`;
+      return v ? `${f.name}：${v.text}（已摘）` : `${f.name}：待摘`;
+    }).join('\n');
 }
 
 function dossier() {
@@ -3468,43 +4265,40 @@ function dossier() {
   const student = STAGE_HOST.owner();
   const ansReviewLines = (s.done && c) ? [
     '',
-    '【本关参考答案对照与复盘（呈卷后解锁）】',
-    ...FIELDS.map((f, i) => {
+    '【43 国真实原典权威复盘（呈卷后解锁）】',
+    ...c.proofFields.map((f, i) => {
       const rec = s.proof[c.id]?.[i];
-      const ref = getBits(c)[i];
       const st = rec && rec.i === i ? '契合' : '可复核';
-      return `${f}：原答「${rec ? rec.text : '未摘取'}」 vs 参考「${ref}」[${st}]`;
+      return `${f.name}：原答「${rec ? rec.text : '未摘取'}」 vs 原件「${f.tokenText}」[${st}]（${f.evidence.filename} p.${f.evidence.page}）`;
     }),
-    `归一口径对照：原答「${originalText()}」；标准对应：每十万人↔常住人口（${rate(c)}）、每万辆车↔注册机动车（${(c.deaths / c.vehicles * 1e4).toFixed(2)}）、每亿车公里↔年度行驶里程（${(c.deaths / c.vkm * 1e8).toFixed(2)}）`,
-    `打坐预判对照：预判「${C(s.prediction)?.name || '未选'}」 vs 六国统一每十万人榜首「巴西 15.66」（神州中国 7 日口径单列 4.29，不并入六国榜）`
+    `最新完整年死亡总量 Top 5：${GLOBAL_43_STATS.topDeaths.map(x => `${x.name} ${num(x.deaths)} (${x.latestYear})`).join('、')}`,
+    `每十万人口死亡率低值标杆 Top 5：${GLOBAL_43_STATS.lowestRates.map(x => `${x.name} ${x.ratePop.raw} (${x.ratePop.year})`).join('、')}`
   ] : [];
   return [
-    '道安天命人 · 卷一 五洲观澜（精修版）个人分析卷宗',
+    '道安天命人 · 卷一 五洲观澜（43 国真实国际原典版）个人分析卷宗',
     `${student.className} · ${student.name}`,
-    '演示数据 · 非真实官方统计',
-    c ? `本人国签：${c.name}（${c.en}）` : '尚未领签',
+    '数据来源：46 份真实国际官方与跨国年报（涵盖 43 国近十年实证数据）',
+    c ? `本人研读国：${c.name}（${c.en} · ${c.regionLabel} · 最新完整年 ${c.latestYear}）` : '尚未领签',
     `本人归一原答（未覆盖）：${originalText()}`,
-    ...(s.done && c ? [`统一每 10 万人参考（另列）：${rate(c)} 人 / 10万人`] : []),
-    `五洲嵌图进度：${s.cleared.length} / 6 块（已嵌：${s.cleared.map(id => C(id)?.name).filter(Boolean).join('、') || '无'}） · 神州单列：${s.china ? '已点亮' : '未点亮'}`,
+    ...(s.done && c ? [`本国实证参考：${ownRefText(c)}`] : []),
+    `43 国五洲星图进度：${s.cleared.length} / ${COUNTRIES.length} 国（已点亮：${s.cleared.map(id => C(id)?.name).filter(Boolean).join('、') || '无'}）`,
     `人机留痕区分：${aiSummaryText()}`,
     '',
-    '【中外对比结论】',
+    '【个人专题分析结论】',
     s.notes.analysis || '（待填写）',
     '',
     `【打坐静思记录 · ${s.sealed ? (s.skip ? '快速试玩跳过等待' : meditationDurationLabel()) : '未完成'}】`,
     '特点：' + (s.notes.what || '—'),
     '成因：' + (s.notes.why || '—'),
-    '预判：' + (C(s.prediction)?.name || '—') + ' ｜ 理由：' + (s.notes.reason || '—'),
-    ...(s.done ? [
-      '',
-      '【六国统一参考口径（2023 年 · 事故后 30 日内死亡 ÷ 常住人口 × 100,000）】',
-      ...COUNTRIES.map(x => `${x.name}：${num(x.deaths)} ÷ ${num(x.pop)} × 100,000 = ${rate(x)}`),
-      '【神州中国单列】教学包 CN-01，2023 年，事故后 7 日定义，60,000 ÷ 14 亿 × 100,000 = 4.29，不并入六国榜。'
-    ] : []),
+    '预判：' + predictionLabel(s.prediction) + ' ｜ 理由：' + (s.notes.reason || '—'),
     ...ansReviewLines,
     '',
-    '【人工摘证留痕】',
-    ...Object.keys(s.proof).map(proofText),
+    '【近十年译证归纳留痕】',
+    ...(c && s.proofWork?.[c.id]?.stampedAt ? [
+      `近十年走势：${s.proofWork[c.id].trendStart || '—'} → ${s.proofWork[c.id].trendEnd || '—'}（${trendDirLabel(s.proofWork[c.id].trendDir)}）｜来源：${s.proofWork[c.id].trendSource || '未填'}`,
+      `统计口径与定义笔记：${s.proofWork[c.id].scopeNote || '—'}`,
+      `本国突出事故特点归纳：${s.proofWork[c.id].featuresNote || '—'}`
+    ] : Object.keys(s.proof).map(proofText).filter(Boolean)),
     '',
     '【自评反思（交卷锁定 · 自评 20% / 双师 60% / AI 20% · 量表待配置 · 成绩待评）】',
     s.notes.reflection || '（待填写）',
@@ -3525,7 +4319,7 @@ function download(name, url) {
 
 function exportJson() {
   const record = { ...s, owner: STAGE_HOST.owner() };
-  download('五洲观澜-精修版卷宗.json', 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(record, null, 2)));
+  download('五洲观澜-43国实证卷宗.json', 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(record, null, 2)));
 }
 
 function notesComplete(...keys) {
@@ -3534,16 +4328,26 @@ function notesComplete(...keys) {
 
 function openTools() {
   const canSwitch = !s.done && !quiet();
-  modal(title('主平台 · 精修版', '演示工具') + `<div class="toolset">
-    <small>打坐建议五分钟；独立完成必答内容即可提前火漆封签，无需跳过计时。</small>
+  const groupHtml = REGION_META.filter(r => r.key !== 'all').map(rg => {
+    const items = COUNTRIES.filter(c => c.region === rg.key);
+    return `<optgroup label="${rg.label}（${items.length} 国）">${items.map(c => `<option value="${c.id}" ${s.id === c.id ? 'selected' : ''}>${clean(c.name)} (${c.latestYear} · ${num(c.deaths)}人)</option>`).join('')}</optgroup>`;
+  }).join('');
+  modal(title('卷一 · 五洲观澜', '辅助与试玩工具') + `<div class="toolset">
+    ${!gatePassed()
+      ? act('demoPassGate', '教师/演示快捷 · 直接通过 5 题资质门槛（解锁老猴子）', 'gold') + '<small>仅用于课堂演示快速跳过入关 5 题门槛，不影响普通学生规则。</small>'
+      : '<small>卷一 5 题资质门槛已通过 · 老猴子（DeepSeek）三端权限已启封。</small>'}
+    <small>打坐建议五分钟；独立完成必答内容即可提前火漆封签。</small>
     ${act('low', '低动效模式：' + (s.low ? '开' : '关'), 'plain')}
     ${canSwitch ? `<div class="demoSwitchGroup">
-      <small>切换体验国（仅演示用 · 正式抽定后主界面保持本国锁定）：</small>
-      <div class="demoSwitchPills">${COUNTRIES.map(c => act('demoCountry-' + c.id, c.name, 'demoSwitchBtn ' + (s.id === c.id ? 'active' : ''))).join('')}</div>
+      <small>快捷切换研读国（覆盖全部 43 国真实原典）：</small>
+      <div class="toolCountryRow">
+        <select id="toolCountrySelect" aria-label="选择 43 国之一切换">${groupHtml}</select>
+        ${act('toolSwitchCountry', '切换此国', 'plain')}
+      </div>
     </div>` : ''}
     ${act('export', '导出完整个人卷宗（JSON）', 'link')}
     ${quiet() ? '' : act('restart', '另开新卷（重新游玩）…', 'link')}
-    <p class="dim">青铜透雾镜与老猴子案前解惑为本机离线预置，零外网请求；演示包数字、里程及中国练习页均为演示数据，非真实官方统计。</p>
+    <p class="dim">本关 43 国逐年数据与原文摘录均源自「材料 · 典籍库」46 份附件原件 PDF；中国（国内）数据请自行检索权威资料补充完成国内外对比。</p>
   </div>`);
 }
 
@@ -3556,20 +4360,11 @@ document.addEventListener('pointermove', e => {
   lastPointer.y = e.clientY;
 }, { passive: true });
 
-// 执镜态右键任意处：清脆一声「青铜归案」，镜子稳稳落回镜托
-document.addEventListener('contextmenu', e => {
-  if (mirrorActive && s.scene === 'proof') {
-    e.preventDefault();
-    deactivateMirror(true);
-    redraw('toggleMirror');
-  }
-});
-
-// 键盘快捷键：抽签定格 Enter 直通译云；译云内 Q 拾/放透雾镜、Esc 归位/收起对话、Space 石兽落印、↑↓ 移镜照句
+// 键盘快捷键：抽签定格 Enter 直通译云；Esc 收起老猴子抽屉或地图抽屉
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && s.scene === 'draw' && s.id && !dlg.open && !drawLock) {
     const active = document.activeElement;
-    if (!active || !active.closest('#topbar, #footbar, dialog')) {
+    if (!active || !active.closest('#topbar, #footbar, dialog, #monkeyFloatRoot')) {
       e.preventDefault();
       SFX.play('scrollUnroll');
       resetProof(s.id);
@@ -3582,28 +4377,11 @@ document.addEventListener('keydown', e => {
     executeDrawLot();
     return;
   }
-  const inField = document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
-  if (s.scene === 'proof' && !dlg.open && !inField && !s.done) {
-    if (e.key === 'q' || e.key === 'Q') {
-      e.preventDefault();
-      toggleBronzeMirror();
-      return;
-    }
-    if (e.key === ' ' && selection >= 0) {
-      e.preventDefault();
-      sealEvidence();
-      return;
-    }
-  }
   if (e.key === 'Escape') {
-    if (mirrorActive) {
-      deactivateMirror(true);
-      redraw('toggleMirror');
-      return;
-    }
-    if (monkeyOpen && s.scene === 'proof') {
-      monkeyOpen = false;
-      redraw('toggleMonkey');
+    if (floatMonkeyOpen || monkeyGatePopOpen) {
+      floatMonkeyOpen = false;
+      monkeyGatePopOpen = false;
+      syncFloatingMonkey();
       return;
     }
     if (atlasDrawer && s.scene === 'atlas') {
@@ -3618,21 +4396,9 @@ document.addEventListener('keydown', e => {
     document.activeElement.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     return;
   }
-  if (s.scene === 'proof' && mirrorActive && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-    e.preventDefault();
-    const visibleIds = $$('.sentenceBlock').map(el => Number(el.dataset.sent));
-    if (!visibleIds.length) return;
-    const curPos = visibleIds.indexOf(snapSentence);
-    const nextPos = curPos < 0 ? 0 : (curPos + (e.key === 'ArrowDown' ? 1 : visibleIds.length - 1)) % visibleIds.length;
-    focusMirrorOnSentence(visibleIds[nextPos]);
-  }
 });
 
 window.addEventListener('resize', () => {
-  if (s.scene === 'proof') {
-    syncProofScrollViewport();
-    positionActiveProofGlosses();
-  }
   if (s.scene === 'report') {
     autoSizeReportTextarea();
     syncReportScrollViewport();
@@ -3642,41 +4408,28 @@ window.addEventListener('resize', () => {
   }
 }, { passive: true });
 
-function toggleBronzeMirror() {
-  mirrorActive = !mirrorActive;
-  if (mirrorActive) {
-    document.body.classList.add('holdingMirror');
-    SFX.play('mirrorLight');
-    FX.setMirror(true, lastPointer.x, lastPointer.y, false);
-  } else {
-    deactivateMirror(true);
-  }
-  redraw('toggleMirror');
-}
-
-function focusMirrorOnSentence(idx) {
-  snapSentence = idx;
-  logAiMirror(countryId || s.id, idx);
-  redraw('sent-' + idx);
-  const sent = $(`.sentenceBlock[data-sent="${idx}"]`);
-  if (sent) {
-    sent.scrollIntoView({ block: 'nearest', behavior: s.low ? 'instant' : 'smooth' });
-    const updatePin = () => {
-      const el = $(`.sentenceBlock[data-sent="${idx}"]`);
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      FX.setMirror(true, r.left + Math.min(180, r.width * 0.42), r.top + r.height * 0.45, true);
-      positionActiveProofGlosses();
-    };
-    updatePin();
-    if (!s.low) setTimeout(updatePin, 260);
-  }
-}
-
 // 文本输入同步存档（已呈卷严格锁定；同步兼容中文输入法 compositionend 与 change）
 function handleNoteSyncEvent(e) {
+  if (s.done) return;
+  const pk = e.target?.dataset?.pnote;
+  if (pk && s.scene === 'proof') {
+    const id = countryId || s.id;
+    const pw = getProofWork(id);
+    pw[pk] = e.target.value;
+    syncProofReadyState();
+    save();
+    return;
+  }
+  const sk = e.target?.dataset?.snote;
+  if (sk && s.scene === 'scale') {
+    s.scaleWork = s.scaleWork || { selectedMetric: '', defMatches: {}, numInput: '', denInput: '', factorInput: '', calcInput: '', weighedAt: null };
+    s.scaleWork[sk] = e.target.value;
+    syncScaleCalcState();
+    save();
+    return;
+  }
   const k = e.target?.dataset?.note;
-  if (!k || s.done) return;
+  if (!k) return;
   if (['what', 'why', 'reason'].includes(k) && s.sealed) return;
   s.notes[k] = e.target.value;
   if (['what', 'why', 'reason'].includes(k)) syncSitSealBtn();
@@ -3701,35 +4454,32 @@ document.addEventListener('input', handleNoteSyncEvent);
 document.addEventListener('change', handleNoteSyncEvent);
 document.addEventListener('compositionend', handleNoteSyncEvent);
 
-// 附件上传（非空且 ≤ 1.5 MiB，左卷金绳系卷零黑框 toast）
+// 项目专题报告上传（点击选择 + 拖拽上传，支持 .docx / .doc / .pdf，最大 20 MB）
 document.addEventListener('change', e => {
   if (e.target.id !== 'file' || s.done) return;
-  const f = e.target.files[0];
+  const f = e.target.files?.[0];
   if (!f) return;
-  if (!f.size || f.size > 1572864) {
-    reportInlineTip = '请选择非空且不超过 1.5 MiB 的报告附件。';
-    syncReportReadyState();
-    e.target.value = '';
-    return;
-  }
-  const game = s;
-  uploading = true;
-  const fr = new FileReader();
-  fr.onload = () => {
-    uploading = false;
-    if (game !== s || s.done) return;
-    s.file = { name: f.name, size: f.size, data: fr.result };
-    reportInlineTip = '';
-    SFX.play('tap');
-    save('系附报告 ' + f.name);
-    redraw('submit');
-  };
-  fr.onerror = () => {
-    uploading = false;
-    reportInlineTip = '文件读取失败，请重试。';
-    syncReportReadyState();
-  };
-  fr.readAsDataURL(f);
+  handleReportFile(f);
+  e.target.value = '';
+});
+document.addEventListener('dragover', e => {
+  const dz = e.target.closest?.('#reportDropzone');
+  if (!dz || s.done) return;
+  e.preventDefault();
+  dz.classList.add('isDragOver');
+});
+document.addEventListener('dragleave', e => {
+  const dz = e.target.closest?.('#reportDropzone');
+  if (!dz) return;
+  if (!dz.contains(e.relatedTarget)) dz.classList.remove('isDragOver');
+});
+document.addEventListener('drop', e => {
+  const dz = e.target.closest?.('#reportDropzone');
+  if (!dz || s.done) return;
+  e.preventDefault();
+  dz.classList.remove('isDragOver');
+  const f = e.dataTransfer?.files?.[0];
+  if (f) handleReportFile(f);
 });
 
 // ===== 实体交互手势：1) 按住/摇晃青铜云纹签筒（支持签筒本体与左侧方案 D 钮）；2) 天平拖拽 =====
@@ -3816,24 +4566,6 @@ main.addEventListener('pointerdown', e => {
     return;
   }
 
-  // B. 拖拽目标口径玉砝 / 暴露分母铜牌落入青铜天平右盘
-  const dragEl = e.target.closest('[data-drag-kind]');
-  if (dragEl && s.scene === 'scale' && !dragEl.disabled) {
-    dragState = {
-      el: dragEl,
-      kind: dragEl.dataset.dragKind,
-      val: dragEl.dataset.dragVal,
-      label: dragEl.querySelector('.slotTitle')?.textContent?.trim() || dragEl.textContent.trim(),
-      sub: dragEl.querySelector('small')?.textContent?.trim() || '',
-      startX: e.clientX,
-      startY: e.clientY,
-      moved: false,
-      ghost: null,
-      id: e.pointerId
-    };
-    return;
-  }
-
   // C. 拖拽待嵌玉金拼片落入暗漆经纬线框海图凹槽
   const pieceEl = e.target.closest('.pieceCard[data-piece-id]');
   if (pieceEl && s.scene === 'atlas' && s.sealed) {
@@ -3872,32 +4604,6 @@ document.addEventListener('pointermove', e => {
       FX.emitTubeSparks(pos.x, pos.y, 7);
     }
     return;
-  }
-
-  if (dragState && e.pointerId === dragState.id) {
-    const dist = Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY);
-    if (!dragState.moved && dist > 8) {
-      dragState.moved = true;
-      const g = document.createElement('div');
-      g.className = 'dragGhost ' + (dragState.kind === 'metric' ? 'isMetric' : 'isDen');
-      g.innerHTML = `<b>${clean(dragState.label)}</b>${dragState.sub ? `<small>${clean(dragState.sub)}</small>` : ''}`;
-      document.body.appendChild(g);
-      dragState.ghost = g;
-      $('#panDropZone')?.classList.add('dragReady');
-      $('.scaleMech')?.classList.add('dragging');
-    }
-    if (dragState.moved && dragState.ghost) {
-      dragState.ghost.style.left = e.clientX + 'px';
-      dragState.ghost.style.top = e.clientY + 'px';
-      const dz = $('#panDropZone');
-      if (dz) {
-        const r = dz.getBoundingClientRect();
-        const over = e.clientX >= r.left - 42 && e.clientX <= r.right + 42 && e.clientY >= r.top - 42 && e.clientY <= r.bottom + 42;
-        dragState.over = over;
-        dz.classList.toggle('aim', over);
-        $('.scaleMech')?.classList.toggle('dragAim', over);
-      }
-    }
   }
 
   if (atlasPan && e.pointerId === atlasPan.id) {
@@ -3945,16 +4651,6 @@ document.addEventListener('pointermove', e => {
   }
 });
 
-function clearScaleDrag() {
-  if (!dragState) return null;
-  const st = dragState;
-  dragState = null;
-  st.ghost?.remove();
-  $('#panDropZone')?.classList.remove('dragReady', 'aim');
-  $('.scaleMech')?.classList.remove('dragging', 'dragAim');
-  return st;
-}
-
 function clearPuzzleDrag() {
   if (!puzzleDrag) return null;
   const st = puzzleDrag;
@@ -3969,7 +4665,6 @@ document.addEventListener('pointercancel', e => {
     atlasPan = null;
     $('#atlasViewport')?.classList.remove('panning');
   }
-  if (dragState && e.pointerId === dragState.id) clearScaleDrag();
   if (puzzleDrag && e.pointerId === puzzleDrag.id) clearPuzzleDrag();
 });
 
@@ -3994,16 +4689,6 @@ document.addEventListener('pointerup', e => {
       executeDrawLot(heldMs > 460);
     }
     return;
-  }
-
-  if (dragState && e.pointerId === dragState.id) {
-    const st = clearScaleDrag();
-    if (st && st.moved) {
-      suppressScaleClickUntil = performance.now() + 260;
-      if (st.over) {
-        placeScaleItem(st.kind, st.val, true);
-      }
-    }
   }
 
   if (atlasPan && e.pointerId === atlasPan.id) {
@@ -4038,9 +4723,10 @@ document.addEventListener('pointerup', e => {
   }
 });
 
-function executeDrawLot(alreadyShaken = false) {
+function executeDrawLot(alreadyShaken = false, pickedId = null) {
   if (s.id || drawLock) return;
   drawLock = true;
+  pickerOpen = false;
   document.body.classList.add('shaking');
   $('#tubeZone')?.classList.add('charging');
   Draw25D.setShaking(true);
@@ -4049,13 +4735,12 @@ function executeDrawLot(alreadyShaken = false) {
     startTubeSparks();
   }
   const game = s;
-  const shakeWait = s.low ? 0 : (alreadyShaken ? 120 : 480);
+  const shakeWait = s.low ? 0 : (pickedId ? 140 : (alreadyShaken ? 120 : 480));
   setTimeout(() => {
     stopTubeSparks();
     if (game !== s || s.id) { Draw25D.setShaking(false); drawLock = false; return; }
     const landX = window.innerWidth * 0.5;
     const landY = window.innerWidth <= 760 ? window.innerHeight * 0.44 : window.innerHeight * 0.4;
-    // 阶段 1：抽中红头竹签真从 Layer 2 与 Layer 4 之间的筒腔内部加速向上滑出并跃过回纹铜口
     Draw25D.startEmerge(
       () => {
         if (game !== s || s.id) return;
@@ -4066,11 +4751,12 @@ function executeDrawLot(alreadyShaken = false) {
       },
       () => {
         if (game !== s || s.id) { drawLock = false; return; }
-        s.id = COUNTRIES[crypto.getRandomValues(new Uint32Array(1))[0] % 6].id;
+        s.id = (pickedId && C(pickedId))
+          ? pickedId
+          : COUNTRIES[crypto.getRandomValues(new Uint32Array(1))[0] % COUNTRIES.length].id;
         slipFresh = true;
-        save('领签 ' + own().name);
+        save((pickedId ? '五洲自选开局 ' : '随机摇签 ') + own().name);
         paint();
-        // 阶段 2：空中 3D rotateY 翻转落定聚光舞台 → 朱砂「领命」印落下 + 飞白微粒 + 案面微震
         setTimeout(() => {
           if (game !== s || s.scene !== 'draw') return;
           SFX.play('cinnabarSeal');
@@ -4103,7 +4789,6 @@ function placeScaleItem(kind, val, fromDrag = false) {
 
   SFX.play(kind === 'metric' ? 'jadeDrop' : 'bronzeDrop');
   FX.bounceRightPan(kind === 'metric' ? 7.6 : 8.8);
-  // 右盘落砝轻金星微光
   if (!s.low) {
     FX.goldBurst(window.innerWidth * 0.463, window.innerHeight * 0.585, 10);
   }
@@ -4112,7 +4797,7 @@ function placeScaleItem(kind, val, fromDrag = false) {
     performWeigh(true);
   } else {
     save();
-    redraw(fromDrag ? (kind === 'metric' ? 'den-pop' : 'unit-pop') : (kind === 'metric' ? 'unit-' + val : 'den-' + val));
+    redraw(fromDrag ? (kind === 'metric' ? 'den-scope30' : 'unit-pop') : (kind === 'metric' ? 'unit-' + val : 'den-' + val));
     FX.setScaleTarget(-4.2, 3.6);
   }
 }
@@ -4120,13 +4805,22 @@ function placeScaleItem(kind, val, fromDrag = false) {
 function performWeigh(dropSoundPlayed = false) {
   if (!s.metric || !s.den || s.done) return;
   const c = own();
-  const val = c.deaths / c[s.den] * UNITS[s.metric].factor;
-  s.weighings.push({ metric: s.metric, den: s.den, value: val, at: Date.now() });
-  save('称衡 ' + originalText());
+  const tab = getScopeTablets(c).find(x => x.key === s.den);
+  const rd = getScaleReading(c, s.metric, s.den);
+  const mObj = SCALE_METRICS[s.metric];
+  const summary = `${mObj.title}：${rd.valueText}（${tab ? tab.title : s.den}）`;
+  s.weighings.push({
+    metric: s.metric,
+    den: s.den,
+    denLabel: tab ? tab.title : s.den,
+    valueText: rd.valueText,
+    summary,
+    at: Date.now()
+  });
+  save('称衡 ' + summary);
   if (!dropSoundPlayed) SFX.play('bronzeDrop');
   setTimeout(() => SFX.play('balanceLevel'), 115);
   redraw('sit');
-  // 所有口径与分母组合均呈现流畅物理阻尼称衡动效，绝不以失衡倾翻判错或暗示重改
   FX.setScaleTarget(0, 7.2);
   if (!s.low) {
     FX.goldBurst(window.innerWidth * 0.294, window.innerHeight * 0.249, 24);
@@ -4136,23 +4830,11 @@ function performWeigh(dropSoundPlayed = false) {
 /* ========== 全局点击分派 ========== */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
-  if (!b) {
-    if (mirrorActive && s.scene === 'proof' && !s.done) {
-      const sb = e.target.closest('.sentenceBlock');
-      if (sb) {
-        const idx = Number(sb.dataset.sent);
-        snapSentence = snapSentence === idx ? -1 : idx;
-        if (snapSentence >= 0) {
-          SFX.play('mirrorLight');
-          logAiMirror(countryId || s.id, idx);
-        }
-        redraw();
-      }
-    }
-    return;
-  }
+  if (!b) return;
   if (b.disabled) return;
-  const [a, key] = b.dataset.a.split('-');
+  const dashIdx = b.dataset.a.indexOf('-');
+  const a = dashIdx >= 0 ? b.dataset.a.slice(0, dashIdx) : b.dataset.a;
+  const key = dashIdx >= 0 ? b.dataset.a.slice(dashIdx + 1) : '';
 
   // 全局工具与只读操作
   if (a === 'low') {
@@ -4162,22 +4844,93 @@ document.addEventListener('click', e => {
     save();
     return;
   }
-  if (a === 'demoCountry') {
-    if (s.done || quiet() || !C(key)) return;
+  if (a === 'demoPassGate') {
+    if (quiet()) return;
+    const g = ensureGateState();
+    g.passed = true;
+    g.passedAt = Date.now();
+    g.bypassed = false;
+    g.demoBypass = true;
+    g.wrongIndices = [];
+    monkeyGatePopOpen = false;
+    if (dlg.open) dlg.close();
+    save('教师/演示快捷通过卷一资质门槛 · 解锁老猴子');
+    SFX.play('cinnabarSeal');
+    paint();
+    toast('演示快捷已开启：卷一资质门槛已过，老猴子法器（DeepSeek）已启封。');
+    return;
+  }
+  if (a === 'toolSwitchCountry' || a === 'demoCountry') {
+    const targetId = a === 'toolSwitchCountry' ? $('#toolCountrySelect')?.value : key;
+    if (s.done || quiet() || !C(targetId)) return;
     stopTubeSparks();
     Draw25D.resetSticks();
     drawLock = false;
+    pickerOpen = false;
     const keepMute = s.mute, keepLow = s.low;
-    s = { ...fresh(), mute: keepMute, low: keepLow, id: key, scene: 'draw' };
-    countryId = key; lastCleared = ''; atlasDrawer = ''; atlasJustLocked = ''; byCount = false; uploading = false; chimePlayed = false; slipFresh = true;
+    const baseNext = fresh();
+    baseNext.gate.passed = true;
+    baseNext.gate.passedAt = s.gate?.passedAt || Date.now();
+    baseNext.gate.demoBypass = !s.gate?.passed;
+    s = { ...baseNext, mute: keepMute, low: keepLow, id: targetId, scene: 'draw' };
+    countryId = targetId; activeProofDocId = ''; proofStampNotice = ''; scaleSubTab = 'convert'; abacusOpen = false; abacusExpr = ''; abacusResult = ''; lastCleared = ''; atlasDrawer = ''; atlasJustLocked = ''; rankMode = 'rate'; rankRegion = 'all'; atlasRegion = 'all'; scaleTrendIdx = -1; uploading = false; chimePlayed = false; slipFresh = true; monkeyGatePopOpen = false; gateIdx = 0; gateReviewOpen = false;
     atlasCam = { scale: 1, tx: 0, ty: 0 }; reportTab = 'body'; reportInlineTip = ''; endActiveStage = 'lot'; endScrollTab = 'summary';
     jinSealFresh = false; clearTimeout(jinSealTimer);
-    dlg.close();
-    save('演示切换体验国 · ' + own().name);
+    if (dlg.open) dlg.close();
+    save('切换研读国 · ' + own().name);
     SFX.play('cinnabarSeal');
     paint();
     setTimeout(() => { slipFresh = false; }, 1100);
-    toast(`演示工具已切换体验国为：${own().name}（正式游玩保持首签锁定）`);
+    toast(`已切换研读国为：${own().name}（${own().regionLabel} · ${own().latestYear}）`);
+    return;
+  }
+  if (a === 'togglePicker') {
+    if (s.id || s.done || drawLock) return;
+    pickerOpen = !pickerOpen;
+    SFX.play('tap', { freq: pickerOpen ? 420 : 360 });
+    redraw('togglePicker');
+    return;
+  }
+  if (a === 'pickerTab') {
+    pickerRegion = key || 'single';
+    SFX.play('tap', { freq: 408 });
+    redraw('pickerTab-' + pickerRegion);
+    return;
+  }
+  if (a === 'pickCountry') {
+    if (s.id || s.done || drawLock || !C(key)) return;
+    executeDrawLot(true, key);
+    return;
+  }
+  if (a === 'rePickLot') {
+    if (s.done || quiet() || proofComplete(s.id)) return;
+    stopTubeSparks();
+    Draw25D.resetSticks();
+    drawLock = false;
+    s.id = null;
+    countryId = '';
+    pickerOpen = true;
+    save('重选开局国签');
+    SFX.play('tap', { freq: 380 });
+    paint();
+    return;
+  }
+  if (a === 'trendPt') {
+    scaleTrendIdx = Number(key);
+    SFX.play('tap', { freq: 416 });
+    redraw('trendPt-' + key);
+    return;
+  }
+  if (a === 'atlasRegion') {
+    SFX.play('tap', { freq: 410 });
+    focusAtlasRegion(key);
+    return;
+  }
+  if (a === 'rankRegion') {
+    rankRegion = REGION_CAM_PRESETS[key] ? key : 'all';
+    SFX.play('tap', { freq: 404 });
+    const bd = $('#board');
+    if (bd) bd.innerHTML = boardHtml();
     return;
   }
   if (a === 'export') { exportJson(); return; }
@@ -4194,7 +4947,7 @@ document.addEventListener('click', e => {
     drawLock = false;
     const keepMute = s.mute, keepLow = s.low;
     s = { ...fresh(), mute: keepMute, low: keepLow };
-    countryId = ''; lastCleared = ''; atlasDrawer = ''; atlasJustLocked = ''; byCount = false; uploading = false; chimePlayed = false; scrollFresh = true; slipFresh = false;
+    countryId = ''; activeProofDocId = ''; floatMonkeyOpen = false; monkeyGatePopOpen = false; gateIdx = 0; gateReviewOpen = false; gateLastSubmittedAnswers = null; proofStampNotice = ''; scaleSubTab = 'convert'; abacusOpen = false; abacusExpr = ''; abacusResult = ''; lastCleared = ''; atlasDrawer = ''; atlasJustLocked = ''; rankMode = 'rate'; rankRegion = 'all'; atlasRegion = 'all'; pickerOpen = false; scaleTrendIdx = -1; uploading = false; chimePlayed = false; scrollFresh = true; slipFresh = false;
     atlasCam = { scale: 1, tx: 0, ty: 0 }; reportTab = 'body'; reportInlineTip = ''; endActiveStage = 'lot'; endScrollTab = 'summary';
     jinSealFresh = false; clearTimeout(jinSealTimer);
     jump('home', '另开新卷', false);
@@ -4205,7 +4958,22 @@ document.addEventListener('click', e => {
       + `<pre>${clean(dossier())}</pre><div class="row">${act('export', '导出 JSON 卷宗', 'gold')}</div>`);
     return;
   }
-  if (a === 'file' && s.file) { download(s.file.name, s.file.data); return; }
+  if (a === 'file' && s.file) {
+    const href = s.file.data || sessionFileBlobUrl;
+    if (href) download(s.file.name, href);
+    else toast('该大文件仅存元数据，请重新选择本地文件查看。');
+    return;
+  }
+  if (a === 'exportMaterialMd') {
+    const c = own();
+    const md = buildMaterialMarkdown();
+    const fname = `五洲观澜-${c ? c.name : '本关'}-整理素材.md`;
+    download(fname, 'data:text/markdown;charset=utf-8,' + encodeURIComponent(md));
+    reportExportNotice = `已导出「${fname}」（含译云笔记、归一算式、打坐静思与星图数据），可直接用于撰写 Word 专题报告。`;
+    SFX.play('tap', { freq: 448 });
+    redraw('exportMaterialMd');
+    return;
+  }
   if (a === 'exportTxt') {
     download('五洲观澜-个人分析卷宗.txt', 'data:text/plain;charset=utf-8,' + encodeURIComponent(dossier()));
     return;
@@ -4298,16 +5066,145 @@ document.addEventListener('click', e => {
   }
   if (a === 'backSubmit') { SFX.play('tap'); jump('report'); return; }
   if (a === 'toEnd') { SFX.play('scrollUnroll'); jump('end'); return; }
-  if (a === 'sealedMirrorTap') {
-    toast('打坐即禁字诀 · 青铜透雾镜已物理封缄，完成作答并封签后解封。');
-    return;
-  }
 
   // 全 1–7 幕纯导航与只读阅览动作（呈卷封存后仍可自由回看各幕与点击推进钮，但绝不改写任何已封存数据）
   if (a === 'open') {
     b.classList.add('unfurling');
     SFX.play('scrollUnroll');
-    setTimeout(() => jump('draw', s.done ? null : '翻卷领签'), s.low ? 0 : 120);
+    const nextTarget = gateCanEnterChapter() ? (s.id ? 'proof' : 'draw') : 'gate';
+    if (nextTarget === 'proof' && (!countryId || countryId !== s.id)) resetProof(s.id);
+    const evLabel = s.done ? null : (nextTarget === 'gate' ? '启序 · 资质门槛' : '翻卷领签');
+    setTimeout(() => jump(nextTarget, evLabel), s.low ? 0 : 120);
+    return;
+  }
+  if (a === 'goGateFromMonkey') {
+    SFX.play('scrollUnroll');
+    openGateFromScene(s.scene);
+    return;
+  }
+  if (a === 'gateJump') {
+    const idx = Number(key);
+    const qs = getCh1GateQuestions();
+    if (Number.isInteger(idx) && idx >= 0 && idx < qs.length) {
+      gateIdx = idx;
+      SFX.play('tap', { freq: 412 });
+      redraw('gateJump-' + idx);
+    }
+    return;
+  }
+  if (a === 'gatePrev') {
+    if (gateIdx > 0) {
+      gateIdx -= 1;
+      SFX.play('tap', { freq: 386 });
+      redraw('gateJump-' + gateIdx);
+    }
+    return;
+  }
+  if (a === 'gateNext') {
+    const qs = getCh1GateQuestions();
+    if (gateIdx < qs.length - 1) {
+      gateIdx += 1;
+      SFX.play('tap', { freq: 422 });
+      redraw('gateJump-' + gateIdx);
+    }
+    return;
+  }
+  if (a === 'gatePick') {
+    if (gatePassed()) return;
+    const [qStr, optKey] = key.split('_');
+    const qIndex = Number(qStr);
+    if (Number.isInteger(qIndex) && ['A', 'B', 'C', 'D'].includes(optKey)) {
+      s.gate = s.gate || { answers: {}, wrongIndices: [], attempts: 0, passed: false, passedAt: null, demoBypass: false };
+      s.gate.answers[qIndex] = optKey;
+      // 重选后即时清除本题旧待重审标记，方便直观看出哪些错题尚未改过
+      if (Array.isArray(s.gate.wrongIndices) && s.gate.wrongIndices.includes(qIndex)) {
+        s.gate.wrongIndices = s.gate.wrongIndices.filter(x => x !== qIndex);
+      }
+      SFX.play('tap', { freq: 432 });
+      save();
+      redraw('gatePick-' + key);
+    }
+    return;
+  }
+  if (a === 'gateSubmit') {
+    submitGateQuiz();
+    return;
+  }
+  if (a === 'gateRetryOrSubmit') {
+    const g = ensureGateState();
+    if (gateAttempted() && g.wrongIndices.length > 0 && !gateAnswersDirtySinceSubmit()) {
+      const firstWrong = g.wrongIndices[0];
+      g.wrongIndices.forEach(idx => { delete g.answers[idx]; });
+      gateIdx = firstWrong;
+      SFX.play('tap', { freq: 416 });
+      save();
+      redraw('gateOpt-0');
+      toast(`已重置待重审的第 ${firstWrong + 1} 题，请重选后再点击核验。`);
+      return;
+    }
+    submitGateQuiz();
+    return;
+  }
+  if (a === 'gateBypassEnter') {
+    const g = ensureGateState();
+    if (gatePassed()) {
+      const target = getGateReturnScene() || (s.id ? 'proof' : 'draw');
+      g.returnScene = null;
+      if (target === 'proof' && (!countryId || countryId !== s.id)) resetProof(s.id);
+      jump(target, null);
+      return;
+    }
+    g.attempted = true;
+    g.bypassed = true;
+    g.bypassedAt = Date.now();
+    const target = getGateReturnScene() || (s.id ? 'proof' : 'draw');
+    g.returnScene = null;
+    monkeyGatePopOpen = false;
+    if (target === 'proof' && (!countryId || countryId !== s.id)) resetProof(s.id);
+    SFX.play('scrollUnroll');
+    save('暂不解锁 AI，直接入关（可随时补考资质门槛）');
+    jump(target, null);
+    toast('已暂不解锁 AI 直接入关 · 随时可点铜锁老猴子或顶部门槛节点补考解锁。');
+    return;
+  }
+  if (a === 'gateReturnPrev') {
+    const g = ensureGateState();
+    const target = getGateReturnScene() || (s.id ? 'proof' : 'draw');
+    if (!gatePassed()) {
+      g.bypassed = true;
+      g.bypassedAt = g.bypassedAt || Date.now();
+    }
+    g.returnScene = null;
+    monkeyGatePopOpen = false;
+    if (target === 'proof' && (!countryId || countryId !== s.id)) resetProof(s.id);
+    SFX.play('scrollUnroll');
+    save(gatePassed() ? `资质已核 · 返回${getSceneLabel(target)}继续` : `暂返${getSceneLabel(target)}继续（AI 仍铜锁）`);
+    jump(target, null);
+    return;
+  }
+  if (a === 'gateToDraw') {
+    if (!gatePassed()) return;
+    const g = ensureGateState();
+    const target = getGateReturnScene() || (s.id ? 'proof' : 'draw');
+    g.returnScene = null;
+    if (target === 'proof' && (!countryId || countryId !== s.id)) resetProof(s.id);
+    SFX.play('scrollUnroll');
+    jump(target, s.done ? null : '资质已核 · 启程摇签');
+    return;
+  }
+  if (a === 'gateOpenMonkey') {
+    if (!gatePassed()) return;
+    floatMonkeyOpen = true;
+    SFX.play('monkeySpeak');
+    syncFloatingMonkey();
+    $('#mfInput')?.focus({ preventScroll: true });
+    return;
+  }
+  if (a === 'toggleGateReview') {
+    if (!gatePassed()) return;
+    gateReviewOpen = !gateReviewOpen;
+    SFX.play('tap', { freq: gateReviewOpen ? 428 : 372 });
+    redraw('toggleGateReview');
     return;
   }
   if (a === 'read') {
@@ -4320,99 +5217,13 @@ document.addEventListener('click', e => {
     jump('proof', s.done ? null : '展卷译云');
     return;
   }
-  if (a === 'toggleMirror') {
-    toggleBronzeMirror();
-    return;
-  }
-  if (a === 'scrollSec') {
-    if (['all', 'overview', 'definition', 'exposure'].includes(key)) {
-      scrollSpyLockUntil = Date.now() + 560;
-      syncProofSectionTabs(key);
-      SFX.play('tap', { freq: key === 'all' ? 390 : 420 });
-      const sb = $('#scrollBody');
-      const behavior = s.low ? 'instant' : 'smooth';
-      if (window.innerWidth <= 760) {
-        const targetEl = key === 'all'
-          ? $('.sheetRevealWrap')
-          : $(`.scrollSecHeader[data-sec-head="${key}"]`);
-        targetEl?.scrollIntoView({ behavior, block: 'start' });
-      } else if (sb) {
-        if (key === 'all') {
-          sb.scrollTo({ top: 0, behavior });
-        } else {
-          const hdr = sb.querySelector(`.scrollSecHeader[data-sec-head="${key}"]`);
-          if (hdr) {
-            const padOffset = key === 'overview' ? 4 : 22;
-            sb.scrollTo({ top: Math.max(0, hdr.offsetTop - padOffset), behavior });
-            hdr.classList.remove('secPulse');
-            void hdr.offsetWidth;
-            hdr.classList.add('secPulse');
-            setTimeout(() => hdr.classList.remove('secPulse'), 760);
-          }
-        }
-        setTimeout(() => {
-          syncProofScrollViewport();
-          positionActiveProofGlosses();
-        }, s.low ? 20 : 340);
-      }
-    }
-    return;
-  }
-  if (a === 'scrollMore') {
-    const sb = $('#scrollBody');
-    if (sb) {
-      sb.scrollBy({ top: Math.max(160, Math.round(sb.clientHeight * 0.72)), behavior: s.low ? 'instant' : 'smooth' });
-      SFX.play('tap', { freq: 380 });
-    }
-    return;
-  }
-  if (a === 'sent') {
-    const idx = Number(key);
-    if (snapSentence === idx) {
-      snapSentence = -1;
-      if (window.innerWidth <= 760) deactivateMirror(true);
-      redraw('sent-' + idx);
-    } else {
-      if (!mirrorActive) {
-        mirrorActive = true;
-        document.body.classList.add('holdingMirror');
-      }
-      SFX.play('mirrorLight');
-      focusMirrorOnSentence(idx);
-    }
-    return;
-  }
-  if (a === 'toggleMonkey') {
-    monkeyOpen = !monkeyOpen;
-    if (monkeyOpen) SFX.play('monkeySpeak');
-    else SFX.play('tap', { freq: 360 });
-    redraw('toggleMonkey');
-    return;
-  }
-  if (a === 'askMonkey') {
-    const idx = Number(key);
-    if (MONKEY_QA[idx]) {
-      monkeyOpen = true;
-      monkeyTopic = idx;
-      logAiMonkey(countryId || s.id, idx);
-      SFX.play('monkeySpeak');
-      redraw('askMonkey-' + idx);
-    }
-    return;
-  }
-  if (a === 'field') {
-    focusField = Number(key);
-    selection = -1;
-    SFX.play('tap', { freq: 382 + focusField * 10 });
-    redraw('field-' + focusField);
-    return;
-  }
   if (a === 'finishProof') {
     const id = countryId || s.id;
-    if (Object.keys(s.proof[id] || {}).length === 4) {
+    if (proofComplete(id)) {
       if (id === s.id) {
+        scaleSubTab = scalePartADone() ? 'convert' : 'define';
         SFX.play('scrollUnroll');
-        jump('scale', s.done ? null : '携证赴归一');
+        jump('scale', s.done ? null : '携译证赴归一');
       } else if (s.done) {
         SFX.play('tap');
         jump('atlas', null);
@@ -4421,13 +5232,9 @@ document.addEventListener('click', e => {
         lastCleared = id;
         SFX.play('cloudSweep');
         jump('atlas', `${C(id).name}核验散云`);
-        setTimeout(() => {
-          FX.AtlasClouds.vortexClear(id);
-          FX.goldBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 20);
-        }, 260);
       }
     } else {
-      toast('请先在左卷摘齐四证并落章，再前往下一境。');
+      toast('请先在右侧完成三项近十年译证归纳并轻按石兽古印落章。');
     }
     return;
   }
@@ -4456,9 +5263,53 @@ document.addEventListener('click', e => {
     jump('rank');
     return;
   }
+  if (a === 'pickDoc') {
+    const c = C(countryId || s.id);
+    const doc = getCountryDocuments(c).find(d => d.sourceId === key);
+    if (doc) {
+      activeProofDocId = doc.sourceId;
+      logOpenedPdf(doc.sourceId);
+      SFX.play('tap', { freq: 418 });
+      redraw('pickDoc-' + doc.sourceId);
+    }
+    return;
+  }
+  if (a === 'openFaqi') {
+    if (quiet() || parent.state?.noAiActive) {
+      toast('打坐即禁字诀 · 无 AI 静思期间不可唤起老猴子法器。');
+      return;
+    }
+    if (!gatePassed()) {
+      SFX.play('stoneDull');
+      toast('请先通过入关 5 题资质门槛，方可唤醒老猴子法器。');
+      jump('gate', null);
+      return;
+    }
+    SFX.play('tap', { freq: 424 });
+    parent.DaoanCh1?.openFaqi?.();
+    return;
+  }
+  if (a === 'scaleTab' && (key === 'define' || key === 'convert')) {
+    if (key === 'convert' && !scalePartADone() && !s.done) {
+      toast('请先完成「壹 · 指标选取与定义」中的指标选择与三项分母匹配。');
+      SFX.play('stoneDull');
+      return;
+    }
+    scaleSubTab = key;
+    SFX.play('tap', { freq: key === 'convert' ? 426 : 392 });
+    redraw('scaleTab-' + key);
+    return;
+  }
+  if (a === 'rankMode' && ['rate', 'count', 'trend10y'].includes(key)) {
+    rankMode = key;
+    SFX.play('tap', { freq: key === 'trend10y' ? 432 : key === 'count' ? 378 : 410 });
+    const bd = $('#board');
+    if (bd) bd.innerHTML = boardHtml();
+    return;
+  }
   if (a === 'rate' || a === 'count') {
-    byCount = a === 'count';
-    SFX.play('tap', { freq: byCount ? 372 : 412 });
+    rankMode = a === 'count' ? 'count' : 'rate';
+    SFX.play('tap', { freq: rankMode === 'count' ? 372 : 412 });
     const bd = $('#board');
     if (bd) bd.innerHTML = boardHtml();
     return;
@@ -4490,7 +5341,7 @@ document.addEventListener('click', e => {
     SFX.play('cinnabarSeal');
     FX.goldBurst(window.innerWidth * 0.5, window.innerHeight * 0.55, 26);
     s.revealed = true;
-    save(`携图揭榜（已嵌 ${s.cleared.length}/6 块）`);
+    save(`携图揭榜（已点亮 ${s.cleared.length}/${COUNTRIES.length} 国）`);
     setTimeout(() => jump('rank', null), s.low ? 0 : 280);
     return;
   }
@@ -4513,38 +5364,122 @@ document.addEventListener('click', e => {
     case 'drawBtn':
       executeDrawLot();
       break;
-    case 'frag': {
-      const idx = Number(key);
-      const fromRect = b.getBoundingClientRect();
-      selection = idx;
-      SFX.play('goldFly');
-      redraw('frag-' + idx);
-      const toRect = $$('.rune')[focusField]?.getBoundingClientRect();
-      if (toRect) FX.launchGoldArc(fromRect, toRect);
+    case 'trendDir': {
+      const id = countryId || s.id;
+      const pw = getProofWork(id);
+      pw.trendDir = key;
+      SFX.play('tap', { freq: 416 });
+      save();
+      redraw('trendDir-' + key);
       break;
     }
-    case 'stamp':
-      sealEvidence();
+    case 'fillCurDoc': {
+      const id = countryId || s.id;
+      const c = C(id);
+      const doc = getActiveDocument(c, activeProofDocId);
+      if (doc) {
+        const pw = getProofWork(id);
+        pw.trendSource = doc.filename;
+        SFX.play('tap', { freq: 422 });
+        save();
+        redraw('fillCurDoc');
+      }
       break;
-    case 'unit':
-      if (performance.now() < suppressScaleClickUntil) break;
-      placeScaleItem('metric', key, false);
+    }
+    case 'stampProof':
+      stampProofNotes();
       break;
-    case 'den':
-      if (performance.now() < suppressScaleClickUntil) break;
-      placeScaleItem('den', key, false);
-      break;
-    case 'weigh':
-      performWeigh(false);
-      break;
-    case 'again':
-      s.metric = null;
-      s.den = null;
-      lastScaleDrop = '';
-      SFX.play('tap', { freq: 350 });
+    case 'pickInd': {
+      s.scaleWork = s.scaleWork || { selectedMetric: '', defMatches: {}, numInput: '', denInput: '', factorInput: '', calcInput: '', weighedAt: null };
+      s.scaleWork.selectedMetric = key;
+      lastScaleDrop = 'metric';
+      clearTimeout(scaleDropTimer);
+      scaleDropTimer = setTimeout(() => { lastScaleDrop = ''; }, 520);
+      SFX.play('jadeDrop');
+      FX.bounceRightPan(6.4);
+      FX.setScaleTarget(-4.2, 3.2);
       save();
-      redraw('unit-pop');
-      FX.setScaleTarget(-8.5, -3.5);
+      redraw('pickInd-' + key);
+      break;
+    }
+    case 'matchDef': {
+      const [mqKey, optKey] = key.split('_');
+      if (mqKey && optKey) {
+        s.scaleWork = s.scaleWork || { selectedMetric: '', defMatches: {}, numInput: '', denInput: '', factorInput: '', calcInput: '', weighedAt: null };
+        s.scaleWork.defMatches = s.scaleWork.defMatches || {};
+        s.scaleWork.defMatches[mqKey] = optKey;
+        SFX.play('tap', { freq: 410 });
+        save();
+        redraw('matchDef-' + key);
+      }
+      break;
+    }
+    case 'fillNum': {
+      s.scaleWork = s.scaleWork || { selectedMetric: '', defMatches: {}, numInput: '', denInput: '', factorInput: '', calcInput: '', weighedAt: null };
+      s.scaleWork.numInput = key;
+      SFX.play('tap', { freq: 420 });
+      save();
+      redraw('fillNum-' + key);
+      break;
+    }
+    case 'fillDen': {
+      s.scaleWork = s.scaleWork || { selectedMetric: '', defMatches: {}, numInput: '', denInput: '', factorInput: '', calcInput: '', weighedAt: null };
+      s.scaleWork.denInput = key;
+      SFX.play('tap', { freq: 400 });
+      save();
+      redraw('fillDen-' + key);
+      break;
+    }
+    case 'pickFactor': {
+      s.scaleWork = s.scaleWork || { selectedMetric: '', defMatches: {}, numInput: '', denInput: '', factorInput: '', calcInput: '', weighedAt: null };
+      s.scaleWork.factorInput = key;
+      SFX.play('tap', { freq: 414 });
+      save();
+      redraw('pickFactor-' + key);
+      break;
+    }
+    case 'toggleAbacus': {
+      abacusOpen = !abacusOpen;
+      SFX.play('tap', { freq: abacusOpen ? 430 : 370 });
+      redraw('toggleAbacus');
+      break;
+    }
+    case 'abKey': {
+      const ch = decodeURIComponent(key);
+      if (ch === 'C') {
+        abacusExpr = '';
+        abacusResult = '';
+      } else if (ch === '⌫') {
+        abacusExpr = abacusExpr.slice(0, -1);
+        abacusResult = '';
+      } else if (ch === '=') {
+        const res = evalAbacusExpr(abacusExpr);
+        abacusResult = res !== null ? String(res) : '算式有误';
+      } else {
+        if (abacusResult && !['+','-','×','÷'].includes(ch)) {
+          abacusExpr = '';
+          abacusResult = '';
+        }
+        abacusExpr += ch;
+      }
+      SFX.play('tap', { freq: ch === '=' ? 448 : 392 });
+      redraw('abKey-' + key);
+      break;
+    }
+    case 'abApply': {
+      const res = Number(abacusResult);
+      if (Number.isFinite(res)) {
+        s.scaleWork = s.scaleWork || { selectedMetric: '', defMatches: {}, numInput: '', denInput: '', factorInput: '', calcInput: '', weighedAt: null };
+        s.scaleWork.calcInput = Number(res.toFixed(2)).toString();
+        abacusOpen = false;
+        SFX.play('tap', { freq: 440 });
+        save();
+        redraw('handWeigh');
+      }
+      break;
+    }
+    case 'handWeigh':
+      performHandWeigh();
       break;
     case 'light':
       if (!s.started) {
@@ -4625,18 +5560,10 @@ document.addEventListener('click', e => {
       }
       break;
     }
-    case 'pieceChina':
-    case 'slotChina':
-      if (performance.now() < suppressAtlasClickUntil) break;
-      openAtlasDrawer('cn');
-      break;
     case 'embedCountry':
       if (C(key)) {
         lockCountryPiece(key, b.getBoundingClientRect());
       }
-      break;
-    case 'embedChina':
-      lockChinaStar(b.getBoundingClientRect());
       break;
     case 'country':
       if (!C(key)) break;
@@ -4645,29 +5572,6 @@ document.addEventListener('click', e => {
       } else {
         openAtlasDrawer(key);
       }
-      break;
-    case 'chinaQuick':
-      s.china = true;
-      SFX.play('puzzleLock');
-      FX.cinnabarBurst(window.innerWidth * 0.68, window.innerHeight * 0.62, 24);
-      save('点亮神州中国 CN-01 单列');
-      redraw('report');
-      break;
-    case 'china':
-      SFX.play('tap');
-      modal(title('神州单列 · 教学包 CN-01', '点亮中国参考数据')
-        + '<p>2023 年中国演示页记录：事故后 <b>7 日内</b>道路交通事故死亡 <b>60,000 人</b>，常住人口 <b>14 亿人</b>。</p>'
-        + '<div class="math">60,000 ÷ 1,400,000,000 × 100,000 ≈ 4.29 人 / 10万人</div>'
-        + '<p class="dim">六国演示包均为事故后 30 日口径。缺少第 8 至 30 日数据时，严禁直接并榜，亦不虚构折算系数，须单列对照。</p>'
-        + `<div class="row">${act('addCN', '点亮神州 · 单列对照', 'stamp')}</div>`);
-      break;
-    case 'addCN':
-      s.china = true;
-      dlg.close();
-      SFX.play('cinnabarSeal');
-      FX.goldBurst(window.innerWidth * 0.65, window.innerHeight * 0.5, 24);
-      save('点亮神州中国 CN-01 单列');
-      redraw('report');
       break;
     case 'make':
       if (uploading) return;
@@ -4689,11 +5593,15 @@ document.addEventListener('click', e => {
       redraw('submit');
       break;
     case 'removeFile':
+      if (sessionFileBlobUrl) {
+        try { URL.revokeObjectURL(sessionFileBlobUrl); } catch (_) {}
+        sessionFileBlobUrl = '';
+      }
       s.file = null;
       reportInlineTip = '';
       SFX.play('tap', { freq: 330 });
-      save('移除附件');
-      redraw('make');
+      save('移除专题报告文件');
+      redraw('exportMaterialMd');
       break;
     case 'sealSubmit':
       executeFinalSeal();
@@ -4708,8 +5616,8 @@ document.addEventListener('click', e => {
       }
       const fileDesc = s.file ? `附件 <b>${clean(s.file.name)}</b>、` : '';
       modal(title('正式呈卷 · 锁定确认', '确认钤印呈卷？')
-        + `<p>即将封存${fileDesc}个人分析报告正文、全部核验原答与自评反思。呈卷后<b>自评 20% 同步锁定不可修改</b>，并立即展开终幕回顾长卷与解锁卷二。</p>`
-        + `<p class="dim">当前状态：演示数据 · 评分量表待客户配置 · 成绩待评。</p>`
+        + `<p>即将封存${fileDesc}个人分析报告正文、全部原典核验原答与自评反思。呈卷后<b>自评 20% 同步锁定不可修改</b>，并立即展开 43 国实证复盘长卷与解锁卷二。</p>`
+        + `<p class="dim">数据来源：附件 46 份真实国际原典（43 国）· 评分量表待客户配置 · 成绩待评。</p>`
         + `<div class="row">${act('confirm', '确认 · 钤印呈卷', 'stamp')}</div>`);
       break;
     }
@@ -4718,6 +5626,269 @@ document.addEventListener('click', e => {
       break;
   }
 });
+
+/* ========== 卷一右下角常驻老猴子（DeepSeek）悬浮头像与非阻塞聊天抽屉 ========== */
+function isFloatingMonkeyHiddenByMeditation() {
+  if (parent.state?.noAiActive) return true;
+  if (quiet()) return true;
+  // 第三幕「三 · 打坐五分」未封签出定前彻底隐藏/封缄悬浮老猴子，出定解除禁字诀后恢复
+  if (s.scene === 'sit' && !s.sealed) return true;
+  return false;
+}
+
+function isFloatingMonkeyGateLocked() {
+  return !gatePassed();
+}
+
+function isFloatingMonkeyLockedOrHidden() {
+  return isFloatingMonkeyHiddenByMeditation() || isFloatingMonkeyGateLocked();
+}
+
+function syncFloatingMonkey() {
+  const root = $('#monkeyFloatRoot');
+  if (!root) return;
+  if (isFloatingMonkeyHiddenByMeditation()) {
+    floatMonkeyOpen = false;
+    monkeyGatePopOpen = false;
+    root.hidden = true;
+    root.inert = true;
+    root.setAttribute('aria-hidden', 'true');
+    root.innerHTML = '';
+    return;
+  }
+  root.hidden = false;
+  root.inert = false;
+  root.removeAttribute('aria-hidden');
+
+  if (isFloatingMonkeyGateLocked()) {
+    floatMonkeyOpen = false;
+    const lockSvg = `<svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="1.6"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>`;
+    root.innerHTML = `
+      ${monkeyGatePopOpen ? `
+        <div id="monkeyGatePopover" class="monkeyGatePopover" role="dialog" aria-label="老猴子法器待唤醒提示">
+          <div class="mgpHead">
+            <span class="mgpBadge">资质未启 · 铜锁待开</span>
+            <button type="button" id="mgpCloseBtn" class="mgpCloseBtn" aria-label="关闭提示">×</button>
+          </div>
+          <p class="mgpText">${s.scene !== 'gate'
+            ? '尚未通过卷一 <strong>5 题资质门槛</strong>，老猴子法器（DeepSeek）处于铜锁状态。不靠 AI 也可继续做题；随时补考全对即可解锁，当前领国与笔记完整保留。'
+            : '请通过卷一 <strong>5 题资质门槛</strong>唤醒老猴子（DeepSeek）实时助读 PDF；若首次未过，亦可选择暂不解锁 AI 直接入关。'}</p>
+          <div class="mgpActions">
+            ${s.scene !== 'gate'
+              ? `<button type="button" id="mgpRetestBtn" class="mgpGoBtn" data-a="goGateFromMonkey">去补考资质门槛（解锁老猴子）</button>`
+              : `<span class="mgpHereTip">当前已在门槛答题页，全对即刻解锁</span>`}
+          </div>
+        </div>
+      ` : ''}
+      <button type="button" id="monkeyFloatBtn" class="monkeyFloatBtn isGateLocked ${monkeyGatePopOpen ? 'isPopOpen' : ''}" aria-expanded="${monkeyGatePopOpen}" aria-label="老猴子法器铜锁中 · 点击查看或去补考资质门槛">
+        <span class="mfHoverTip" aria-hidden="true">${s.scene !== 'gate' ? '老猴子铜锁中 · 点击去补考解锁' : '资质未启 · 过 5 题唤醒老猴子'}</span>
+        <span class="mfRing isGateLocked" aria-hidden="true">
+          <img src="${art.monkey}" alt="老猴子（待唤醒）" />
+          <span class="mfLockBadge" aria-hidden="true">${lockSvg}</span>
+        </span>
+      </button>
+    `;
+    $('#monkeyFloatBtn')?.addEventListener('click', () => {
+      monkeyGatePopOpen = !monkeyGatePopOpen;
+      SFX.play('stoneDull');
+      syncFloatingMonkey();
+    });
+    $('#mgpCloseBtn')?.addEventListener('click', () => {
+      monkeyGatePopOpen = false;
+      SFX.play('tap', { freq: 340 });
+      syncFloatingMonkey();
+    });
+    return;
+  }
+
+  monkeyGatePopOpen = false;
+
+  const prevDraft = $('#mfInput')?.value || '';
+  const agent = parent.DaoanMonkeyAgent;
+  const st = agent
+    ? agent.getState()
+    : { messages: [], isPending: false, quickPrompts: [], serviceStatus: { online: false, configured: false }, gatewayShortLabel: '离线规则引擎' };
+  const c = C(countryId || s.id);
+  const ctxHint = c ? `${c.name}（${c.en}）` : '卷一 · 五洲观澜';
+  const isEmpty = st.messages.length === 0;
+  const renderMd = txt => (agent?.renderMarkdown ? agent.renderMarkdown(txt) : clean(txt));
+  const isOnline = !!(st.serviceStatus?.online && st.serviceStatus?.configured);
+
+  const welcomeHtml = isEmpty ? `
+    <div class="mfMsg isAssistant">
+      <div class="mfMsgWho"><span>老猴子 · DeepSeek</span><span>契约已启</span></div>
+      <div class="mfMsgBody mk-md">
+        <p class="mk-p">道安天命人，左侧整份原版 PDF 里凡有看不懂的英文、法文或德文段落，直接复制贴给我翻译；统计口径与查证门道也可随时发问。我只助译读与指路，绝不代写答案。</p>
+      </div>
+    </div>
+    <div class="mfWelcomeQuick" data-quick-prompts-box role="group" aria-label="老猴子开场建议">
+      <div class="mfWelcomeQuickTitle">常用开场提问（点选或发问后自动收起）</div>
+      <div class="mfWelcomeQuickGrid">
+        ${(st.quickPrompts || []).map((q, idx) => `<button type="button" class="mfQuickChip" data-mf-quick="${idx}">${clean(q)}</button>`).join('')}
+      </div>
+    </div>` : '';
+
+  const msgsHtml = st.messages.map(m => {
+    const isUser = m.role === 'user';
+    const bodyHtml = isUser
+      ? `<div class="mfMsgBody isPlain">${clean(m.text)}</div>`
+      : `<div class="mfMsgBody mk-md">${renderMd(m.text)}</div>`;
+    const whoLeft = isUser
+      ? `天命人 · ${clean(m.source || '卷一老猴子')}`
+      : (m.provider === 'offline-fallback' ? '老猴子 · 离线引擎' : '老猴子 · DeepSeek');
+    return `
+    <div class="mfMsg ${isUser ? 'isUser' : 'isAssistant'}">
+      <div class="mfMsgWho">
+        <span>${whoLeft}</span>
+        <span>${clean(m.time || '')}</span>
+      </div>
+      ${bodyHtml}
+    </div>`;
+  }).join('');
+
+  const thinkingHtml = st.isPending ? `
+    <div class="mfMsg isAssistant isThinking" id="mfThinkingMsg" aria-live="polite">
+      <div class="mfMsgWho"><span>老猴子 · DeepSeek</span><span>推演中</span></div>
+      <div class="mfThinkingBody">
+        <span class="mfDots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>老猴子正在推演译解，请稍候…</span>
+      </div>
+    </div>` : '';
+
+  root.innerHTML = `
+    ${floatMonkeyOpen ? `
+      <div id="monkeyFloatBackdrop" class="monkeyFloatBackdrop" aria-hidden="true"></div>
+      <aside id="monkeyFloatDrawer" class="monkeyFloatDrawer" role="dialog" aria-label="老猴子 DeepSeek 对话抽屉">
+        <header class="mfHead">
+          <img class="mfHeadAvatar" src="${art.monkey}" alt="老猴子" />
+          <div class="mfHeadText">
+            <div class="mfHeadTitleRow">
+              <span class="mfHeadTitle">老猴子 · DeepSeek</span>
+              <span class="mfConnDot ${isOnline ? 'isOnline' : 'isOffline'}">${clean(st.gatewayShortLabel || 'DeepSeek')}</span>
+            </div>
+            <div class="mfHeadSub">${clean(ctxHint)} · 与顶栏「法器」实时互通</div>
+          </div>
+          <div class="mfHeadActions">
+            ${!isEmpty ? `<button type="button" class="mfClearBtn" id="mfClearBtn" title="清空当前对话并回到开场建议">新开对话</button>` : ''}
+            <button type="button" class="mfCloseBtn" id="mfCloseBtn" title="收起对话（Esc）" aria-label="收起老猴子对话">×</button>
+          </div>
+        </header>
+        <div class="mfLog" id="mfLog" role="log" aria-live="polite">${welcomeHtml}${msgsHtml}${thinkingHtml}</div>
+        <form class="mfForm" id="mfForm">
+          <textarea id="mfInput" class="mfInput" rows="2" placeholder="粘贴 PDF 外文原句翻译，或提问统计口径与查证方法…（Enter 发送）" ${st.isPending ? 'aria-busy="true"' : ''}>${clean(prevDraft)}</textarea>
+          <button type="submit" class="mfSendBtn" id="mfSendBtn" ${st.isPending ? 'disabled' : ''}>${st.isPending ? '推演中…' : '发问'}</button>
+        </form>
+        <div class="mfFoot">
+          <span class="mfFootStatus ${isOnline ? 'isOnline' : ''}">${clean(st.gatewayShortLabel || '')}</span>
+          <span>按 Esc 或点抽屉外收起</span>
+        </div>
+      </aside>
+    ` : ''}
+    <button type="button" id="monkeyFloatBtn" class="monkeyFloatBtn ${floatMonkeyOpen ? 'isOpen' : ''}" aria-expanded="${floatMonkeyOpen}" aria-label="问老猴子 · DeepSeek">
+      <span class="mfHoverTip" aria-hidden="true">问老猴子 · DeepSeek</span>
+      <span class="mfRing" aria-hidden="true">
+        <img src="${art.monkey}" alt="老猴子" />
+      </span>
+    </button>
+  `;
+
+  const fab = $('#monkeyFloatBtn');
+  if (fab) {
+    fab.addEventListener('click', () => {
+      if (isFloatingMonkeyLockedOrHidden()) return;
+      floatMonkeyOpen = !floatMonkeyOpen;
+      SFX.play(floatMonkeyOpen ? 'monkeySpeak' : 'tap', { freq: 380 });
+      syncFloatingMonkey();
+      if (floatMonkeyOpen) {
+        $('#mfInput')?.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  if (floatMonkeyOpen && agent) {
+    const logEl = $('#mfLog');
+    if (logEl) logEl.scrollTop = logEl.scrollHeight;
+    const closeDrawer = () => {
+      floatMonkeyOpen = false;
+      SFX.play('tap', { freq: 360 });
+      syncFloatingMonkey();
+    };
+    $('#mfCloseBtn')?.addEventListener('click', closeDrawer);
+    $('#monkeyFloatBackdrop')?.addEventListener('click', closeDrawer);
+    $('#mfClearBtn')?.addEventListener('click', () => {
+      SFX.play('tap', { freq: 340 });
+      agent.clear();
+    });
+    const sendToAgent = text => {
+      if (isFloatingMonkeyLockedOrHidden()) {
+        syncFloatingMonkey();
+        return;
+      }
+      const req = agent.send(text, { source: '卷一老猴子' });
+      if (req.ok) {
+        logAiMonkeyChat(text);
+        SFX.play('monkeySpeak');
+        req.then?.(() => {
+          $('#mfInput')?.focus({ preventScroll: true });
+        });
+      } else if (req.blocked) {
+        syncFloatingMonkey();
+      }
+    };
+    const form = $('#mfForm');
+    const input = $('#mfInput');
+    if (form && input) {
+      form.addEventListener('submit', ev => {
+        ev.preventDefault();
+        const v = input.value.trim();
+        if (!v) return;
+        input.value = '';
+        sendToAgent(v);
+      });
+      input.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
+          ev.preventDefault();
+          form.requestSubmit();
+        }
+      });
+    }
+    root.querySelectorAll('[data-mf-quick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.mfQuick);
+        const q = agent.QUICK_PROMPTS[idx];
+        if (q) sendToAgent(q);
+      });
+    });
+  }
+}
+
+window.GuanlanMonkey = {
+  isOpen: () => floatMonkeyOpen || monkeyGatePopOpen,
+  isGateLocked: () => isFloatingMonkeyGateLocked(),
+  close: () => {
+    if (!floatMonkeyOpen && !monkeyGatePopOpen) return;
+    floatMonkeyOpen = false;
+    monkeyGatePopOpen = false;
+    SFX.play('tap', { freq: 360 });
+    syncFloatingMonkey();
+  },
+  open: () => {
+    if (isFloatingMonkeyLockedOrHidden()) return false;
+    floatMonkeyOpen = true;
+    syncFloatingMonkey();
+    return true;
+  },
+  sync: syncFloatingMonkey
+};
+
+// 订阅宿主共享老猴子 Agent：顶栏/行囊发问、连通状态更新或打坐锁态变更时，卷一悬浮窗即时同步
+const _unsubMonkey = parent.DaoanMonkeyAgent?.subscribe?.((_snap, evt) => {
+  if (evt === 'message' || evt === 'clear' || evt === 'lock' || evt === 'blocked' || evt === 'status') {
+    syncFloatingMonkey();
+    syncProofTraceText();
+  }
+});
+window.addEventListener('pagehide', () => { _unsubMonkey?.(); });
 
 // 初始化启动
 if(MEDITATION_PROFILE){s.scene='sit';s.skip=false;document.querySelector('.demoBadge').textContent='卷六 · 个人独立首判 · 教学场景';}

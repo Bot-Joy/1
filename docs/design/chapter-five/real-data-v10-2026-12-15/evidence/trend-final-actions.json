@@ -1,0 +1,173 @@
+[
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797330655.3558028,
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "390",
+      "--height",
+      "844",
+      "--scale",
+      "1",
+      "--mobile"
+    ],
+    "at": 1797330655.691083,
+    "effects": {}
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797330656.669628,
+    "effects": {}
+  },
+  {
+    "args": [
+      "focus",
+      "--element",
+      "@e10314"
+    ],
+    "at": 1797330657.253664,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Tab"
+    ],
+    "at": 1797330657.849761,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Enter"
+    ],
+    "at": 1797330658.44005,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797330659.470295,
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "at": 1797330661.121959,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify(({width:innerWidth,height:innerHeight,dpr:devicePixelRatio}))"
+    ],
+    "at": 1797330661.656717,
+    "effects": {}
+  },
+  {
+    "args": [
+      "viewport",
+      "--width",
+      "1305",
+      "--height",
+      "863",
+      "--scale",
+      "1"
+    ],
+    "at": 1797330662.080477,
+    "effects": {}
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797330663.1482508,
+    "effects": {}
+  },
+  {
+    "args": [
+      "focus",
+      "--element",
+      "@e10636"
+    ],
+    "at": 1797330664.0622458,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Tab"
+    ],
+    "at": 1797330664.712111,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "keypress",
+      "--key",
+      "Enter"
+    ],
+    "at": 1797330665.3583941,
+    "effects": {
+      "settled": true,
+      "page": "unchanged"
+    }
+  },
+  {
+    "args": [
+      "snapshot",
+      "--interactive"
+    ],
+    "at": 1797330666.435613,
+    "effects": {}
+  },
+  {
+    "args": [
+      "screenshot"
+    ],
+    "at": 1797330668.358123,
+    "effects": {}
+  },
+  {
+    "args": [
+      "eval",
+      "--expression",
+      "JSON.stringify((()=>{let d=document.querySelector(\"#jianwangStage\").contentDocument;return (()=>{const w=d.defaultView,r=n=>{const b=n.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height,right:b.right,bottom:b.bottom}},trigger=d.querySelector('.counting-trigger'),tr=trigger&&r(trigger),overlap=(a,b)=>a.x<b.right&&a.right>b.x&&a.y<b.bottom&&a.bottom>b.y;return {width:w.innerWidth,overflow:d.documentElement.scrollWidth>w.innerWidth+1,trigger:tr,overlaps:tr?[...d.querySelectorAll('button,.case-guide,.canvas-empty,#lineStatus')].filter(n=>n!==trigger&&!n.closest('.atlas-progress')&&!n.closest('#countingPanel')).map(n=>({text:n.innerText,r:r(n)})).filter(n=>n.r.height&&n.r.bottom>d.querySelector('main').getBoundingClientRect().top&&n.r.y<d.querySelector('main').getBoundingClientRect().bottom).map(n=>({...n,r:{...n.r,y:Math.max(n.r.y,d.querySelector('main').getBoundingClientRect().top)}})).filter(n=>overlap(tr,n.r)):[],cards:[...d.querySelectorAll('.canvas-card')].map(n=>({key:n.dataset.card,card:r(n),body:r(n.querySelector('.card-data')),footer:r(n.querySelector('footer'))}))}})()})())"
+    ],
+    "at": 1797330668.6680279,
+    "effects": {}
+  }
+]

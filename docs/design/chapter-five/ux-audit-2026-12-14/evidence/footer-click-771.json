@@ -1,0 +1,11 @@
+{
+  "id": "110171fd-a0ad-4c01-b8da-711dc29bb909",
+  "ok": false,
+  "error": {
+    "code": "browser_error",
+    "message": "Element '@e59' is covered by <footer> at its click point, so the input would land on that element instead. Dismiss or interact with the covering element first (it is often a dialog, banner, or sticky header)."
+  },
+  "_meta": {
+    "runtimeId": "baee9dc6-2a74-4fac-8657-414847a1eff5"
+  }
+}

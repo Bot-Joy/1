@@ -1090,6 +1090,7 @@
       paused = !!value;
     },
     async go(n) {
+      if(parent.DaoanReview?.active){H.goStep(String(n));return;}
       if (s.submission) return;
       if (s.step === 1 && !s.initialSeal && n !== 1) {
         toast('打坐（禁字诀）静思中，请先完成案前预判并朱砂封存。');

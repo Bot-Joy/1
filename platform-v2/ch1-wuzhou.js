@@ -1,6 +1,7 @@
 /* 精修版七幕舞台 adapter. Loaded on demand, kept mounted across pack tools. */
 (function (global) {
   'use strict';
+  const localStore=global.DaoanReview?.active?global.DaoanReview.storage:localStorage;
   const aliases = { brief: 'intro', qual: 'gate', gate: 'gate', draw: 'draw', translate: 'proof', normalize: 'scale', meditate: 'sit', puzzle: 'atlas', submit: 'report', scroll: 'end' };
   let frame, latest, accountKey, lastStored, memory, previousDone, previousGatePassed, reloadTimer, stale, pendingStep;
   let otherMeditation = false;
@@ -76,7 +77,7 @@
   }
   function read(forStage = false) {
     try {
-      const raw = localStorage.getItem(key());
+      const raw = localStore.getItem(key());
       if (forStage) { lastStored = raw; stale = false; }
       return memory || JSON.parse(raw) || {};
     } catch (_) { return memory || {}; }
@@ -85,12 +86,12 @@
   function persist(saved, closing = false) {
     const raw = JSON.stringify(saved);
     try {
-      if (lastStored !== localStorage.getItem(key())) {
+      if (lastStored !== localStore.getItem(key())) {
         stale = true;
         if (!closing) refresh();
         return false;
       }
-      localStorage.setItem(key(), raw);
+      localStore.setItem(key(), raw);
       lastStored = raw;
       memory = null;
       return true;
@@ -158,7 +159,7 @@
     if (!frame) {
       frame = document.createElement('iframe');
       frame.id = 'guanlanStage'; frame.title = '卷一 · 五洲观澜 · 散云图鉴精修版';
-      frame.src = 'ch1-guanlan/index.html?v=19';
+      frame.src = 'ch1-guanlan/index.html?v=844f374d3e31';
       frame.addEventListener('load', () => {
         const pack = global.DaoanChapterPack.getState();
         pause(!pack.active || pack.curtainOpen || !!pack.activeTool);
@@ -219,7 +220,7 @@
     // Keep the lock immediate, but coalesce draft keystrokes from other tabs.
     clearTimeout(reloadTimer);
     if (frame?.isConnected) reloadTimer = setTimeout(() => {
-      if (frame.isConnected && frame.contentWindow.GuanlanStage && lastStored !== localStorage.getItem(key())) {
+      if (frame.isConnected && frame.contentWindow.GuanlanStage && lastStored !== localStore.getItem(key())) {
         frame.contentWindow.location.reload();
       }
     }, changed ? 0 : 250);

@@ -1,7 +1,9 @@
 /* 五洲观澜 · 散云图鉴（精修版）主交互状态机 · 43 国真实国际原典全量版 */
 // The same snow, incense, timer and seal engine can host another chapter's questions.
-const MEDITATION_PROFILE = window.frameElement?.id === 'ch6MeditationStage' ? parent.DaoanCh6.getMeditationProfile() : null;
-const STAGE_HOST = MEDITATION_PROFILE ? parent.DaoanCh6.meditationHost : parent.DaoanCh1;
+const MEDITATION_OWNER = ({ch2MeditationStage:parent.DaoanCh2,ch4MeditationStage:parent.DaoanCh4,ch6MeditationStage:parent.DaoanCh6})[window.frameElement?.id];
+const REVIEW_MODE = !!parent.DaoanReview?.active;
+const MEDITATION_PROFILE = MEDITATION_OWNER?.getMeditationProfile() || null;
+const STAGE_HOST = MEDITATION_OWNER?.meditationHost || parent.DaoanCh1;
 const CONFIG = {
   // 全六章统一教学反馈红线：做题过程中彻底取消即时纠错，仅忠实记录学生原答，
   // 全部参考答案对照与解析统一于正式呈卷后的终幕回顾长卷揭晓。
@@ -187,7 +189,7 @@ let endActiveStage = 'lot';
 let endScrollTab = 'summary';
 
 const own = () => C(s.id);
-const quiet = () => !!(s.started && !s.sealed);
+const quiet = () => !!(s.started && !s.sealed) && (!REVIEW_MODE || s.scene === 'sit');
 const waiting = () => s.skip ? 0 : Math.max(0, 300 - Math.floor(((packPausedAt ?? Date.now()) - (s.started || Date.now())) / 1000));
 const proofFieldsFor = id => C(id)?.proofFields || [];
 
@@ -263,7 +265,7 @@ function syncGateTopLevelFields() {
 }
 
 function openGateFromScene(fromScene = s.scene) {
-  if (quiet()) {
+  if (!REVIEW_MODE && quiet()) {
     toast('打坐即禁字诀 · 香未尽不可离席，请先独立完成三问。');
     return false;
   }
@@ -278,7 +280,7 @@ function openGateFromScene(fromScene = s.scene) {
   }
   if (s.scene === 'gate') {
     redraw();
-    toast('当前已在资质门槛答题页，全对即可立即解锁老猴子。');
+    toast('当前已在资质门槛答题页，答对至少3题即可立即解锁老猴子。');
     return true;
   }
   jump('gate', null);
@@ -607,6 +609,7 @@ function stepDoneStatus(key) {
 }
 
 function stepCanOpen(key) {
+  if (REVIEW_MODE) return true;
   if (quiet()) return key === 'sit';
   if (key === 'intro' || key === 'gate') return true;
   if (!gateCanEnterChapter()) return false;
@@ -636,14 +639,15 @@ const scenes = {
 
 function jump(nextScene, event, useInk = true) {
   if (MEDITATION_PROFILE && nextScene !== 'sit') { if(s.sealed)STAGE_HOST.next(); return; }
-  if (quiet() && nextScene !== 'sit') {
+  if (!REVIEW_MODE && quiet() && nextScene !== 'sit') {
     toast('打坐即禁字诀 · 请先完成独立作答并封签，请先独立完成三问。');
     return;
   }
-  if (!gateCanEnterChapter() && !['home', 'gate'].includes(nextScene)) {
+  if (!REVIEW_MODE && !gateCanEnterChapter() && !['home', 'gate'].includes(nextScene)) {
     toast('请先完成入关 5 题资质门槛测试（首次未过亦可暂不解锁 AI 直接入关）。');
     nextScene = 'gate';
   }
+  if(REVIEW_MODE&&!MEDITATION_PROFILE&&!s.id&&!['home','gate','draw'].includes(nextScene)){s.id=COUNTRIES[0].id;countryId=s.id;}
   const doJump = () => {
     FX.AtlasClouds.unmount();
     if (nextScene !== 'atlas') atlasDrawer = '';
@@ -921,7 +925,8 @@ function submitGateQuiz() {
   g.wrongIndices = wrongIndices;
   gateLastSubmittedAnswers = { ...g.answers };
 
-  if (wrongIndices.length === 0) {
+  g.lastScore=qs.length-wrongIndices.length;
+  if (g.lastScore >= 3) {
     g.passed = true;
     g.passedAt = Date.now();
     g.bypassed = false;
@@ -945,188 +950,13 @@ function submitGateQuiz() {
 }
 
 function gateView() {
-  const qs = getCh1GateQuestions();
-  const passed = gatePassed();
-  const g = ensureGateState();
-  const answers = g.answers || {};
-  const wrongSet = new Set(g.wrongIndices || []);
-  const returnScene = getGateReturnScene();
-  const returnLabel = returnScene ? getSceneLabel(returnScene) : '';
-
-  if (passed) {
-    const passInner = `
-      <header class="gsHead gateCardHead">
-        <div class="gsHeadLeft">
-          <span class="gsTitleSeal" aria-hidden="true">验讫</span>
-          <div class="gsTitleGroup">
-            <div class="gsEyebrow kicker">卷一 · 五洲观澜 · 资质试炼</div>
-            <h2 class="gsHeading gateHeading">资质已核 · 老猴子法器已启</h2>
-          </div>
-        </div>
-        <span class="gsPassStamp gateStatusSeal isUnlocked" aria-label="准予启法">准予启法</span>
-      </header>
-
-      <div class="gsUnlockHero gateUnlockHero">
-        <div class="gsMonkeyMirror gateMonkeyGlow">
-          <img src="${art.monkey}" alt="老猴子已唤醒" />
-        </div>
-        <div class="gsUnlockCopy gateUnlockCopy">
-          <p class="gsUnlockLead gateUnlockLead">${g.demoBypass
-            ? '已通过教师演示快捷通道启用本关资质，三端「老猴子 · DeepSeek」对话权限已同步启封。'
-            : g.legacyCompat
-              ? '已平滑兼容你的既有进度存档，三端「老猴子 · DeepSeek」对话权限保持启封状态。'
-              : `全部 ${qs.length} 道道路交通安全基础真题均已核验通过！顶栏「法器」、随身行囊「法器」与右下角「老猴子 · DeepSeek」悬浮抽屉已同步解锁。`}</p>
-          <p class="gsUnlockSub gateUnlockSub">${returnScene
-            ? `你先前的领国与「${clean(returnLabel)}」已填笔记均完整保留，点击下方按钮即可无缝返回继续；进入第三幕「三 · 打坐五分」开启禁字诀时 AI 仍将严格封缄。`
-            : '提醒：老猴子可随时助你直译外文原件 PDF、拆解专业术语与统计口径；进入第三幕「三 · 打坐五分」开启禁字诀时仍将严格封缄，出定恢复。'}</p>
-        </div>
-      </div>
-
-      <div class="gsPassActions gatePassActions">
-        ${returnScene
-          ? act('gateReturnPrev', `<span class="gsBtnSeal" aria-hidden="true">返</span><span>返回刚才环节继续（${clean(returnLabel)}）</span><span class="gsBtnArrow" aria-hidden="true">→</span>`, 'gsPrimaryBtn gatePrimaryBtn', false, 'id="gateReturnAfterPassBtn"')
-          : act('gateToDraw', `<span class="gsBtnSeal" aria-hidden="true">启</span><span>${s.id ? '前往摇签 / 继续本局研读' : '启程摇签 · 领取本局国别（43 国）'}</span><span class="gsBtnArrow" aria-hidden="true">→</span>`, 'gsPrimaryBtn gatePrimaryBtn', false, 'id="gateToDrawBtn"')}
-        ${act('gateOpenMonkey', '先唤醒老猴子聊聊', 'gsSecondaryBtn gateSecBtn')}
-        ${qs.length ? act('toggleGateReview', gateReviewOpen ? '收起 5 题原解析 ▴' : '查看 5 题原解析复盘 ▾', 'gsReviewToggle gateReviewToggle') : ''}
-      </div>
-
-      ${gateReviewOpen && qs.length ? `
-        <div class="gsReviewList gateReviewList" role="region" aria-label="卷一门槛五题标准解析复盘">
-          ${qs.map(q => `<div class="gsReviewItem gateReviewItem">
-            <div class="gsReviewTop gateReviewTop">
-              <b>第 ${q.index} 题 · ${clean(q.stem)}</b>
-              <span class="gsReviewAns gateReviewAns">标准答案：${clean(q.answer)}</span>
-            </div>
-            <p class="gsReviewExp gateReviewExp">解析：${clean(q.explanation)}</p>
-          </div>`).join('')}
-        </div>
-      ` : ''}
-    `;
-    return window.DaoanRitual.gateScroll({
-      content: passInner,
-      passed: true,
-      unfurl: gateScrollFresh && !s.low,
-      stageClass: 'gateStage',
-      cardClass: 'gateCard',
-      ariaLabel: '卷一资质已核 · 老猴子法器已启',
-      role: 'status'
-    });
-  }
-
-  if (!qs.length) {
-    return window.DaoanRitual.gateScroll({
-      content: '<h2 class="gsHeading gateHeading">题库加载中…</h2>',
-      stageClass: 'gateStage',
-      cardClass: 'gateCard',
-      ariaLabel: '序 · 资质门槛'
-    });
-  }
-
-  if (gateIdx < 0 || gateIdx >= qs.length) gateIdx = 0;
-  const q = qs[gateIdx];
-  const picked = answers[gateIdx] || '';
-  const answeredCount = qs.filter((_, i) => !!answers[i]).length;
-  const allAnswered = answeredCount === qs.length;
-  const isWrongHere = wrongSet.has(gateIdx);
-  const wrongList = (g.wrongIndices || []).slice().sort((a, b) => a - b);
-  const hasAttempted = gateAttempted();
-  const isRetestReturn = !!returnScene;
-  const showDualActions = hasAttempted || isRetestReturn || gateBypassed();
-  const zhCaps = ['壹', '贰', '叁', '肆', '伍'];
-
-  const quizInner = `
-    <header class="gsHead gateCardHead">
-      <div class="gsHeadLeft">
-        <span class="gsTitleSeal" aria-hidden="true">启法</span>
-        <div class="gsTitleGroup">
-          <div class="gsEyebrow kicker">卷一 · 五洲观澜 · 资质试炼${isRetestReturn ? ` · 补考通道（来自 ${clean(returnLabel)}）` : ''}</div>
-          <h2 class="gsHeading gateHeading">五题启法 · 唤醒老猴子</h2>
-        </div>
-      </div>
-      <nav class="gsSteps gateStepBar" role="tablist" aria-label="五道资质门槛题进度">
-        ${qs.map((_, i) => {
-          const isCur = i === gateIdx;
-          const isAns = !!answers[i];
-          const isRev = wrongSet.has(i);
-          const cls = ['gsStepNode', 'gateStepNode', isCur ? 'isCurrent' : '', isAns ? 'isAnswered' : '', isRev ? 'isNeedsReview' : ''].filter(Boolean).join(' ');
-          return `<button type="button" class="${cls}" data-a="gateJump-${i}" role="tab" aria-selected="${isCur}" aria-label="第 ${i + 1} 题${isRev ? '（待重审）' : isAns ? '（已择）' : '（待答）'}">
-            <span class="gsStepNum gateStepIdx">${zhCaps[i] || (i + 1)}</span>
-            <span class="gsStepMark gateStepState">${isRev ? '待重审' : isAns ? `已择 ${clean(answers[i])}` : '待答'}</span>
-          </button>`;
-        }).join('')}
-      </nav>
-    </header>
-
-    ${wrongList.length > 0 ? `
-      <div class="gsAnnotation gateRetryBanner" role="status" aria-live="polite">
-        <div class="gsAnnotationText gateRetryTitle">朱批笺注 · 尚有 <strong>${wrongList.length}</strong> 题需再细审（零剧透、零扣分）：修改重验即刻解锁老猴子，亦可${isRetestReturn ? `先返回「${clean(returnLabel)}」继续` : '暂不解锁 AI 直接入关'}。</div>
-        <div class="gsRetryChips gateRetryChips">
-          ${wrongList.map(idx => `<button type="button" class="gsRetryChip gateRetryChip ${idx === gateIdx ? 'isActive' : ''}" data-a="gateJump-${idx}">重审第 ${idx + 1} 题 →</button>`).join('')}
-        </div>
-      </div>
-    ` : (isRetestReturn ? `
-      <div class="gsAnnotation isRetest gateRetestBanner" role="status" aria-live="polite">
-        <div class="gsAnnotationText">正在从「<strong>${clean(returnLabel)}</strong>」补考资质门槛 · 已有国别与笔记完整保留，全对即刻解锁三端老猴子。</div>
-      </div>
-    ` : '')}
-
-    <div class="gsQuestionBody gateQuestionBox">
-      <h3 class="gsStem gateStem" id="gateStem"><span class="gsStemNum gateStemNum">${q.index}.</span>${clean(q.stem)}</h3>
-      ${isWrongHere ? `
-        <div class="gsHint gateHintBox" role="note">
-          <span class="gsHintTag gateHintTag">朱批方向提示</span>
-          <span>${clean(q.hint)}</span>
-        </div>
-      ` : ''}
-      <div class="gsOptions gateOptions" role="radiogroup" aria-labelledby="gateStem">
-        ${q.options.map((opt, optIdx) => {
-          const isPicked = picked === opt.key;
-          return `<button type="button" class="gsOption gateOption ${isPicked ? 'isPicked' : ''}" data-a="gatePick-${gateIdx}_${opt.key}" id="gateOpt-${optIdx}" role="radio" aria-checked="${isPicked}">
-            <span class="gsOptKey gateOptKey">${clean(opt.key)}</span>
-            <span class="gsOptText gateOptText">${clean(opt.text)}</span>
-            <span class="gsOptPickedSeal" aria-hidden="true">已择</span>
-          </button>`;
-        }).join('')}
-      </div>
-    </div>
-
-    <footer class="gsFoot gateFoot">
-      <button type="button" class="gsSecondaryBtn gateSecBtn" data-a="gatePrev" ${gateIdx === 0 ? 'disabled' : ''}>← 上一题</button>
-      <span class="gsProgressNote gateProgressNote">已答 ${answeredCount} / ${qs.length} 题<span class="gsProgressSub">${showDualActions ? '不靠 AI 亦可独立完成全卷' : '全对即启老猴子法器'}</span></span>
-      <div class="gsFootRight gateFootRight">
-        ${gateIdx < qs.length - 1 ? `<button type="button" class="${(allAnswered || showDualActions) ? 'gsSecondaryBtn gateSecBtn' : 'gsPrimaryBtn gateNextBtn'}" data-a="gateNext" ${!picked && !allAnswered ? 'disabled' : ''}><span>下一题</span><span class="gsBtnArrow" aria-hidden="true">→</span></button>` : ''}
-        ${(!showDualActions && (gateIdx === qs.length - 1 || allAnswered)) ? `<button type="button" id="gateSubmitBtn" class="gsPrimaryBtn gateSubmitBtn ${allAnswered ? 'armed' : 'dormant'}" data-a="gateSubmit" ${allAnswered ? '' : 'disabled'}><span class="gsBtnSeal" aria-hidden="true">呈</span><span>呈验五题 · 唤醒老猴子</span><span class="gsBtnArrow" aria-hidden="true">→</span></button>` : ''}
-      </div>
-    </footer>
-
-    ${showDualActions ? `
-      <div class="gsDualBar gateDualBar" role="group" aria-label="资质未过双路径操作">
-        <div class="gsDualButtons gateDualButtons">
-          <button type="button" id="gateSubmitBtn" class="gsPrimaryBtn gateSubmitBtn ${allAnswered ? 'armed' : 'dormant'}" data-a="gateRetryOrSubmit">
-            <span class="gsBtnSeal" aria-hidden="true">验</span>
-            <span>重新作答 · 解锁老猴子</span>
-            <span class="gsBtnArrow" aria-hidden="true">→</span>
-          </button>
-          ${isRetestReturn
-            ? `<button type="button" id="gateReturnPrevBtn" class="gsSecondaryBtn gsBypassBtn gateBypassBtn" data-a="gateReturnPrev">返回刚才环节继续（${clean(returnLabel)}）</button>`
-            : `<button type="button" id="gateBypassBtn" class="gsSecondaryBtn gsBypassBtn gateBypassBtn" data-a="gateBypassEnter">暂不解锁 AI，直接入关</button>`}
-        </div>
-        <p class="gsDualNote gateDualNote">${isRetestReturn
-          ? '修改待重审题目后点主钮即刻复验解锁；暂不解锁亦可随时返回原环节，进度零丢失。'
-          : '不靠老猴子亦可完成全卷；入关后随时可点右下角铜锁头像、顶栏「法器」或门槛节点补考解锁。'}</p>
-      </div>
-    ` : ''}
-  `;
-
-  return window.DaoanRitual.gateScroll({
-    content: quizInner,
-    passed: false,
-    unfurl: gateScrollFresh && !s.low,
-    stageClass: 'gateStage',
-    cardClass: 'gateCard',
-    ariaLabel: '序 · 资质门槛：5 题唤醒老猴子法器',
-    role: 'group',
-    labelledBy: 'gateStem'
+  const returnScene=getGateReturnScene();
+  return window.DaoanGateScrollView.render({
+    questions:getCh1GateQuestions(), passed:gatePassed(), gate:ensureGateState(), index:gateIdx,
+    returnScene, returnLabel:returnScene?getSceneLabel(returnScene):'', hasTask:!!s.id,
+    attempted:gateAttempted(), bypassed:gateBypassed(), unfurl:gateScrollFresh&&!s.low,
+    reviewOpen:gateReviewOpen, monkeyImage:art.monkey,
+    continueLabel:s.id?'前往摇签 / 继续本局研读':'启程摇签 · 领取本局国别（43 国）'
   });
 }
 
@@ -2437,7 +2267,7 @@ function sitSealBtnState(t) {
 }
 
 function sitSealBtnHtml(t) {
-  if (!sitAnswersReady()) return '<span>答完三问 · 可火漆封签</span>';
+  if (!sitAnswersReady()) return `<span>答完${MEDITATION_PROFILE?.questions.length===2?'两':'三'}问 · 可火漆封签</span>`;
   return '<span>火漆封签 · 出定</span><span class="inkArrow" aria-hidden="true">→</span>';
 }
 
@@ -2504,7 +2334,7 @@ function sitTimerMeta() {
       timeText: '00:00',
       seal: '解',
       badgeText: '交答出定 · 禁字已解',
-      tip: MEDITATION_PROFILE ? '独立首判已封签，可前往四色取证' : '已火漆封签出定，老猴子法器与散云图鉴已解封'
+      tip: MEDITATION_PROFILE ? MEDITATION_PROFILE.sealedNote : '已火漆封签出定，老猴子法器与散云图鉴已解封'
     };
   }
   const t = waiting();
@@ -2587,7 +2417,7 @@ function sitView() {
         `}
         <div class="sitActionRow">
           ${locked
-            ? act('toAtlas', '<span>'+(MEDITATION_PROFILE?'步入个人四色取证':'步入 43 国五洲星图')+'</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD sitSealBtn armed', false, 'id="toAtlasBtn"')
+            ? act('toAtlas', '<span>'+(MEDITATION_PROFILE?MEDITATION_PROFILE.nextLabel:'步入 43 国五洲星图')+'</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD sitSealBtn armed', false, 'id="toAtlasBtn"')
             : act('sealSit', sitSealBtnHtml(t), 'btnInkD sitSealBtn ' + sitSealBtnState(t), !sitAnswersReady(), 'id="sealSitBtn"')}
         </div>
       </div>
@@ -5194,10 +5024,8 @@ document.addEventListener('click', e => {
   }
   if (a === 'gateOpenMonkey') {
     if (!gatePassed()) return;
-    floatMonkeyOpen = true;
-    SFX.play('monkeySpeak');
     syncFloatingMonkey();
-    $('#mfInput')?.focus({ preventScroll: true });
+    parent.DaoanMonkeyDialog.get($('#monkeyFloatRoot')).open();
     return;
   }
   if (a === 'toggleGateReview') {
@@ -5645,243 +5473,13 @@ function isFloatingMonkeyLockedOrHidden() {
 }
 
 function syncFloatingMonkey() {
-  const root = $('#monkeyFloatRoot');
-  if (!root) return;
-  if (isFloatingMonkeyHiddenByMeditation()) {
-    floatMonkeyOpen = false;
-    monkeyGatePopOpen = false;
-    root.hidden = true;
-    root.inert = true;
-    root.setAttribute('aria-hidden', 'true');
-    root.innerHTML = '';
-    return;
-  }
-  root.hidden = false;
-  root.inert = false;
-  root.removeAttribute('aria-hidden');
-
-  if (isFloatingMonkeyGateLocked()) {
-    floatMonkeyOpen = false;
-    const lockSvg = `<svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="1.6"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>`;
-    root.innerHTML = `
-      ${monkeyGatePopOpen ? `
-        <div id="monkeyGatePopover" class="monkeyGatePopover" role="dialog" aria-label="老猴子法器待唤醒提示">
-          <div class="mgpHead">
-            <span class="mgpBadge">资质未启 · 铜锁待开</span>
-            <button type="button" id="mgpCloseBtn" class="mgpCloseBtn" aria-label="关闭提示">×</button>
-          </div>
-          <p class="mgpText">${s.scene !== 'gate'
-            ? '尚未通过卷一 <strong>5 题资质门槛</strong>，老猴子法器（DeepSeek）处于铜锁状态。不靠 AI 也可继续做题；随时补考全对即可解锁，当前领国与笔记完整保留。'
-            : '请通过卷一 <strong>5 题资质门槛</strong>唤醒老猴子（DeepSeek）实时助读 PDF；若首次未过，亦可选择暂不解锁 AI 直接入关。'}</p>
-          <div class="mgpActions">
-            ${s.scene !== 'gate'
-              ? `<button type="button" id="mgpRetestBtn" class="mgpGoBtn" data-a="goGateFromMonkey">去补考资质门槛（解锁老猴子）</button>`
-              : `<span class="mgpHereTip">当前已在门槛答题页，全对即刻解锁</span>`}
-          </div>
-        </div>
-      ` : ''}
-      <button type="button" id="monkeyFloatBtn" class="monkeyFloatBtn isGateLocked ${monkeyGatePopOpen ? 'isPopOpen' : ''}" aria-expanded="${monkeyGatePopOpen}" aria-label="老猴子法器铜锁中 · 点击查看或去补考资质门槛">
-        <span class="mfHoverTip" aria-hidden="true">${s.scene !== 'gate' ? '老猴子铜锁中 · 点击去补考解锁' : '资质未启 · 过 5 题唤醒老猴子'}</span>
-        <span class="mfRing isGateLocked" aria-hidden="true">
-          <img src="${art.monkey}" alt="老猴子（待唤醒）" />
-          <span class="mfLockBadge" aria-hidden="true">${lockSvg}</span>
-        </span>
-      </button>
-    `;
-    $('#monkeyFloatBtn')?.addEventListener('click', () => {
-      monkeyGatePopOpen = !monkeyGatePopOpen;
-      SFX.play('stoneDull');
-      syncFloatingMonkey();
-    });
-    $('#mgpCloseBtn')?.addEventListener('click', () => {
-      monkeyGatePopOpen = false;
-      SFX.play('tap', { freq: 340 });
-      syncFloatingMonkey();
-    });
-    return;
-  }
-
-  monkeyGatePopOpen = false;
-
-  const prevDraft = $('#mfInput')?.value || '';
-  const agent = parent.DaoanMonkeyAgent;
-  const st = agent
-    ? agent.getState()
-    : { messages: [], isPending: false, quickPrompts: [], serviceStatus: { online: false, configured: false }, gatewayShortLabel: '离线规则引擎' };
-  const c = C(countryId || s.id);
-  const ctxHint = c ? `${c.name}（${c.en}）` : '卷一 · 五洲观澜';
-  const isEmpty = st.messages.length === 0;
-  const renderMd = txt => (agent?.renderMarkdown ? agent.renderMarkdown(txt) : clean(txt));
-  const isOnline = !!(st.serviceStatus?.online && st.serviceStatus?.configured);
-
-  const welcomeHtml = isEmpty ? `
-    <div class="mfMsg isAssistant">
-      <div class="mfMsgWho"><span>老猴子 · DeepSeek</span><span>契约已启</span></div>
-      <div class="mfMsgBody mk-md">
-        <p class="mk-p">道安天命人，左侧整份原版 PDF 里凡有看不懂的英文、法文或德文段落，直接复制贴给我翻译；统计口径与查证门道也可随时发问。我只助译读与指路，绝不代写答案。</p>
-      </div>
-    </div>
-    <div class="mfWelcomeQuick" data-quick-prompts-box role="group" aria-label="老猴子开场建议">
-      <div class="mfWelcomeQuickTitle">常用开场提问（点选或发问后自动收起）</div>
-      <div class="mfWelcomeQuickGrid">
-        ${(st.quickPrompts || []).map((q, idx) => `<button type="button" class="mfQuickChip" data-mf-quick="${idx}">${clean(q)}</button>`).join('')}
-      </div>
-    </div>` : '';
-
-  const msgsHtml = st.messages.map(m => {
-    const isUser = m.role === 'user';
-    const bodyHtml = isUser
-      ? `<div class="mfMsgBody isPlain">${clean(m.text)}</div>`
-      : `<div class="mfMsgBody mk-md">${renderMd(m.text)}</div>`;
-    const whoLeft = isUser
-      ? `天命人 · ${clean(m.source || '卷一老猴子')}`
-      : (m.provider === 'offline-fallback' ? '老猴子 · 离线引擎' : '老猴子 · DeepSeek');
-    return `
-    <div class="mfMsg ${isUser ? 'isUser' : 'isAssistant'}">
-      <div class="mfMsgWho">
-        <span>${whoLeft}</span>
-        <span>${clean(m.time || '')}</span>
-      </div>
-      ${bodyHtml}
-    </div>`;
-  }).join('');
-
-  const thinkingHtml = st.isPending ? `
-    <div class="mfMsg isAssistant isThinking" id="mfThinkingMsg" aria-live="polite">
-      <div class="mfMsgWho"><span>老猴子 · DeepSeek</span><span>推演中</span></div>
-      <div class="mfThinkingBody">
-        <span class="mfDots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span>老猴子正在推演译解，请稍候…</span>
-      </div>
-    </div>` : '';
-
-  root.innerHTML = `
-    ${floatMonkeyOpen ? `
-      <div id="monkeyFloatBackdrop" class="monkeyFloatBackdrop" aria-hidden="true"></div>
-      <aside id="monkeyFloatDrawer" class="monkeyFloatDrawer" role="dialog" aria-label="老猴子 DeepSeek 对话抽屉">
-        <header class="mfHead">
-          <img class="mfHeadAvatar" src="${art.monkey}" alt="老猴子" />
-          <div class="mfHeadText">
-            <div class="mfHeadTitleRow">
-              <span class="mfHeadTitle">老猴子 · DeepSeek</span>
-              <span class="mfConnDot ${isOnline ? 'isOnline' : 'isOffline'}">${clean(st.gatewayShortLabel || 'DeepSeek')}</span>
-            </div>
-            <div class="mfHeadSub">${clean(ctxHint)} · 与顶栏「法器」实时互通</div>
-          </div>
-          <div class="mfHeadActions">
-            ${!isEmpty ? `<button type="button" class="mfClearBtn" id="mfClearBtn" title="清空当前对话并回到开场建议">新开对话</button>` : ''}
-            <button type="button" class="mfCloseBtn" id="mfCloseBtn" title="收起对话（Esc）" aria-label="收起老猴子对话">×</button>
-          </div>
-        </header>
-        <div class="mfLog" id="mfLog" role="log" aria-live="polite">${welcomeHtml}${msgsHtml}${thinkingHtml}</div>
-        <form class="mfForm" id="mfForm">
-          <textarea id="mfInput" class="mfInput" rows="2" placeholder="粘贴 PDF 外文原句翻译，或提问统计口径与查证方法…（Enter 发送）" ${st.isPending ? 'aria-busy="true"' : ''}>${clean(prevDraft)}</textarea>
-          <button type="submit" class="mfSendBtn" id="mfSendBtn" ${st.isPending ? 'disabled' : ''}>${st.isPending ? '推演中…' : '发问'}</button>
-        </form>
-        <div class="mfFoot">
-          <span class="mfFootStatus ${isOnline ? 'isOnline' : ''}">${clean(st.gatewayShortLabel || '')}</span>
-          <span>按 Esc 或点抽屉外收起</span>
-        </div>
-      </aside>
-    ` : ''}
-    <button type="button" id="monkeyFloatBtn" class="monkeyFloatBtn ${floatMonkeyOpen ? 'isOpen' : ''}" aria-expanded="${floatMonkeyOpen}" aria-label="问老猴子 · DeepSeek">
-      <span class="mfHoverTip" aria-hidden="true">问老猴子 · DeepSeek</span>
-      <span class="mfRing" aria-hidden="true">
-        <img src="${art.monkey}" alt="老猴子" />
-      </span>
-    </button>
-  `;
-
-  const fab = $('#monkeyFloatBtn');
-  if (fab) {
-    fab.addEventListener('click', () => {
-      if (isFloatingMonkeyLockedOrHidden()) return;
-      floatMonkeyOpen = !floatMonkeyOpen;
-      SFX.play(floatMonkeyOpen ? 'monkeySpeak' : 'tap', { freq: 380 });
-      syncFloatingMonkey();
-      if (floatMonkeyOpen) {
-        $('#mfInput')?.focus({ preventScroll: true });
-      }
-    });
-  }
-
-  if (floatMonkeyOpen && agent) {
-    const logEl = $('#mfLog');
-    if (logEl) logEl.scrollTop = logEl.scrollHeight;
-    const closeDrawer = () => {
-      floatMonkeyOpen = false;
-      SFX.play('tap', { freq: 360 });
-      syncFloatingMonkey();
-    };
-    $('#mfCloseBtn')?.addEventListener('click', closeDrawer);
-    $('#monkeyFloatBackdrop')?.addEventListener('click', closeDrawer);
-    $('#mfClearBtn')?.addEventListener('click', () => {
-      SFX.play('tap', { freq: 340 });
-      agent.clear();
-    });
-    const sendToAgent = text => {
-      if (isFloatingMonkeyLockedOrHidden()) {
-        syncFloatingMonkey();
-        return;
-      }
-      const req = agent.send(text, { source: '卷一老猴子' });
-      if (req.ok) {
-        logAiMonkeyChat(text);
-        SFX.play('monkeySpeak');
-        req.then?.(() => {
-          $('#mfInput')?.focus({ preventScroll: true });
-        });
-      } else if (req.blocked) {
-        syncFloatingMonkey();
-      }
-    };
-    const form = $('#mfForm');
-    const input = $('#mfInput');
-    if (form && input) {
-      form.addEventListener('submit', ev => {
-        ev.preventDefault();
-        const v = input.value.trim();
-        if (!v) return;
-        input.value = '';
-        sendToAgent(v);
-      });
-      input.addEventListener('keydown', ev => {
-        if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
-          ev.preventDefault();
-          form.requestSubmit();
-        }
-      });
-    }
-    root.querySelectorAll('[data-mf-quick]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.mfQuick);
-        const q = agent.QUICK_PROMPTS[idx];
-        if (q) sendToAgent(q);
-      });
-    });
-  }
+  const root=$('#monkeyFloatRoot');
+  if(!root)return;
+  parent.DaoanMonkeyDialog.mount(root,{chapterId:1,locked:isFloatingMonkeyGateLocked,hidden:isFloatingMonkeyHiddenByMeditation,retest:openGateFromScene,onSend:logAiMonkeyChat,context:()=>({chapterId:1,chapterVol:'卷一',chapterTitle:'五洲观澜',countryId:countryId||s.id,countryName:C(countryId||s.id)?.name||'',countryEn:C(countryId||s.id)?.en||'',sceneLabel:scenes[s.scene]?.[1]||''})});
 }
 
-window.GuanlanMonkey = {
-  isOpen: () => floatMonkeyOpen || monkeyGatePopOpen,
-  isGateLocked: () => isFloatingMonkeyGateLocked(),
-  close: () => {
-    if (!floatMonkeyOpen && !monkeyGatePopOpen) return;
-    floatMonkeyOpen = false;
-    monkeyGatePopOpen = false;
-    SFX.play('tap', { freq: 360 });
-    syncFloatingMonkey();
-  },
-  open: () => {
-    if (isFloatingMonkeyLockedOrHidden()) return false;
-    floatMonkeyOpen = true;
-    syncFloatingMonkey();
-    return true;
-  },
-  sync: syncFloatingMonkey
-};
+window.GuanlanMonkey={isOpen:()=>!!parent.DaoanMonkeyDialog.get($('#monkeyFloatRoot'))?.isOpen(),close:()=>parent.DaoanMonkeyDialog.get($('#monkeyFloatRoot'))?.close(),open:()=>{syncFloatingMonkey();return parent.DaoanMonkeyDialog.get($('#monkeyFloatRoot'))?.open();}};
 
-// 订阅宿主共享老猴子 Agent：顶栏/行囊发问、连通状态更新或打坐锁态变更时，卷一悬浮窗即时同步
 const _unsubMonkey = parent.DaoanMonkeyAgent?.subscribe?.((_snap, evt) => {
   if (evt === 'message' || evt === 'clear' || evt === 'lock' || evt === 'blocked' || evt === 'status') {
     syncFloatingMonkey();
@@ -5891,7 +5489,7 @@ const _unsubMonkey = parent.DaoanMonkeyAgent?.subscribe?.((_snap, evt) => {
 window.addEventListener('pagehide', () => { _unsubMonkey?.(); });
 
 // 初始化启动
-if(MEDITATION_PROFILE){s.scene='sit';s.skip=false;document.querySelector('.demoBadge').textContent='卷六 · 个人独立首判 · 教学场景';}
+if(MEDITATION_PROFILE){s.scene='sit';s.skip=false;document.querySelector('.demoBadge').textContent=MEDITATION_PROFILE.tag;}
 if (s.scene === 'proof') resetProof(s.exam || s.id);
 FX.init();
 paint();

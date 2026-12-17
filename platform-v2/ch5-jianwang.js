@@ -1,17 +1,19 @@
 /* Host-owned, account-isolated chapter five adapter (v14: unified gate scroll + ch1-aligned meditation). */
 (function (g) {
-  const BUILD = 'v=14&build=20261216-v14-gate-sit';
+  const localStore=g.DaoanReview?.active?g.DaoanReview.storage:localStorage;
+  const BUILD = 'v=16&build=20261217-gate-three-final';
   let frame, latest, lastStored, conflict = false, demoId = '', demoStep = 1, demoEntryChecked = false, demoReturnLegacy = false, demoReturnArchive = false, pendingStep = null, prevGatePassed = null, prevNoAi = null;
   const subscribers = new Set();
   const auth = () => g.__DAOAN_AUTH__;
   const preview = () => auth()?.mode === 'teacher_preview';
-  const isDemo = () => preview() && !!demoId;
+  const isDemo = () => g.DaoanReview?.active || preview() && !!demoId;
   const legacy = () => new URLSearchParams(location.search).get('legacy') === '1';
   const firstArchive = () => new URLSearchParams(location.search).get('archive') === '3';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const aliases = { gate: 0, qual: 0, '0': 0, meditate: 1, sit: 1, brief: 1, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5 };
 
   function key() {
+    if(g.DaoanReview?.active)return 'daoan.review.ch5:'+demoStep;
     if (isDemo()) return 'daoan.jianwang.teacher-demo.v3:' + encodeURIComponent(auth().teacherSession.account) + ':' + demoId;
     const trial = new URLSearchParams(location.search).get('trial')?.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
     const identity = preview() ? 'preview:' + auth()?.teacherSession?.account + (trial ? ':trial:' + trial : '') : auth()?.studentSession?.account;
@@ -19,7 +21,7 @@
     return (legacy() ? 'daoan.jianwang.platform.v2:' : firstArchive() ? 'daoan.jianwang.platform.v3:' : 'daoan.jianwang.platform.v5:') + encodeURIComponent(identity);
   }
   function read(stage = false) {
-    try { const raw = localStorage.getItem(key()); if (stage) { lastStored = raw; conflict = false; } return JSON.parse(raw) || {}; } catch (_) { return {}; }
+    try { const raw = localStore.getItem(key()); if (stage) { lastStored = raw; conflict = false; } return JSON.parse(raw) || {}; } catch (_) { return {}; }
   }
   function isGatePassed(s = read()) {
     if (!s || typeof s !== 'object') return false;
@@ -41,13 +43,13 @@
     // Legacy keys are an archive, including unfinished drafts. New work uses v5.
     if ((legacy() || firstArchive()) && !isDemo()) return false;
     try {
-      if (conflict || localStorage.getItem(key()) !== lastStored) { conflict = true; return false; }
+      if (conflict || localStore.getItem(key()) !== lastStored) { conflict = true; return false; }
       const old = read();
       if (old.submission && JSON.stringify(saved) !== JSON.stringify(old)) return false;
       // A persisted seal/submission cannot be replaced by an older or edited draft.
       if (old.submission && JSON.stringify(saved.submission) !== JSON.stringify(old.submission)) return false;
       if (old.initialSeal && JSON.stringify(saved.initialSeal) !== JSON.stringify(old.initialSeal)) return false;
-      const raw = JSON.stringify(saved); localStorage.setItem(key(), raw); lastStored = raw;
+      const raw = JSON.stringify(saved); localStore.setItem(key(), raw); lastStored = raw;
       syncProgress(saved); notify(); return true;
     } catch (_) { return false; }
   }
@@ -196,17 +198,20 @@
     reloadDemo(); return true;
   }
   function selectDemo(step) {
+    if(g.DaoanReview?.active){goStep(String(step));return true;}
     if (!isDemo() || !Number.isInteger(step) || step < 0 || step > (legacy() ? 7 : 6)) return false;
-    try { localStorage.removeItem(key()); } catch (_) { return false; }
+    try { localStore.removeItem(key()); } catch (_) { return false; }
     demoStep = step; reloadDemo(); return true;
   }
   function exitDemo() {
+    if(g.DaoanReview?.active){location.assign('student.html');return;}
     if (!isDemo()) return false;
     demoId = '';
     const url = new URL(location.href); url.searchParams.delete('demo'); if (demoReturnLegacy) url.searchParams.set('legacy', '1'); if (demoReturnArchive) url.searchParams.set('archive', '3'); demoReturnLegacy = false; demoReturnArchive = false; history.replaceState(null, '', url);
     reloadDemo(); return true;
   }
   function goStep(id) {
+    if(g.DaoanReview?.active){const n=id==='brief'?1:id==='gate'||id==='qual'?0:Number(id);if(Number.isInteger(n)&&n>=0&&n<=6){demoStep=n;localStore.removeItem(key());reloadDemo();}return;}
     const raw = String(id);
     const target = Object.hasOwn(aliases, raw) ? aliases[raw] : Number(id);
     if (!Number.isInteger(target)) return;
@@ -234,7 +239,7 @@
         : medLocked
           ? '打坐（禁字诀）独立预判中 · 老猴子暂退；朱砂封存初判后开放。'
           : gateLocked
-            ? '尚未通过卷五 5 题资质门槛，老猴子法器处于铜锁状态；补考全对即刻解锁，当前卷五进度完整保留。'
+            ? '尚未通过卷五 5 题资质门槛，老猴子法器处于铜锁状态；补考答对至少3题即刻解锁，当前卷五进度完整保留。'
             : ''
     };
   }
@@ -266,7 +271,7 @@
       if (st.gateLocked) {
         container.innerHTML = `<section class="dcp-monkey-locked" aria-label="老猴子法器铜锁待开">
           <h3>资质未启 · 老猴子铜锁中</h3>
-          <p>尚未通过「卷五 · 鉴往知来」5 题资质门槛，老猴子法器保持铜锁锁定态。不靠 AI 亦可顺畅完成卷五全部五步；随时补考 5 题全对即可即时解锁三端与 Excel 区老猴子，已有预判、盖章、上传图、画布连线与表 13 计算进度 100% 保留。</p>
+          <p>尚未通过「卷五 · 鉴往知来」5 题资质门槛，老猴子法器保持铜锁锁定态。不靠 AI 亦可顺畅完成卷五全部五步；随时补考 至少答对3题即可即时解锁三端与 Excel 区老猴子，已有预判、盖章、上传图、画布连线与表 13 计算进度 100% 保留。</p>
           <p><button type="button" id="faqiCh5RetestBtn" class="dcp-notice-action" data-ch5-retest>去补考资质门槛（解锁老猴子）</button></p>
         </section>`;
         container.querySelector('[data-ch5-retest]')?.addEventListener('click', () => openGateRetest());

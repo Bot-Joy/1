@@ -1584,6 +1584,8 @@ table .btn-primary {
     <div class="side-foot">
       <div>数据隔离：仅访问所授班级</div>
       <a href="student.html?preview=teacher">预览学生视角 ↗</a>
+      <a id="interfaceReviewLink" href="student.html?review=1" hidden>演示检阅 · 全部任务自由切换 ↗</a>
+      <script>if(["localhost","127.0.0.1","[::1]"].includes(location.hostname))document.getElementById("interfaceReviewLink").hidden=false;</script>
       <a href="student.html?preview=teacher&amp;chapter=3">预览卷三 · 照妖辨伪 ↗</a>
       <a href="student.html?preview=teacher&amp;chapter=5">预览卷五 · 数据侦探 ↗</a>
       <button type="button" class="side-logout-btn" onclick="logoutTeacher()">退出登录</button>
@@ -1637,11 +1639,12 @@ table .btn-primary {
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=366bdbac7313"></script>
-<script src="submission-store.js"></script>
+<script src="data.js?v=3dffe956074e"></script>
+<script src="submission-store.js?v=938b45599096"></script>
 <script src="qualification-data.js?v=08354ab8a853"></script>
-<script src="qualification.js?v=38b3e0fe0256"></script>
-<script src="teacher-submissions.js?v=0a54fdbb1e52"></script>
+<script src="qualification.js?v=6155a8f5e11f"></script>
+<script src="ch4-requirements.js?v=62fa937ffb1a"></script>
+<script src="teacher-submissions.js?v=239029cc7620"></script>
 <script>
 const D = window.DAOAN_DATA,
   T = D.teacher;

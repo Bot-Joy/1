@@ -16,7 +16,7 @@
 .ch2-paper h3 { color:#492f20; }
 .ch2-paper p { margin:10px 0; font:14px/1.95 var(--sans); }
 .ch2-stamp { display:inline-block; border:2px solid #9e4232; color:#9e4232; padding:8px; font:20px var(--kaiti); transform:rotate(-7deg); }
-.ch2-route { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:28px 0; }
+.ch2-route { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:28px 0; }
 .ch2-route button { background:none; border:0; border-bottom:1px solid var(--ch2-line); color:var(--ink-2); padding:12px 5px; text-align:left; }
 .ch2-route b { display:block; color:var(--gold); font:25px var(--kaiti); margin-bottom:8px; }
 .ch2-sources, .ch2-persons { display:flex; flex-wrap:wrap; gap:10px; margin:20px 0; }
@@ -145,3 +145,6 @@
 @media(max-width:900px) { .ch2-stage--brief { padding:32px 24px; background-size:cover; } .ch2-stage--brief > .ch2-split { grid-template-columns:1fr; gap:28px; } .ch2-stage--brief > .ch2-split > div { padding:26px; background:linear-gradient(#ecd6b3ed,#ddc095f2); border-block:8px solid #59351f; box-shadow:0 6px 24px #0006; } .ch2-stage--brief .ch2-paper { padding:24px; } }
 @media(max-width:640px) { .ch2-stage--brief { padding:22px 16px; } .ch2-stage--brief .ch2-paper { padding:22px; } .ch2-atlas-head { padding-inline:6px; } .ch2-atlas-hint { display:none; } .ch2-atlas-controls { top:0; left:10px; } .ch2-piece-number { font-size:14px; letter-spacing:0; } .ch2-piece-name { font-size:25px; letter-spacing:0; } .ch2-piece-state { display:none; } .ch2-label-scrim { opacity:.72; } .ch2-map-calibration text { display:none; } .ch2-atlas-role-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:12px 0; } .ch2-atlas-role-list button { display:flex; justify-content:space-between; align-items:center; gap:5px; background:none; border:0; border-bottom:1px solid #a5906144; padding:10px 8px; color:#cbb994; font:12px var(--sans); } .ch2-atlas-role-list button span { font-size:10px; color:#8fa88c; } .ch2-atlas-role-list button[aria-pressed="true"] { background:#3b493044; color:#f4d89b; border-color:#bfa36b; } .ch2-atlas-role-list button:last-child { grid-column:1/-1; } }
 @media(prefers-reduced-motion:reduce) { .ch2-piece.just-linked .ch2-piece-ripple, .ch2-piece.just-linked .ch2-piece-scenery { animation:none; } .ch2-piece-scenery, .ch2-piece-edge, .ch2-map-veil { transition:none; } }
+
+/* Upload page keeps the common dark stage, with no decorative image. */
+.ch2-stage--submit { background:#0b1112; }

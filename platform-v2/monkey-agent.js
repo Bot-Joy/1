@@ -21,8 +21,17 @@
 
   const CHAPTER_QUICK_PROMPTS = {
     1: QUICK_PROMPTS,
+    2: ['如何区分可核事实、待核线索与应排除材料？','五方叙述不一致时，如何交叉核对证据？','生理、心理、行为因素如何区分观察与假设？','如何从人、车、路、管提出有依据的改善方向？'],
+    4: ['望、闻、问、切四诊分别应观察什么？','如何区分静态图像可见信息与必须现场调查的数据？','如何核对规范的名称、版本、条号与适用条件？','怎样让整改处方对应隐患、实施主体与复核指标？'],
     3: CH3_QUICK_PROMPTS
   };
+  const PROFILES={
+    1:{title:'卷一 · 五洲观澜',welcome:'道安天命人，原版 PDF 里看不懂的英文、法文或德文段落，可贴来一起译读；统计口径与查证方法也可随时发问。老朽只助译读与指路，绝不代写答案。',placeholder:'粘贴 PDF 外文原句，或提问统计口径与查证方法…（Enter 发送）'},
+    2:{title:'卷二 · 守望归途 · 兼听取证',welcome:'道安天命人，事故真相须兼听并验。老朽可助你辨别四类线索来源、核对五方证据，梳理机动车驾驶员、骑乘者与行人的生理、心理、行为因素，再思考人、车、路、管的改善方向。不替你认定事故责任，不代写首判或成果；进入独立首判时，老朽暂退封缄。',placeholder:'请教线索验真、五方证据、人因分析或对策依据…（Enter 发送）'},
+    3:{title:'卷三 · 智行合一 · ADAS 智驾调研',welcome:'道安天命人，老朽可助你梳理电动汽车 ADAS 感知—决策—执行架构、对比车企智驾路线、拆解单功能原理与核查参考资料。只助思路与查证，不替你代画导图或泄露门槛答案。',placeholder:'请教 ADAS 架构、车企智驾路线或参考资料核查…（Enter 发送）'},
+    4:{title:'卷四 · 把脉通衢 · 交叉口四诊',welcome:'道安天命人，请在静态交叉口图中望形、闻流、问标、切规。老朽可助你梳理视距、流量配时、标志渠化与规范量化的观察方法，从交叉口类型、交角、标志标线、渠化、控制、视距和照明七方面诊断，说明量化差距及事故诱发机理，形成图文报告，并让整改处方回指诊单。图上看不到的尺寸、流量和规范原文须实查，不可编造。',placeholder:'请教四诊观察、规范核对或整改处方的依据…（Enter 发送）'}
+  };
+  const profile=id=>PROFILES[Number(id)]||PROFILES[1];
 
   const API_INVOKE_URL = '/api/ai/invoke';
   const API_STATUS_URL = '/api/ai/status';
@@ -226,7 +235,7 @@
     if (cachedMessages && cachedStorageKey === k) return cachedMessages;
     cachedStorageKey = k;
     try {
-      const raw = localStorage.getItem(k);
+      const raw = (global.DaoanReview?.active?global.DaoanReview.storage:localStorage).getItem(k);
       const parsed = raw ? JSON.parse(raw) : [];
       cachedMessages = Array.isArray(parsed) ? parsed : [];
     } catch (_) {
@@ -239,7 +248,7 @@
     cachedMessages = msgs;
     cachedStorageKey = getAccountKey();
     try {
-      localStorage.setItem(cachedStorageKey, JSON.stringify(msgs.slice(-60)));
+      (global.DaoanReview?.active?global.DaoanReview.storage:localStorage).setItem(cachedStorageKey, JSON.stringify(msgs.slice(-60)));
     } catch (_) {}
   }
 
@@ -287,12 +296,12 @@
       const chId = getGateChapterId();
       if ([2,4,6].includes(chId)) return '本关门槛资质尚未通过：完成5道单选题，答对至少3题后启用AI协同。';
       if (chId === 5) {
-        return '资质未启 · 尚未通过卷五入关 5 题资质门槛，老猴子法器处于铜锁状态；不靠 AI 亦可继续探案，随时补考全对即可即时解锁。';
+        return '资质未启 · 尚未通过卷五入关 5 题资质门槛，老猴子法器处于铜锁状态；不靠 AI 亦可继续探案，随时补考答对至少3题即可即时解锁。';
       }
       if (chId === 3) {
-        return '资质未启 · 尚未通过卷三 5 题 ADAS 资质门槛，老猴子法器（DeepSeek）处于铜锁状态；不靠 AI 亦可先上传思维导图与参考资料，随时补考全对即可即时解锁。';
+        return '资质未启 · 尚未通过卷三 5 题 ADAS 资质门槛，老猴子法器（DeepSeek）处于铜锁状态；不靠 AI 亦可先上传思维导图与参考资料，随时补考答对至少3题即可即时解锁。';
       }
-      return '资质未启 · 尚未通过卷一入关 5 题资质门槛，老猴子法器（DeepSeek）处于铜锁状态；不靠 AI 亦可继续做题，随时补考全对即可即时解锁。';
+      return '资质未启 · 尚未通过卷一入关 5 题资质门槛，老猴子法器（DeepSeek）处于铜锁状态；不靠 AI 亦可继续做题，随时补考答对至少3题即可即时解锁。';
     }
     return '';
   }
@@ -395,6 +404,12 @@
 
   function generateOfflineReply(userText, ctx) {
     const raw = String(userText || '').trim();
+    const chapterId=Number(ctx?.chapterId);
+    if([2,4].includes(chapterId)){
+      if(/代写|直接给答案|做完|主责是谁|判定责任/.test(raw))return '道安天命人，老朽只助你梳理观察与核证步骤，不代写作业或判定事故责任。请先写下自己的判断，再指出支持它的资料和仍待核实之处。';
+      if(chapterId===2)return '道安天命人，可按“来源—原话或观察—可支持的判断—待核问题”整理线索。比较五方叙述时，用可核事实交叉印证，不能把叙述直接当成责任结论。分析生理、心理与行为因素时，分别注明观察还是假设；对策再回指相应证据，并说明由谁实施、如何检验。';
+      return '道安天命人，先把问题回指图钉诊单：望查几何与视距，闻核流量与配时，问辨标志渠化，切验规范与量化依据。静态图像只能支持可见观察；尺寸、时段流量和规范原文需要另行查证。整改处方写清对应隐患、实施主体和复核办法，缺项明确标待核。';
+    }
     const isCh3 = Number(ctx?.chapterId) === 3 || ctx?.chapterVol === '卷三';
     if (isCh3) {
       if (/(直接帮我写|代写|帮我画好|帮我做完|直接给答案|告诉我答案)/i.test(raw)) {
@@ -473,7 +488,7 @@
 
     if (/30\s*天|30\s*日|死亡口径|每\s*10\s*万|每十万|口径.*理解|定义/.test(raw)) {
       return [
-        '这两项正是跨国交通安全对比最核心的两把尺子，老朽给你拆明白：',
+        '这两项正是跨国交通安答对至少3题比最核心的两把尺子，老朽给你拆明白：',
         '',
         '1. **30 天死亡口径（30-day definition）**：指道路交通事故发生后 30 日内因该事故受伤导致死亡的人员均计入死亡人数，这是国际交通论坛（ITF）与世卫组织（WHO）的统一协调标准。',
         '2. **每 10 万人口死亡率（Fatalities per 100,000 inhabitants）**：公式为 `全年死亡人数 ÷ 总人口数 × 100,000`，消除人口体量差异后方可公平比较各国居民人均道路致死风险。',
@@ -774,6 +789,7 @@
   }
 
   global.DaoanMonkeyAgent = {
+    profile,
     version: '2.2.0',
     QUICK_PROMPTS,
     CHAPTER_QUICK_PROMPTS,

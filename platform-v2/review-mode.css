@@ -1,0 +1,14 @@
+.review-console{position:fixed;right:16px;bottom:16px;z-index:15000;width:min(380px,calc(100vw - 24px));font:13px/1.6 "Microsoft YaHei",sans-serif;color:#f2e5ca;filter:drop-shadow(0 8px 22px #0009)}
+.review-toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:10px 14px;background:#282116;border:1px solid #b78e4b;color:#f2d49c;font:inherit;cursor:pointer;text-align:left}
+.review-toggle span{font-size:12px;color:#c5b394}
+#reviewPanel{padding:16px;background:#121512f5;border:1px solid #8a6b3b;border-top:0;max-height:calc(100dvh - 100px);overflow:auto}
+#reviewPanel[hidden]{display:none}
+#reviewPanel strong{font-size:17px;font-family:serif;color:#f2d49c}
+#reviewPanel p{margin:8px 0 14px;color:#b9b09e;font-size:12px}
+#reviewPanel label{display:block;margin:10px 0;color:#e0d1b6}
+#reviewPanel select{display:block;width:100%;margin-top:5px;padding:8px;background:#1a1e19;border:1px solid #716044;color:#f6ead3;font:inherit;min-width:0}
+.review-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+.review-actions button,.review-actions a{padding:7px 10px;background:#2c2317;color:#f2d49c;border:1px solid #80613d;cursor:pointer;font:inherit;text-decoration:none}
+.review-actions button:first-child{background:#713329;border-color:#ad6d54}
+.review-console :focus-visible{outline:2px solid #f2d49c;outline-offset:3px}
+@media(max-width:600px){.review-console{right:12px;bottom:12px}#reviewPanel{max-height:calc(100dvh - 120px)}}

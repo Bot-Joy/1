@@ -64,7 +64,7 @@ window.JW5Views = ({ state, data, C, esc, btn, field, header, monkey, advance, c
               ? '已通过教师演示快捷通道启用本关资质，顶栏「法器」、随身行囊「法器」与卷五 Excel 区老猴子已同步启封。'
               : g.legacyCompat
                 ? '已平滑兼容你的既有探案存档，顶栏「法器」、随身行囊「法器」与卷五 Excel 区老猴子保持启封状态。'
-                : `全部 ${questions.length} 道事故统计分析基础真题均已核验通过！顶栏「法器」、随身行囊「法器」与卷五 Excel 区老猴子已同步解锁。`}</p>
+                : `本次答对 ${g.lastScore ?? questions.length} / ${questions.length} 题，已达到3题通过要求。顶栏「法器」、随身行囊「法器」与卷五 Excel 区老猴子已同步解锁。`}</p>
             <p class="gsUnlockSub gateUnlockSub">${returnStep
               ? `你先前的案前预判、验卷盖章、上传图、画布连线与表 13 计算进度均完整保留，点击下方按钮即可无缝返回「${esc(returnLabel)}」继续；第一步案前打坐期间禁字诀仍严格封缄。`
               : '提醒：老猴子可在第二步盖章原表与第四步表 13 解锁后的 Excel 制图区随时助你避坑选区与双轴作图；第一步「一 · 案前预判（打坐）」开启禁字诀期间仍严格封缄，封签后即时恢复。'}</p>
@@ -154,7 +154,7 @@ window.JW5Views = ({ state, data, C, esc, btn, field, header, monkey, advance, c
         </div>
       ` : (isRetestReturn ? `
         <div class="gsAnnotation isRetest gateRetestBanner" role="status" aria-live="polite">
-          <div class="gsAnnotationText">正在从「<strong>${esc(returnLabel)}</strong>」补考资质门槛 · 已有预判、盖章、上传图与推论完整保留，全对即刻解锁老猴子。</div>
+          <div class="gsAnnotationText">正在从「<strong>${esc(returnLabel)}</strong>」补考资质门槛 · 已有预判、盖章、上传图与推论完整保留，答对至少3题即刻解锁老猴子。</div>
         </div>
       ` : '')}
 
@@ -180,7 +180,7 @@ window.JW5Views = ({ state, data, C, esc, btn, field, header, monkey, advance, c
 
       <footer class="gsFoot gateFoot">
         <button type="button" class="gsSecondaryBtn gateSecBtn" data-act="gatePrev" ${safeIdx === 0 ? 'disabled' : ''}>← 上一题</button>
-        <span class="gsProgressNote gateProgressNote">已答 ${answeredCount} / ${questions.length} 题<span class="gsProgressSub">${showDualActions ? '不靠 AI 亦可独立完成全卷' : '全对即启老猴子法器'}</span></span>
+        <span class="gsProgressNote gateProgressNote">已答 ${answeredCount} / ${questions.length} 题<span class="gsProgressSub">${showDualActions ? '不靠 AI 亦可独立完成全卷' : '答对至少3题即启老猴子法器'}</span></span>
         <div class="gsFootRight gateFootRight">
           ${safeIdx < questions.length - 1 ? `<button type="button" class="${(allAnswered || showDualActions) ? 'gsSecondaryBtn gateSecBtn' : 'gsPrimaryBtn gateNextBtn'}" data-act="gateNext" ${!picked && !allAnswered ? 'disabled' : ''}><span>下一题</span><span class="gsBtnArrow" aria-hidden="true">→</span></button>` : ''}
           ${(!showDualActions && (safeIdx === questions.length - 1 || allAnswered)) ? `<button type="button" id="gateSubmitBtn" class="gsPrimaryBtn gateSubmitBtn ${allAnswered ? 'armed' : 'dormant'}" data-act="gateSubmit" ${allAnswered ? '' : 'disabled'}><span class="gsBtnSeal" aria-hidden="true">呈</span><span>呈验五题 · 唤醒老猴子</span><span class="gsBtnArrow" aria-hidden="true">→</span></button>` : ''}

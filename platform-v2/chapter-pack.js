@@ -170,7 +170,7 @@
       }
     }
     function setNoAiLock(value) {
-      locked = !!value;
+      locked = !global.DaoanReview?.active && !!value;
       syncFaqiLockUi();
       if (locked && activeTool === 'faqi') { closeTool(); notice('打坐静思中 · AI 暂退'); }
       if (!locked) {
@@ -179,7 +179,7 @@
       }
     }
     function setGateLock(value, options = {}) {
-      gateLocked = !!value;
+      gateLocked = !global.DaoanReview?.active && !!value;
       if (typeof options === 'string') {
         gateMessage = options;
         gateActionLabel = '';
@@ -207,6 +207,7 @@
       }
     }
     function update(next = {}) {
+      if(global.DaoanReview?.active&&next.steps)next={...next,steps:next.steps.map(step=>({...step,disabled:false}))};
       Object.assign(config, next);
       find('.dcp-chapter-title').textContent = config.title || '';
       currentLabel.textContent = next.sceneLabel || config.steps?.find(s => s.id === config.currentStep)?.label || '';

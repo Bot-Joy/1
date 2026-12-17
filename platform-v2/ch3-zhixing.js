@@ -1,6 +1,7 @@
 /* Chapter 3 · 智行合一 adapter (v6: 4-act ADAS mindmap upload + 5-question gate-quiz-bank + global Old Monkey DeepSeek). */
 (function (global) {
   'use strict';
+  const localStore=global.DaoanReview?.active?global.DaoanReview.storage:localStorage;
 
   const aliases = {
     brief: 'intro',
@@ -43,7 +44,7 @@
 
   function read(forStage = false) {
     try {
-      const raw = localStorage.getItem(key());
+      const raw = localStore.getItem(key());
       if (forStage) {
         lastStored = raw;
         stale = false;
@@ -57,12 +58,12 @@
   function persist(saved, closing = false) {
     const raw = JSON.stringify(saved);
     try {
-      if (lastStored !== localStorage.getItem(key())) {
+      if (lastStored !== localStore.getItem(key())) {
         stale = true;
         if (!closing) refresh();
         return false;
       }
-      localStorage.setItem(key(), raw);
+      localStore.setItem(key(), raw);
       lastStored = raw;
       memory = null;
       syncProgress(saved);
@@ -231,7 +232,7 @@
       frame = document.createElement('iframe');
       frame.id = 'zhixingStage';
       frame.title = '卷三 · 智行合一 · 电动汽车 ADAS 思维导图呈卷';
-      frame.src = 'ch3-zhixing/index.html?v=12';
+      frame.src = 'ch3-zhixing/index.html?v=416c43b1d3d6';
       frame.addEventListener('load', () => {
         const p = global.DaoanChapterPack.getState();
         pause(!p.active || p.curtainOpen || !!p.activeTool);
@@ -304,7 +305,7 @@
     clearTimeout(reloadTimer);
     if (frame?.isConnected) {
       reloadTimer = setTimeout(() => {
-        if (frame.isConnected && frame.contentWindow?.ZhixingStage && lastStored !== localStorage.getItem(key())) {
+        if (frame.isConnected && frame.contentWindow?.ZhixingStage && lastStored !== localStore.getItem(key())) {
           frame.contentWindow.location.reload();
         }
       }, changed ? 0 : 250);

@@ -3,6 +3,7 @@
   'use strict';
   const DB_NAME = 'daoan-coursework-v1';
   let connection;
+  const reviewDrafts=new Map();
   const listeners = new Set();
   const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('daoan-coursework') : null;
   const changed = () => listeners.forEach(fn => fn());
@@ -42,6 +43,7 @@
   };
   const draftId = (chapterId = 2) => Object.values(identity(chapterId)).join(':');
   async function submit(record) {
+    if(global.DaoanReview?.active)throw new Error('演示检阅不提交学生成果');
     if (global.__DAOAN_AUTH__?.mode === 'teacher_preview') throw new Error('教师备课预览不能提交学生成果');
     const processOnly = [4,6].includes(record.chapterId) && record.submissionKind === 'chapter-process';
     if (!Array.isArray(record.files) || (!processOnly && !record.files.length) || !record.files.every(f => f.blob instanceof Blob)) throw new Error('请选择实际成果文件');
@@ -62,9 +64,9 @@
   }
   global.DaoanSubmissions = {
     identity, draftId, submit, markViewed,
-    getDraft: (chapterId = 2) => transaction('drafts', 'readonly', s => s.get(draftId(chapterId))),
-    putDraft: (data, chapterId = 2) => transaction('drafts', 'readwrite', s => s.put({ id: draftId(chapterId), data })),
-    list: () => transaction('submissions', 'readonly', s => s.getAll()),
+    getDraft: (chapterId = 2) => global.DaoanReview?.active ? Promise.resolve(structuredClone(reviewDrafts.get(chapterId))) : transaction('drafts', 'readonly', s => s.get(draftId(chapterId))),
+    putDraft: (data, chapterId = 2) => global.DaoanReview?.active ? Promise.resolve(reviewDrafts.set(chapterId,{id:draftId(chapterId),data:structuredClone(data)})) : transaction('drafts', 'readwrite', s => s.put({ id: draftId(chapterId), data })),
+    list: () => global.DaoanReview?.active ? Promise.resolve([]) : transaction('submissions', 'readonly', s => s.getAll()),
     subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); },
     size: n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB',
     escape: v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))

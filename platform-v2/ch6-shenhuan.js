@@ -1,6 +1,7 @@
 /* Individual highway audit. Role dialogue is an explicitly offline teaching script. */
 (function(global){
   'use strict';
+  const localStore=global.DaoanReview?.active?global.DaoanReview.storage:localStorage;
   const store=global.DaoanSubmissions,esc=store.escape,latestPack=global.DAOAN_CH6_DATA;
   let pack=latestPack;
   const STEPS=[['brief','入章 · 审计令'],['qual','门槛 · 资质测试'],['meditate','一 · 打坐首判'],['evidence','二 · 四色取证'],['standards','三 · 查规核验'],['hearing','四 · 三方听证'],['verdict','五 · 四档裁决'],['soul','终 · 铸安魂']];
@@ -8,7 +9,7 @@
   let game=fresh(),loaded=false,loadError='',saving=false,queue=Promise.resolve(),frame=null,frameReady=false,timer=null,paused=false;
   const chapter=()=>global.getChapter(6),preview=()=>global.__DAOAN_AUTH__?.mode==='teacher_preview';
   // Local design review uses a separate, in-memory scene; it never changes student records.
-  const inspecting=new URLSearchParams(location.search).get('inspect')==='1'&&(['localhost','127.0.0.1','[::1]'].includes(location.hostname)||preview());
+  const inspecting=global.DaoanReview?.active||new URLSearchParams(location.search).get('inspect')==='1'&&(['localhost','127.0.0.1','[::1]'].includes(location.hostname)||preview());
   let inspectReceipt=false;
   const writable=()=>loaded&&!loadError&&!saving&&!game.submittedId;
   const clockKey=()=> 'daoan.ch6.lock:'+store.draftId(6);
@@ -32,16 +33,16 @@
   };
   const hearingsReady=()=>pack.rounds.every(r=>game.hearings.some(h=>h.id===r.id));
   const verdictsReady=()=>pack.measures.every(m=>game.verdicts[m.id]?.band&&game.verdicts[m.id]?.reason?.trim())&&(!pack.auditElements||pack.measures.every(m=>pack.auditElements.some(a=>a.id===game.verdicts[m.id]?.category))&&new Set(pack.measures.map(m=>game.verdicts[m.id]?.category)).size===pack.measures.length);
-  const button=(label,action,primary=false,disabled=false)=>`<button type="button" class="${primary?'brush-gold-cta':'brush-ink-btn'}" onclick="DaoanCh6.${action}" ${disabled?'disabled':''}>${label}</button>`;
+  const button=(label,action,primary=false,disabled=false)=>`<button type="button" class="${primary?'brush-gold-cta chapter-action-primary':'brush-ink-btn chapter-action-secondary'}" onclick="DaoanCh6.${action}" ${disabled?'disabled':''}>${label}</button>`;
   const note=text=>`<p class="ch6-note">${text}</p>`;
   const actions=html=>`<div class="ch6-actions">${html}</div>`;
   function questionPrompt(id){const q=questionById(id);if(!q)return '';return `<section class="ch6-integrated-question" data-question="${esc(id)}"><div class="ch6-question-kicker">随关问题 · ${esc(q.source)}</div><h4>${esc(q.text)}</h4>${field('我的个人分析',game.chainAnswers?.[id]||'',`DaoanCh6.setChainAnswer('${id}',this.value)`,'结合本关材料回答；证据不足时明确写出待补项。')}</section>`;}
-  function field(label,value,oninput,placeholder='写下你的判断与依据。',readonly=false){return `<label class="ch6-field"><span>${label}</span><textarea class="ink-textarea" maxlength="6000" oninput="${oninput}" placeholder="${esc(placeholder)}" ${readonly?'readonly':''}>${esc(value)}</textarea></label>`;}
+  function field(label,value,oninput,placeholder='写下你的判断与依据。',readonly=false){return `<label class="ch6-field"><span>${label}</span><textarea class="ink-textarea" maxlength="6000" oninput="${oninput}" placeholder="${esc(placeholder)}" ${readonly||game.submittedId?'readonly':''}>${esc(value)}</textarea></label>`;}
   function event(kind,detail){game.history.push({kind,detail,time:new Date().toISOString()});}
   function remember(){
-    if(!loaded||inspecting)return Promise.resolve();
+    if(!loaded||inspecting||game.submittedId)return Promise.resolve();
     const snapshot=structuredClone(game);delete snapshot.submission;
-    try{localStorage.setItem(clockKey(),JSON.stringify({materialVersion:game.materialVersion,accepted:game.accepted,meditation:game.meditation,solemn:game.solemn,step:game.step}));}catch{global.toast('封缄标记未写入','本页仍保留记录，请确认浏览器存储空间后再刷新。');}
+    try{localStore.setItem(clockKey(),JSON.stringify({materialVersion:game.materialVersion,accepted:game.accepted,meditation:game.meditation,solemn:game.solemn,step:game.step}));}catch{global.toast('封缄标记未写入','本页仍保留记录，请确认浏览器存储空间后再刷新。');}
     const write=queue.catch(()=>{}).then(()=>store.putDraft(snapshot,6));queue=write;
     write.catch(()=>global.toast('草稿尚未保存','记录保留在当前页面，请检查浏览器存储后重试。'));
     return write;
@@ -74,7 +75,7 @@
   function canOpen(step){
     if(inspecting)return STEPS.some(s=>s[0]===step);
     if(step==='qual')return true;
-    if(game.submittedId)return step==='soul';
+    if(game.submittedId)return STEPS.some(s=>s[0]===step);
     if(step==='brief')return true;
     if(!game.accepted)return false;
     if(step==='meditate')return true;
@@ -98,14 +99,14 @@
     try{
       const saved=await store.getDraft(6);if(saved?.data)game={...fresh(),...saved.data};
       const records=(await store.list()).filter(r=>r.chapterId===6&&r.courseId===who.courseId&&r.classId===who.classId&&r.studentId===who.studentId).sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt));
-      if(records[0]){pack=records[0].process?.materialSnapshot||(records[0].packageVersion===latestPack.version?latestPack:global.DAOAN_CH6_LEGACY_DATA);game={...game,...records[0].process,submittedId:records[0].id,submittedAt:records[0].submittedAt,submission:records[0],step:'soul'};}
+      if(records[0]){pack=records[0].process?.materialSnapshot||(records[0].packageVersion===latestPack.version?latestPack:global.DAOAN_CH6_LEGACY_DATA);game={...game,...structuredClone(records[0].process),submittedId:records[0].id,submittedAt:records[0].submittedAt,submission:records[0],step:'soul'};}
       else{
         if(saved?.data&&saved.data.materialVersion!==latestPack.version){
           const old=structuredClone(saved.data),previous=old.previousDrafts||[];delete old.previousDrafts;
           game={...fresh(),previousDrafts:[...previous,{savedAt:new Date().toISOString(),materialVersion:old.materialVersion||'huacun-demo-1',data:old,materials:global.DAOAN_CH6_LEGACY_DATA}]};
           migrated=true;
         }
-        const mirror=JSON.parse(localStorage.getItem(clockKey())||'null');
+        const mirror=JSON.parse(localStore.getItem(clockKey())||'null');
         if(!saved?.data&&mirror&&mirror.materialVersion!==latestPack.version){game.previousDrafts.push({savedAt:new Date().toISOString(),materialVersion:mirror.materialVersion||'huacun-demo-1',data:mirror,materials:global.DAOAN_CH6_LEGACY_DATA});migrated=true;}
         if(!migrated&&mirror?.materialVersion===latestPack.version){if(mirror.accepted)game.accepted=true;if(mirror.meditation?.started&&!game.meditation.sealed)game.meditation=mirror.meditation;if(mirror.solemn?.started&&!game.solemn.completed)game.solemn=mirror.solemn;if(mirror.step==='soul'||mirror.step==='solemn')game.step=mirror.step;}
       }
@@ -154,17 +155,18 @@
   function renderProject(){
     if(!loaded)return;
     const requested=global.state.projTab;
-    const step=game.submittedId||inspectReceipt?(requested==='qual'?'qual':'soul'):lockedStep()||(canOpen(requested)?requested:!global.DaoanQualification.passed(6)&&requested!=='brief'?'qual':canOpen(game.step)?game.step:'brief');
+    const step=inspectReceipt?'soul':game.submittedId?(canOpen(requested)?requested:'soul'):lockedStep()||(canOpen(requested)?requested:!global.DaoanQualification.passed(6)&&requested!=='brief'?'qual':canOpen(game.step)?game.step:'brief');
     game.step=step;global.state.projTab=step;syncProgress();
     document.getElementById('projMuralBg').style.backgroundImage=`url('${chapter().scrollImg}')`;
     document.getElementById('projVolSeal').textContent='卷六';document.getElementById('projTitle').textContent='审患护安 · 华村立交审计';
     document.getElementById('projMeta').textContent=`${global.D.course.className} · ${global.D.student.name} · 个人独立审计 · ${pack.source?'华村立交案例材料已载入':'历史演示资料'}`;
     document.getElementById('projSubtabs').innerHTML=STEPS.map(([id,label])=>`<button type="button" class="sub-btn ${step===id?'active':''}" data-sub="${id}" onclick="DaoanCh6.go('${id}')" ${!canOpen(id)||!!lockedStep()&&lockedStep()!==id?'disabled':''}>${label}</button>`).join('');
     const body=document.getElementById('projBody');
-    if(step==='meditate'&&!game.submittedId&&!inspectReceipt){
-      if(!frame){frame=document.createElement('iframe');frame.id='ch6MeditationStage';frame.title='卷六个人首判 · 卷一雪夜打坐舞台';frame.className='ch6-meditation-frame';frame.src='ch1-guanlan/index.html?v=20261217-merge';frame.addEventListener('load',()=>{frameReady=true;const p=global.DaoanChapterPack.getState();pause(!!p.curtainOpen||!!p.activeTool);});}
+    if(step==='meditate'&&!inspectReceipt){
+      if(!frame){frame=global.DaoanMeditationStage.create(6);frame.addEventListener('load',()=>{frameReady=true;const p=global.DaoanChapterPack.getState();pause(!!p.curtainOpen||!!p.activeTool);});}
       if(frame.parentElement!==body)body.replaceChildren(frame);
-    }else{if(frame?.isConnected){frame.remove();frame=null;frameReady=false;}body.innerHTML=`<div class="ch6-stage ch6-stage--${step}${game.submittedId||inspectReceipt?' ch6-stage--completed':step==='soul'&&!game.solemn.completed?' ch6-stage--solemn':''}">${loadError?note(esc(loadError)):(game.submittedId||inspectReceipt)&&step!=='qual'?receipt():({brief,qual:()=>global.DaoanQualification.render(6),evidence,standards,hearing,verdict,soul})[step]()}</div>`;}
+    }else{if(frame?.isConnected){frame.remove();frame=null;frameReady=false;}body.innerHTML=`<div class="ch6-stage ch6-stage--${step}${(game.submittedId||inspectReceipt)&&step==='soul'?' ch6-stage--completed':step==='soul'&&!game.solemn.completed?' ch6-stage--solemn':''}">${loadError?note(esc(loadError)):(game.submittedId||inspectReceipt)&&step==='soul'?receipt():({brief,qual:()=>global.DaoanQualification.render(6),evidence,standards,hearing,verdict,soul})[step]()}</div>`;}
+    if(game.submittedId&&step!=='qual'&&step!=='soul')applyReadonlyReview(body);
     if(inspecting){
       body.querySelector('.ch6-inspection-bar')?.remove();
       body.insertAdjacentHTML('afterbegin',`<div class="ch6-inspection-bar"><div><strong>界面检阅模式</strong><span>所有步骤可自由切换；本页操作不写入学生记录，不能完成关卡。</span></div><div><button type="button" onclick="DaoanCh6.inspectCompletion()">查看完成页</button><a href="student.html?chapter=6">退出检阅</a></div></div>`);
@@ -174,6 +176,27 @@
     const shell=global.DaoanChapterPack.getState();
     pause(!shell.active||!!shell.curtainOpen||!!shell.activeTool);
     startTicker();
+  }
+  function applyReadonlyReview(body){
+    body.querySelectorAll('textarea').forEach(el=>{el.readOnly=true;});
+    body.querySelectorAll('input,select').forEach(el=>{el.disabled=true;});
+    body.querySelectorAll('[draggable]').forEach(el=>{el.draggable=false;});
+    body.querySelectorAll('button[onclick]').forEach(el=>{
+      const action=el.getAttribute('onclick');
+      if(/^DaoanCh6\.(go|selectPacket|selectRound|selectMeasure|openCertification|home|downloadPreviousDrafts)\(/.test(action)){
+        const target=action.match(/^DaoanCh6\.go\('([^']+)'/);
+        if(target)el.disabled=!canOpen(target[1]);
+      }else el.disabled=true;
+    });
+    if(!body.querySelector('#ch6MeditationStage'))body.insertAdjacentHTML('afterbegin','<p class="ch6-archive" role="status">已封存记录 · 只读回看，原答与原提交保持不变。</p>');
+  }
+  function continueAfterQualification(){
+    if(!loaded||saving||loadError){global.toast('卷六案卷暂不可用',loadError||'请稍候再继续。');return;}
+    if(!global.DaoanQualification.passed(6)&&!inspecting){go('qual');return;}
+    if(game.submittedId){go('meditate');return;}
+    if(!game.accepted){global.DaoanCh6.accept();return;}
+    const lock=lockedStep();
+    go(lock||(game.meditation.sealed?'evidence':'meditate'));
   }
   function startTicker(){
     clearInterval(timer);
@@ -192,7 +215,7 @@
     if(game.solemn.started&&!game.solemn.completed){if(paused&&!game.solemn.pausedAt)game.solemn.pausedAt=Date.now();if(!paused&&game.solemn.pausedAt){game.solemn.started+=Date.now()-game.solemn.pausedAt;game.solemn.pausedAt=null;}remember();}
   }
   const meditationHost={
-    loadForStage:()=>({...structuredClone(game.meditation),v:3,scene:'sit',skip:false}),
+    loadForStage:()=>({...structuredClone(game.meditation),started:game.meditation.started||(game.meditation.sealed?game.meditation.sealed:null),v:3,scene:'sit',skip:false}),
     owner:()=>({name:global.D.student.name,className:global.D.course.className}),
     persist(saved){
       if(!writable()||game.meditation.sealed)return true;
@@ -203,7 +226,7 @@
     receive(){syncProgress();global.updateChrome();},
     next(){if(game.meditation.sealed)go('evidence');}
   };
-  function getMeditationProfile(){return {tag:'卷六 · 个人独立审计首判',questions:[{key:'what',label:'一 · 哪类路段或设施应优先排查？',placeholder:'结合华村立交事故背景，对K、F、G、L、I匝道提出个人排查优先级，并标明证据局限。'},{key:'why',label:'二 · 你的判断依据是什么？',placeholder:'区分作业背景、个人推断与尚待调查的现场资料。'},{key:'reason',label:'三 · 还缺哪些证据？',placeholder:'写下具体路段、预置街景、图纸、交通组成、事故台账与规范等待查内容。'}]};}
+  function getMeditationProfile(){return {tag:'卷六 · 个人独立审计首判',nextLabel:'步入个人四色取证',sealedNote:'独立首判已封签，可前往四色取证',questions:[{key:'what',label:'一 · 哪类路段或设施应优先排查？',placeholder:'结合华村立交事故背景，对K、F、G、L、I匝道提出个人排查优先级，并标明证据局限。'},{key:'why',label:'二 · 你的判断依据是什么？',placeholder:'区分作业背景、个人推断与尚待调查的现场资料。'},{key:'reason',label:'三 · 还缺哪些证据？',placeholder:'写下具体路段、预置街景、图纸、交通组成、事故台账与规范等待查内容。'}]};}
   function updateButtons(){
     document.querySelectorAll('.ch6-stage button[onclick]').forEach(b=>{
       const target=b.getAttribute('onclick').match(/^DaoanCh6\.go\('([^']+)'\)/)?.[1];
@@ -222,21 +245,21 @@
     try{await queue.catch(()=>{});await store.submit(record);game.submittedId=record.id;game.submittedAt=record.submittedAt;game.submission=record;saving=false;syncProgress();remember();renderProject();global.toast('个人裁决已封存','本关已完成，可查看回顾与摘箍进度。');}
     catch{saving=false;updateButtons();global.toast('裁决尚未封存','记录仍保留在本页，请检查浏览器存储后重试。');}
   }
-  global.DaoanCh6={STEPS,init,go,renderProject,meditationHost,getMeditationProfile,pause,getState:()=>structuredClone(game),
+  global.DaoanCh6={STEPS,init,go,continueAfterQualification,renderProject,meditationHost,getMeditationProfile,pause,getState:()=>structuredClone(game),
     isInspecting:()=>inspecting,
     inspectCompletion(){if(!inspecting)return;inspectReceipt=true;global.state.projTab='soul';renderProject();},
     accept(){if(!writable())return;if(!global.DaoanQualification.passed(6)&&!inspecting){go('qual');return;}if(global.state.noAiActive&&!global.state.noAiMode.startsWith('ch6_')){global.toast('另一独立环节尚未完成','请先完成当前打坐封签。');return;}game.accepted=true;event('accepted','个人审计令');remember();go('meditate');},
-    selectPacket(id){if(!writable()||!canOpen('evidence')||!pack.packets.some(p=>p.id===id))return;game.packet=id;remember();renderProject();},
+    selectPacket(id){if((!writable()&&!game.submittedId)||!canOpen('evidence')||!pack.packets.some(p=>p.id===id))return;game.packet=id;remember();renderProject();},
     toggleCard(id,card,on){if(!writable()||!canOpen('evidence')||!pack.packets.find(p=>p.id===id)?.cards.some(c=>c.id===card))return;const value=game.evidence[id]??={cards:[],note:''};value.cards=on?[...new Set([...value.cards,card])]:value.cards.filter(c=>c!==card);delete value.savedAt;remember();},
     setEvidence(id,value){if(!writable()||!canOpen('evidence'))return;game.evidence[id]??={cards:[],note:''};game.evidence[id].note=value;delete game.evidence[id].savedAt;remember();},
     setChainAnswer(id,value){if(!writable()||!questionAllowed(id))return;game.chainAnswers??={};game.chainAnswers[id]=value;remember();updateButtons();},
     saveEvidence(id){if(!writable()||!canOpen('evidence'))return;const value=game.evidence[id];if(!value?.cards.length){global.toast('取证记录待补','选择至少一份材料后再封存本卷。');return;}value.savedAt=new Date().toISOString();event('evidence-saved',{packet:id,...structuredClone(value)});remember();renderProject();global.playSfx('playSeal');},
     saveCitation(){if(!writable()||!canOpen('standards')||!answersReady(['p3','e1','e3']))return;game.citations.push({id:'external-'+crypto.randomUUID(),title:'学习通国标查询 · 本人确认',source:'外部学习通国标查询智能体',version:'规范版本由学生在外部核对',number:'条号与原文由学生在外部核对',text:'学生确认已在外部学习通完成查询，本平台仅记录学习进度，不读取或核实外部操作与答复。',query:'',studyMode:'external-xuexitong',selfReported:true,isPlaceholder:true,savedAt:new Date().toISOString()});event('external-study-confirmed','本人确认在外部学习通使用国标查询智能体');syncProgress();remember();renderProject();},
-    selectRound(i){if(!writable()||!canOpen('hearing')||!pack.rounds[i])return;game.hearingDrafts[game.hearingIndex]=structuredClone(game.hearingDraft);game.hearingIndex=i;game.hearingDraft=structuredClone(game.hearingDrafts[i]||{claim:'',evidence:'',clause:''});remember();renderProject();},
+    selectRound(i){if((!writable()&&!game.submittedId)||!canOpen('hearing')||!pack.rounds[i])return;if(!game.submittedId)game.hearingDrafts[game.hearingIndex]=structuredClone(game.hearingDraft);game.hearingIndex=i;game.hearingDraft=structuredClone(game.hearingDrafts[i]||{claim:'',evidence:'',clause:''});remember();renderProject();},
     setHearing(key,v){if(!writable()||!canOpen('hearing')||!['claim','evidence','clause'].includes(key))return;game.hearingDraft[key]=v;remember();},
     saveHearing(){if(!writable()||!canOpen('hearing'))return;const r=pack.rounds[game.hearingIndex],qid={design:'e2',public:'m4'}[r.id],answer=game.chainAnswers?.[qid]?.trim();if(!answer)return;if(game.hearings.some(h=>h.id===r.id))return;game.hearings.push({...r,claim:answer,evidence:Object.values(game.evidence).flatMap(e=>e.cards||[]).join(' / '),clause:game.citations.map(c=>c.id).join(' / '),savedAt:new Date().toISOString()});event('hearing-saved',r.id);remember();renderProject();},
     startSolemn(){if(!writable()||game.step!=='soul'||!canOpen('soul')||game.solemn.started||game.solemn.completed)return;game.solemn.started=Date.now();event('solemn-started','铸安魂 · 30秒');syncProgress();remember();renderProject();},
-    selectMeasure(id){if(!writable()||!canOpen('verdict')||!pack.measures.some(m=>m.id===id))return;game.selectedMeasure=id;remember();renderProject();},
+    selectMeasure(id){if((!writable()&&!game.submittedId)||!canOpen('verdict')||!pack.measures.some(m=>m.id===id))return;game.selectedMeasure=id;remember();renderProject();},
     setBand(id,band){if(!writable()||!canOpen('verdict')||!pack.measures.some(m=>m.id===id)||!pack.bands.some(b=>b[0]===band))return;game.verdicts[id]??={band:'',reason:''};game.verdicts[id].band=band;event('band-selected',{measure:id,band});remember();renderProject();},
     dropVerdict(e,band){const id=e.dataTransfer.getData('text/plain');this.setBand(id,band);},
     setVerdictReason(id,v){if(!writable()||!canOpen('verdict')||!pack.measures.some(m=>m.id===id))return;game.verdicts[id]??={band:'',reason:''};game.verdicts[id].reason=v;remember();updateButtons();},

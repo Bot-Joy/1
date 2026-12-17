@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>五洲观澜 · 散云图鉴（精修版）｜道安天命人</title>
 <link rel="stylesheet" href="base.css?v=12"><link rel="stylesheet" href="scene.css?v=12"><link rel="stylesheet" href="embedded.css?v=12"><link rel="stylesheet" href="../gate-scroll.css?v=12">
+<link rel="stylesheet" href="../monkey-dialog.css?v=b9c0032a428f" />
 </head>
 <body>
 <div id="sceneWrap" aria-hidden="true">
@@ -43,14 +44,15 @@
 <script>
 // A direct visit always goes through the student page's existing session guard.
 const isGuanlan = window.frameElement?.id === 'guanlanStage' && parent.DaoanCh1;
-const isCh6Meditation = window.frameElement?.id === 'ch6MeditationStage' && parent.DaoanCh6;
-if ((!isGuanlan && !isCh6Meditation) || !parent.__DAOAN_AUTH__) {
+const isChapterMeditation = ['ch2MeditationStage','ch4MeditationStage','ch6MeditationStage'].includes(window.frameElement?.id) && parent[({ch2MeditationStage:'DaoanCh2',ch4MeditationStage:'DaoanCh4',ch6MeditationStage:'DaoanCh6'})[window.frameElement.id]];
+if ((!isGuanlan && !isChapterMeditation) || !parent.__DAOAN_AUTH__) {
   location.replace('../student.html');
 } else {
-  for (const file of ['../ritual-scroll', '../gate-quiz-bank', 'data', 'pedagogy-data', 'real-archives', 'sfx', 'fx', 'reports', 'play', 'bridge']) {
+  for (const file of ['../ritual-scroll', '../gate-scroll-view', '../gate-quiz-bank', 'data', 'pedagogy-data', 'real-archives', 'sfx', 'fx', 'reports', 'play', 'bridge']) {
     const script = document.createElement('script');
     script.async = false;
-    script.src = file + '.js?v=20261217-merge';
+    const versions={"play": "21659a2590c2", "bridge": "1729e9c73220", "../gate-scroll-view": "88865a4406e4"};
+    script.src = file + '.js?v=' + (versions[file] || '20261217-shared-components');
     document.body.append(script);
   }
 }

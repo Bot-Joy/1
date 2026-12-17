@@ -31,7 +31,8 @@
     gt.attempts=(gt.attempts||0)+1;
     gt.attempted=true;
     gt.wrongIndices=wrong;
-    if(wrong.length===0&&questions.length>0){
+    gt.lastScore=questions.length-wrong.length;
+    if(questions.length>0&&questions.every((q,i)=>q.options.some(o=>o.key===gt.answers[i]))&&gt.lastScore>=3){
       gt.passed=true;gt.bypassed=false;gt.passedAt=Date.now();
     }else{
       gt.passed=false;

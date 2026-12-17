@@ -4,6 +4,7 @@
 
   const C = window.ZHIXING_CONTENT;
   const host = parent.DaoanCh3;
+  const reviewing=()=>!!parent.DaoanReview?.active;
   const main = document.getElementById('stageMain');
   const monkeyRoot = document.getElementById('monkeyFloatRoot');
   const lightboxRoot = document.getElementById('lightboxRoot');
@@ -260,11 +261,11 @@
 
   function go(nextScene, opts = {}) {
     if (!VALID_SCENES.includes(nextScene)) return;
-    if (nextScene === 'upload' && !canEnterUpload()) {
+    if (!reviewing() && nextScene === 'upload' && !canEnterUpload()) {
       toast('请先进入「一 · 资质门槛」完成 5 题核验，或首试未过时选择暂不解锁 AI 直接进入上传页。');
       nextScene = 'gate';
     }
-    if (nextScene === 'end' && !s.submission) {
+    if (!reviewing() && nextScene === 'end' && !s.submission) {
       toast('请先在「二 · 思维导图呈卷」上传文件并填写自评后落印呈卷。');
       return;
     }
@@ -475,7 +476,8 @@
     s.gate.wrongIndices = wrongIndices;
     gateLastSubmittedAnswers = { ...s.gate.answers };
 
-    if (wrongIndices.length === 0) {
+    s.gate.lastScore=qs.length-wrongIndices.length;
+    if (s.gate.lastScore >= 3) {
       s.gate.passed = true;
       s.gate.passedAt = Date.now();
       s.gate.bypassed = false;
@@ -681,7 +683,7 @@
           <div class="gsUnlockCopy gate-unlock-copy">
             <p class="gsUnlockLead gate-unlock-lead">${s.gate.demoBypass
               ? '已通过教师演示通道启用本关资质，三端「老猴子 · DeepSeek」对话权限已同步启封。'
-              : `全部 ${qs.length} 道关卡三 ADAS 主动安全真题已核验通过！顶栏「法器」、随身行囊「法器」与右下角「老猴子 · DeepSeek」悬浮抽屉已同步解锁。`}</p>
+              : `本次答对 ${s.gate.lastScore ?? qs.length} / ${qs.length} 题，已达到3题通过要求。顶栏「法器」、随身行囊「法器」与右下角「老猴子 · DeepSeek」悬浮抽屉已同步解锁。`}</p>
             <p class="gsUnlockSub gate-unlock-sub">${returnScene
               ? '你已上传的文件与自评均 100% 完整保留，点击下方按钮即可无缝归位继续。'
               : '老猴子已就位，可随时协助你梳理电动汽车 ADAS 架构、对比国内车企智驾路线与核查参考资料；5 道真题完整权威解析将在正式呈卷后的「终 · 回顾长卷」统一展开。'}</p>
@@ -759,7 +761,7 @@
         </div>
       ` : (isRetestReturn ? `
         <div class="gsAnnotation isRetest gate-retest-banner" role="status" aria-live="polite">
-          <div class="gsAnnotationText">正在从「<strong>${esc(returnLabel)}</strong>」补考资质门槛 · 已上传的文件与自评均 100% 保留，全对即刻解锁三端老猴子。</div>
+          <div class="gsAnnotationText">正在从「<strong>${esc(returnLabel)}</strong>」补考资质门槛 · 已上传的文件与自评均 100% 保留，答对至少3题即刻解锁三端老猴子。</div>
         </div>
       ` : '')}
 
@@ -785,7 +787,7 @@
 
       <footer class="gsFoot gate-foot">
         <button type="button" class="gsSecondaryBtn" data-action="gatePrev" ${gateIdx === 0 ? 'disabled' : ''}>← 上一题</button>
-        <span class="gsProgressNote gate-progress-note">已答 ${answeredCount} / ${qs.length} 题<span class="gsProgressSub">${showDualActions ? '不靠 AI 亦可先进入呈卷页上传文件' : '全对即启三端老猴子法器'}</span></span>
+        <span class="gsProgressNote gate-progress-note">已答 ${answeredCount} / ${qs.length} 题<span class="gsProgressSub">${showDualActions ? '不靠 AI 亦可先进入呈卷页上传文件' : '答对至少3题即启三端老猴子法器'}</span></span>
         <div class="gsFootRight gate-foot-right">
           ${gateIdx < qs.length - 1 ? `<button type="button" class="${(allAnswered || showDualActions) ? 'gsSecondaryBtn' : 'gsPrimaryBtn'}" data-action="gateNext" ${!picked && !allAnswered ? 'disabled' : ''}><span>下一题</span><span class="gsBtnArrow" aria-hidden="true">→</span></button>` : ''}
           ${(!showDualActions && (gateIdx === qs.length - 1 || allAnswered)) ? `<button type="button" id="gateSubmitBtn" class="gsPrimaryBtn ${allAnswered ? '' : 'is-dormant'}" data-action="gateSubmit" ${allAnswered ? '' : 'disabled'}><span class="gsBtnSeal" aria-hidden="true">呈</span><span>呈验五题 · 唤醒老猴子</span><span class="gsBtnArrow" aria-hidden="true">→</span></button>` : ''}
@@ -1054,203 +1056,8 @@
 
   /* ======== Global Floating Old Monkey (Shared with DaoanMonkeyAgent) ======== */
   function syncFloatingMonkey() {
-    if (!monkeyRoot) return;
-    if (gateLocked()) {
-      floatMonkeyOpen = false;
-      const lockSvg = `<svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="1.6"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>`;
-      monkeyRoot.innerHTML = `
-        ${monkeyGatePopOpen ? `
-          <div id="monkeyGatePopover" class="monkeyGatePopover" role="dialog" aria-label="老猴子法器待唤醒提示">
-            <div class="mgpHead">
-              <span class="mgpBadge">资质未启 · 铜锁待开</span>
-              <button type="button" id="mgpCloseBtn" class="mgpCloseBtn" aria-label="关闭提示">×</button>
-            </div>
-            <p class="mgpText">${s.scene !== 'gate'
-              ? '尚未通过卷三 <strong>5 题 ADAS 资质门槛</strong>，老猴子法器（DeepSeek）处于铜锁状态。不靠 AI 也可直接上传文件呈卷；随时补考全对即可解锁，已传文件与自评 100% 保留。'
-              : '请通过卷三 <strong>5 题 ADAS 资质门槛</strong>唤醒老猴子（DeepSeek）实时助研；若首次未过，亦可暂不解锁 AI 直接进入呈卷页。'}</p>
-            <div class="mgpActions">
-              ${s.scene !== 'gate'
-                ? `<button type="button" id="mgpRetestBtn" class="mgpGoBtn">去补考资质门槛（解锁老猴子）</button>`
-                : `<span class="mgpHereTip">当前已在门槛答题页，全对即刻解锁</span>`}
-            </div>
-          </div>
-        ` : ''}
-        <button type="button" id="monkeyFloatBtn" class="monkeyFloatBtn isGateLocked ${monkeyGatePopOpen ? 'isPopOpen' : ''}" aria-expanded="${monkeyGatePopOpen}" aria-label="老猴子法器铜锁中 · 点击查看或去补考资质门槛">
-          <span class="mfHoverTip" aria-hidden="true">${s.scene !== 'gate' ? '老猴子铜锁中 · 点击去补考解锁' : '资质未启 · 过 5 题唤醒老猴子'}</span>
-          <span class="mfRing isGateLocked" aria-hidden="true">
-            <img src="${esc(C.monkeyAvatar)}" alt="老猴子（待唤醒）">
-            <span class="mfLockBadge" aria-hidden="true">${lockSvg}</span>
-          </span>
-        </button>
-      `;
-      monkeyRoot.querySelector('#monkeyFloatBtn')?.addEventListener('click', () => {
-        monkeyGatePopOpen = !monkeyGatePopOpen;
-        sound('playSeal');
-        syncFloatingMonkey();
-      });
-      monkeyRoot.querySelector('#mgpCloseBtn')?.addEventListener('click', () => {
-        monkeyGatePopOpen = false;
-        sound('playNavClick');
-        syncFloatingMonkey();
-      });
-      monkeyRoot.querySelector('#mgpRetestBtn')?.addEventListener('click', () => {
-        openGateForRetest();
-      });
-      return;
-    }
-
-    monkeyGatePopOpen = false;
-    const prevDraft = monkeyRoot.querySelector('#mfInput')?.value || '';
-    const agent = parent.DaoanMonkeyAgent;
-    const st = agent
-      ? agent.getState()
-      : { messages: [], isPending: false, quickPrompts: C.quickPrompts, serviceStatus: { online: false, configured: false }, gatewayShortLabel: '离线规则引擎' };
-    const prompts = (st.quickPrompts && st.quickPrompts.length) ? st.quickPrompts : C.quickPrompts;
-    const isEmpty = st.messages.length === 0;
-    const renderMd = txt => (agent?.renderMarkdown ? agent.renderMarkdown(txt) : esc(txt));
-    const isOnline = !!(st.serviceStatus?.online && st.serviceStatus?.configured);
-
-    const welcomeHtml = isEmpty ? `
-      <div class="mfMsg isAssistant">
-        <div class="mfMsgWho"><span>老猴子 · DeepSeek</span><span>契约已启</span></div>
-        <div class="mfMsgBody mk-md">
-          <p class="mk-p">道安天命人，老朽已就位。绘制电动汽车 ADAS 思维导图时，无论是梳理感知—决策—执行三层组成、对比国内车企智驾技术路线、拆解单功能算法原理，还是核查参考资料来源，随时发问即可。</p>
-        </div>
-      </div>
-      <div class="mfWelcomeQuick" data-quick-prompts-box role="group" aria-label="卷三 ADAS 快捷开场提问">
-        <div class="mfWelcomeQuickTitle">常用开场提问（进入对话后自动隐藏）</div>
-        <div class="mfWelcomeQuickGrid">
-          ${prompts.map((q, idx) => `<button type="button" class="mfQuickChip" data-mf-quick="${idx}">${esc(q)}</button>`).join('')}
-        </div>
-      </div>` : '';
-
-    const msgsHtml = st.messages.map(m => {
-      const isUser = m.role === 'user';
-      const bodyHtml = isUser
-        ? `<div class="mfMsgBody isPlain">${esc(m.text)}</div>`
-        : `<div class="mfMsgBody mk-md">${renderMd(m.text)}</div>`;
-      const whoLeft = isUser
-        ? `天命人 · ${esc(m.source || '卷三老猴子')}`
-        : (m.provider === 'offline-fallback' ? '老猴子 · 离线引擎' : '老猴子 · DeepSeek');
-      return `<div class="mfMsg ${isUser ? 'isUser' : 'isAssistant'}">
-        <div class="mfMsgWho">
-          <span>${whoLeft}</span>
-          <span>${esc(m.time || '')}</span>
-        </div>
-        ${bodyHtml}
-      </div>`;
-    }).join('');
-
-    const thinkingHtml = st.isPending ? `
-      <div class="mfMsg isAssistant isThinking" id="mfThinkingMsg" aria-live="polite">
-        <div class="mfMsgWho"><span>老猴子 · DeepSeek</span><span>推演中</span></div>
-        <div class="mfThinkingBody">
-          <span class="mfDots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span>老猴子正在推演 ADAS 思路，请稍候…</span>
-        </div>
-      </div>` : '';
-
-    monkeyRoot.innerHTML = `
-      ${floatMonkeyOpen ? `
-        <div id="monkeyFloatBackdrop" class="monkeyFloatBackdrop" aria-hidden="true"></div>
-        <aside id="monkeyFloatDrawer" class="monkeyFloatDrawer" role="dialog" aria-label="老猴子 DeepSeek 对话抽屉">
-          <header class="mfHead">
-            <img class="mfHeadAvatar" src="${esc(C.monkeyAvatar)}" alt="老猴子">
-            <div class="mfHeadText">
-              <div class="mfHeadTitleRow">
-                <span class="mfHeadTitle">老猴子 · DeepSeek</span>
-                <span class="mfConnDot ${isOnline ? 'isOnline' : 'isOffline'}">${esc(st.gatewayShortLabel || 'DeepSeek')}</span>
-              </div>
-              <div class="mfHeadSub">卷三 · ADAS 智驾调研助手 · 与顶栏及行囊「法器」实时互通</div>
-            </div>
-            <div class="mfHeadActions">
-              ${!isEmpty ? `<button type="button" class="mfClearBtn" id="mfClearBtn" title="清空当前对话并回到开场建议">新开对话</button>` : ''}
-              <button type="button" class="mfCloseBtn" id="mfCloseBtn" title="收起对话（Esc）" aria-label="收起老猴子对话">×</button>
-            </div>
-          </header>
-          <div class="mfLog" id="mfLog" role="log" aria-live="polite">${welcomeHtml}${msgsHtml}${thinkingHtml}</div>
-          <form class="mfForm" id="mfForm">
-            <textarea id="mfInput" class="mfInput" rows="2" placeholder="请教 ADAS 架构、车企智驾路线对比或参考资料核查…（Enter 发送）" ${st.isPending ? 'aria-busy="true"' : ''}>${esc(prevDraft)}</textarea>
-            <button type="submit" class="mfSendBtn" id="mfSendBtn" ${st.isPending ? 'disabled' : ''}>${st.isPending ? '推演中…' : '发问'}</button>
-          </form>
-          <div class="mfFoot">
-            <span class="mfFootStatus ${isOnline ? 'isOnline' : ''}">${esc(st.gatewayShortLabel || '')}</span>
-            <span>按 Esc 或点抽屉外收起</span>
-          </div>
-        </aside>
-      ` : ''}
-      <button type="button" id="monkeyFloatBtn" class="monkeyFloatBtn ${floatMonkeyOpen ? 'isOpen' : ''}" aria-expanded="${floatMonkeyOpen}" aria-label="问老猴子 · DeepSeek">
-        <span class="mfHoverTip" aria-hidden="true">问老猴子 · DeepSeek</span>
-        <span class="mfRing" aria-hidden="true">
-          <img src="${esc(C.monkeyAvatar)}" alt="老猴子">
-        </span>
-      </button>
-    `;
-
-    monkeyRoot.querySelector('#monkeyFloatBtn')?.addEventListener('click', () => {
-      if (gateLocked()) return;
-      floatMonkeyOpen = !floatMonkeyOpen;
-      sound('playScrollTurn');
-      syncFloatingMonkey();
-      if (floatMonkeyOpen) {
-        monkeyRoot.querySelector('#mfInput')?.focus({ preventScroll: true });
-      }
-    });
-
-    if (floatMonkeyOpen && agent) {
-      const logEl = monkeyRoot.querySelector('#mfLog');
-      if (logEl) logEl.scrollTop = logEl.scrollHeight;
-      const closeDrawer = () => {
-        floatMonkeyOpen = false;
-        sound('playScrollTurn');
-        syncFloatingMonkey();
-      };
-      monkeyRoot.querySelector('#mfCloseBtn')?.addEventListener('click', closeDrawer);
-      monkeyRoot.querySelector('#monkeyFloatBackdrop')?.addEventListener('click', closeDrawer);
-      monkeyRoot.querySelector('#mfClearBtn')?.addEventListener('click', () => {
-        sound('playScrollTurn');
-        agent.clear();
-      });
-
-      const sendToAgent = text => {
-        if (gateLocked()) {
-          syncFloatingMonkey();
-          return;
-        }
-        agent.setContext(ch3Context());
-        const req = agent.send(text, { source: '卷三老猴子', context: ch3Context() });
-        if (req.ok) {
-          req.then?.(() => {
-            monkeyRoot.querySelector('#mfInput')?.focus({ preventScroll: true });
-          });
-        } else if (req.blocked) {
-          syncFloatingMonkey();
-        }
-      };
-
-      const form = monkeyRoot.querySelector('#mfForm');
-      const input = monkeyRoot.querySelector('#mfInput');
-      form?.addEventListener('submit', ev => {
-        ev.preventDefault();
-        const v = input.value.trim();
-        if (!v) return;
-        input.value = '';
-        sendToAgent(v);
-      });
-      input?.addEventListener('keydown', ev => {
-        if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
-          ev.preventDefault();
-          form.requestSubmit();
-        }
-      });
-      monkeyRoot.querySelectorAll('[data-mf-quick]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.mfQuick);
-          const q = prompts[idx];
-          if (q) sendToAgent(q);
-        });
-      });
-    }
+    if(!monkeyRoot)return;
+    parent.DaoanMonkeyDialog.mount(monkeyRoot,{chapterId:3,locked:gateLocked,hidden:()=>false,retest:openGateForRetest,context:ch3Context});
   }
 
   /* ======== Lightbox & Teacher Demo Tools Modals ======== */
@@ -1521,10 +1328,8 @@
 
     if (action === 'openMonkeyFromGate') {
       if (!gateLocked()) {
-        floatMonkeyOpen = true;
-        sound('playScrollTurn');
         syncFloatingMonkey();
-        monkeyRoot.querySelector('#mfInput')?.focus({ preventScroll: true });
+        parent.DaoanMonkeyDialog.get(monkeyRoot).open();
       }
       return;
     }
@@ -1765,20 +1570,11 @@
       questionCount: getGateQuestions().length
     })),
     monkey: {
-      isOpen: () => floatMonkeyOpen || monkeyGatePopOpen,
-      isGateLocked: () => gateLocked(),
-      open: () => {
-        if (gateLocked()) return false;
-        floatMonkeyOpen = true;
-        syncFloatingMonkey();
-        return true;
-      },
-      close: () => {
-        floatMonkeyOpen = false;
-        monkeyGatePopOpen = false;
-        syncFloatingMonkey();
-      },
-      sync: syncFloatingMonkey
+      isOpen:()=>!!parent.DaoanMonkeyDialog.get(monkeyRoot)?.isOpen(),
+      isGateLocked:gateLocked,
+      open:()=>{syncFloatingMonkey();return parent.DaoanMonkeyDialog.get(monkeyRoot)?.open();},
+      close:()=>parent.DaoanMonkeyDialog.get(monkeyRoot)?.close(),
+      sync:syncFloatingMonkey
     }
   };
 

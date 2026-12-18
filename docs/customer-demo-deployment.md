@@ -2,6 +2,8 @@
 
 部署仓库为 `Bot-Joy/1`，发布代码来自 `feat/bot-joy-dev`。工作流为 `.github/workflows/customer-demo-pages.yml`，不会修改 `main` 或其他仓库的网站。
 
+2026-12-18：已成功发布并验证六关菜单；管理员已手动保存自定义域名，GitHub 默认网址已返回到 `demo.773769.xyz` 的跳转。目前待域名管理员添加下表 CNAME，再由 GitHub 校验 DNS、签发证书并启用 HTTPS。默认网址在绑定后也会跳转到自定义域名。
+
 ## 首次启用
 
 1. 仓库管理员打开 <https://github.com/Bot-Joy/1/settings/pages>，将 **Build and deployment → Source** 设为 **GitHub Actions**。

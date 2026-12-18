@@ -7,7 +7,7 @@
 1. 仓库管理员打开 <https://github.com/Bot-Joy/1/settings/pages>，将 **Build and deployment → Source** 设为 **GitHub Actions**。
 2. 如果仓库配置了部署环境保护，在 **Settings → Environments → github-pages** 中允许 `feat/bot-joy-dev` 部署；不要移除其他环境的保护。
 3. 推送本次流程或重跑对应的 Actions。工作流会构建约 385 MB 的静态浏览器文件并发布。
-4. 成功后，在 Pages 设置的 **Custom domain** 填写 `demo.773769.xyz` 并保存。静态输出也包含相同的 `CNAME`；使用 Actions 发布时，仍需管理员在 Pages 设置中保存域名。
+4. 工作流发布成功后，会尝试用仅限当前仓库的 Pages 权限保存 `demo.773769.xyz`。成功后，Actions Summary 会列出 DNS 记录。如果 `Configure customer domain` 步骤提示权限不足，管理员须在 Pages 设置的 **Custom domain** 填写该域名并保存。静态输出也包含相同的 `CNAME`；使用 Actions 发布时，单独的 CNAME 文件不能代替 Pages 平台设置。
 
 ## 域名后台记录
 

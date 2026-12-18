@@ -52,3 +52,25 @@ jobs:
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Configure customer domain
+        id: customer-domain
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const domain = 'demo.773769.xyz';
+            await github.request('PUT /repos/{owner}/{repo}/pages', {
+              ...context.repo,
+              cname: domain
+            });
+            const {data: site} = await github.request('GET /repos/{owner}/{repo}/pages', context.repo);
+            if (site.cname !== domain) throw new Error('GitHub has not saved the requested domain.');
+            await core.summary
+              .addHeading('Customer demo DNS')
+              .addRaw('Saved custom domain: ' + site.cname + '\n\n')
+              .addTable([
+                [{data: 'Type', header: true}, {data: 'Host', header: true}, {data: 'Value', header: true}],
+                ['CNAME', 'demo', 'bot-joy.github.io']
+              ])
+              .addRaw('\nEnable HTTPS in Pages settings after DNS and certificate validation. TXT is only needed if GitHub separately requests domain ownership verification.\n')
+              .write();

@@ -63,6 +63,8 @@ python scripts/dev-server.py --port 8898
 
 ### 本地一键预览
 
+长期客户演示部署流程与 `demo.773769.xyz` 的 DNS 配置见 [GitHub Pages 部署说明](docs/customer-demo-deployment.md)。需要仓库管理员先启用 Pages；仅推送代码不会自动启用该服务。
+
 当前 `platform-v2/` 为零构建纯静态前端原型，在仓库根目录直接启动静态 HTTP 服务即可：
 
 ```bash

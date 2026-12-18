@@ -10,3 +10,4 @@ wukong-ui-refs.zip
 *.key
 *.pem
 node_modules/
+dist-demo/

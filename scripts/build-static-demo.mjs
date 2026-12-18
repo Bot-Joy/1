@@ -30,5 +30,10 @@ fs.writeFileSync(path.join(destination,'robots.txt'),'User-agent: *\nDisallow: /
 fs.writeFileSync(path.join(destination,'.nojekyll'),'');
 fs.writeFileSync(path.join(destination,'CNAME'),'demo.773769.xyz\n');
 fs.writeFileSync(path.join(destination,'demo-ai-status.json'),JSON.stringify({ok:true,configured:false,provider:'deepseek',demo:true}));
+fs.writeFileSync(path.join(destination,'demo-version.json'),JSON.stringify({
+  commit:execFileSync('git',['rev-parse','HEAD'],{cwd:root}).toString().trim(),
+  builtAt:new Date().toISOString(),
+  mode:'customer-demo'
+}));
 fs.writeFileSync(path.join(destination,'_headers'),'/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n');
 console.log(`Static customer demo: ${files.length} browser assets, ${(bytes/1024/1024).toFixed(1)} MiB -> dist-demo/`);

@@ -5,7 +5,9 @@
 
 最新整合代码位于 [Bot-Joy/1 的 feat/bot-joy-dev 分支](https://github.com/Bot-Joy/1/tree/feat/bot-joy-dev)。该分支包含本地修改、同事卷一／三／五代码的合并，以及后续界面检阅修改；可[下载本分支完整 ZIP](https://github.com/Bot-Joy/1/archive/refs/heads/feat/bot-joy-dev.zip)。
 
-**GitHub 分支地址是代码入口，不是在线运行的网址。此前列出的 `mai773769770-tech.github.io/daoan-tianmingren` 是另一个仓库的预览站，不会随本分支推送更新，也不能用于验收当前版本。当前分支尚未配置独立公开预览。**
+**长期在线演示已发布：[进入六关演示](https://bot-joy.github.io/1/)。无需启动本机服务，可用右下角菜单切换关卡和任务；AI 使用离线回复。自定义域名 `demo.773769.xyz` 仍需完成平台绑定和 DNS 配置。**
+
+GitHub 分支地址是代码入口。此前列出的 `mai773769770-tech.github.io/daoan-tianmingren` 是另一个仓库的旧预览站，不会随本分支推送更新，请使用上方演示链接验收。
 
 本轮已整合：
 
@@ -59,23 +61,23 @@ python scripts/dev-server.py --port 8898
 
 ### 旧仓库在线预览
 
-旧站位于另一个仓库，**不是当前分支的部署结果**。为避免误将旧站当成最新成果，此处不再将其列为当前预览入口；历史地址保留在旧提交中。本分支最新代码请使用上方分支链接、完整ZIP或本地检阅方式。
+旧站位于另一个仓库，**不是当前分支的部署结果**。本分支演示已部署到 [GitHub Pages](https://bot-joy.github.io/1/)，推送前端或构建文件后由 Actions 自动更新。
 
 ### 本地一键预览
 
-长期客户演示部署流程与 `demo.773769.xyz` 的 DNS 配置见 [GitHub Pages 部署说明](docs/customer-demo-deployment.md)。需要仓库管理员先启用 Pages；仅推送代码不会自动启用该服务。
+长期客户演示部署流程与 `demo.773769.xyz` 的 DNS 配置见 [GitHub Pages 部署说明](docs/customer-demo-deployment.md)。以下地址仅用于开发者本机启动，不是公网分享地址。
 
 当前 `platform-v2/` 为零构建纯静态前端原型，在仓库根目录直接启动静态 HTTP 服务即可：
 
 ```bash
-python3 -m http.server 8899
+python scripts/dev-server.py --port 8898
 ```
 
 启动后在浏览器打开：
 
-- 学生端独立登录：`http://127.0.0.1:8899/platform-v2/student-login.html`
-- 教师 / 管理端独立登录：`http://127.0.0.1:8899/platform-v2/teacher-login.html`
-- 内部演示导航索引：`http://127.0.0.1:8899/platform-v2/index.html`
+- 学生端独立登录：`http://127.0.0.1:8898/platform-v2/student-login.html`
+- 教师 / 管理端独立登录：`http://127.0.0.1:8898/platform-v2/teacher-login.html`
+- 内部演示导航索引：`http://127.0.0.1:8898/platform-v2/index.html`
 
 ### 原型演示账号速查（登录页均内置快捷填入）
 

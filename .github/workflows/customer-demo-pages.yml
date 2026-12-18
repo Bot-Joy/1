@@ -59,15 +59,20 @@ jobs:
         with:
           script: |
             const domain = 'demo.773769.xyz';
-            await github.request('PUT /repos/{owner}/{repo}/pages', {
-              ...context.repo,
-              cname: domain
-            });
-            const {data: site} = await github.request('GET /repos/{owner}/{repo}/pages', context.repo);
-            if (site.cname !== domain) throw new Error('GitHub has not saved the requested domain.');
+            let saved = false;
+            try {
+              const {data: existing} = await github.request('GET /repos/{owner}/{repo}/pages', context.repo);
+              if (existing.cname !== domain) {
+                await github.request('PUT /repos/{owner}/{repo}/pages', {...context.repo, cname: domain});
+              }
+              const {data: site} = await github.request('GET /repos/{owner}/{repo}/pages', context.repo);
+              saved = site.cname === domain;
+            } catch (error) {
+              core.warning('Website deployment succeeded. Saving the custom domain requires a repository administrator in Settings > Pages. HTTP status: ' + error.status);
+            }
             await core.summary
               .addHeading('Customer demo DNS')
-              .addRaw('Saved custom domain: ' + site.cname + '\n\n')
+              .addRaw(saved ? 'Confirmed custom domain: ' + domain + '\n\n' : 'Manual setting required: Settings > Pages > Custom domain > ' + domain + ' > Save.\n\n')
               .addTable([
                 [{data: 'Type', header: true}, {data: 'Host', header: true}, {data: 'Value', header: true}],
                 ['CNAME', 'demo', 'bot-joy.github.io']

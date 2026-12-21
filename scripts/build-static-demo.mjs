@@ -6,10 +6,13 @@ import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const destination=path.join(root,'dist-demo');
 const roots=new Set(['platform-v2','wukong-ui-refs','assets','vendor']);
-const extensions=new Set(['.html','.htm','.css','.js','.mjs','.json','.png','.jpg','.jpeg','.webp','.gif','.svg','.ico','.woff','.woff2','.ttf','.mp3','.wav','.ogg','.mp4','.webm','.pdf','.docx','.pptx','.xlsx','.csv']);
+const extensions=new Set(['.html','.htm','.css','.js','.mjs','.json','.png','.jpg','.jpeg','.webp','.gif','.svg','.ico','.woff','.woff2','.ttf','.mp3','.wav','.ogg','.mp4','.webm','.pdf','.docx','.pptx','.xlsx','.xls','.csv']);
 // Explicitly enumerate version-controlled browser files; never publish local output or credentials.
 const tracked=execFileSync('git',['ls-files','-z'],{cwd:root,maxBuffer:16*1024*1024}).toString('utf8').split('\0').filter(Boolean);
-const files=tracked.filter(p=>roots.has(p.split('/')[0])&&extensions.has(path.extname(p).toLowerCase())&&!p.split('/').some(s=>s.startsWith('.')));
+for (const relative of ['docs/requirements/assessment-rubric-v1.docx', 'platform-v2/assets/jtg-b05-2015.pdf', 'platform-v2/yingshentu.js', 'platform-v2/yingshentu.css', ...['assessment-data.js','assessment-core.js','assessment-store.js','assessment-ui.js','assessment.css'].map(f=>'platform-v2/'+f)]) {
+  if (!tracked.includes(relative)) tracked.push(relative);
+}
+const files=tracked.filter(p=>(roots.has(p.split('/')[0])||p==='docs/requirements/assessment-rubric-v1.docx')&&extensions.has(path.extname(p).toLowerCase())&&!p.split('/').some(s=>s.startsWith('.')));
 fs.mkdirSync(destination,{recursive:true});
 let bytes=0;
 for(const relative of files){

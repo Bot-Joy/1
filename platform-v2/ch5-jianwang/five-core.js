@@ -32,6 +32,7 @@
     gt.attempted=true;
     gt.wrongIndices=wrong;
     gt.lastScore=questions.length-wrong.length;
+    if(questions.length===5&&questions.every((q,i)=>q.options.some(o=>o.key===gt.answers[i]))){gt.lastSubmittedAnswers=clone(gt.answers);gt.questionVersion='2026-12-16-gate-quiz-v1';}
     if(questions.length>0&&questions.every((q,i)=>q.options.some(o=>o.key===gt.answers[i]))&&gt.lastScore>=3){
       gt.passed=true;gt.bypassed=false;gt.passedAt=Date.now();
     }else{

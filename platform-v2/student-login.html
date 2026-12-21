@@ -641,7 +641,7 @@
       <!-- 右侧：暗漆鎏金登录台 -->
       <section class="gate-dais-wrap" aria-label="学生登录台">
         <div class="login-dais">
-      <div class="dais-kicker">独立课程账号 · 身份核验</div>
+      <div class="dais-kicker">学生注册 · 身份核验</div>
       <h2 class="dais-title">启卷入境</h2>
       <div class="dais-rule" aria-hidden="true"></div>
 
@@ -653,8 +653,8 @@
       <form id="studentLoginForm" class="login-form" novalidate>
         <div class="field">
           <div class="field-label-row">
-            <label class="field-label" for="studentAccount">独立课程账号（学号）</label>
-            <span class="field-sub">由任课教师发放</span>
+            <label class="field-label" for="studentAccount">学号</label>
+            <span class="field-sub">用于课程记录</span>
           </div>
           <div class="input-wrap">
             <input
@@ -663,7 +663,7 @@
               type="text"
               class="ink-input tabular"
               autocomplete="username"
-              placeholder="请输入学号，如 2023080412"
+              placeholder="请输入学号"
               required
             />
           </div>
@@ -671,37 +671,11 @@
 
         <div class="field">
           <div class="field-label-row">
-            <label class="field-label" for="studentPassword">登录口令</label>
-            <span class="field-sub">区分大小写</span>
+            <label class="field-label" for="studentName">姓名</label>
+            <span class="field-sub">用于成果署名</span>
           </div>
           <div class="input-wrap">
-            <input
-              id="studentPassword"
-              name="password"
-              type="password"
-              class="ink-input has-eye"
-              autocomplete="current-password"
-              placeholder="请输入课程登录口令"
-              required
-            />
-            <button
-              type="button"
-              id="togglePwdBtn"
-              class="eye-btn"
-              aria-label="显示登录口令"
-              aria-pressed="false"
-            >
-              <svg id="eyeIconShow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
-              <svg id="eyeIconHide" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
-                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
-                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.4 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
-                <path d="M6.61 6.61A13.52 13.52 0 0 0 2 12s3.6 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
-                <line x1="2" y1="2" x2="22" y2="22"/>
-              </svg>
-            </button>
+            <input id="studentName" name="name" type="text" class="ink-input" autocomplete="name" placeholder="请输入真实姓名" required />
           </div>
         </div>
 
@@ -718,7 +692,7 @@
       </form>
 
       <p class="policy-note">
-        由任课教师后台统一配置并发放独立课程账号，不对接校内统一认证，不开放自行注册；如忘口令请联系任课教师重置。
+        填写姓名和学号即可进入课程；专业、班级由课程后台统一归属。
       </p>
 
       <div class="demo-zone">
@@ -726,12 +700,11 @@
         <script>if(["localhost","127.0.0.1","[::1]"].includes(location.hostname))document.getElementById("interfaceReviewLink").style.display='flex';</script>
         <div class="demo-head">
           <span>原型演示快捷填入</span>
-          <span class="tabular">口令：daoan2026</span>
         </div>
         <button type="button" id="demoFillBtn" class="demo-fill-btn">
           <span class="demo-fill-main">
             <span class="demo-fill-name">陆青川 · <span class="tabular">2023080412</span></span>
-            <span class="demo-fill-meta">交通工程 2023 级 01 班</span>
+            <span class="demo-fill-meta">演示账号 · 无需填写专业或班级</span>
           </span>
           <span class="demo-fill-tag">快捷填入</span>
         </button>
@@ -753,187 +726,44 @@
 <script>
 (function () {
   'use strict';
-
   const SESSION_KEY = 'daoan_student_session';
-  const DEMO_PASSWORD = 'daoan2026';
-
-  const STUDENT_ACCOUNTS = {
-    '2023080412': {
-      account: '2023080412',
-      accountId: 'stu_2023080412',
-      name: '陆青川',
-      className: '交通工程 2023 级 01 班',
-      rank: '猴子猴孙（审计师）'
-    },
-    '2023080403': {
-      account: '2023080403',
-      accountId: 'stu_2023080403',
-      name: '沈知微',
-      className: '交通工程 2023 级 01 班',
-      rank: '天命人（资深审计师）'
-    },
-    '2026090101': {
-      account: '2026090101',
-      accountId: 'stu_2026090101',
-      name: '陈思远',
-      className: '交通工程 2026 试跑班',
-      rank: '吗喽（见习审计员）'
-    }
+  const presets = {
+    '2023080412': { name:'陆青川', rank:'猴子猴孙（审计师）' },
+    '2023080403': { name:'沈知微', rank:'天命人（资深审计师）' },
+    '2026090101': { name:'陈思远', rank:'吗喽（见习审计员）' }
   };
-
-  const SFX = window.DaoanSFX;
-  const playSfx = (method, ...args) => {
-    if (SFX && typeof SFX[method] === 'function') SFX[method](...args);
+  const form=document.getElementById('studentLoginForm');
+  const accountInput=document.getElementById('studentAccount');
+  const nameInput=document.getElementById('studentName');
+  const rememberInput=document.getElementById('studentRemember');
+  const errorEl=document.getElementById('loginError');
+  const demoFillBtn=document.getElementById('demoFillBtn');
+  const demoHintEl=document.getElementById('demoHint');
+  const existingStrip=document.getElementById('existingSessionStrip');
+  const existingName=document.getElementById('existingSessionName');
+  const continueBtn=document.getElementById('continueSessionBtn');
+  const submitBtn=document.getElementById('loginSubmitBtn');
+  const play=(m)=>window.DaoanSFX?.[m]?.();
+  const safeNext=()=>{const next=(new URLSearchParams(location.search).get('next')||'').trim();return /^student\.html([?#][^\s]*)?$/i.test(next)&&! /preview=teacher/i.test(next)?next:'student.html';};
+  const showError=(msg)=>{errorEl.textContent=msg;errorEl.classList.add('show');play('playSeal');};
+  const clearError=()=>{errorEl.textContent='';errorEl.classList.remove('show');};
+  const readSession=()=>{try{const s=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');return s&&s.account&&s.name?s:null;}catch(_){return null;}};
+  const existing=readSession();
+  if(existing){existingName.textContent=`${existing.name}（${existing.account}）`;existingStrip.classList.add('show');continueBtn.onclick=()=>{play('playConfirm');location.href=safeNext();};}
+  demoFillBtn.onclick=()=>{accountInput.value='2023080412';nameInput.value='陆青川';rememberInput.checked=true;demoHintEl.textContent='已填入演示姓名与学号，点击「启程入卷」即可进入。';demoHintEl.classList.add('show');submitBtn.focus();};
+  accountInput.oninput=clearError;nameInput.oninput=clearError;
+  form.onsubmit=(e)=>{
+    e.preventDefault();clearError();
+    const account=accountInput.value.trim().replace(/^stu_/i,'');
+    const name=nameInput.value.trim();
+    if(!name){showError('请输入姓名。');nameInput.focus();return;}
+    if(!account){showError('请输入学号。');accountInput.focus();return;}
+    if(!/^[A-Za-z0-9_-]{4,32}$/.test(account)){showError('学号请填写4至32位字母、数字或短横线。');accountInput.focus();return;}
+    const preset=presets[account]||{};
+    const session={account,accountId:'stu_'+account,name,classId:'c1',className:'课程班级由后台配置',rank:preset.rank||'吗喽（见习审计员）',loggedInAt:new Date().toISOString(),remember:!!rememberInput.checked};
+    try{localStorage.setItem(SESSION_KEY,JSON.stringify(session));}catch(_){showError('浏览器本地存储不可用，无法保存登录状态。');return;}
+    play('playConfirm');submitBtn.disabled=true;submitBtn.textContent='正在入卷……';setTimeout(()=>{location.href=safeNext();},110);
   };
-
-  const form = document.getElementById('studentLoginForm');
-  const accountInput = document.getElementById('studentAccount');
-  const passwordInput = document.getElementById('studentPassword');
-  const rememberInput = document.getElementById('studentRemember');
-  const errorEl = document.getElementById('loginError');
-  const demoFillBtn = document.getElementById('demoFillBtn');
-  const demoHintEl = document.getElementById('demoHint');
-  const togglePwdBtn = document.getElementById('togglePwdBtn');
-  const eyeIconShow = document.getElementById('eyeIconShow');
-  const eyeIconHide = document.getElementById('eyeIconHide');
-  const existingStrip = document.getElementById('existingSessionStrip');
-  const existingName = document.getElementById('existingSessionName');
-  const continueBtn = document.getElementById('continueSessionBtn');
-  const submitBtn = document.getElementById('loginSubmitBtn');
-
-  function getSafeNextUrl() {
-    const params = new URLSearchParams(window.location.search);
-    const next = (params.get('next') || '').trim();
-    if (!next) return 'student.html';
-    // 仅允许站内学生端合法相对路径，严禁跨端或外链跳转
-    if (/^student\.html([?#][^\s]*)?$/i.test(next) && !/preview=teacher/i.test(next)) {
-      return next;
-    }
-    return 'student.html';
-  }
-
-  function readExistingSession() {
-    try {
-      const raw = localStorage.getItem(SESSION_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.account && parsed.name) return parsed;
-    } catch (_) {}
-    return null;
-  }
-
-  function showError(msg) {
-    errorEl.textContent = msg;
-    errorEl.classList.add('show');
-    playSfx('playSeal');
-  }
-
-  function clearError() {
-    errorEl.textContent = '';
-    errorEl.classList.remove('show');
-  }
-
-  // 检查是否已有登录态（未带 ?force=1 时提供快捷继续条，同时允许下方切换账号）
-  const params = new URLSearchParams(window.location.search);
-  const existing = readExistingSession();
-  if (existing && params.get('force') !== '1') {
-    existingName.textContent = `${existing.name}（${existing.account}）`;
-    existingStrip.classList.add('show');
-    continueBtn.addEventListener('click', () => {
-      playSfx('playConfirm');
-      window.location.href = getSafeNextUrl();
-    });
-  }
-
-  // 明暗文切换
-  togglePwdBtn.addEventListener('click', () => {
-    playSfx('playNavClick');
-    const showing = passwordInput.type === 'text';
-    passwordInput.type = showing ? 'password' : 'text';
-    togglePwdBtn.setAttribute('aria-pressed', String(!showing));
-    togglePwdBtn.setAttribute('aria-label', showing ? '显示登录口令' : '隐藏登录口令');
-    eyeIconShow.style.display = showing ? '' : 'none';
-    eyeIconHide.style.display = showing ? 'none' : '';
-  });
-
-  // 演示学生快捷填入（仅填入账号与口令，保留真实提交流程感知）
-  demoFillBtn.addEventListener('click', () => {
-    playSfx('playNavClick');
-    clearError();
-    accountInput.value = '2023080412';
-    passwordInput.value = DEMO_PASSWORD;
-    rememberInput.checked = true;
-    demoHintEl.textContent = '已填入「陆青川（2023080412）」演示账号与口令（daoan2026），点击「启程入卷」即可进入。';
-    demoHintEl.classList.add('show');
-    submitBtn.focus();
-  });
-
-  accountInput.addEventListener('input', clearError);
-  passwordInput.addEventListener('input', clearError);
-
-  // 表单提交校验
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    clearError();
-
-    const rawAccount = accountInput.value.trim();
-    const normalized = rawAccount.replace(/^stu_/i, '');
-    const password = passwordInput.value;
-
-    if (!rawAccount) {
-      showError('请输入由任课教师发放的独立课程账号（学号）。');
-      accountInput.focus();
-      return;
-    }
-    if (!password) {
-      showError('请输入登录口令。');
-      passwordInput.focus();
-      return;
-    }
-
-    const matched = STUDENT_ACCOUNTS[normalized];
-    if (!matched || password !== DEMO_PASSWORD) {
-      showError('课程账号或登录口令有误。请核对任课教师发放的独立账号凭证，或联系任课教师重置口令。');
-      passwordInput.focus();
-      passwordInput.select();
-      return;
-    }
-
-    const session = {
-      account: matched.account,
-      accountId: matched.accountId,
-      name: matched.name,
-      className: matched.className,
-      rank: matched.rank,
-      loggedInAt: new Date().toISOString(),
-      remember: !!rememberInput.checked
-    };
-
-    try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    } catch (_) {
-      showError('浏览器本地存储不可用，无法保存登录状态，请检查隐私模式设置。');
-      return;
-    }
-
-    playSfx('playConfirm');
-    submitBtn.disabled = true;
-    submitBtn.textContent = '正在入卷……';
-
-    const target = getSafeNextUrl();
-    setTimeout(() => {
-      window.location.href = target;
-    }, 110);
-  });
-
-  // 悬停轻触音效
-  document.addEventListener('pointerover', (e) => {
-    if (!SFX) return;
-    const el = e.target.closest('.plan-d-submit, .demo-fill-btn, .session-continue-btn');
-    if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
-    SFX.playHover();
-  });
 })();
-</script>
-</body>
-</html>
+</script></body>
+</html>\r\n

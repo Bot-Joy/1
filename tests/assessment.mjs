@@ -1,0 +1,57 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const g={};g.globalThis=g;vm.createContext(g);
+for(const name of ['assessment-data','assessment-core'])vm.runInContext(fs.readFileSync('platform-v2/'+name+'.js','utf8'),g);
+const C=g.DaoanAssessmentCore,S=C.schema;
+assert.equal(Object.values(S.weights).reduce((a,b)=>a+b),100);
+assert.equal(S.chapters.reduce((n,c)=>n+c.weight,0),100);
+assert.equal(S.dimensions.reduce((n,d)=>n+d.weight,0),100);
+assert.equal(S.weights.ai,40);assert.equal(S.weights.teacher,30);assert.equal(S.weights.industry,15);assert.equal(S.weights.self,15);
+function review(id,role,ratio){return {version:S.version,status:'submitted',reflection:'个人核对与改进反思',items:Object.fromEntries(C.itemsFor(id,role).map(i=>[i.id,{score:i.max*ratio,evidence:'作品第2页或过程原答'}]))};}
+for(const ch of S.chapters){
+ assert.equal(ch.items.reduce((n,i)=>n+i.max,0),100);
+ assert.equal(C.itemsFor(ch.id,'ai').reduce((n,i)=>n+i.max,0),40);
+ assert.equal(C.itemsFor(ch.id,'teacher').reduce((n,i)=>n+i.max,0),60);
+}
+const record={version:S.version,chapterId:1,reviews:{ai:review(1,'ai',.8),teacher:review(1,'teacher',.9),industry:review(1,'industry',.7),self:review(1,'self',1)}};
+assert.equal(C.chapterResult(1,record).display,84.5);
+record.reviews.industry.items['c1-01'].score=null;assert.equal(C.chapterResult(1,record).total,null);
+record.reviews.industry.items['c1-01'].score=0;assert(Math.abs(C.chapterResult(1,record).roles.industry.value-56)<1e-9);
+delete record.reviews.industry.items['c1-01'].evidence;assert.equal(C.chapterResult(1,record).total,null);
+assert.equal(C.roleResult(1,'teacher',{...review(1,'teacher',1),version:'old'}).value,null);
+assert.equal(C.roleResult(1,'teacher',{...review(1,'teacher',1),status:'draft'}).value,null);
+const full=S.chapters.map(c=>({version:S.version,chapterId:c.id,reviews:Object.fromEntries(C.roles.map(r=>[r,review(c.id,r,.8)]))}));
+const profile=C.profile(full);
+assert.equal(profile.courseDisplay,80);assert.equal(profile.indexDisplay,80);assert.equal(profile.coverage,100);
+assert(profile.dimensions.every(d=>d.display===80));
+full[5].reviews.ai.items['c6-09'].score=null;
+const pending=C.profile(full);assert.equal(pending.course,null);assert.equal(pending.dimensions.find(d=>d.id==='values').value,null);
+assert.equal(pending.coverage,80);
+const invalid=review(1,'self',1);invalid.items['c1-01'].score=13;assert.throws(()=>C.validateReview(1,'self',invalid));
+assert.throws(()=>C.validateReview(1,'peer',{}));
+const self=review(1,'self',1);self.items['c1-01'].score=null;assert.throws(()=>C.validateReview(1,'self',self));
+assert.equal(C.level(89.999),'B');assert.equal(C.level(null),'待评');
+console.log('PASS customer weights, six 60/40 rubrics, missing vs zero, versions, four-dimension formulas, six-chapter coverage, self lock prerequisites.');
+
+const memory=new Map();
+g.window=g;g.Blob=Blob;g.Event=Event;g.dispatchEvent=()=>{};
+g.localStorage={get length(){return memory.size},key:i=>[...memory.keys()][i],getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)};
+g.DAOAN_DATA={course:{id:'course'},student:{accountId:'stu_a'}};
+g.__DAOAN_AUTH__={mode:'student',studentSession:{account:'a',classId:'c1'}};
+vm.runInContext(fs.readFileSync('platform-v2/assessment-store.js','utf8'),g);
+const Store=g.DaoanAssessmentStore,scope={courseId:'course',classId:'c1',studentId:'stu_a',chapterId:1,submissionId:'immutable-1'};
+Store.create(scope);Store.save(scope,'self',review(1,'self',.8));
+assert.throws(()=>Store.save(scope,'self',review(1,'self',1)),/锁定/);
+assert.throws(()=>Store.save(scope,'teacher',review(1,'teacher',1)));
+assert.throws(()=>Store.create({...scope,studentId:'stu_other'}));
+g.__DAOAN_TEACHER_SESSION__={role:'teacher',account:'teacher-a'};
+Store.save(scope,'teacher',review(1,'teacher',1));
+assert.equal(Store.read(scope).reviews.self.items['c1-01'].score,9.600000000000001);
+assert.throws(()=>Store.save(scope,'industry',review(1,'industry',1)));
+g.__DAOAN_TEACHER_SESSION__={role:'mentor',account:'industry-b'};
+Store.save(scope,'industry',review(1,'industry',.6));
+assert.equal(Store.read(scope).reviews.teacher.items['c1-01'].score,12);
+g.DaoanReview={active:true};assert.throws(()=>Store.create({...scope,submissionId:'review'}));
+assert.equal(memory.size,1);
+console.log('PASS persistent self lock, role enforcement, seat preservation and review isolation.');

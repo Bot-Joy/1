@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>道安书院工作台 · 教师与平台管理登录</title>
+<title>道安书院工作台 · 教师与行业导师登录</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='4' fill='%232d5c4e'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='40' font-family='serif' fill='%23fbf8f1'%3E安%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -216,7 +216,7 @@
     background: linear-gradient(90deg, var(--line-strong), rgba(31, 26, 22, 0.06) 80%, transparent);
   }
 
-  /* 极简三席职能说明 */
+  /* 教师与行业导师席位说明 */
   .seats-heading {
     font-size: 11.5px;
     letter-spacing: 0.16em;
@@ -258,7 +258,6 @@
     flex-shrink: 0;
   }
   .seat-item.mentor .seat-bar { background: var(--bronze); }
-  .seat-item.admin .seat-bar { background: var(--cinnabar); }
 
   .seat-desc {
     font-size: 13.5px;
@@ -498,7 +497,7 @@
 
   .demo-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
@@ -514,7 +513,6 @@
   }
 
   .demo-role-btn[data-role="mentor"] { border-top-color: var(--bronze); }
-  .demo-role-btn[data-role="admin"] { border-top-color: var(--cinnabar); }
 
   .demo-role-btn:hover {
     background: #efe8d8;
@@ -524,7 +522,6 @@
 
   .demo-role-btn[data-role="teacher"]:hover { border-top-color: var(--celadon); }
   .demo-role-btn[data-role="mentor"]:hover { border-top-color: var(--bronze); }
-  .demo-role-btn[data-role="admin"]:hover { border-top-color: var(--cinnabar); }
 
   .demo-role-title {
     display: block;
@@ -581,7 +578,7 @@
 
   <div class="academy-frame">
     <header class="plaque-top">
-      <span>道路交通安全工程 · 教学与治理独立入口</span>
+      <span>道路交通安全工程 · 教师与行业导师入口</span>
       <span class="plaque-top-badge">2026 秋季学期</span>
     </header>
 
@@ -599,28 +596,24 @@
 
           <div class="plaque-rule" aria-hidden="true"></div>
 
-          <div class="seats-heading">按教务配置账号自动识别三席权限</div>
+          <div class="seats-heading">按教务配置账号自动识别评阅席位</div>
           <div class="seat-list">
             <div class="seat-item teacher">
               <div class="seat-name"><span class="seat-bar" aria-hidden="true"></span>任课教师</div>
-              <div class="seat-desc">课程与班级名册管理、独立学生账号配置发放、六章参数解锁、主讲席双师评阅与学情诊断。</div>
+              <div class="seat-desc">查看班级学生提交，独立完成教师席评分与个人画像反馈。</div>
             </div>
             <div class="seat-item mentor">
-              <div class="seat-name"><span class="seat-bar" aria-hidden="true"></span>校外行业双师</div>
-              <div class="seat-desc">查阅授权班级个人提交成果与过程留痕，独立完成行业双师席评阅，与主讲席取均值合成 60% 双师评价。</div>
-            </div>
-            <div class="seat-item admin">
-              <div class="seat-name"><span class="seat-bar" aria-hidden="true"></span>平台管理员</div>
-              <div class="seat-desc">单一 DeepSeek 老猴子边界网关与配额治理、国标典籍与影神图资源维护、异步任务重试及审计留痕。</div>
+              <div class="seat-name"><span class="seat-bar" aria-hidden="true"></span>行业导师</div>
+              <div class="seat-desc">查阅授权班级成果，独立完成行业导师席评分与工程反馈。</div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- 右侧：素雅册页登录卡 -->
-      <section class="folio-col" aria-label="教工与管理员登录">
+      <section class="folio-col" aria-label="教师与行业导师登录">
         <div class="folio-card">
-      <div class="folio-kicker">教工与平台治理 · 身份核验</div>
+      <div class="folio-kicker">教师与行业导师 · 身份核验</div>
       <h2 class="folio-title">书院登录</h2>
       <div class="folio-rule" aria-hidden="true"></div>
 
@@ -632,8 +625,8 @@
       <form id="teacherLoginForm" class="login-form" novalidate>
         <div class="field">
           <div class="field-label-row">
-            <label class="field-label" for="teacherAccount">教工 / 管理账号</label>
-            <span class="field-sub">自动匹配三席权限</span>
+            <label class="field-label" for="teacherAccount">教师 / 行业导师账号</label>
+            <span class="field-sub">自动匹配评阅席位</span>
           </div>
           <div class="input-wrap">
             <input
@@ -642,7 +635,7 @@
               type="text"
               class="paper-input tabular"
               autocomplete="username"
-              placeholder="如 T202601 / E202608 / ADMIN01"
+              placeholder="如 T202601 / E202608"
               required
             />
           </div>
@@ -695,12 +688,12 @@
       </form>
 
       <p class="policy-note">
-        教学与平台治理独立入口，按教务配置账号自动识别任课教师、校外双师或平台管理员权限，不对接校内统一认证。
+        教学工作台独立入口，按教务配置识别任课教师或行业导师权限。
       </p>
 
       <div class="demo-zone">
         <div class="demo-head">
-          <span>原型演示三席快捷填入</span>
+          <span>原型演示快捷填入</span>
           <span class="tabular">口令：shuyuan2026</span>
         </div>
         <div class="demo-grid">
@@ -709,12 +702,8 @@
             <span class="demo-role-meta tabular">T202601<br />陈明远</span>
           </button>
           <button type="button" class="demo-role-btn" data-role="mentor" data-account="E202608">
-            <span class="demo-role-title">校外双师</span>
+            <span class="demo-role-title">行业导师</span>
             <span class="demo-role-meta tabular">E202608<br />周正衡</span>
-          </button>
-          <button type="button" class="demo-role-btn" data-role="admin" data-account="ADMIN01">
-            <span class="demo-role-title">平台管理员</span>
-            <span class="demo-role-meta tabular">ADMIN01<br />林致远</span>
           </button>
         </div>
         <div id="demoHint" class="demo-hint" role="status" aria-live="polite"></div>
@@ -725,7 +714,7 @@
 
     <footer class="plaque-foot">
       <span>班级数据按授权严格隔离 · 全程留痕可溯</span>
-      <span>三主体评价：自评 20% + 双师 60% + AI 20%</span>
+        <span>AI 40% · 教师 30% · 行业导师 15% · 自评 15%</span>
     </footer>
   </div>
 </main>
@@ -749,16 +738,9 @@
       account: 'E202608',
       name: '周正衡',
       role: 'mentor',
-      roleLabel: '校外双师',
+      roleLabel: '行业导师',
       defaultHash: '#eval'
     },
-    'ADMIN01': {
-      account: 'ADMIN01',
-      name: '林致远',
-      role: 'admin',
-      roleLabel: '平台管理员',
-      defaultHash: '#admin-tools'
-    }
   };
 
   const form = document.getElementById('teacherLoginForm');
@@ -780,7 +762,7 @@
       const raw = localStorage.getItem(SESSION_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.account && parsed.name && ['teacher', 'mentor', 'admin'].includes(parsed.role)) {
+      if (parsed && parsed.account && parsed.name && ['teacher', 'mentor'].includes(parsed.role)) {
         return parsed;
       }
     } catch (_) {}
@@ -800,7 +782,7 @@
   const params = new URLSearchParams(window.location.search);
   const existing = readExistingSession();
   if (existing && params.get('force') !== '1') {
-    const roleMap = { teacher: '任课教师', mentor: '校外双师', admin: '平台管理员' };
+    const roleMap = { teacher: '任课教师', mentor: '行业导师' };
     existingName.textContent = `${existing.name} · ${roleMap[existing.role] || existing.role}`;
     existingStrip.classList.add('show');
     continueBtn.addEventListener('click', () => {
@@ -843,7 +825,7 @@
     const password = passwordInput.value;
 
     if (!rawAccount) {
-      showError('请输入教工或平台管理账号。');
+      showError('请输入教师或行业导师账号。');
       accountInput.focus();
       return;
     }
@@ -855,7 +837,7 @@
 
     const matched = TEACHER_ACCOUNTS[rawAccount];
     if (!matched || password !== DEMO_PASSWORD) {
-      showError('账号或登录口令有误。请核对教务处或平台管理员发放的工作台凭证。');
+      showError('账号或登录口令有误。请联系课程负责人核对工作台凭证。');
       passwordInput.focus();
       passwordInput.select();
       return;

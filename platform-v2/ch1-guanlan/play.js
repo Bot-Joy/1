@@ -926,6 +926,8 @@ function submitGateQuiz() {
   gateLastSubmittedAnswers = { ...g.answers };
 
   g.lastScore=qs.length-wrongIndices.length;
+  g.lastSubmittedAnswers = { ...g.answers };
+  g.questionVersion = parent.DAOAN_GATE_QUIZ_BANK?.schemaVersion || window.DAOAN_GATE_QUIZ_BANK?.schemaVersion || '2026-12-16-gate-quiz-v1';
   if (g.lastScore >= 3) {
     g.passed = true;
     g.passedAt = Date.now();
@@ -3388,7 +3390,7 @@ function syncReportReadyState() {
       tip.textContent = reportInlineTip;
       tip.classList.add('isWarn');
     } else if (locked) {
-      tip.textContent = '本卷已钤印封存，自评 20% 同步锁定。';
+      tip.textContent = '本卷已钤印封存，自评15% 同步锁定。';
       tip.classList.remove('isWarn');
     } else {
       tip.textContent = '';
@@ -3459,6 +3461,7 @@ function executeFinalSeal() {
     return;
   }
   s.done = Date.now();
+  s.owner = {account:parent.__DAOAN_AUTH__?.studentSession?.account,classId:parent.__DAOAN_AUTH__?.studentSession?.classId||'c1'};
   if (dlg.open) dlg.close();
   SFX.play('cinnabarSeal');
   FX.shakeDesk();
@@ -3599,13 +3602,13 @@ function reportView() {
       <div class="reportTierMid">
         <div class="reflHead">
           <label for="reflectionEditor" class="reflLabel">自评反思笺${locked ? '<span class="miniLockedSeal" aria-label="自评已锁定">已锁</span>' : ''}</label>
-          <span class="reflHint">交卷锁定自评 20% · 成绩待评</span>
+          <span class="reflHint">交卷锁定自评15% · 成绩待评</span>
         </div>
         <textarea id="reflectionEditor" class="reflInkArea ${locked ? 'isLocked' : ''}" data-note="reflection" rows="5" placeholder="结合本关研读与换算，写下你的收获、思考或仍待核查的统计口径问题…" ${locked ? 'readonly' : ''}>${clean(s.notes.reflection || '')}</textarea>
       </div>
 
       <div class="reportTierBot">
-        <p id="reportInlineTip" class="reportInlineTip ${reportInlineTip ? 'isWarn' : ''}" role="status" aria-live="polite">${clean(reportInlineTip || (locked ? '本卷已钤印封存，自评 20% 同步锁定。' : (canSubmit ? (s.file ? '五符、专题报告与自评俱备，轻按石兽古印或点击主钮呈卷。' : '五符、摘要与自评俱备，可继续上传 Word/PDF 专题报告或直接钤印呈卷。') : '')))}</p>
+        <p id="reportInlineTip" class="reportInlineTip ${reportInlineTip ? 'isWarn' : ''}" role="status" aria-live="polite">${clean(reportInlineTip || (locked ? '本卷已钤印封存，自评15% 同步锁定。' : (canSubmit ? (s.file ? '五符、专题报告与自评俱备，轻按石兽古印或点击主钮呈卷。' : '五符、摘要与自评俱备，可继续上传 Word/PDF 专题报告或直接钤印呈卷。') : '')))}</p>
         <div class="reportActionRow">
           ${locked
             ? act('toEnd', '<span>展开终幕回顾长卷</span><span class="inkArrow" aria-hidden="true">→</span>', 'btnInkD reportSubmitBtn armed')
@@ -3693,9 +3696,9 @@ function endSummaryTabHtml(c, items, activeKey) {
         <p class="endInscSub">完整 43 国榜单与近十年趋势对照请切至「43国实证复盘」查看</p>
       </div>
       <div class="endInscItem">
-        <span class="endInscLabel">三主体评价待评态</span>
-        <div class="endInscMain"><strong>自评 20% 已锁定</strong><em>成绩待评</em></div>
-        <p class="endInscSub">双师 60% 待评 · AI 20% 待评（评分量表待客户配置）</p>
+        <span class="endInscLabel">四方评价待评态</span>
+        <div class="endInscMain"><strong>自评15% 已锁定</strong><em>成绩待评</em></div>
+        <p class="endInscSub">教师30% · 行业15% · AI40% · 自评15% 详见修养中的四方评价</p>
       </div>
     </div>
   </div>`;
@@ -3728,7 +3731,7 @@ function endSealedReportTabHtml(c) {
     <article class="endReportReflection">
       <div class="endReflHead">
         <h4>已锁定自评反思</h4>
-        <span class="endLockedBadge">自评 20% · 已锁定</span>
+        <span class="endLockedBadge">自评15% · 已锁定</span>
       </div>
       <p class="endReportBodyText">${clean(reflectionExcerpt || '（未填写自评反思）')}</p>
     </article>
@@ -4130,7 +4133,7 @@ function dossier() {
       `本国突出事故特点归纳：${s.proofWork[c.id].featuresNote || '—'}`
     ] : Object.keys(s.proof).map(proofText).filter(Boolean)),
     '',
-    '【自评反思（交卷锁定 · 自评 20% / 双师 60% / AI 20% · 量表待配置 · 成绩待评）】',
+    '【自评反思（交卷锁定 · AI40% / 教师30% / 行业15% / 自评15% · 新量表评价另行归档）】',
     s.notes.reflection || '（待填写）',
     '',
     '【过程事件日志】',
@@ -5444,7 +5447,7 @@ document.addEventListener('click', e => {
       }
       const fileDesc = s.file ? `附件 <b>${clean(s.file.name)}</b>、` : '';
       modal(title('正式呈卷 · 锁定确认', '确认钤印呈卷？')
-        + `<p>即将封存${fileDesc}个人分析报告正文、全部原典核验原答与自评反思。呈卷后<b>自评 20% 同步锁定不可修改</b>，并立即展开 43 国实证复盘长卷与解锁卷二。</p>`
+        + `<p>即将封存${fileDesc}个人分析报告正文、全部原典核验原答与自评反思。呈卷后<b>自评15% 同步锁定不可修改</b>，并立即展开 43 国实证复盘长卷与解锁卷二。</p>`
         + `<p class="dim">数据来源：附件 46 份真实国际原典（43 国）· 评分量表待客户配置 · 成绩待评。</p>`
         + `<div class="row">${act('confirm', '确认 · 钤印呈卷', 'stamp')}</div>`);
       break;

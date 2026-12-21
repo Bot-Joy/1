@@ -22,14 +22,18 @@
   const CHAPTER_QUICK_PROMPTS = {
     1: QUICK_PROMPTS,
     2: ['如何区分可核事实、待核线索与应排除材料？','五方叙述不一致时，如何交叉核对证据？','生理、心理、行为因素如何区分观察与假设？','如何从人、车、路、管提出有依据的改善方向？'],
-    4: ['望、闻、问、切四诊分别应观察什么？','如何区分静态图像可见信息与必须现场调查的数据？','如何核对规范的名称、版本、条号与适用条件？','怎样让整改处方对应隐患、实施主体与复核指标？'],
-    3: CH3_QUICK_PROMPTS
+    4: ['如何从交叉口位置和标准清单开始分析？','如何区分静态图像可见信息与必须现场调查的数据？','如何核对规范的名称、版本、条号与适用条件？','怎样让整改处方对应隐患、实施主体与复核指标？'],
+    3: CH3_QUICK_PROMPTS,
+    5: ['如何区分快报、全项与总量、子集？','Excel怎样选区并避开合计与小计重复？','同比反算的步骤和正负号如何核对？','跨表串联能支持哪些判断，不能证明什么？'],
+    6: ['华村立交的已知事实与待核资料怎样区分？','怎样核对规范版本、条号和适用条件？','三方听证应怎样追问证据与风险边界？','四档裁决的依据和复核办法怎样组织？']
   };
   const PROFILES={
     1:{title:'卷一 · 五洲观澜',welcome:'道安天命人，原版 PDF 里看不懂的英文、法文或德文段落，可贴来一起译读；统计口径与查证方法也可随时发问。老朽只助译读与指路，绝不代写答案。',placeholder:'粘贴 PDF 外文原句，或提问统计口径与查证方法…（Enter 发送）'},
     2:{title:'卷二 · 守望归途 · 兼听取证',welcome:'道安天命人，事故真相须兼听并验。老朽可助你辨别四类线索来源、核对五方证据，梳理机动车驾驶员、骑乘者与行人的生理、心理、行为因素，再思考人、车、路、管的改善方向。不替你认定事故责任，不代写首判或成果；进入独立首判时，老朽暂退封缄。',placeholder:'请教线索验真、五方证据、人因分析或对策依据…（Enter 发送）'},
     3:{title:'卷三 · 智行合一 · ADAS 智驾调研',welcome:'道安天命人，老朽可助你梳理电动汽车 ADAS 感知—决策—执行架构、对比车企智驾路线、拆解单功能原理与核查参考资料。只助思路与查证，不替你代画导图或泄露门槛答案。',placeholder:'请教 ADAS 架构、车企智驾路线或参考资料核查…（Enter 发送）'},
-    4:{title:'卷四 · 把脉通衢 · 交叉口四诊',welcome:'道安天命人，请在静态交叉口图中望形、闻流、问标、切规。老朽可助你梳理视距、流量配时、标志渠化与规范量化的观察方法，从交叉口类型、交角、标志标线、渠化、控制、视距和照明七方面诊断，说明量化差距及事故诱发机理，形成图文报告，并让整改处方回指诊单。图上看不到的尺寸、流量和规范原文须实查，不可编造。',placeholder:'请教四诊观察、规范核对或整改处方的依据…（Enter 发送）'}
+    4:{title:'卷四 · 把脉通衢 · 交叉口安全分析',welcome:'道安天命人，老朽可助你核对交叉口位置和标准清单，梳理综合安全隐患与事故诱发机理，再让整改处方对应证据、实施主体与复核指标。图上看不到的尺寸、流量和规范原文须实查，不可编造。',placeholder:'请教交叉口隐患、规范核对或整改处方的依据…（Enter 发送）'},
+    5:{title:'卷五 · 鉴往知来 · 数据探案',welcome:'道安天命人，老朽可助你核对二十一张报表的统计口径、四项指标和Excel制图方法，梳理跨表证据与同比反算步骤。图表、基数验算和最终结论由你独立完成。',placeholder:'请教统计口径、Excel操作或证据边界…（Enter 发送）'},
+    6:{title:'卷六 · 审患护安 · 华村立交审计',welcome:'道安天命人，可就四色取证、规范查证、三方听证和四档裁决的方法发问。资料缺项须标待核；听证脚本不等于核实事实，最终裁决与独立结语由你亲笔完成。',placeholder:'请教取证、规范依据、听证追问或裁决方法…（Enter 发送）'}
   };
   const profile=id=>PROFILES[Number(id)]||PROFILES[1];
 
@@ -318,7 +322,7 @@
 
   function getGatewayShortLabel() {
     if (serviceStatus.online && serviceStatus.configured) {
-      return 'DeepSeek 实时已连通';
+      return serviceStatus.verified ? 'DeepSeek 实时已连通' : 'DeepSeek 已配置 · 待首问验证';
     }
     if (!serviceStatus.checked) {
       return '检测连通中…';
@@ -328,12 +332,12 @@
 
   function getGatewayNote() {
     if (serviceStatus.online && serviceStatus.configured) {
-      return 'DeepSeek 实时已连通 · 本地同源安全代理 · 全程写入协同留痕';
+      return serviceStatus.verified ? 'DeepSeek 实时已连通 · 同源服务端代理 · 全程写入协同留痕' : 'DeepSeek 服务端已配置 · 首次发问后验证实际连通';
     }
     if (!serviceStatus.checked) {
       return '正在检测 DeepSeek 实时服务状态 · 全程写入协同留痕';
     }
-    return '当前为离线规则/术语翻译引擎（未检测到本地实时代理） · 全程写入协同留痕';
+    return serviceStatus.error || '当前为离线规则/术语翻译引擎（未检测到实时服务） · 全程写入协同留痕';
   }
 
   function detectForeign(text) {
@@ -405,10 +409,12 @@
   function generateOfflineReply(userText, ctx) {
     const raw = String(userText || '').trim();
     const chapterId=Number(ctx?.chapterId);
+    if(chapterId===5)return '【离线方法提示】先核对原表的统计期、快报/全项、总量/子集和四项单位。Excel选区须避开合计与重复小计；构成比的小数需乘100。跨表只提出待验证关系，不能据边际汇总认定因果。实时服务暂不可用，请稍后重试。';
+    if(chapterId===6)return '【离线方法提示】把已知事实、角色主张和待核资料分开记录，再核对规范版本及适用条件。裁决应对应风险、措施与复核指标；缺少设计说明或现场数据时明确待核，不能直接认定合规或安全。实时服务暂不可用，请稍后重试。';
     if([2,4].includes(chapterId)){
       if(/代写|直接给答案|做完|主责是谁|判定责任/.test(raw))return '道安天命人，老朽只助你梳理观察与核证步骤，不代写作业或判定事故责任。请先写下自己的判断，再指出支持它的资料和仍待核实之处。';
       if(chapterId===2)return '道安天命人，可按“来源—原话或观察—可支持的判断—待核问题”整理线索。比较五方叙述时，用可核事实交叉印证，不能把叙述直接当成责任结论。分析生理、心理与行为因素时，分别注明观察还是假设；对策再回指相应证据，并说明由谁实施、如何检验。';
-      return '道安天命人，先把问题回指图钉诊单：望查几何与视距，闻核流量与配时，问辨标志渠化，切验规范与量化依据。静态图像只能支持可见观察；尺寸、时段流量和规范原文需要另行查证。整改处方写清对应隐患、实施主体和复核办法，缺项明确标待核。';
+      return '道安天命人，先核对交叉口位置与标准清单，再逐项分析综合安全隐患及事故诱发机理。静态图像只能支持可见观察；尺寸、时段流量和规范原文需要另行查证。整改处方写清对应隐患、实施主体和复核办法，缺项明确标待核。';
     }
     const isCh3 = Number(ctx?.chapterId) === 3 || ctx?.chapterVol === '卷三';
     if (isCh3) {
@@ -567,7 +573,8 @@
           online: !!data.configured,
           configured: !!data.configured,
           provider: data.provider || 'deepseek',
-          model: data.model || 'deepseek-chat'
+          model: data.model || 'deepseek-chat',
+          verified: false
         };
       } else {
         serviceStatus = { checked: true, online: false, configured: false, provider: 'deepseek', model: 'deepseek-chat' };
@@ -632,7 +639,8 @@
 
     const sourceLabel = opts.source || '法器工作台';
     const ctx = { ...activeContext, ...(opts.context || {}) };
-    const priorHistory = loadMessages().slice(-10).map(m => ({ role: m.role, content: m.text }));
+    activeContext = ctx;
+    const priorHistory = (Array.isArray(opts.history) ? opts.history : loadMessages()).slice(-10).map(m => ({ role: m.role === 'monkey' ? 'assistant' : m.role, content: m.text || m.content }));
     const msgs = loadMessages().slice();
     const tm = nowClock();
     const userMsg = {
@@ -660,6 +668,7 @@
         const resp = await global.fetch(API_INVOKE_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(55000),
           body: JSON.stringify({
             message: cleanText,
             history: priorHistory,
@@ -700,11 +709,12 @@
             online: true,
             configured: true,
             provider,
-            model
+            model,
+            verified: true
           };
         } else {
-          if (resp.status === 404 || resp.status === 405 || resp.status === 501 || resp.status === 503) {
-            serviceStatus = { checked: true, online: false, configured: false, provider: 'deepseek', model: 'deepseek-chat' };
+          if (!resp.ok || !data.ok) {
+            serviceStatus = { checked: true, online: false, configured: false, provider: 'deepseek', model: 'deepseek-chat', error: data.message || 'DeepSeek 暂未连通，当前回复为离线方法提示。' };
           }
           fallback = true;
           replyText = generateOfflineReply(cleanText, ctx);

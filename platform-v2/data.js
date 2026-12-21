@@ -78,13 +78,13 @@ window.DAOAN_DATA = {
       xinli: { label: "心力值", meaning: "工程伦理与零死亡职业使命（具体增长公式待定）", value: 78 }
     },
     safetyContribution: 96.42, // 展示概念，无限接近100%、永不封顶，不作为当前通关条件
-    // 四维能力星盘（与游戏化「三项修为」明确区分）：保留专业知识/创新思维/职业素养，仅替换旧项为工程决策；
+    // 客户四维画像与游戏修为分别计算，不继承旧分。
     // 客户正式量表映射未配置前全部诚实保持待配置/待评状态（score: null，严禁计 0 分或平移旧分）
     radar: [
-      { dim: "专业知识", score: null, status: "pending_rubric", stateLabel: "待配置", mappedFrom: "理解并正确使用概念、指标口径与适用规范条文" },
-      { dim: "创新思维", score: null, status: "pending_rubric", stateLabel: "待配置", mappedFrom: "独立辨析风险、多角度推演并提出改进思路" },
-      { dim: "职业素养", score: null, status: "pending_rubric", stateLabel: "待配置", mappedFrom: "关注生命安全、工程伦理与 AI 使用诚信" },
-      { dim: "工程决策", score: null, status: "pending_rubric", stateLabel: "待配置", mappedFrom: "将分析转化为可行方案，说明取舍与审计裁决理由" }
+      { dim: "知识掌握", score: null, status: "pending_evaluation", stateLabel: "待评", mappedFrom: "六关量表知识指标" },
+      { dim: "工程能力", score: null, status: "pending_evaluation", stateLabel: "待评", mappedFrom: "六关证据分析与工程迁移" },
+      { dim: "数字素养", score: null, status: "pending_evaluation", stateLabel: "待评", mappedFrom: "工具核查与独立判断证据" },
+      { dim: "价值认同", score: null, status: "pending_evaluation", stateLabel: "待评", mappedFrom: "职业责任与生命安全原答" }
     ]
   },
   chapters: [
@@ -235,56 +235,6 @@ window.DAOAN_DATA = {
     { id: "M-302", name: "个人样本 #C07 暴雨夜高速锥桶碰撞行车记录与参数包.zip", type: "个人专属样本", chapter: "卷三", scope: "仅陆青川本人可见（个人账号隔离）", version: "v2.1", size: "14.2 MB", exclusive: true, artifactImg: "assets/artifact_bronze_mirror.jpg", artifactCap: "道安照妖鉴 · 个人隔离样本包" },
     { id: "M-303", name: "华村立交互通区平面线形与纵断面 CAD 图纸（节选）.dwg", type: "工程图纸", chapter: "卷六 / 预习", scope: "教学包个人授权（随节点开放）", version: "v2.1", size: "22.6 MB", artifactImg: "assets/artifact_blueprint_tube.png", artifactCap: "乌木图纸筒 · 华村立交线形图卷" },
     { id: "M-304", name: "大连湾海底隧道入口段照度实测与运营审计报告.pdf", type: "案例报告", chapter: "卷一 / 卷二", scope: "全班教学包可见", version: "v2.1", size: "6.4 MB", artifactImg: "assets/artifact_blueprint_tube.png", artifactCap: "审计案卷 · 超级工程实测报告" }
-  ],
-  cases: [
-    {
-      id: "dalian", name: "大连湾海底隧道 · 明暗过渡护航", category: "重大工程", chapter: "卷一", unlocked: true,
-      scrollArt: "assets/dalian_baimiao_scroll.png",
-      poem: "长龙卧海通南北，洞口光影一瞬殊。\n莫轻黑洞三秒暗，须护行车万里途。",
-      scrollPoem: "入海长隧\n明暗交替\n诱导得宜\n方保无虞",
-      story: "作为北方严寒海域首座大型沉管隧道，工程团队将“零死亡”人因安全前置到设计阶段：在洞口科学布置阶梯式减光棚与高显色诱导光带，消解正午强光入洞的“黑洞效应”，用工程细节守住人眼暗适应的黄金三秒。",
-      related: ["大连湾隧道运营审计报告", "公路隧道照明设计细则"],
-      diagramTag: "洞口明暗过渡区",
-      volNo: "道安影神图 · 第零柒号卷"
-    },
-    {
-      id: "yaxi", name: "雅西高速 · 干海子云端避险道", category: "思政教育", chapter: "卷二", unlocked: true,
-      scrollArt: "assets/yaxi_baimiao_scroll.png",
-      poem: "云端天路绕群峰，长坡百里试锋芒。\n若无避险安澜处，重车何以保平安？",
-      scrollPoem: "长坡云路\n热衰可畏\n避险一隅\n护佑千钧",
-      story: "连续 51 公里高山长下坡，重型货车制动热衰退曾是致命顽疾。建设者以“宽容路侧”理念，在峭壁间硬生生劈出多处松散集料避险车道，彰显“不放弃任何一条生命”的中国工程伦理担当。",
-      related: ["安全系统宽容路侧设计", "长下坡制动热衰研究"],
-      diagramTag: "失控货车避险道",
-      volNo: "道安影神图 · 第拾捌号卷"
-    },
-    {
-      id: "aeb_fog", name: "雨雾盲区 · 智驾宣传照妖镜", category: "真实事故", chapter: "卷三", unlocked: true,
-      scrollArt: "assets/aeb_baimiao_scroll.png",
-      poem: "莫信神通万事灵，浓雾雨夜眼亦昏。\n人机共驾须守界，莫把广告作真经。",
-      scrollPoem: "算法虽巧\n雨雾迷蒙\n照妖一镜\n辨清虚实",
-      story: "多起高速追尾静止施工车辆事故的背后，并非单一传感器失效，而是夸大宣传诱导驾驶人将 L2 级组合驾驶辅助误当作“全自动接管”。本案以国标 ODD 边界为照妖镜，揭示人机共驾责任链断裂的深层机理。",
-      related: ["GB/T 39901-2021 AEBS", "智驾宣传照妖镜核查表"],
-      diagramTag: "ODD 感知失效区",
-      volNo: "道安影神图 · 第叁拾贰号卷"
-    },
-    {
-      id: "locked_4", name: "？？？ · 通关卷四点亮", category: "真实事故", chapter: "卷四", unlocked: false,
-      lockHint: "完成「卷四 · 把脉通衢」必做环节并提交个人成果后点亮此图鉴。"
-    },
-    {
-      id: "locked_5", name: "？？？ · 通关卷五点亮", category: "思政教育", chapter: "卷五", unlocked: false,
-      lockHint: "完成「卷五 · 鉴往知来」事故数据分析实验后点亮此图鉴。"
-    },
-    {
-      id: "huacun", name: "华村立交 · 匝道交织段审计", category: "重大工程", chapter: "卷六", unlocked: true,
-      scrollArt: "assets/huacun_baimiao_scroll.jpg",
-      poem: "飞桥百尺入云端，错道交织车马喧。\n莫道线形微末事，毫厘视距系平安。",
-      scrollPoem: "交织险处\n视距为先\n护栏虽固\n亦须明辨",
-      story: "重庆华村立交承担主城高密度复合车流，早期主线与下匝道合流区交织长度紧凑，叠加坡度与护栏视线遮挡，高峰期连续变道擦挂高发。审计团队并未止步于“驾驶人加塞”的表层归因，而是沿桩号逐米复核识别视距与标线提前诱导距离，最终以极小工程改动显著压降冲突率。",
-      related: ["JTG B05-2015 第5.3.2条", "华村立交平面线形图纸"],
-      diagramTag: "交织段视距盲区",
-      volNo: "道安影神图 · 第玖拾肆号卷"
-    }
   ],
   // 教师端 & 管理端共享数据（V2.1 个人项目与 20/60/20 三主体口径）
   teacher: {

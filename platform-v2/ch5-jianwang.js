@@ -1,7 +1,7 @@
 /* Host-owned, account-isolated chapter five adapter (v14: unified gate scroll + ch1-aligned meditation). */
 (function (g) {
   const localStore=g.DaoanReview?.active?g.DaoanReview.storage:localStorage;
-  const BUILD = 'v=16&build=20261217-gate-three-final';
+  const BUILD = 'v=16&build=20261220-assessment';
   let frame, latest, lastStored, conflict = false, demoId = '', demoStep = 1, demoEntryChecked = false, demoReturnLegacy = false, demoReturnArchive = false, pendingStep = null, prevGatePassed = null, prevNoAi = null;
   const subscribers = new Set();
   const auth = () => g.__DAOAN_AUTH__;
@@ -49,7 +49,8 @@
       // A persisted seal/submission cannot be replaced by an older or edited draft.
       if (old.submission && JSON.stringify(saved.submission) !== JSON.stringify(old.submission)) return false;
       if (old.initialSeal && JSON.stringify(saved.initialSeal) !== JSON.stringify(old.initialSeal)) return false;
-      const raw = JSON.stringify(saved); localStore.setItem(key(), raw); lastStored = raw;
+      saved.owner ??= {account:auth()?.studentSession?.account,classId:auth()?.studentSession?.classId||'c1'};
+    const raw = JSON.stringify(saved); localStore.setItem(key(), raw); lastStored = raw;
       syncProgress(saved); notify(); return true;
     } catch (_) { return false; }
   }
@@ -96,7 +97,7 @@
     if (!g.state) return;
     const one = g.DaoanCh1?.getState();
     const lock1 = !!one?.started && !one.sealed;
-    const lock5 = isLocked(s);
+    const lock5 = isLocked(s) && (!g.DaoanReview?.active || g.state?.activeChapterId === 5);
     g.state.noAiActive = lock1 || lock5 || (g.state.noAiActive && !['ch1_meditate', 'ch5_meditate'].includes(g.state.noAiMode));
     if (lock5) g.state.noAiMode = 'ch5_meditate';
     else if (lock1) g.state.noAiMode = 'ch1_meditate';
@@ -233,7 +234,8 @@
       medLocked,
       gateBypassed: isGateBypassed(s),
       messages: s.aiChat || [],
-      label: '本地预设追问 · 未连接真实AI / DeepSeek',
+      isPending: !!g.DaoanMonkeyAgent?.getState().isPending,
+      label: g.DaoanMonkeyAgent?.getState().gatewayShortLabel || '正在检测 DeepSeek 服务',
       reason: s.submission
         ? '案卷已封存，追问留痕只读。'
         : medLocked
@@ -244,21 +246,30 @@
     };
   }
   function notify() { for (const fn of subscribers) fn(aiState()); frame?.contentWindow?.JianwangStage?.syncAi?.(aiState()); }
-  function sendMessage(q) {
+  async function sendMessage(q, options = {}) {
     if (!aiState().unlocked) return { ok: false, error: aiState().reason };
-    if (!String(q).trim()) return { ok: false, error: '请填写问题。' };
-    const reply = /建议|结论|代写|答案|评分|放行/.test(q)
-      ? '道安天命人，此言凭哪幅图、哪一格数？此策所指何人何事，施行后又查何种变化？'
-      : /同比|基数/.test(q) ? '道安天命人，基期与现期可曾分清？增减之号、单位与零基数，你准备如何查验？'
-      : /制图|图表/.test(q) ? '道安天命人，此卷可已验明身份入链？欲比较何物，横纵轴与单位又将如何安置？可回原卷下载真表，请Excel教官教操作，在本地成图后上传。'
-      : /因果|相关|重合/.test(q) ? '道安天命人，要知道两表个案是否重合，还需什么记录？现有证据支持到哪一步？'
-      : '道安天命人，图有来处，数有边界；其年份、范围、单位与分母，你准备从何处查验？';
-    const s = read(), messages = [...(s.aiChat || []), { role: 'user', text: String(q).trim(), at: Date.now() }, { role: 'assistant', text: reply, at: Date.now(), gateway: 'local-preset-question' }];
-    if (frame?.isConnected && frame.contentWindow?.JianwangStage) return { ok: frame.contentWindow.JianwangStage.applyAi(messages), reply };
-    s.aiChat = messages; return { ok: persist(s), reply };
+    const text = String(q || '').trim();
+    if (!text) return { ok: false, error: '请填写问题。' };
+    const storageKey = key(), before = read();
+    const result = await g.DaoanMonkeyAgent.send(text, {
+      source: options.source || '卷五老猴子',
+      history: before.aiChat || [],
+      context: { chapterId: 5, chapterVol: '卷五', chapterTitle: '鉴往知来', sceneLabel: getHeaderLabel(), countryId: '', countryName: '', countryEn: '', activeFile: '21张真实交警报表', ...(options.context || {}) }
+    });
+    if (!result.ok) return { ...result, error: result.reason || '当前无法发问，请稍后再试。' };
+    if (key() !== storageKey || !aiState().unlocked) return { ok: false, error: '课堂场景已切换，本次回复未写入新卷。' };
+    const saved = read(), messages = [...(saved.aiChat || []), result.userMsg, result.replyMsg];
+    const ok = frame?.isConnected && frame.contentWindow?.JianwangStage
+      ? frame.contentWindow.JianwangStage.applyAi(messages)
+      : persist({ ...saved, aiChat: messages });
+    notify();
+    return { ...result, ok: !!ok, reply: result.replyMsg.text, error: ok ? '' : '回复尚未写入，请刷新读取最新存档后重试。' };
   }
+  function getHeaderLabel() { return latest?.sceneLabel || latest?.label || '卷五方法问答'; }
   function mountChat(container) {
+    let draft = '';
     function render(st = aiState()) {
+      draft = container.querySelector('textarea')?.value ?? draft;
       if (st.medLocked) {
         container.innerHTML = `<section class="dcp-monkey-locked" aria-label="老猴子法器打坐封缄">
           <h3>打坐 · 禁字诀封缄</h3>
@@ -277,16 +288,16 @@
         container.querySelector('[data-ch5-retest]')?.addEventListener('click', () => openGateRetest());
         return;
       }
-      container.innerHTML = `<section class="dcp-monkey-shell"><header class="dcp-monkey-head"><img class="dcp-monkey-avatar" src="ch1-guanlan/assets/old-monkey-avatar.jpg" alt="老猴子"><div><h3>老猴子 · 方法问答</h3><p>${esc(st.label)}</p></div></header>${!st.unlocked ? `<p>${esc(st.reason)}</p>` : `<div class="dcp-monkey-log">${st.messages.map(m => `<p class="dcp-monkey-msg ${m.role === 'user' ? 'is-user' : 'is-assistant'}">${esc(m.role === 'user' ? '天命人：' : '老猴子：')}${esc(m.text)}</p>`).join('') || '<p>可问口径、单位、读表与计算方法；原答与参考在呈卷后对照。</p>'}</div><form class="dcp-monkey-form"><textarea aria-label="向老猴子发问" rows="2" maxlength="2000"></textarea><button class="dcp-monkey-send">发问</button></form>`}</section>`;
-      container.querySelector('form')?.addEventListener('submit', e => { e.preventDefault(); const r = sendMessage(container.querySelector('textarea').value); if (!r.ok) g.toast('尚未记录', r.error || '存档失败，请刷新后重试'); });
+      container.innerHTML = `<section class="dcp-monkey-shell"><header class="dcp-monkey-head"><img class="dcp-monkey-avatar" src="ch1-guanlan/assets/old-monkey-avatar.jpg" alt="老猴子"><div><h3>老猴子 · 方法问答</h3><p>${esc(st.label)}</p></div></header>${!st.unlocked ? `<p>${esc(st.reason)}</p>` : `<div class="dcp-monkey-log">${st.messages.map(m => `<div class="dcp-monkey-msg ${m.role === 'user' ? 'is-user' : 'is-assistant'}" ${m.role === 'assistant' ? 'style="white-space:normal"' : ''}>${esc(m.role === 'user' ? '天命人：' : m.provider === 'offline-fallback' || m.gateway === 'local-preset-question' ? '老猴子（离线）：' : '老猴子 · DeepSeek：')}${m.role === 'assistant' ? g.DaoanMonkeyAgent.renderMarkdown(m.text) : esc(m.text)}</div>`).join('') || '<p>可问口径、单位、读表与计算方法；原答与参考在呈卷后对照。</p>'}</div><form class="dcp-monkey-form"><textarea class="dcp-monkey-input" aria-label="向老猴子发问" rows="2" maxlength="2000">${esc(draft)}</textarea><button class="dcp-monkey-send" ${st.isPending ? 'disabled' : ''}>${st.isPending ? '推演中…' : '发问'}</button></form>`}</section>`;
+      container.querySelector('form')?.addEventListener('submit', async e => { e.preventDefault(); const text = container.querySelector('textarea').value; draft = ''; container.querySelector('textarea').value = ''; const r = await sendMessage(text); if (!r.ok) g.toast('尚未记录', r.error || '存档失败，请刷新后重试'); });
     }
     render(); subscribers.add(render); return () => subscribers.delete(render);
   }
   function safeTools(id, host) {
     if (id === 'faqi') return mountChat(host);
-    if (!['cailiao', 'zhuangbei', 'yingshentu'].includes(id)) return false;
+    if (!['cailiao', 'zhuangbei'].includes(id)) return false;
     const locked = !read().initialSeal;
-    host.innerHTML = `<article style="max-width:800px;margin:36px auto;line-height:1.9;color:#eee0c5"><h2>${id === 'cailiao' ? '二十一份真实交警报表' : id === 'zhuangbei' ? '勘数尺 · 统计边界' : '个人调查留痕'}</h2>${locked ? '<p>开局预判尚未封存，所有数据材料暂封。请合卷返回案前预判；可提前提交原答。</p>' : '<p>真实交警报表 · 五步探案。原始.xls完整接入，统计期2025年1月至12月。</p><p>事故起数、死亡人数、受伤人数、直接财产损失各有单位。回到本关正中古卷可逐图验印、下载真表并在本地Excel作图、上传后串联。表13跨年残卷在第四步反算后解锁。</p><p>老猴子只问方法；Excel教官为离线规则，待接真实后端。边际表不证明个案关联或因果。</p>'}</article>`;
+    host.innerHTML = `<article style="max-width:800px;margin:36px auto;line-height:1.9;color:#eee0c5"><h2>${id === 'cailiao' ? '二十一份真实交警报表' : id === 'zhuangbei' ? '勘数尺 · 统计边界' : '个人调查留痕'}</h2>${locked ? '<p>开局预判尚未封存，所有数据材料暂封。请合卷返回案前预判；可提前提交原答。</p>' : '<p>真实交警报表 · 五步探案。原始.xls完整接入，统计期2025年1月至12月。</p><p>事故起数、死亡人数、受伤人数、直接财产损失各有单位。回到本关正中古卷可逐图验印、下载真表并在本地Excel作图、上传后串联。表13跨年残卷在第四步反算后解锁。</p><p>老猴子与Excel教官通过同源服务端代理提供方法答疑；实时连通状态以对话界面为准。边际表不证明个案关联或因果。</p>'}</article>`;
     return true;
   }
   g.DaoanCh5 = {
@@ -299,5 +310,6 @@
     nextChapter: () => { if (!isDemo() && read().submission) { syncProgress(); const url = new URL(location.href); url.searchParams.set('chapter', '6'); history.replaceState(null, '', url); g.openProject(6); } },
     ai: { getState: aiState, sendMessage, notify }
   };
+  g.DaoanMonkeyAgent?.subscribe(() => { if (g.state?.activeChapterId === 5) notify(); });
   g.addEventListener('storage', e => { if (!auth() || e.key !== key() || e.newValue === lastStored) return; conflict = true; syncProgress(); notify(); g.updateChrome?.(); frame?.contentWindow?.JianwangStage?.conflict?.(); });
 })(window);

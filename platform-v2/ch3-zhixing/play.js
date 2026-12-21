@@ -252,7 +252,7 @@
     const ok = host.persist(s);
     if (saveStatusEl) {
       saveStatusEl.textContent = s.submission
-        ? '已落印封存 · 自评 20% 已锁'
+        ? '已落印封存 · 自评15% 已锁'
         : ok ? '本机已自动存档' : '内存暂存（请清理大附件或导出）';
     }
     notifyHost();
@@ -438,7 +438,7 @@
     const rLen = s.reflection.trim().length;
     const rOk = rLen >= 10;
     if (fOk && rOk) {
-      return `已备齐 ${s.files.length} 份文件与自评 · 落印呈卷将锁定自评（20%）并解锁卷四`;
+      return `已备齐 ${s.files.length} 份文件与自评 · 落印呈卷将锁定自评（15%）并解锁卷四`;
     }
     if (!fOk && !rOk) {
       return '上传至少 1 份文件并填写自评（≥10 字）后即可呈卷';
@@ -477,6 +477,8 @@
     gateLastSubmittedAnswers = { ...s.gate.answers };
 
     s.gate.lastScore=qs.length-wrongIndices.length;
+    s.gate.lastSubmittedAnswers = { ...s.gate.answers };
+    s.gate.questionVersion = '2026-12-16-gate-quiz-v1';
     if (s.gate.lastScore >= 3) {
       s.gate.passed = true;
       s.gate.passedAt = Date.now();
@@ -917,10 +919,10 @@
         <!-- ③ 自评区 -->
         <aside id="reflectionCard" class="work-panel reflection-card" aria-labelledby="reflTitle">
           <header class="work-panel-head">
-            <h2 id="reflTitle">自评（20%）</h2>
+            <h2 id="reflTitle">自评（15%）</h2>
             ${locked ? `<span class="refl-locked-note">已随卷锁定</span>` : ''}
           </header>
-          <textarea id="reflectionInput" class="refl-textarea" placeholder="简要反思你的文献/报告提炼体会、思维导图组织逻辑，以及课外调研的新收获（不少于 10 字；呈卷后锁定自评 20%，双师与 AI 成绩待评）…" ${locked ? 'readonly' : ''}>${esc(s.reflection)}</textarea>
+          <textarea id="reflectionInput" class="refl-textarea" placeholder="简要反思你的文献/报告提炼体会、思维导图组织逻辑，以及课外调研的新收获（不少于 10 字；呈卷后锁定自评15%，双师与 AI 成绩待评）…" ${locked ? 'readonly' : ''}>${esc(s.reflection)}</textarea>
           <div class="submit-dock">
             ${locked
               ? `<button type="button" id="goReviewBtn" class="btn-seal-submit is-ready" data-action="goEnd">
@@ -958,18 +960,18 @@
           <div class="review-seal-stamp" aria-label="已呈卷封存">已呈卷<br>封存</div>
         </header>
 
-        <!-- 三主体评价口径条 -->
-        <div class="eval-strip" aria-label="三主体评价状态">
+        <!-- 四方评价口径条 -->
+        <div class="eval-strip" aria-label="四方评价状态">
           <div class="eval-cell is-locked">
-            <span>自评（20%）</span>
-            <strong>已随卷锁定</strong>
+            <span>自评（15%）</span>
+            <strong>反思已封存 · 量表自评另填</strong>
           </div>
           <div class="eval-cell">
-            <span>双师评价（60%）</span>
+            <span>教师30% · 行业15%</span>
             <strong>成绩待评</strong>
           </div>
           <div class="eval-cell">
-            <span>AI 评价（20%）</span>
+            <span>AI评价（40%）</span>
             <strong>成绩待评</strong>
           </div>
           <div class="eval-cell">
@@ -1003,9 +1005,9 @@
           ` : `<p class="rv-empty">暂无已呈交文件记录。</p>`}
         </section>
 
-        <!-- 2. 自评（20%，待双师/AI 评阅） -->
+        <!-- 2. 自评（15%，待双师/AI 评阅） -->
         <section class="review-section" aria-labelledby="rvReflHead">
-          <h2 id="rvReflHead">贰 · 自评（20% · 待双师 / AI 评阅）</h2>
+          <h2 id="rvReflHead">贰 · 自评（15% · 待双师 / AI 评阅）</h2>
           <blockquote class="rv-reflection-box">${esc(s.reflection || '未填写自评。')}</blockquote>
         </section>
 
@@ -1201,7 +1203,7 @@
 
     if (s.scene === 'upload') bindUploadInputs();
     if (saveStatusEl) {
-      saveStatusEl.textContent = s.submission ? '已落印封存 · 自评 20% 已锁' : '本机自动存档';
+      saveStatusEl.textContent = s.submission ? '已落印封存 · 自评15% 已锁' : '本机自动存档';
     }
     parent.DaoanMonkeyAgent?.setContext?.(ch3Context());
     syncFloatingMonkey();
@@ -1380,11 +1382,12 @@
       }
       if (!hasReflection()) {
         sound('playSeal');
-        toast('请在右侧「自评（20%）」写下不少于 10 字的自评反思再落印呈卷。');
+        toast('请在右侧「自评（15%）」写下不少于 10 字的自评反思再落印呈卷。');
         document.getElementById('reflectionInput')?.focus();
         return;
       }
       const now = Date.now();
+      s.owner = {account:parent.__DAOAN_AUTH__?.studentSession?.account,classId:parent.__DAOAN_AUTH__?.studentSession?.classId||'c1'};
       s.submission = {
         at: formatTime(now),
         ts: now,
@@ -1398,7 +1401,7 @@
       save('正式落印呈卷 · 解锁卷四');
       render();
       window.scrollTo({ top: 0, behavior: 'instant' });
-      toast('已落印呈卷！自评（20%）已锁定，卷四「把脉通衢」已即时解锁。');
+      toast('已落印呈卷！反思已封存，量表自评请到修养页提交并锁定，卷四「把脉通衢」已即时解锁。');
       return;
     }
 

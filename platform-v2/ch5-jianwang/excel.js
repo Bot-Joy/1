@@ -17,6 +17,7 @@ window.JW5Excel = ({ state, data, C, esc, btn, save, openTable, onChartChanged, 
   let coachTableId = null;
   let coachHost = null;
   const coachThreads = new Map();
+  const pendingTables = new Set();
 
   function fullTable(t) {
     return t.id === '13' && unlocked(t) && window.JW5Full13 ? window.JW5Full13 : t;
@@ -195,16 +196,16 @@ window.JW5Excel = ({ state, data, C, esc, btn, save, openTable, onChartChanged, 
           <button type="button" class="monkey-chat-close" data-act="excelCoachClose" aria-label="收起老猴子对话">×</button>
         </header>
         <div class="monkey-chat-log" id="monkeyChatLog">
-          ${thread.map(m => `<div class="monkey-msg is-${m.role}"><p>${fmtReply(m.text)}</p></div>`).join('')}
+          ${thread.map(m => `<div class="monkey-msg is-${m.role}">${m.provider ? `<small>${m.provider === 'deepseek' ? 'DeepSeek' : '离线方法提示'}</small>` : ''}<p>${fmtReply(m.text)}</p></div>`).join('')}${pendingTables.has(t.id) ? '<p role="status">老猴子正在推演，请稍候…</p>' : ''}
         </div>
         <div class="monkey-quick-pills" aria-label="快捷提问">
           ${prompts.map(q => `<button type="button" class="monkey-pill" data-act="excelCoachQuick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}
         </div>
         <form class="monkey-chat-form" data-coach-form>
           <input type="text" id="excelCoachInput" maxlength="160" placeholder="问选区、坐标轴、长表或导图……" aria-label="向老猴子提问 Excel 制图问题" autocomplete="off">
-          <button type="submit" class="monkey-chat-send">发问</button>
+          <button type="submit" class="monkey-chat-send" ${pendingTables.has(t.id) ? 'disabled' : ''}>${pendingTables.has(t.id) ? '推演中…' : '发问'}</button>
         </form>
-        <p class="monkey-chat-foot">离线规则教官 · 仅授 Excel 操作，不代画图、不替下结论</p>
+        <p class="monkey-chat-foot">${esc(parent.DaoanMonkeyAgent?.getState().gatewayShortLabel || 'DeepSeek 方法答疑')} · 仅授 Excel 操作，不代画图、不替下结论</p>
       </section>
     ` : ''}
     <button type="button" id="excelMonkeyFab" class="excel-monkey-fab ${coachOpen ? 'is-active' : ''}" data-act="excelCoachToggle" aria-expanded="${coachOpen}" aria-label="问老猴子 Excel 制图">
@@ -243,19 +244,42 @@ window.JW5Excel = ({ state, data, C, esc, btn, save, openTable, onChartChanged, 
     renderCoach(targetTable);
   }
 
-  function askCoach(question) {
+  async function askCoach(question) {
     if (!coachTableId || !D()) return;
     const text = String(question || '').trim();
     if (!text) return;
     const t = D().table(coachTableId);
-    if (!t) return;
+    if (!t || pendingTables.has(t.id)) return;
+    const access = parent.DaoanCh5.ai.getState();
+    if (!access.unlocked || access.isPending) return;
     const thread = ensureThread(t);
     thread.push({ role: 'user', text });
-    thread.push({ role: 'monkey', text: replyFor(t, text) });
-    if (thread.length > 24) thread.splice(1, thread.length - 24);
+    pendingTables.add(t.id);
     coachOpen = true;
     renderCoach(t);
-    coachHost?.querySelector('#excelCoachInput')?.focus();
+    try {
+      const { f, first, last, catCols, cAcc, cDea, cInj, cLos, hasSub } = tableSpec(t);
+      const result = await parent.DaoanCh5.ai.sendMessage(text, {
+        source: '卷五 Excel 教官 · 表' + t.id,
+        context: { sceneLabel: 'Excel 选区与制图方法', activeFile: JSON.stringify({
+          filename: f.filename, period: f.period, coverage: f.coverage, scope: f.scope,
+          totalExcelRow: f.totalExcelRow, detailRows: [first, last], categoryColumns: catCols,
+          metricColumns: { accidents: cAcc, deaths: cDea, injuries: cInj, loss: cLos }, hasSubtotals: hasSub,
+          units: { accidents: '起', deaths: '人', injuries: '人', loss: '元' },
+          table13FullUnlocked: t.id === '13' && unlocked(t)
+        }) }
+      });
+      thread.push({ role: 'monkey', text: result.ok ? result.reply : result.error || '本次请求未完成，请稍后重试。', provider: result.ok ? result.provider : 'offline-fallback' });
+    } catch (_) {
+      thread.push({ role: 'monkey', text: '本次请求未完成，请稍后重试。', provider: 'offline-fallback' });
+    } finally {
+      pendingTables.delete(t.id);
+      if (thread.length > 24) thread.splice(1, thread.length - 24);
+      if (coachTableId === t.id && coachHost?.isConnected) {
+        renderCoach(t);
+        coachHost.querySelector('#excelCoachInput')?.focus();
+      }
+    }
   }
 
   function closeCoach() {

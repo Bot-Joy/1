@@ -11,3 +11,5 @@ wukong-ui-refs.zip
 *.pem
 node_modules/
 dist-demo/
+__pycache__/
+*.pyc

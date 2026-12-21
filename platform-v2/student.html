@@ -8,9 +8,10 @@
 <link rel="stylesheet" href="gate-scroll.css?v=eb40b783fe29" />
 <link rel="stylesheet" href="chapter-common.css?v=029cb9288129" />
 <link rel="stylesheet" href="qualification.css?v=ddb2576c8ed0" />
-<link rel="stylesheet" href="ch4-bamai.css?v=d8b83a9bedf9" />
+<link rel="stylesheet" href="ch4-bamai.css?v=20261220-reading-v2" />
 <link rel="stylesheet" href="ch6-shenhuan.css?v=ec8617f1ee46" />
 <link rel="stylesheet" href="ch1-reports.css?v=d458853f81f2" />
+<link rel="stylesheet" href="yingshentu.css?v=6b91d6e18062" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23a83226'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23f8efe4' font-family='serif' font-size='18'%3E道%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="monkey-dialog.css?v=b9c0032a428f" />
 <link rel="stylesheet" href="review-mode.css?v=588ad7859fc0" />
@@ -3091,53 +3092,6 @@
     padding: 24px 28px;
   }
 
-  /* 影神图独有题诗与宋元白描卷轴 */
-  .yst-poem {
-    position: relative;
-    display: inline-block;
-    font-size: 19.5px;
-    color: #f1e8d8;
-    white-space: pre-line;
-    line-height: 1.54;
-    letter-spacing: 0.08em;
-    margin: 6px 0 18px;
-    padding: 4px 18px 4px 22px;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.82);
-  }
-  .yst-poem::before,
-  .yst-poem::after {
-    position: absolute;
-    font-family: var(--song);
-    font-size: 24px;
-    line-height: 1;
-    color: rgba(201, 162, 94, 0.72);
-    pointer-events: none;
-    user-select: none;
-  }
-  .yst-poem::before { content: "「"; left: -2px; top: -1px; }
-  .yst-poem::after { content: "」"; right: 0px; bottom: 0px; }
-
-  .baimiao-scroll {
-    position: relative;
-    background: #dfcca8;
-    padding: 16px 18px;
-    transform: rotate(-1.2deg);
-    border-left: 14px solid #4e3824;
-    border-right: 18px solid #694c31;
-    box-shadow: -18px 26px 56px rgba(0,0,0,0.82);
-  }
-  .baimiao-frame { position: relative; border: 1px solid rgba(56,39,23,0.42); overflow: hidden; }
-  .baimiao-frame img { width: 100%; height: 490px; object-fit: cover; display: block; }
-  .baimiao-poem {
-    position: absolute; right: 20px; top: 20px; writing-mode: vertical-rl;
-    font-family: var(--kaiti); font-size: 19px; line-height: 1.7; color: #241910;
-    text-shadow: 0 1px 4px rgba(235,222,196,0.85);
-  }
-  .baimiao-foot {
-    position: absolute; left: 16px; right: 16px; bottom: 14px;
-    display: flex; justify-content: space-between; align-items: flex-end;
-  }
-
   /* 博物馆顶光 3D 器物舞台 */
   .artifact-stage {
     position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -3450,6 +3404,7 @@
   }
 </style>
 <link rel="stylesheet" href="chapter-pack.css?v=8eb6fe032592" />
+<link rel="stylesheet" href="assessment.css?v=0a5fe638abcd" />
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;">
@@ -3622,9 +3577,9 @@
     </div>
     <div class="wukong-divider"><img src="../wukong-ui-refs/08_ui_ornaments_icons/ui_divider_circle.png" alt=""/></div>
     <div class="sans" style="font-size:13.5px;color:var(--ink-2);display:flex;flex-direction:column;gap:10px;line-height:1.72;">
-      <div><strong style="color:var(--gold-bright);">独立课程账号与全程个人项目：</strong>采用后台统一配置发放的独立课程账号（全程个人独立推进，按班级与个人账号隔离）；顶栏常驻「修养（成长与评价）、法器（单一 DeepSeek 思辨推演）、装备（国标与模板）、材料（个人证据包）、影神图（案例图鉴）、设置」，点击「← 返回主页」或左上标识可随时回到六境地图。</div>
+      <div><strong style="color:var(--gold-bright);">独立课程账号与全程个人项目：</strong>采用后台统一配置发放的独立课程账号（全程个人独立推进，按班级与个人账号隔离）；顶栏常驻「修养（成长与评价）、法器（单一 DeepSeek 思辨推演）、装备（国标与模板）、材料（个人证据包）、影神图（卷五21张事故数据表）、设置」，点击「← 返回主页」或左上标识可随时回到六境地图。</div>
       <div><strong style="color:var(--gold-bright);">单一法器与打坐（禁字诀）无 AI 环节：</strong>卷一译云案前的老猴子提供离线概念提示。行囊中的「法器」是全站统一的 DeepSeek 思辨推演入口。打坐期间跨页封禁，完成必答内容即可提前火漆封签并恢复。</div>
-      <div><strong style="color:var(--gold-bright);">提交即通与三主体评价：</strong>每人按本关流程提交个人完整成果（平台内记录/表单 + 附件上传），提交即解锁下一章、不等评分且不退回锁关；评价严格执行<strong>自评 20%（交卷同步锁定不可修改）+ 双师 60%（任课教师与行业双师双席独立评分取均值，缺一方待评）+ AI 20%（自动计入不可手改）</strong>，已整体取消生生互评与四层问题链，未配置正式量表的试跑班不补算正式总分，缺项保持「待评价」绝不计 0 分。</div>
+      <div><strong style="color:var(--gold-bright);">提交即通与四方评价：</strong>每人按本关流程提交个人完整成果（平台内记录/表单 + 附件上传），提交即解锁下一章、不等评分且不退回锁关；评价严格执行<strong>AI40% + 教师30% + 行业15% + 自评15%（正式提交自评后锁定，各席位独立留痕）</strong>，已取消同伴互评，未配置正式量表的试跑班不补算正式总分，缺项保持「待评价」绝不计 0 分。</div>
       <div><strong style="color:var(--gold-bright);">摘箍自动达标与卷一实证：</strong>全部六卷关卡提交完成且章节配置的全部必做打坐点均完成独立作答并封签即自动达标摘箍（按各卷实际配置逐点动态计算，单卷可为 0，不设总分门槛或教师人工审批）。卷一「五洲观澜 · 散云图鉴」已全量接入 46 份真实国际原典提取的 43 国近十年实证数据与五洲星图（原件存材料典籍库，国内对照待定，客户正式评分量表待配置）。</div>
     </div>
   </div>
@@ -3632,20 +3587,25 @@
 
 <div class="toast" id="toastBox"></div>
 
-<script src="data.js?v=3dffe956074e"></script>
+<script src="data.js?v=1181d2110bf2"></script>
 <script src="ch1-reports-data.js?v=01331ee73d2e"></script>
 <script src="ch1-country-archives-data.js?v=2de340618359"></script>
 <script src="ch1-reports.js?v=e313f4189afd"></script>
 <script src="ch1-country-archives.js?v=fe27cb29296f"></script>
 <script src="sfx.js?v=4f83928be2d4"></script>
 <script src="gate-quiz-bank.js?v=57dc8b275719"></script>
-<script src="monkey-agent.js?v=83f61ee2d7a9"></script>
-<script src="monkey-dialog.js?v=8a6fb24a6d77"></script>
+<script src="monkey-agent.js?v=15e231fa2aee"></script>
+<script src="monkey-dialog.js?v=c2eca2282e3a"></script>
 <script src="ch1-wuzhou.js?v=2ca4bdf276da"></script>
 <script src="ch3-zhixing.js?v=19f3b9c24b66"></script>
-<script src="ch5-jianwang.js?v=14&build=c170195f1b21"></script>
-<script src="chapter-pack.js?v=349287c63154"></script>
+<script src="ch5-jianwang.js?v=14&build=20261220-assessment"></script>
+<script src="yingshentu.js?v=a796b1d5c12c"></script>
+<script src="chapter-pack.js?v=55d363e23d98"></script>
 <script src="submission-store.js?v=938b45599096"></script>
+<script src="assessment-data.js?v=20261221-rubric-v3"></script>
+<script src="assessment-core.js?v=bb2870ef7d7b"></script>
+<script src="assessment-store.js?v=4b3d3a3b44f0"></script>
+<script src="assessment-ui.js?v=20261221-seat-picker-v2"></script>
 <script src="ritual-scroll.js?v=3c1e0801a497"></script>
 <script src="gate-scroll-view.js?v=88865a4406e4"></script>
 <script src="qualification-data.js?v=08354ab8a853"></script>
@@ -3653,7 +3613,7 @@
 <script src="chapter-meditation.js?v=6c3ed4873363"></script>
 <script src="ch2-shouwang.js?v=8613151fe699"></script>
 <script src="ch4-requirements.js?v=62fa937ffb1a"></script>
-<script src="ch4-bamai.js?v=ba069deeffce"></script>
+<script src="ch4-bamai.js?v=20261220-reading-v2"></script>
 <script src="ch6-shenhuan-legacy-data.js?v=cf0f78153e98"></script>
 <script src="ch6-shenhuan-data.js?v=6b737b16c164"></script>
 <script src="ch6-shenhuan.js?v=8a729bc8109c"></script>
@@ -3729,7 +3689,6 @@ const state = {
   submittedSnapshots: [
     { ver: '快照 v1', time: '2026-12-09 16:40', chapter: '卷三', status: '待评价（等待双师评阅与 AI 自动评分）' }
   ],
-  selectedCaseId: 'dalian',
   selectedScrollCh: 1,
   evalChapterId: 3,
   selectedStdCode: 'JTG B05-2015',
@@ -4104,7 +4063,7 @@ function renderProject() {
         <div class="ink-veil">
           <h2 class="ink-h2">个人成果与过程记录</h2>
           <div class="wukong-divider"><img src="../wukong-ui-refs/08_ui_ornaments_icons/ui_divider_circle.png" alt=""/></div>
-          <p class="sans" style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">已取消四层问题链；按本关要求填写分析要点并附交报告附件，正式提交后自评 20% 同步锁定且立即解锁下一章（异步三主体评价，不退回锁关）。</p>
+          <p class="sans" style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">已取消四层问题链；按本关要求填写分析要点并附交报告附件，正式提交后自评15% 同步锁定且立即解锁下一章（异步四方评价，不退回锁关）。</p>
           <div class="sans" style="display:flex;flex-direction:column;gap:12px;">
             <div><label style="font-size:12px;color:var(--gold);">一 · 核查发现与核心证据</label><textarea class="ink-textarea" style="min-height:68px;" oninput="state.worksheet.phenomenon=this.value">${state.worksheet.phenomenon}</textarea></div>
             <div><label style="font-size:12px;color:var(--gold);">二 · 规范条款与归因依据</label><textarea class="ink-textarea" style="min-height:68px;" oninput="state.worksheet.method=this.value">${state.worksheet.method}</textarea></div>
@@ -4251,7 +4210,7 @@ function submitSnapshot() {
   const ch = getChapter(state.activeChapterId);
   const v = `快照 v${state.submittedSnapshots.length + 1}`;
   state.submittedSnapshots.unshift({ ver: v, time: '刚刚', chapter: ch.vol, status: '待评价' });
-  toast(`已提交${v}`, '已放行下一章，异步进入三主体评价（自评 20% + 双师 60% + AI 20%）。');
+  toast(`已提交${v}`, '已放行下一章，异步进入四方评价（AI40% + 教师30% + 行业15% + 自评15%）。');
 }
 function triggerSolemn() {
   playSfx('playSeal');
@@ -4979,7 +4938,7 @@ function renderXiuyang() {
   const tabs = [
     { id: 'roots', label: '六根进度环', sub: '六境根器曼陀罗', meta: `${completedRootsCount} / ${D.chapters.length}` },
     { id: 'growth', label: '天命人成长引擎', sub: '职级与三项修为', meta: '猴子猴孙' },
-    { id: 'eval', label: '多主体评价结算', sub: '三主体加权与四维星盘', meta: '20/60/20' },
+    { id: 'eval', label: '四方评价与画像', sub: '六关量表与四维画像', meta: '40/30/15/15' },
     { id: 'shrine', label: '土地庙上香复盘', sub: '阶段检查点记录', meta: `${state.shrineSaves.length} 存档` },
     { id: 'scroll', label: '章末可交互画卷', sub: '六回叙事长卷', meta: '六回长卷' },
     { id: 'cert', label: '摘箍仪式', sub: '自动达标结课认证', meta: '结课认证' }
@@ -5022,152 +4981,7 @@ function renderXiuyang() {
   } else if (state.xiuyangTab === 'growth') {
     right = renderGrowthEngine();
   } else if (state.xiuyangTab === 'eval') {
-    const evCh = getChapter(state.evalChapterId);
-    const sc = evCh.score || { self: null, selfLocked: false, dualTeacherLead: null, dualTeacherIndustry: null, dualTeacher: null, ai: null, total: null, state: '待评价', rubricPending: true };
-    const hasLead = typeof sc.dualTeacherLead === 'number';
-    const hasIndustry = typeof sc.dualTeacherIndustry === 'number';
-    const computedDual = (hasLead && hasIndustry) ? Number(((sc.dualTeacherLead + sc.dualTeacherIndustry) / 2).toFixed(1)) : (typeof sc.dualTeacher === 'number' && hasLead && hasIndustry ? sc.dualTeacher : null);
-    const isPub = sc.state === '已发布' && sc.total != null && !sc.rubricPending && computedDual != null;
-    const dualSeatSub = hasLead && hasIndustry
-      ? `任课教师 <strong>${sc.dualTeacherLead}</strong> + 行业双师 <strong>${sc.dualTeacherIndustry}</strong> → 双席均值 <strong>${computedDual}</strong>`
-      : (hasLead
-        ? `任课教师 <strong>${sc.dualTeacherLead}</strong> · 行业双师 <span>待评（缺一方不合成总分）</span>`
-        : (hasIndustry
-          ? `任课教师 <span>待评</span> · 行业双师 <strong>${sc.dualTeacherIndustry}</strong>（缺一方不合成总分）`
-          : `任课教师待评 · 行业双师待评（双席独立落盘取均值，绝不互相覆盖）`));
-
-    const subjects = [
-      {
-        key: 'self', label: '自评', weight: 20, val: sc.self,
-        locked: !!(sc.selfLocked || sc.selfSubmitted),
-        pendingText: (sc.selfLocked || sc.selfSubmitted) ? '已随交卷锁定 · 待量表配置' : '待交卷同步锁定',
-        role: '随正式交卷同步锁定 · 不可修改',
-        segCls: 'seg-self', fillCls: 'fill-self', swatch: '#ece0cb'
-      },
-      {
-        key: 'dual', label: '双师评价', weight: 60, val: computedDual,
-        pendingText: (hasLead || hasIndustry) ? '缺一席 · 待评' : '待双席评阅',
-        role: '任课教师与行业双师双席独立评分取均值',
-        extraHtml: `<div class="eval-dual-seats">${dualSeatSub}</div>`,
-        segCls: 'seg-dual', fillCls: 'fill-dual', swatch: '#e6c684', major: true
-      },
-      {
-        key: 'ai', label: 'AI 评分', weight: 20, val: sc.ai,
-        pendingText: sc.rubricPending ? '待量表配置' : '待异步评分',
-        role: '自动计入 · 不可人工手改',
-        segCls: 'seg-ai', fillCls: 'fill-ai', swatch: '#86bee4'
-      }
-    ];
-    const readyWeight = subjects.reduce((acc, s) => acc + (s.val != null ? s.weight : 0), 0);
-    const pendingNames = subjects.filter(s => s.val == null).map(s => `${s.label} ${s.weight}%`);
-
-    right = `
-      <div>
-        <div class="eval-panel-head">
-          <div>
-            <div class="eval-head-kicker">三主体循证结算 · 自评 20%（交卷锁定）+ 双师 60%（双席取均值）+ AI 20%（自动计入不可手改）· 无互评不退回</div>
-            <h2 class="ink-h1 stage-title">多主体评价与四维能力星盘</h2>
-          </div>
-          <div class="eval-vol-tabs" role="tablist" aria-label="评价卷次切换">
-            <button class="sub-btn ${state.evalChapterId===1?'active':''}" onclick="playSfx('playScrollTurn');state.evalChapterId=1;renderXiuyang()">卷一</button>
-            <button class="sub-btn ${state.evalChapterId===2?'active':''}" onclick="playSfx('playScrollTurn');state.evalChapterId=2;renderXiuyang()">卷二</button>
-            <button class="sub-btn ${state.evalChapterId===3?'active':''}" onclick="playSfx('playScrollTurn');state.evalChapterId=3;renderXiuyang()">卷三</button>
-          </div>
-        </div>
-        <div class="wukong-divider"><img src="../wukong-ui-refs/08_ui_ornaments_icons/ui_divider_circle.png" alt=""/></div>
-
-        <div class="eval-stage">
-          ${renderRadarSVG(D.student.radar)}
-
-          <div class="eval-subjects-panel">
-            <div class="eval-verdict-box">
-              <div class="eval-verdict-top">
-                <div class="eval-verdict-left">
-                  <div class="eval-verdict-row">
-                    <span class="eval-verdict-seal ${isPub ? 'is-published' : 'is-pending'}">${sc.state}</span>
-                    <span class="eval-verdict-ch">${evCh.vol} · ${evCh.title}</span>
-                  </div>
-                  <div class="eval-verdict-sub">
-                    ${sc.rubricPending
-                      ? '未配置正式量表的试跑班不补算正式总分 · 仅留过程证据与已锁定自评反思（不退回、不锁后续关卡）'
-                      : (isPub
-                        ? (sc.isDemo ? '三主体 20/60/20 已齐备（演示算例 · 正式六关量表待客户配置）' : '三主体权重均已就绪，综合成绩已归档发布')
-                        : `尚待 ${pendingNames.join('、')} 齐备后结算（双师缺一方保持待评，缺项绝不计 0 分）`)}
-                  </div>
-                </div>
-                <div class="eval-verdict-score">
-                  ${isPub
-                    ? `<span class="eval-total-num is-jade tabular">${sc.total}</span><span class="eval-total-unit">分</span>`
-                    : `<span class="eval-total-pending">成绩待评</span>`}
-                </div>
-              </div>
-
-              <div class="eval-weight-wrap">
-                <div class="eval-weight-meta">
-                  <span>100% 权重构成（20% : 60% : 20% · 彻底无互评、无退回锁关）</span>
-                  <span>已就绪 <strong class="tabular">${readyWeight}%</strong></span>
-                </div>
-                <div class="eval-weight-bar" role="img" aria-label="三主体权重完成构成条">
-                  ${subjects.map(s => `
-                    <div class="eval-weight-seg ${s.val != null ? 'is-lit ' + s.segCls : 'is-pending'}"
-                         style="flex:${s.weight};"
-                         title="${s.label}（${s.weight}%）：${s.val != null ? s.val + ' 分' : s.pendingText}"></div>
-                  `).join('')}
-                </div>
-                <div class="eval-weight-legend">
-                  ${subjects.map(s => `
-                    <span class="eval-weight-legend-item">
-                      <span class="eval-weight-swatch" style="background:${s.val != null ? s.swatch : 'transparent'};border:${s.val != null ? 'none' : '1px dashed rgba(207,169,104,0.48)'};"></span>
-                      <span>${s.label} <span class="tabular">${s.weight}%</span></span>
-                    </span>
-                  `).join('')}
-                </div>
-              </div>
-            </div>
-
-            <div class="eval-gauge-list">
-              ${subjects.map(s => {
-                const hasVal = s.val != null;
-                const contrib = hasVal ? ((s.val * s.weight) / 100).toFixed(1) : null;
-                return `
-                  <div class="eval-gauge-row ${hasVal ? 'is-scored' : 'is-pending'} ${s.major ? 'is-major' : ''}">
-                    <div class="eval-gauge-top">
-                      <span class="eval-gauge-label">
-                        <span class="eval-gauge-name">${s.label}</span>
-                        <span class="eval-weight-badge tabular">${s.weight}%</span>
-                        ${s.locked ? `<span class="eval-lock-pill">交卷已锁定</span>` : ''}
-                        <span class="eval-gauge-role">${s.role}</span>
-                      </span>
-                      <span class="eval-gauge-val">
-                        ${hasVal
-                          ? `<span class="eval-gauge-contrib tabular">折合 +${contrib}</span><span class="eval-gauge-score tabular">${s.val}</span>`
-                          : `<span class="eval-gauge-pending-tag">${s.pendingText}</span>`}
-                      </span>
-                    </div>
-                    <div class="eval-gauge-track">
-                      ${hasVal ? `<div class="eval-gauge-fill ${s.fillCls}" style="width:${Math.min(100, Math.max(0, s.val))}%;"></div>` : ''}
-                      <span class="eval-gauge-tick" style="left:60%;" title="60 达标参考线"></span>
-                      <span class="eval-gauge-tick" style="left:80%;" title="80 优良参考线"></span>
-                    </div>
-                    ${s.extraHtml || ''}
-                  </div>`;
-              }).join('')}
-            </div>
-            <div class="eval-scale-foot tabular">
-              <span>0</span>
-              <span>60 达标参考线 · 80 优良参考线</span>
-              <span>100</span>
-            </div>
-            <div class="eval-distinction-note">
-              口径区分：左侧<strong>「四维能力星盘」</strong>（专业知识 / 创新思维 / 职业素养 / 工程决策）由正式量表评分项映射生成，与游戏化<strong>「三项修为（研学 / 思辨 / 心力）」</strong>相互独立，不重复计入总成绩，也不作为通关或摘箍条件。
-            </div>
-          </div>
-        </div>
-      </div>`;
-    if (state.evalChapterId === 2 && window.DaoanCh2) {
-      const tabs = `<div class="eval-vol-tabs">${[1,2,3].map(id => `<button class="sub-btn ${id===2?'active':''}" onclick="state.evalChapterId=${id};renderXiuyang()">卷${['','一','二','三'][id]}</button>`).join('')}</div>`;
-      right = tabs + (DaoanCh2.getState().submittedId ? DaoanCh2.renderReceipt() : `<div class="ink-veil"><h2 class="ink-h2">卷二 · 成果上传记录</h2><p class="sans">本关只上传成果供教师查看，不进行 AI 评分。</p><button class="brush-gold-cta" onclick="openProject(2,'submit')">前往呈卷匣</button></div>`);
-    }
+    right = '<div id="assessmentStudentHost"></div>';
   } else if (state.xiuyangTab === 'shrine') {
     right = renderShrineStage();
   } else if (state.xiuyangTab === 'scroll') {
@@ -5258,6 +5072,7 @@ function renderXiuyang() {
   if (state.xiuyangTab === 'growth') {
     bindGrowthStageWheel();
   }
+  if (state.xiuyangTab === 'eval') window.DaoanAssessmentUI.mountStudent(document.getElementById('assessmentStudentHost'), state.evalChapterId);
 }
 
 /* ======== 4. 法器（全局统一「老猴子 · DeepSeek 思辨推演」暗漆金墨实时对话工作台） ======== */
@@ -5270,8 +5085,10 @@ function renderFaqi() {
   const body = document.getElementById('faqiBody');
   if (!body) return;
   if (state.noAiMode === 'ch5_meditate' || (state.activeChapterId === 5 && window.DaoanCh5)) {
+    if (state.view === 'project' && chapterPack?.getState().activeTool === 'faqi') return;
+    body.ch5ChatCleanup?.();
     body.replaceChildren();
-    window.DaoanCh5.safeTools('faqi', body);
+    body.ch5ChatCleanup = window.DaoanCh5.safeTools('faqi', body);
     return;
   }
   const prevDraft = body.querySelector('#faqiChatInput')?.value || '';
@@ -5317,7 +5134,7 @@ function renderFaqi() {
   const ctxCountry = isCh3
     ? ' · 卷三 ADAS 智驾调研助手'
     : (st.context?.countryName ? ` · 当前国别：${st.context.countryName}（${st.context.countryEn || ''}）` : '');
-  const welcomeCopy = [2,4].includes(ch.id)
+  const welcomeCopy = [2,4,6].includes(ch.id)
     ? `<p class="mk-p">${escapeAttr(agent.profile(ch.id).welcome)}</p>`
     : isCh3
     ? `<p class="mk-p">道安天命人，老朽在此助你调研电动汽车 ADAS 主动安全技术。无论是梳理感知—决策—执行三层架构、对比国内车企智驾技术路线、拆解单功能原理算法，还是核查思维导图应补充的权威报告与文献来源，皆可随时发问。</p><p class="mk-p">记住铁契：老猴子只助思路拆解与资料查证，绝不替你代画导图或提前剧透题目答案。</p>`
@@ -5391,10 +5208,10 @@ function renderFaqi() {
         ${lockedByQual ? `<button id="faqiGateRetestBtn" class="brush-gold-cta" onclick="${retestAction}">${lockedByStageGate ? '去补考资质门槛（解锁老猴子）' : '前往门槛资质小测 →'}</button>` : ''}
       </section>`;
   } else {
-    const inputPlaceholder = [2,4].includes(ch.id)?agent.profile(ch.id).placeholder:isCh3
+    const inputPlaceholder = [2,4,6].includes(ch.id)?agent.profile(ch.id).placeholder:isCh3
       ? '请教 ADAS 感知-决策-执行组成、车企智驾路线对比或参考资料核查…（Enter 发送）'
       : '粘贴 PDF 外文原句翻译，或提问统计口径与查证方法…（Enter 发送）';
-    const syncText = [2,4].includes(ch.id)
+    const syncText = [2,4,6].includes(ch.id)
       ? `与顶栏、随身行囊及${escapeAttr(ch.vol)}老猴子实时互通`
       : isCh3
       ? `与随身行囊、卷三右下角老猴子实时互通${escapeAttr(ctxCountry)}`
@@ -5526,7 +5343,6 @@ function renderFaqi() {
 }
 function invokeTool(id) {
   if ([2,4,6].includes(state.activeChapterId) && !state.noAiActive && !DaoanQualification.guard(state.activeChapterId)) return;
-  if (state.activeChapterId === 6 && window.DaoanCh6) { DaoanCh6.routeAi(); return; }
   if (state.noAiActive) {
     playSfx('playSeal');
     toast('打坐（禁字诀）无 AI 环节 · 封禁中', '打坐静思期间老猴子法器已封缄。');
@@ -5620,56 +5436,9 @@ function renderCailiao() {
     </div>`;
 }
 
-/* ======== 7. 影神图（按卷一至卷六排布 + 宋元界画白描宣纸卷轴） ======== */
+/* ======== 7. 影神图（卷五二十一张真实交警报表） ======== */
 function renderYingshentu() {
-  const volOrder = { '卷一': 1, '卷二': 2, '卷三': 3, '卷四': 4, '卷五': 5, '卷六': 6 };
-  const list = [...D.cases].sort((a, b) => (volOrder[a.chapter] || 99) - (volOrder[b.chapter] || 99));
-  const cur = list.find(c => c.id === state.selectedCaseId) || list.find(c => c.unlocked) || list[0];
-  const formatCaseTitle = (name) => {
-    const parts = name.split(' · ');
-    if (parts.length < 2) return name;
-    return `<span class="title-part">${parts[0]}<span class="title-dot">·</span></span><span class="title-part">${parts.slice(1).join(' · ')}</span>`;
-  };
-  document.getElementById('yingshentuBody').innerHTML = `
-    <div class="sec-head">
-      <div><h1 class="ink-h1">影神图</h1></div>
-      <button class="back-home-btn" onclick="openView('home')">← 返回主页</button>
-    </div>
-    <div class="split-3">
-      <aside class="ink-list">
-        ${list.map(c => {
-          const parts = c.name.split(' · ');
-          const labelHtml = parts.length >= 2
-            ? `<span class="ink-list-text"><span class="ink-list-main">${parts[0]}</span><span class="ink-list-sub">${parts.slice(1).join(' · ')}</span></span>`
-            : `<span class="ink-list-text"><span class="ink-list-main">${c.name}</span></span>`;
-          return `<button class="ink-list-btn ${c.id===cur.id?'active':''}" onclick="playSfx('playScrollTurn');state.selectedCaseId='${c.id}';renderYingshentu()">${labelHtml}<span class="ink-list-meta">${c.unlocked?c.chapter:'未启'}</span></button>`;
-        }).join('')}
-      </aside>
-      ${cur.unlocked ? `
-        <div style="padding-top:6px;">
-          <div class="sans" style="font-size:12px;color:var(--gold);letter-spacing:0.08em;margin-bottom:8px;">${cur.category} · ${cur.chapter}已点亮</div>
-          <h2 class="ink-h1 stage-title">${formatCaseTitle(cur.name)}</h2>
-          <div class="wukong-divider"><img src="../wukong-ui-refs/08_ui_ornaments_icons/ui_divider_circle.png" alt=""/></div>
-          <div class="kaiti yst-poem">${cur.poem}</div>
-          <p style="color:var(--ink-2);line-height:1.95;font-size:15px;margin-bottom:22px;">${cur.story}</p>
-          <div class="sans" style="font-size:12.5px;color:var(--gold);">关联典籍：${cur.related.join(' ／ ')}</div>
-        </div>
-        <div class="baimiao-scroll">
-          <div class="baimiao-frame">
-            <img src="${cur.scrollArt || 'assets/huacun_baimiao_scroll.jpg'}" alt="${cur.name}" />
-            <div class="baimiao-poem">${cur.scrollPoem.replace(/\n/g,'<br/>')}</div>
-            <div class="baimiao-foot">
-              <span class="kaiti" style="font-size:13px;color:#3d2b19;background:rgba(232,216,184,0.78);padding:2px 8px;">${cur.volNo}</span>
-              <span class="seal-round">零亡<br/>印信</span>
-            </div>
-          </div>
-        </div>
-      ` : `
-        <div class="ink-veil" style="grid-column:span 2;text-align:center;padding:80px 32px;">
-          <div class="kaiti" style="font-size:34px;color:var(--muted);margin-bottom:12px;">？？？</div>
-          <p class="sans" style="color:var(--ink-2);">${cur.lockHint}</p>
-        </div>`}
-    </div>`;
+  window.DaoanYingshentu.render(document.getElementById('yingshentuBody'));
 }
 
 /* ======== 8. 设置（统一 265px 左目录 Tab + 右侧单模块展台） ======== */
@@ -5945,7 +5714,7 @@ chapterPack = window.DaoanChapterPack.mount({
     }
     if (id === 'map') return renderPackMap(host);
     if (id === 'faqi' && [2,4,6].includes(state.activeChapterId) && !DaoanQualification.passed(state.activeChapterId)) { host.innerHTML='<p class="ch2-note">请先通过本关门槛资质测试。</p>'; return; }
-    if (state.activeChapterId === 6 && ['faqi','cailiao','zhuangbei'].includes(id)) return DaoanCh6.renderTool(id,host);
+    if (state.activeChapterId === 6 && ['cailiao','zhuangbei'].includes(id)) return DaoanCh6.renderTool(id,host);
     if (id === 'cailiao' && state.activeChapterId === 1) state.selectedMatId = 'CH1-REPORTS';
     if (state.activeChapterId === 3) {
       const handled = window.DaoanCh3.safeTools(id, host);
@@ -5996,6 +5765,7 @@ if (window.__DAOAN_AUTH__) {
   openView('home', { silent: true });
   DaoanQualification.init().then(() => DaoanCh2.init()).then(() => DaoanCh4.init()).then(() => DaoanCh6.init()).then(() => {
     window.DaoanReview.mount();
+    if (new URLSearchParams(location.search).get('assessment') === '1') { state.xiuyangTab='eval'; state.evalChapterId=Number(new URLSearchParams(location.search).get('evalChapter'))||1;openView('xiuyang');return; }
     const requestedChapter = Number(new URLSearchParams(location.search).get('chapter'));
     if ([1,2,3,4,5,6].includes(requestedChapter)) {
       const task=window.DaoanReview.active?new URLSearchParams(location.search).get('task'):null;

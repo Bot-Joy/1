@@ -95,6 +95,14 @@
 .ch4-stage--prescription::before,.ch4-stage--submit::before { content:none; }
 .ch4-stage--meditate { min-height:670px; display:grid; grid-template-columns:minmax(0,1fr); place-items:center; background:#07121b; }
 .ch4-stage .ch4-status-strip { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 15px; margin:12px 0; border-block:1px solid #b69c6140; color:#bdad88; font:12px var(--sans); }
+.ch4-standard-reading { margin:0 0 28px; padding:22px; background:linear-gradient(145deg,#17231ee8,#101615f5); border:1px solid #b3975c55; box-shadow:0 12px 30px #0005; }
+.ch4-standard-reading h3 { margin-top:5px; }
+.ch4-reading-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:14px 0; }
+.ch4-reading-actions button { padding:9px 16px; }
+.ch4-reading-actions button.is-reading { color:#f4d28b; border-color:#c99a4f; background:linear-gradient(135deg,rgba(65,49,27,.96),rgba(27,25,19,.98)); box-shadow:0 0 0 2px rgba(201,154,79,.22),0 0 18px rgba(201,154,79,.28); }
+.ch4-reading-actions button:disabled { opacity:.45; cursor:not-allowed; }
+.ch4-reading-status { color:#d9c48d; font:13px/1.8 var(--sans); }
+.ch4-standard-pdf { display:block; width:100%; height:min(72vh,760px); margin-top:16px; border:1px solid #b3975c66; background:#eee; }
 .ch4-site-record { margin:24px 0; padding:22px; background:#12201a70; border-block:1px solid #b69c6155; }
 .ch4-site-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 24px; }
 .ch4-site-fields .ch2-field { display:flex; flex-direction:column; gap:8px; min-width:0; }
@@ -120,7 +128,7 @@
 .ch4-requirement-list li { margin:10px 0; }
 .ch4-report-upload { margin:25px 0; }
 .ch4-report-review { padding-block:14px; border-block:1px solid #b69c6140; margin-block:18px; }
-@media(max-width:760px) { .ch4-site-fields,.ch4-topic-guide > div { grid-template-columns:1fr; } .ch4-site-record { padding:16px 12px; } }
+@media(max-width:760px) { .ch4-site-fields,.ch4-topic-guide > div { grid-template-columns:1fr; } .ch4-site-record { padding:16px 12px; } .ch4-standard-reading { padding:16px 12px; } .ch4-standard-pdf { height:62vh; } }
 @media(max-width:900px) { .ch4-brief,.ch4-qualification,.ch4-diagnostic-top,.ch4-diagnosis-panel { grid-template-columns:1fr; } .ch4-brief { gap:20px; } .ch4-findings-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:900px) { .ch4-focus { min-height:0; } }
 @media(max-width:540px) { .ch4-stage { padding:20px 14px 28px; } .ch4-brief { padding:26px 15px; min-height:auto; } .ch4-brief .ch4-brief-card { padding:19px; } .ch4-route { grid-template-columns:repeat(2,minmax(0,1fr)); } .ch4-diagnostic-top { gap:12px; } .ch4-mode-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .ch4-mode-tabs button { justify-content:space-between; padding:10px 9px; } .ch4-map-pin .ch4-pin-label { display:none; } .ch4-pin-list { grid-template-columns:repeat(2,minmax(0,1fr)); } .ch4-pin-list button { padding:9px 6px; font-size:11px; } .ch4-finding { padding:14px; } .ch4-findings-summary { gap:5px; } .ch4-findings-summary span { font-size:10px; padding:8px 3px; } .ch4-upload { padding:16px; } .ch4-stage--meditate { min-height:620px; padding:15px 11px; } .ch4-focus { padding:35px 15px; } .ch4-focus h2 { font-size:24px; } .ch4-countdown { margin:20px auto; } }

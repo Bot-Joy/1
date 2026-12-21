@@ -1,4 +1,4 @@
-/* Shared avatar, copper lock and dialogue drawer for chapter one through four. */
+/* Shared avatar, copper lock and dialogue drawer for all six chapters. */
 (function(global){
   'use strict';
   const instances=new WeakMap(),controllers=new Set();
@@ -39,10 +39,10 @@
   }
   let hostRoot,hostController;
   function syncHost(){
-    const id=global.state?.activeChapterId,active=global.state?.view==='project'&&[2,4].includes(id)&&!global.DaoanChapterPack?.getState()?.activeTool;
+    const id=global.state?.activeChapterId,active=global.state?.view==='project'&&[2,4,6].includes(id)&&!global.DaoanChapterPack?.getState()?.activeTool;
     if(!hostRoot){hostRoot=document.createElement('div');hostRoot.id='chapterMonkeyRoot';hostRoot.className='monkeyFloatRoot host-monkey-dialog';document.body.append(hostRoot);}
     hostRoot.hidden=!active;if(!active){hostController?.close();hostRoot.hidden=true;return;}
-    hostController=mount(hostRoot,{chapterId:id,locked:()=>!global.DaoanQualification.passed(id),hidden:()=>!active||global.state.noAiActive||!!global.DaoanChapterPack?.getState()?.activeTool,retest:()=>global.DaoanQualification.enter(id),context:()=>({chapterId:id,chapterVol:global.getChapter(id).vol,chapterTitle:global.getChapter(id).title,sceneLabel:global.state.projTab,countryId:'',countryName:'',countryEn:'',activeFile:id===2?'卷二事故材料与五方证据拼图':'卷四静态交叉口与望闻问切诊单'})});
+    hostController=mount(hostRoot,{chapterId:id,locked:()=>!global.DaoanQualification.passed(id),hidden:()=>!active||global.state.noAiActive||!!global.DaoanChapterPack?.getState()?.activeTool,retest:()=>global.DaoanQualification.enter(id),context:()=>({chapterId:id,chapterVol:global.getChapter(id).vol,chapterTitle:global.getChapter(id).title,sceneLabel:global.state.projTab,countryId:'',countryName:'',countryEn:'',activeFile:id===2?'卷二事故材料与五方证据拼图':id===4?'卷四交叉口位置、标准清单与综合安全隐患分析':'卷六华村立交教学材料；缺项需查证，听证角色为教学脚本'})});
   }
   global.DaoanMonkeyDialog={mount,get:root=>instances.get(root),syncHost,openHost(){syncHost();return hostController?.open();}};
 })(window);

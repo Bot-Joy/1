@@ -1,0 +1,21 @@
+[Unit]
+Description=Daoan Tianmingren DeepSeek proxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=daoan-ai
+Group=daoan-ai
+WorkingDirectory=/opt/daoan-ai
+EnvironmentFile=/etc/daoan-ai.env
+ExecStart=/usr/bin/python3 /opt/daoan-ai/scripts/dev-server.py --host 127.0.0.1 --port 8898
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

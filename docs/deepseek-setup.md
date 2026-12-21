@@ -2,7 +2,7 @@
 
 网页调用同源 `/api/ai/status`、`/api/ai/invoke`，由 `scripts/dev-server.py` 使用服务端密钥请求 `https://api.deepseek.com/chat/completions`，模型为 `deepseek-chat`。浏览器不会接触API Key。
 
-2026-12-18：用户选择仅本地启用，阿里云保持离线。已在本地8898页面通过卷五法器发起真实请求、收到 `provider: deepseek` 回复并写入卷五对话留痕；上游实际返回模型标识为 `deepseek-flash`，本次页面调用耗时约2秒。模拟上游另检查了卷五Excel教官的原表上下文、卷六头像与行囊对话互通及打坐封禁。Windows预览端口已改为独占绑定，避免新旧代理同时监听导致页面仍访问旧服务。
+2026-12-21：已将同一代理部署到阿里云 `/daoan/`，由 Nginx 仅转发 `/daoan/api/ai/status`、`/invoke`、`/evaluate` 到服务器回环地址 `127.0.0.1:8898`；Key 只存 `/etc/daoan-ai.env`，不进入网页或仓库。线上最小真实请求已返回 `provider: deepseek`，上游模型标识为 `deepseek-flash`。本地8898页面此前也已完成真实请求验证。Windows预览端口已改为独占绑定，避免新旧代理同时监听导致页面仍访问旧服务。
 
 ## 本地启用
 
@@ -35,7 +35,7 @@ python scripts/dev-server.py --port 8898
 
 ## 线上部署
 
-当前阿里云演示的 `/daoan/api/ai/` 明确配置为离线接口；仅更新网页或上传 `.env.local` 不会启用线上AI。线上接入需单独部署绑定回环地址的代理服务、配置仅服务端可读的环境文件，并将 `/daoan/api/ai/` 的两个Nginx位置转发到代理。现有其他项目的 `/api/` 保持隔离。
+阿里云演示的 `/daoan/api/ai/` 已配置为回环代理，现有其他项目的 `/api/` 保持隔离。更新网页不会上传或暴露 Key；若更换服务器，需按 `deploy/aliyun/daoan-ai.service` 重新安装代理，并将仅服务端可读的环境文件配置为 `DEEPSEEK_API_KEY=...`。
 
 GitHub Pages只能托管静态文件，不能直接执行此代理。真实密钥不得放入网页脚本、构建目录或公开仓库。
 

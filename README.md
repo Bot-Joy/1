@@ -5,7 +5,7 @@
 
 最新整合代码位于 [Bot-Joy/1 的 feat/bot-joy-dev 分支](https://github.com/Bot-Joy/1/tree/feat/bot-joy-dev)。该分支包含本地修改、同事卷一／三／五代码的合并，以及后续界面检阅修改；可[下载本分支完整 ZIP](https://github.com/Bot-Joy/1/archive/refs/heads/feat/bot-joy-dev.zip)。
 
-**长期演示已发布到 GitHub Pages，自定义域名已绑定：[进入六关演示](https://demo.773769.xyz/)。域名管理员仍需添加 DNS CNAME（`demo` → `bot-joy.github.io`），解析及 HTTPS 证书生效后才能访问。无需启动本机服务，可用右下角菜单切换关卡和任务；AI 使用离线回复。GitHub 默认地址也会跳转到该域名。**
+**在线入口： [学生端六关演示](https://demo.773769.xyz/) · [教师工作台登录](https://demo.773769.xyz/platform-v2/teacher-login.html)。** 两端共用 GitHub Pages 演示站，AI 使用离线回复。若自定义域名尚未解析或 HTTPS 未生效，需先完成 DNS CNAME（`demo` → `bot-joy.github.io`）；GitHub 默认地址也会跳转到该域名。
 
 GitHub 分支地址是代码入口。此前列出的 `mai773769770-tech.github.io/daoan-tianmingren` 是另一个仓库的旧预览站，不会随本分支推送更新，请使用上方演示链接验收。
 
@@ -66,7 +66,7 @@ python scripts/dev-server.py --port 8898
 
 ### 旧仓库在线预览
 
-旧站位于另一个仓库，**不是当前分支的部署结果**。本分支演示已部署到 [GitHub Pages](https://bot-joy.github.io/1/)，推送前端或构建文件后由 Actions 自动更新。
+旧站位于另一个仓库，**不是当前分支的部署结果**。本分支学生端与教师端由 [GitHub Pages](https://bot-joy.github.io/1/) 提供；推送前端或静态构建脚本后由 Actions 自动更新。
 
 ### 本地一键预览
 
